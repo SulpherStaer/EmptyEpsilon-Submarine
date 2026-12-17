@@ -52,6 +52,8 @@ Run `submarine/tools/check.sh <file>` to apply it, plus the other checks.
 
 **Names:** full English words, except `i`/`j`/`k` loop counters and the coordinate names `x`, `y`, `dx`, `dy` (Sil, 2026-12-17).
 
+**Translation:** wrap every player-visible string in `_("context", "text")` in our files (Sil, 2026-12-17). That's how text gets renamed or translated through `resources/locale/*.po` without touching code. The C++ equivalent is `tr()`.
+
 Current result on Carlo's two files: 7 warnings in `sonar_system.lua` (complexity 13 and 14, a global helper, an unused loop variable) and 15 in `scenario_10_empty.lua` (globals, whitespace, line length, unused loop variables). See section 5.
 
 ---

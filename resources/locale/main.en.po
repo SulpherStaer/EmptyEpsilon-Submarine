@@ -178,12 +178,12 @@ msgstr ""
 #: src/playerInfo.cpp:256
 msgctxt "station"
 msgid "Science"
-msgstr ""
+msgstr "Sonar"
 
 #: src/playerInfo.cpp:257
 msgctxt "station"
 msgid "Relay"
-msgstr ""
+msgstr "Navigation"
 
 #: src/playerInfo.cpp:258
 msgctxt "station"
@@ -251,12 +251,12 @@ msgstr ""
 #: src/shipTemplate.cpp:577
 msgctxt "system"
 msgid "Beam Weapons"
-msgstr ""
+msgstr "Ballast Pumps"
 
 #: src/shipTemplate.cpp:578
 msgctxt "system"
 msgid "Missile System"
-msgstr ""
+msgstr "Torpedo System"
 
 #: src/shipTemplate.cpp:579
 msgctxt "system"
@@ -266,7 +266,7 @@ msgstr ""
 #: src/shipTemplate.cpp:580
 msgctxt "system"
 msgid "Impulse Engines"
-msgstr ""
+msgstr "Propulsion"
 
 #: src/shipTemplate.cpp:581
 msgctxt "system"
@@ -281,12 +281,12 @@ msgstr ""
 #: src/shipTemplate.cpp:583
 msgctxt "system"
 msgid "Front Shield Generator"
-msgstr ""
+msgstr "Forward Shield"
 
 #: src/shipTemplate.cpp:584
 msgctxt "system"
 msgid "Rear Shield Generator"
-msgstr ""
+msgstr "Aft Shield"
 
 #: src/scenarioInfo.cpp:103 src/scenarioInfo.cpp:104
 msgid "setting"
@@ -384,7 +384,8 @@ msgstr ""
 #: src/menus/mainMenus.cpp:72
 msgctxt "Credits"
 msgid "Version: {version}"
-msgstr ""
+msgstr "Version: {version} \n"
+"Frontier Mod Version Ocean 0.1 DEV"
 
 #: src/menus/mainMenus.cpp:74
 msgctxt "mainMenu"
@@ -1017,7 +1018,7 @@ msgstr ""
 
 #: src/screens/crew6/engineeringScreen.cpp:290
 msgid "Firing rate"
-msgstr ""
+msgstr "Pump Rate"
 
 #: src/screens/crew6/engineeringScreen.cpp:297
 msgctxt "Engineer"
@@ -1084,7 +1085,7 @@ msgstr ""
 #: src/screens/crew6/scienceScreen.cpp:80
 msgctxt "scienceTab"
 msgid "Other"
-msgstr ""
+msgstr "Sonar"
 
 #: src/screens/crew6/scienceScreen.cpp:96
 msgctxt "science"
@@ -2284,7 +2285,7 @@ msgstr ""
 #: src/spaceObjects/spaceship.cpp:1915
 msgctxt "missile"
 msgid "Homing"
-msgstr ""
+msgstr "Torpedo"
 
 #: src/spaceObjects/spaceship.cpp:1917
 msgctxt "missile"
@@ -2990,7 +2991,7 @@ msgstr ""
 #: src/gui/hotkeyConfig.cpp:367
 msgctxt "hotkey_Weapons"
 msgid "Select homing"
-msgstr ""
+msgstr "Select torpedo"
 
 #: src/gui/hotkeyConfig.cpp:368
 msgctxt "hotkey_Weapons"

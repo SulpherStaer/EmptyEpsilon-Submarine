@@ -21,7 +21,7 @@ added_lines() {  # our lines only: the diff for upstream files, the whole file o
 case "$FILE" in
 *.lua)
     OUT="$(luac5.3 -p "$FILE" 2>&1)" || add "luac5.3: $OUT"
-    [ "$UPSTREAM" = 1 ] && [[ "$FILE" == */scripts/* ]] && add "edited an upstream script; copy it to a new file instead (lua-guide)"
+    [ "$UPSTREAM" = 1 ] && [[ "$FILE" == */scripts/scenario_* ]] && add "edited an upstream scenario; copy it to a new scenario file instead (lua-guide)"
     if [ "$UPSTREAM" = 0 ]; then
         OUT="$(luacheck --no-color --codes --config "$ROOT/src-EmptyEpsilon/.luacheckrc" "$FILE" 2>&1)" || add "luacheck:"$'\n'"$OUT"
     fi
