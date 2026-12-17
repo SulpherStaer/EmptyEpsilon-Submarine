@@ -10,8 +10,6 @@
 static constexpr int bearing_bins = 360;
 static constexpr float sweep_period = 5.0f;         // seconds per turn; the active ping ring is much faster
 static constexpr float trace_width = 2.0f;          // degrees, the angular fuzz of one noise source
-static constexpr float signal_decay = 20.0f;        // seconds: old strobes linger, so bearing drift shows as a fan
-static constexpr float noise_decay = 2.0f;          // background speckle fades faster than contact strobes
 static constexpr float ping_flash_time = 1.5f;      // seconds a heard ping flashes its whole strobe
 static constexpr float inner_radius = 0.06f;        // strobes start just off the centre, as a fraction of the radius
 static constexpr float draw_threshold = 0.03f;
@@ -19,6 +17,10 @@ static constexpr float draw_threshold = 0.03f;
 // Cooler, dimmer amber than the active returns, so passive bearings read as a separate layer underneath.
 static const glm::u8vec4 strobe_color{255, 185, 90, 255};
 static const glm::u8vec4 sweep_color{255, 210, 140, 255};
+// Rim level meter: bright bars on a dark track, so the loudness reads at a glance.
+static const glm::u8vec4 meter_bar{255, 220, 140, 255};
+static const glm::u8vec4 meter_track{20, 10, 4, 230};
+static const glm::u8vec4 meter_edge{255, 185, 90, 110};
 
 static float hash(uint32_t seed, uint32_t index)
 {
@@ -42,24 +44,24 @@ void SonarPassiveLayer::draw(sp::RenderTarget& renderer, glm::vec2 center, float
     if (signal.empty())
     {
         signal.assign(bearing_bins, 0.0f);
-        signal_time.assign(bearing_bins, now);
         noise.assign(bearing_bins, 0.0f);
-        noise_time.assign(bearing_bins, now);
+        noise_seed.assign(bearing_bins, 0u);
     }
     listenForPings(now);
     if (last_time >= 0.0f)
     {
         // Cap the step after a hitch, so one long frame does not sweep more than a turn.
         float step = std::min(now - last_time, sweep_period) * 360.0f / sweep_period;
-        sweep(sweep_angle, sweep_angle + step, now);
+        sweep(sweep_angle, sweep_angle + step);
         sweep_angle = std::fmod(sweep_angle + step, 360.0f);
     }
     last_time = now;
 
+    // No fading: each bearing shows what the last sweep heard there until the sweep passes it again.
     float bin_width = 360.0f / float(bearing_bins);
     for(int bin = 0; bin < bearing_bins; bin++)
     {
-        float level = signal[size_t(bin)] * std::exp(-(now - signal_time[size_t(bin)]) / signal_decay);
+        float level = signal[size_t(bin)];
         if (level < draw_threshold)
             continue;
         // A wedge from near the centre to the edge, brighter towards the edge: bearing, but no range.
@@ -76,11 +78,11 @@ void SonarPassiveLayer::draw(sp::RenderTarget& renderer, glm::vec2 center, float
     // Background noise: a few faint dots per bearing, more when the own ship is loud.
     for(int bin = 0; bin < bearing_bins; bin++)
     {
-        float level = noise[size_t(bin)] * std::exp(-(now - noise_time[size_t(bin)]) / noise_decay);
+        float level = noise[size_t(bin)];
         int dots = int(level * 10.0f);
         for(int dot = 0; dot < dots; dot++)
         {
-            uint32_t seed = sweep_count * 977u + uint32_t(bin);
+            uint32_t seed = noise_seed[size_t(bin)];
             float distance = (inner_radius + (1.0f - inner_radius) * hash(seed, uint32_t(dot) * 2u)) * radius;
             float bearing = (float(bin) + hash(seed, uint32_t(dot) * 2u + 1u)) * bin_width;
             glm::vec2 position = center + vec2FromAngle(bearing - 90.0f) * distance;
@@ -131,11 +133,15 @@ void SonarPassiveLayer::drawRimBars(sp::RenderTarget& renderer, glm::vec2 center
     }
     for(const Flash& flash : flashes)
         passiveAddSource(row, flash.bearing, 1.5f * (1.0f - (now - flash.time) / ping_flash_time), trace_width * 0.5f);
-    // Same rule as the strobes: what the own noise drowns out shows no bar.
+    // Live, unlike the strobes (Sil's choice): the current loudness, minus what the own noise drowns out.
     float drowned = passiveNoiseFloor(glm::length(my_spaceship->getVelocity())) * 0.5f;
 
     float bin_width = 360.0f / float(bearing_bins);
     float base = radius + 3.0f;
+    // The meter's track: a dark band with thin edges, so even a short bar reads as a level against it.
+    renderer.drawCircleOutline(center, base + length, length, meter_track);
+    renderer.drawCircleOutline(center, base + 1.0f, 1.0f, meter_edge);
+    renderer.drawCircleOutline(center, base + length, 1.0f, meter_edge);
     for(int bin = 0; bin < bearing_bins; bin++)
     {
         float level = std::min(row[size_t(bin)] - drowned, 1.0f);
@@ -143,9 +149,11 @@ void SonarPassiveLayer::drawRimBars(sp::RenderTarget& renderer, glm::vec2 center
             continue;
         glm::vec2 left = vec2FromAngle(float(bin) * bin_width - 90.0f);
         glm::vec2 right = vec2FromAngle(float(bin + 1) * bin_width - 90.0f);
-        float top = base + std::max(level * length, 2.0f);
+        // Square root, so quiet contacts still get a readable bar; louder is always taller.
+        float top = base + std::max(std::sqrt(level) * length, 4.0f);
         renderer.drawTriangleStrip({center + left * base, center + right * base, center + left * top, center + right * top},
-            withAlpha(strobe_color, 0.5f + 0.5f * level));
+            withAlpha(meter_bar, 0.75f + 0.25f * level));
+        renderer.drawLine(center + left * top, center + right * top, glm::u8vec4(255, 250, 225, 255));
     }
 }
 
@@ -168,18 +176,14 @@ void SonarPassiveLayer::listenForPings(float now)
             passiveAddSource(row, bearing, 1.5f, trace_width * 0.5f);
             for(int bin = 0; bin < bearing_bins; bin++)
             {
-                if (row[size_t(bin)] > signal[size_t(bin)])
-                {
-                    signal[size_t(bin)] = row[size_t(bin)];
-                    signal_time[size_t(bin)] = now;
-                }
+                signal[size_t(bin)] = std::max(signal[size_t(bin)], row[size_t(bin)]);
             }
         }
         ping_counts[obj->getMultiplayerId()] = count;
     }
 }
 
-void SonarPassiveLayer::sweep(float from, float to, float now)
+void SonarPassiveLayer::sweep(float from, float to)
 {
     float bin_width = 360.0f / float(bearing_bins);
     int first = int(std::floor(from / bin_width));
@@ -204,19 +208,12 @@ void SonarPassiveLayer::sweep(float from, float to, float now)
     for(int index = first + 1; index <= last; index++)
     {
         int bin = index % bearing_bins;
-        if (bin == 0)
-            sweep_count++;
         float grain = random(0.0f, 1.0f);
         float heard_noise = floor * (0.3f + 1.4f * grain * grain);
         noise[size_t(bin)] = heard_noise;
-        noise_time[size_t(bin)] = now;
+        noise_seed[size_t(bin)] = uint32_t(irandom(0, 0x7FFFFFFF));
         // A source has to stand out from the noise to be heard: fast is deaf.
-        float heard = std::max(0.0f, row[size_t(bin)] * random(0.8f, 1.0f) - heard_noise * 0.5f);
-        float old = signal[size_t(bin)] * std::exp(-(now - signal_time[size_t(bin)]) / signal_decay);
-        if (heard >= old)
-        {
-            signal[size_t(bin)] = heard;
-            signal_time[size_t(bin)] = now;
-        }
+        // The new sweep replaces what this bearing showed, also when it is silent now.
+        signal[size_t(bin)] = std::max(0.0f, row[size_t(bin)] * random(0.8f, 1.0f) - heard_noise * 0.5f);
     }
 }
