@@ -416,8 +416,10 @@ public:
 
     // Sonar: every client watches this counter and starts its own ping ring when it changes.
     int32_t sonar_ping_count;
-    float sonar_range;
-    void sonarPing() { sonar_ping_count++; }
+    float sonar_range;          // the range the next ping uses (the Sonar station's Short / Medium / Long)
+    float sonar_ping_range;     // the range of the last ping; every scope draws at this scale
+    void sonarPing() { sonar_ping_range = sonar_range; sonar_ping_count++; }
+    float getSonarPingRange() { return sonar_ping_range; }
     int getSonarPingCount() { return sonar_ping_count; }
     void setSonarRange(float range) { sonar_range = range; }
     float getSonarRange() { return sonar_range; }

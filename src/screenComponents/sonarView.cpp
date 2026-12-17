@@ -22,10 +22,11 @@ static constexpr float echo_lifetime = 12.0f;       // seconds before an echo ha
 static constexpr float echo_decay = 3.0f;           // phosphor afterglow: brightness falls off as exp(-age / decay)
 static constexpr float echo_flash_time = 0.6f;      // seconds an echo glows white before taking its own colour
 static constexpr float scanline_spacing = 3.0f;     // pixels between CRT scanlines
+static constexpr float contact_outline_size = 10.0f; // pixels: a contact this big shows its own shape in the seabed picture
 static constexpr float position_error = 0.03f;      // echo offset as a fraction of its distance: sonar is never exact
 static constexpr float terrain_pixels_per_bin = 2.6f; // seabed sample spacing on screen: fine speckle, bounded count
 static constexpr float terrain_threshold = 0.02f;   // weaker seabed returns are as dark as the scope, so they are not drawn
-static constexpr float terrain_hold = 4.0f;         // seconds at full strength: a full 20 km sweep stays whole until it ends
+static constexpr float terrain_hold = 4.0f;         // seconds at full strength: a full 18 km (long range) sweep stays whole until it ends
 static constexpr float terrain_decay = 4.0f;        // then it fades as exp(-age / decay)
 
 // Red-amber scope like a JW Fisher scanning sonar (Sil chose it 2026-12-17); the station UI around it stays sea-green.
@@ -76,7 +77,7 @@ void GuiSonarView::onDraw(sp::RenderTarget& renderer)
     renderer.fillCircle(center, radius, scope_background);
     if (my_spaceship)
     {
-        float range = my_spaceship->getSonarRange();
+        float range = my_spaceship->getSonarPingRange();
         updatePing(range, radius);
         drawTerrain(renderer, center, radius / range, radius);
         drawEchoes(renderer, center, radius / range, radius);
@@ -173,8 +174,24 @@ void GuiSonarView::sampleTerrain(glm::vec2 origin, float range, float now, float
     int bearing_count = bin_count * 9 / 2;
     float bin_size = range / float(bin_count);
     TerrainPing ping{origin, now, bin_size, bin_size, {}};
+    // Contacts go into the same ping, so at short range a ship shows its outline and shadow among the rocks.
+    // A ship is three overlapping spheres along its heading, roughly hull-shaped; anything else is one sphere.
+    std::vector<SeabedObject> objects;
+    foreach(SpaceObject, obj, space_object_list)
+    {
+        if (obj == my_spaceship || !returnsEcho(obj) || glm::length(obj->getPosition() - origin) > range + obj->getRadius())
+            continue;
+        if (P<SpaceShip>(obj))
+        {
+            glm::vec2 along = vec2FromAngle(obj->getRotation()) * obj->getRadius() * 0.6f;
+            for(int part = -1; part <= 1; part++)
+                objects.push_back(SeabedObject{obj->getPosition() + along * float(part), obj->getRadius() * 0.4f, seabed_listener_height});
+        }else{
+            objects.push_back(SeabedObject{obj->getPosition(), obj->getRadius(), seabed_listener_height});
+        }
+    }
     std::vector<float> returns = seabedSonarReturns(gameGlobalInfo->seabed_seed, gameGlobalInfo->seabed_features, origin, range,
-        bearing_count, bin_count, uint32_t(last_ping_count));
+        bearing_count, bin_count, uint32_t(last_ping_count), objects);
     for(int bin = 0; bin < bin_count; bin++)
     {
         float distance = float(bin + 1) * bin_size;
@@ -244,9 +261,12 @@ void GuiSonarView::drawEchoes(sp::RenderTarget& renderer, glm::vec2 center, floa
         // The halo is brightest just after the hit, then settles to a steady cyan glow.
         glm::u8vec4 glow = glm::u8vec4(echo_halo.r, echo_halo.g, echo_halo.b, uint8_t((60 + 100 * flash) * alpha));
 
-        // A blob of soft dots instead of an icon: big contacts give bigger, busier blobs.
+        // A blob of soft dots instead of an icon: big contacts give bigger, busier blobs. Once a contact is big
+        // enough on screen that the ping draws its own outline (short range), only a halo marks it.
         float spread = std::max(echo.radius * scale, 4.0f);
-        int dot_count = std::min(14, 3 + int(spread / 3.0f));
+        int dot_count = spread < contact_outline_size ? std::min(14, 3 + int(spread / 3.0f)) : 0;
+        if (dot_count == 0)
+            renderer.drawCircleOutline(position, spread + 3.0f, 2.0f, glow);
         for(int n = 0; n < dot_count; n++)
         {
             float angle = noise(echo.seed, n * 3) * 360.0f;

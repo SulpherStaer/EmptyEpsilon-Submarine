@@ -105,7 +105,7 @@ void WeaponsScreen::onDraw(sp::RenderTarget& renderer)
 {
     if (my_spaceship)
     {
-        radar->setDistance(my_spaceship->getSonarRange());
+        radar->setDistance(my_spaceship->getSonarPingRange());
         energy_display->setValue(string(int(my_spaceship->energy_level)));
         if (beam_info_box)
             beam_info_box->setVisible(my_spaceship->hasBeamWeapons());

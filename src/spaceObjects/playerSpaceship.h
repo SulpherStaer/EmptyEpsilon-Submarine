@@ -245,6 +245,7 @@ public:
     void commandTargetRotation(float target);
     void commandTurnSpeed(float turnSpeed);
     void commandSonarPing();
+    void commandSetSonarRange(float range);
     void commandImpulse(float target);
     void commandWarp(int8_t target);
     void commandJump(float distance);

@@ -1,10 +1,13 @@
 // Offline still of one sonar ping on scenario_91_seabed_test.lua's map, beside the top-down truth; no engine or GUI.
 // Build: cmake --build <build> --target seabed_render
-// Run:   <build>/seabed_render <x> <y> [range] > still.ppm   (then e.g. convert still.ppm still.png)
+// Run:   <build>/seabed_render <x> <y> [range] [seed] > still.ppm   (then e.g. convert still.ppm still.png)
+//        seed 0 (default) is the test map; any other seed is that random seabed without the test map's shapes.
+//        Prints the time the ping's sampling took to stderr.
 //        <build>/seabed_render map > map.ppm                  (the truth map alone, 20 km around 0, 0)
 // Uses the same seabedSonarReturns() and seabedReturnColor() as the in-game sonar, without its fade and CRT effects.
 // Three floating test objects stand in for contacts: a fish, a sea monster and an enemy sub.
 #include "seabed.h"
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -20,16 +23,19 @@ int main(int argument_count, char** arguments)
     bool map_only = argument_count >= 2 && std::string(arguments[1]) == "map";
     if (argument_count < 3 && !map_only)
     {
-        std::fprintf(stderr, "usage: seabed_render <x> <y> [range] > still.ppm, or seabed_render map > map.ppm\n");
+        std::fprintf(stderr, "usage: seabed_render <x> <y> [range] [seed] > still.ppm, or seabed_render map > map.ppm\n");
         return 1;
     }
     glm::vec2 origin(0.0f, 0.0f);
     float range = 20000.0f;
+    int32_t seed = 0;
     if (!map_only)
     {
         origin = glm::vec2(float(std::atof(arguments[1])), float(std::atof(arguments[2])));
         if (argument_count >= 4)
             range = float(std::atof(arguments[3]));
+        if (argument_count >= 5)
+            seed = int32_t(std::atoi(arguments[4]));
     }
 
     // shortcut: a copy of scenario_91_seabed_test.lua's shapes; read them from the scenario if more maps need stills.
@@ -48,13 +54,23 @@ int main(int argument_count, char** arguments)
         {{3500.0f, -12500.0f}, 400.0f, 0.5f},   // sea monster, mid-water
         {{-4000.0f, -13000.0f}, 150.0f, seabed_listener_height},  // enemy sub at our depth
     };
+    if (seed != 0)
+    {
+        features.clear();
+        objects.clear();
+    }
 
     const int bearing_count = 720;
     const int bin_count = 160;
     const int size = 800;   // pixels per panel; a panel's radius is the full range
     std::vector<float> echoes;
     if (!map_only)
-        echoes = seabedSonarReturns(0, features, origin, range, bearing_count, bin_count, 12345u, objects);
+    {
+        auto start = std::chrono::steady_clock::now();
+        echoes = seabedSonarReturns(seed, features, origin, range, bearing_count, bin_count, 12345u, objects);
+        std::chrono::duration<double, std::milli> took = std::chrono::steady_clock::now() - start;
+        std::fprintf(stderr, "ping sampling: %.1f ms\n", took.count());
+    }
 
     int panels = map_only ? 1 : 2;
     float ring_spacing = range >= 10000.0f ? 5000.0f : 1000.0f;
@@ -70,7 +86,7 @@ int main(int argument_count, char** arguments)
             bool ring = distance <= range && std::fabs(std::fmod(distance + ring_spacing * 0.5f, ring_spacing) - ring_spacing * 0.5f) < pixel * 0.6f;
             bool center = distance < pixel * 2.5f;
 
-            glm::u8vec4 truth = truthColor(seabedHeight(0, features, origin + offset));
+            glm::u8vec4 truth = truthColor(seabedHeight(seed, features, origin + offset));
             for(const SeabedObject& object : objects)
             {
                 if (map_only)   // the map shows the scenario's seabed only; the floating objects are still props

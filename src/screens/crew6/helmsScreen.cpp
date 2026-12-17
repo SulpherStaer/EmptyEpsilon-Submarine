@@ -93,7 +93,7 @@ void HelmsScreen::onDraw(sp::RenderTarget& renderer)
     if (my_spaceship)
     {
         energy_display->setValue(string(int(my_spaceship->energy_level)));
-        radar->setDistance(my_spaceship->getSonarRange());
+        radar->setDistance(my_spaceship->getSonarPingRange());
         heading_display->setValue(string(my_spaceship->getHeading(), 1));
         float velocity = glm::length(my_spaceship->getVelocity()) / 1000 * 60;
         velocity_display->setValue(tr("{value} {unit}/min").format({{"value", string(velocity, 1)}, {"unit", DISTANCE_UNIT_1K}}));

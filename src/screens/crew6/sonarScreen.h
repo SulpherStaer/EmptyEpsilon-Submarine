@@ -5,12 +5,14 @@
 #include "playerInfo.h"
 
 class GuiKeyValueDisplay;
+class GuiSelector;
 
 // Replaces the Science station: the full sonar scope plus the sonar controls. No scanning.
 class SonarScreen : public GuiOverlay
 {
 private:
     GuiKeyValueDisplay* range_display;
+    GuiSelector* range_selector;
 public:
     SonarScreen(GuiContainer* owner, ECrewPosition crew_position=scienceOfficer);
 

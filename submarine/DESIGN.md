@@ -24,6 +24,6 @@ Agreed with Carlo on 2026-12-17. The handoff PDF in the workspace's reference/ f
   - **Memory model:** Sonar doesn't remember but can refresh; every other station remembers but can't refresh. It is up to Sonar to say "this is a fish", "that is a boat".
   - **Tagged contacts** stay on Sonar's picture; on Weapons they stay where they were last seen until the next ping updates them.
   - **Sonar interface** helps by highlighting moving things; how, and what the player does to classify, is still open.
-  - **Range:** fine-grained at close range, coarse at long range (to design).
+  - **Range:** fine-grained at close range, coarse at long range. Built: Sonar picks Short 2 km / Medium 6 km / Long 18 km; every ping has the same number of samples, so short is sharp and long is blurry. Other stations' scopes follow the last ping's range.
   - **Passive sonar** should show things too, mostly moving (noisy) ones; active ping is for when you really need to know where something is.
 - **No scanning:** Sonar can tag a contact (for example ship, hostile or creature), and the tag shows on the other stations.

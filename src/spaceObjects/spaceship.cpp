@@ -275,7 +275,8 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(SpaceShip, ShipTemplateBasedObject)
     /// Returns how many sonar pings this ship has sent. Poll it to react to pings from the Sonar station.
     /// Example: if ship:getSonarPingCount() ~= last_count then ... end
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getSonarPingCount);
-    /// Sets how far this ship's active sonar reaches, in world units. Defaults to 20000 (20U).
+    /// Sets how far this ship's active sonar reaches, in world units. The Sonar station sets it too (Short / Medium / Long). Defaults to 6000 (6U).
+    /// The next ping uses it; scopes keep the last ping's range until then.
     /// Example: ship:setSonarRange(15000)
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setSonarRange);
     /// Returns how far this ship's active sonar reaches, in world units.
@@ -583,9 +584,11 @@ SpaceShip::SpaceShip(string multiplayerClassName, float multiplayer_significant_
     }
 
     sonar_ping_count = 0;
-    sonar_range = 20000.0f;
+    sonar_range = 6000.0f;
+    sonar_ping_range = sonar_range;
     registerMemberReplication(&sonar_ping_count);
     registerMemberReplication(&sonar_range);
+    registerMemberReplication(&sonar_ping_range);
 
     scanning_complexity_value = -1;
     scanning_depth_value = -1;

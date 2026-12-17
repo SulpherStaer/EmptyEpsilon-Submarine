@@ -493,6 +493,7 @@ static const int16_t CMD_HACKING_FINISHED = 0x0028;
 static const int16_t CMD_CUSTOM_FUNCTION = 0x0029;
 static const int16_t CMD_TURN_SPEED = 0x002A;
 static const int16_t CMD_SONAR_PING = 0x002B;
+static const int16_t CMD_SET_SONAR_RANGE = 0x002C;
 
 string alertLevelToString(EAlertLevel level)
 {
@@ -1398,6 +1399,14 @@ void PlayerSpaceship::onReceiveClientCommand(int32_t client_id, sp::io::DataBuff
     case CMD_SONAR_PING:
         sonarPing();
         break;
+    case CMD_SET_SONAR_RANGE:
+        {
+            float range;
+            packet >> range;
+            if (range > 0.0f)
+                setSonarRange(range);
+        }
+        break;
     case CMD_IMPULSE:
         packet >> impulse_request;
         break;
@@ -1886,6 +1895,13 @@ void PlayerSpaceship::commandSonarPing()
 {
     sp::io::DataBuffer packet;
     packet << CMD_SONAR_PING;
+    sendClientCommand(packet);
+}
+
+void PlayerSpaceship::commandSetSonarRange(float range)
+{
+    sp::io::DataBuffer packet;
+    packet << CMD_SET_SONAR_RANGE << range;
     sendClientCommand(packet);
 }
 

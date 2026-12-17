@@ -56,6 +56,37 @@ void seabedAddFeature(std::vector<float>& features, float kind, float width, con
     }
 }
 
+// Small relief for short-range sonar, in seabed heights: rubble patches and sparse boulders 30-150 m across.
+// Boulders sit on a grid with at most one per cell, so a point only needs its own and the 8 neighbouring cells.
+static float seabedDetail(uint32_t seed, glm::vec2 position)
+{
+    const float boulder_spacing = 160.0f;   // world units; wider than the largest boulder, so 3x3 cells cover it
+    float patch = smoothstep(0.45f, 0.75f, valueNoise(seed + 3u, position, 1500.0f));
+    float detail = valueNoise(seed + 4u, position, 45.0f) * 0.012f * patch;
+    int32_t cell_x = int32_t(std::floor(position.x / boulder_spacing));
+    int32_t cell_y = int32_t(std::floor(position.y / boulder_spacing));
+    for(int32_t y = cell_y - 1; y <= cell_y + 1; y++)
+    {
+        for(int32_t x = cell_x - 1; x <= cell_x + 1; x++)
+        {
+            // Sparse on bare sediment, denser in rubble patches.
+            if (latticeValue(seed + 5u, x, y) > 0.1f + 0.25f * patch)
+                continue;
+            glm::vec2 centre = glm::vec2(float(x) + latticeValue(seed + 6u, x, y), float(y) + latticeValue(seed + 7u, x, y)) * boulder_spacing;
+            float size = latticeValue(seed + 8u, x, y);
+            float radius = 15.0f + 60.0f * size * size;     // mostly small
+            float distance = glm::length(position - centre);
+            if (distance < radius)
+            {
+                // A steep-sided dome about 0.8 of its radius tall: bright face towards the sub, a shadow behind.
+                float dome = std::sqrt(1.0f - (distance / radius) * (distance / radius)) * radius * 0.8f / seabed_relief;
+                detail = std::max(detail, dome);
+            }
+        }
+    }
+    return detail;
+}
+
 float seabedHeight(int32_t seed, const std::vector<float>& features, glm::vec2 position)
 {
     // Seed 0 is a flat deep floor, so a test map shows only its own channels and ridges.
@@ -68,6 +99,8 @@ float seabedHeight(int32_t seed, const std::vector<float>& features, glm::vec2 p
             + valueNoise(base + 2u, position, 900.0f) * 0.15f;
         // Value noise bunches up around 0.5; stretch it so there are real deeps and shallows.
         height = std::clamp((height - 0.5f) * 2.2f + 0.5f, 0.0f, 1.0f);
+        // Before the features, so channels and ridges keep their exact shape.
+        height = std::min(height + seabedDetail(base, position), 1.0f);
     }
 
     // Features in list order: each pulls the height towards its floor or ceiling, fully within half its width.

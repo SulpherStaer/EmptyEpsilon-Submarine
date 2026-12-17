@@ -1,6 +1,8 @@
 // Self-check for the seabed maths in src/seabed.cpp; needs no engine or GUI.
 // Build and run: g++ -std=c++17 -I src src/seabed.cpp submarine/tools/seabed_check.cpp -o /tmp/seabed_check && /tmp/seabed_check
 #include "seabed.h"
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 
 static int failures = 0;
@@ -50,6 +52,15 @@ int main()
     check(seabedHeight(seed, features, waypoint) == channel, "a later feature leaves distant ones alone");
 
     check(seabedHeight(0, none, probe) == 0.0f, "seed 0 is a flat deep floor");
+
+    // Boulders: within 300 m (two boulder cells) of some point there is a bump of 5 m or more over 10 m steps.
+    float biggest_step = 0.0f;
+    for(int n = 0; n < 30000; n++)
+    {
+        glm::vec2 point(float(n % 300) * 10.0f, float(n / 300) * 10.0f);
+        biggest_step = std::max(biggest_step, std::abs(seabedHeight(seed, none, point + glm::vec2(10.0f, 0.0f)) - seabedHeight(seed, none, point)));
+    }
+    check(biggest_step * seabed_relief > 5.0f, "a random seabed has small-scale relief (boulders)");
 
     glm::ivec2 cell(4, 4);
     check(seabedCellHeight(seed, features, cell) == seabedHeight(seed, features, waypoint), "the cache matches the exact height");
