@@ -1,9 +1,12 @@
 #include "sonarView.h"
 #include "main.h"
 #include "playerInfo.h"
+#include "gameGlobalInfo.h"
+#include "seabed.h"
 #include "factionInfo.h"
 #include "soundManager.h"
 #include "vectorUtils.h"
+#include <algorithm>
 #include <cmath>
 #include "spaceObjects/playerSpaceship.h"
 #include "spaceObjects/spaceStation.h"
@@ -20,6 +23,8 @@ static constexpr float echo_decay = 3.0f;           // phosphor afterglow: brigh
 static constexpr float echo_flash_time = 0.6f;      // seconds an echo glows white before taking its own colour
 static constexpr float scanline_spacing = 3.0f;     // pixels between CRT scanlines
 static constexpr float position_error = 0.03f;      // echo offset as a fraction of its distance: sonar is never exact
+static constexpr float terrain_floor = 0.3f;        // seabed below this height is too deep to return an echo
+static constexpr float terrain_alpha = 150.0f;      // brightest seabed return, kept below contact echoes
 
 // Green phosphor CRT palette. Ships keep their faction colour so hostiles stand out.
 static const glm::u8vec4 scope_background{3, 14, 8, 240};
@@ -68,6 +73,7 @@ void GuiSonarView::onDraw(sp::RenderTarget& renderer)
     {
         float range = my_spaceship->getSonarRange();
         updatePing(range);
+        drawTerrain(renderer, center, radius / range, radius);
         drawEchoes(renderer, center, radius / range, radius);
         if (ping_active)
             drawPingRing(renderer, center, (engine->getElapsedTime() - ping_start_time) * sound_speed * radius / range, radius);
@@ -123,6 +129,7 @@ void GuiSonarView::updatePing(float range)
             ping_active = true;
             ping_start_time = now;
             previous_ring_distance = 0.0f;
+            sampleTerrain(my_spaceship->getPosition(), range, now);
             if (play_sound)
                 soundManager->playSound("sfx/customFrontier/sonar-ping.wav");
         }
@@ -148,6 +155,60 @@ void GuiSonarView::updatePing(float range)
     previous_ring_distance = ring_distance;
     if (ring_distance > range)
         ping_active = false;
+}
+
+void GuiSonarView::sampleTerrain(glm::vec2 origin, float range, float now)
+{
+    if (!gameGlobalInfo)
+        return;
+    if (terrain_pings.size() > 1)
+        terrain_pings.erase(terrain_pings.begin());
+    TerrainPing ping{origin, now, {}};
+    glm::ivec2 low = glm::ivec2(glm::floor((origin - range) / seabed_cell_size));
+    glm::ivec2 high = glm::ivec2(glm::ceil((origin + range) / seabed_cell_size));
+    for(int x = low.x; x <= high.x; x++)
+    {
+        for(int y = low.y; y <= high.y; y++)
+        {
+            glm::vec2 position = glm::vec2(float(x), float(y)) * seabed_cell_size;
+            float distance = glm::length(position - origin);
+            if (distance > range)
+                continue;
+            float height = seabedCellHeight(gameGlobalInfo->seabed_seed, gameGlobalInfo->seabed_features, glm::ivec2(x, y));
+            float brightness = (height - terrain_floor) / (1.0f - terrain_floor);
+            if (brightness > 0.0f)
+                ping.samples.push_back(TerrainSample{position, distance, brightness});
+        }
+    }
+    terrain_pings.push_back(std::move(ping));
+}
+
+void GuiSonarView::drawTerrain(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius)
+{
+    float now = engine->getElapsedTime();
+    glm::vec2 origin = my_spaceship->getPosition();
+    float cell = std::max(seabed_cell_size * scale, 1.0f);
+    for(size_t index = 0; index < terrain_pings.size(); index++)
+    {
+        const TerrainPing& ping = terrain_pings[index];
+        const TerrainPing* newer = index + 1 < terrain_pings.size() ? &terrain_pings[index + 1] : nullptr;
+        float newer_ring = newer ? (now - newer->time) * sound_speed : 0.0f;
+        for(const TerrainSample& sample : ping.samples)
+        {
+            float age = now - ping.time - sample.distance / sound_speed;
+            if (age < 0.0f || age > echo_lifetime)
+                continue;
+            if (newer && glm::length(sample.position - newer->origin) <= newer_ring)
+                continue;
+            glm::vec2 position = center + (sample.position - origin) * scale;
+            if (glm::length(position - center) > radius - cell * 0.5f)
+                continue;
+            float alpha = terrain_alpha * sample.brightness * std::exp(-age / echo_decay);
+            if (alpha < 2.0f)
+                continue;
+            renderer.fillRect(sp::Rect(position.x - cell * 0.5f, position.y - cell * 0.5f, cell, cell), glm::u8vec4(phosphor.r, phosphor.g, phosphor.b, uint8_t(alpha)));
+        }
+    }
 }
 
 void GuiSonarView::drawEchoes(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius)

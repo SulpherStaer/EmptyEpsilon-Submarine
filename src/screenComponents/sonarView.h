@@ -18,6 +18,21 @@ private:
         uint32_t seed;
     };
     std::vector<Echo> echoes;
+    class TerrainSample
+    {
+    public:
+        glm::vec2 position;
+        float distance;     // from the ping origin, so the ring reaches it at distance / sound speed
+        float brightness;
+    };
+    class TerrainPing
+    {
+    public:
+        glm::vec2 origin;
+        float time;
+        std::vector<TerrainSample> samples;
+    };
+    std::vector<TerrainPing> terrain_pings;     // the latest ping, and the one before it until the new ring passes
     int32_t last_ping_count;
     float ping_start_time;
     float previous_ring_distance;
@@ -33,6 +48,8 @@ public:
     GuiSonarView* compact() { show_bearing_labels = false; return this; }
 private:
     void updatePing(float range);
+    void sampleTerrain(glm::vec2 origin, float range, float now);
+    void drawTerrain(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius);
     void drawScope(sp::RenderTarget& renderer, glm::vec2 center, float radius);
     void drawEchoes(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius);
     void drawPingRing(sp::RenderTarget& renderer, glm::vec2 center, float ring, float radius);

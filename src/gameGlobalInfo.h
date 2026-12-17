@@ -57,6 +57,9 @@ public:
     string banner_string;
 
     std::vector<float> reputation_points;
+    // Seabed definition (see seabed.h). Clients build the heightmap from these themselves.
+    int32_t seabed_seed;
+    std::vector<float> seabed_features;
     EScanningComplexity scanning_complexity;
     //Hacking difficulty ranges from 0 to 3
     int hacking_difficulty;

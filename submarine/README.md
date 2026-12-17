@@ -5,3 +5,16 @@ Branch `submarine` = EE-2024.12.08 + our changes. Stay on this release: master u
 - `guides/cpp-guide.md`, `guides/lua-guide.md`: the rules we follow.
 - `tools/check.sh <file>`: checks one file against them (bash; on Windows use Git Bash). Needs luac5.3, luacheck, and a build in `../build` next to this repo.
 - Build with the version pinned so builds can connect: `-DCPACK_PACKAGE_VERSION_MAJOR=2024 -DCPACK_PACKAGE_VERSION_MINOR=12 -DCPACK_PACKAGE_VERSION_PATCH=8`.
+
+## Seabed
+
+Every scenario gets a random seabed for free; the sonar draws it as the ping ring passes (shallow rock brightest). To shape it, call these from `init()` or the GM Lua console:
+
+```lua
+seabedSeed(42)                                          -- optional: the same seabed every run
+seabedChannel({0, 0}, {5000, 2000}, {9000, 0}, 1500)    -- deep route along the waypoints, 1500 wide
+seabedRidge({0, 3000}, {6000, 3000}, 1200)              -- rock wall; one waypoint makes a peak
+seabedClear()                                           -- remove all channels and ridges
+```
+
+Later features win where they overlap, so a channel added after a ridge cuts a gap through it. The maths lives in `src/seabed.cpp`; its self-check: `cmake --build build --target seabed_check && build/seabed_check`.

@@ -225,6 +225,7 @@ set(MAIN_SOURCES
     src/commsScriptInterface.cpp
     src/modelData.cpp
     src/gameGlobalInfo.cpp
+    src/seabed.cpp
     src/GMActions.cpp
     src/script.cpp
     src/playerInfo.cpp
@@ -380,6 +381,7 @@ set(MAIN_SOURCES
     src/factionInfo.h
     src/featureDefs.h
     src/gameGlobalInfo.h
+    src/seabed.h
     src/gameStateLogger.h
     src/glObjects.h
     src/GMActions.h
@@ -559,6 +561,11 @@ if(ANDROID)
 else()
     add_executable(${PROJECT_NAME} MACOSX_BUNDLE ${MAIN_SOURCES})
 endif()
+
+# Self-check for the seabed maths, no GUI: cmake --build <build> --target seabed_check, then run it.
+add_executable(seabed_check EXCLUDE_FROM_ALL src/seabed.cpp submarine/tools/seabed_check.cpp)
+target_include_directories(seabed_check PRIVATE src)
+target_link_libraries(seabed_check PRIVATE seriousproton)  # for its glm include path
 
 target_compile_definitions(${PROJECT_NAME}
     PUBLIC

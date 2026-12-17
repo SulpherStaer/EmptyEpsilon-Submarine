@@ -8,6 +8,7 @@
 #include "soundManager.h"
 #include "random.h"
 #include "config.h"
+#include "seabed.h"
 #include "io/json.h"
 #include <SDL_assert.h>
 
@@ -39,6 +40,7 @@ GameGlobalInfo::GameGlobalInfo()
     allow_main_screen_long_range_radar = true;
     gm_control_code = "";
     elapsed_time = 0.0f;
+    seabed_seed = 0;
 
     intercept_all_comms_to_gm = false;
 
@@ -59,6 +61,8 @@ GameGlobalInfo::GameGlobalInfo()
     for(unsigned int n=0; n<factionInfo.size(); n++)
         reputation_points.push_back(0);
     registerMemberReplication(&reputation_points, 1.0);
+    registerMemberReplication(&seabed_seed);
+    registerMemberReplication(&seabed_features);
 }
 
 //due to a suspected compiler bug this deconstructor needs to be explicitly defined
@@ -253,6 +257,10 @@ void GameGlobalInfo::startScenario(string filename, std::unordered_map<string, s
     if (max_cycles > 0)
         script->setMaxRunCycles(max_cycles);
 
+    // A fresh random seabed per scenario start; the script may pick its own with seabedSeed().
+    seabed_seed = irandom(1, 0x7FFFFFFF);
+    seabed_features.clear();
+
     // Initialize scenario settings.
     setScenarioSettings(filename, new_settings);
 
@@ -417,6 +425,74 @@ static int getScenarioTime(lua_State* L)
 /// This timer stops when the game is paused.
 /// Example: getScenarioTime() -- after two minutes, returns 120.0
 REGISTER_SCRIPT_FUNCTION(getScenarioTime);
+
+static int seabedSeed(lua_State* L)
+{
+    gameGlobalInfo->seabed_seed = int32_t(luaL_checkinteger(L, 1));
+    return 0;
+}
+/// void seabedSeed(int seed)
+/// Chooses the generated seabed. Each scenario start picks a random seed; set one to get the same seabed every run.
+/// Example: seabedSeed(42)
+REGISTER_SCRIPT_FUNCTION(seabedSeed);
+
+// Arguments: one or more {x, y} waypoints, then the width in world units.
+static int addSeabedFeature(lua_State* L, float kind)
+{
+    int argument_count = lua_gettop(L);
+    if (argument_count < 2)
+        return luaL_error(L, "expected one or more {x, y} waypoints and then a width");
+    float width = float(luaL_checknumber(L, argument_count));
+    if (width <= 0.0f)
+        return luaL_argerror(L, argument_count, "width must be above 0");
+    std::vector<glm::vec2> points;
+    for(int argument = 1; argument < argument_count; argument++)
+    {
+        luaL_checktype(L, argument, LUA_TTABLE);
+        lua_rawgeti(L, argument, 1);
+        lua_rawgeti(L, argument, 2);
+        int x_valid = 0;
+        int y_valid = 0;
+        float x = float(lua_tonumberx(L, -2, &x_valid));
+        float y = float(lua_tonumberx(L, -1, &y_valid));
+        lua_pop(L, 2);
+        if (!x_valid || !y_valid)
+            return luaL_argerror(L, argument, "expected a {x, y} waypoint");
+        points.push_back(glm::vec2(x, y));
+    }
+    seabedAddFeature(gameGlobalInfo->seabed_features, kind, width, points);
+    return 0;
+}
+
+static int seabedChannel(lua_State* L)
+{
+    return addSeabedFeature(L, seabed_channel);
+}
+/// void seabedChannel(table point, ..., float width)
+/// Carves a deep passable route along the {x, y} waypoints, fully deep within half the width.
+/// Features apply in the order they are added, so a later channel can cut through an earlier ridge.
+/// Example: seabedChannel({0, 0}, {5000, 2000}, {9000, 0}, 1500)
+REGISTER_SCRIPT_FUNCTION(seabedChannel);
+
+static int seabedRidge(lua_State* L)
+{
+    return addSeabedFeature(L, seabed_ridge);
+}
+/// void seabedRidge(table point, ..., float width)
+/// Raises a shallow rock wall along the {x, y} waypoints. One waypoint makes a round peak.
+/// Example: seabedRidge({0, 3000}, {6000, 3000}, 1200)
+REGISTER_SCRIPT_FUNCTION(seabedRidge);
+
+static int seabedClear(lua_State* L)
+{
+    (void)L;
+    gameGlobalInfo->seabed_features.clear();
+    return 0;
+}
+/// void seabedClear()
+/// Removes every channel and ridge, leaving the generated seabed.
+/// Example: seabedClear()
+REGISTER_SCRIPT_FUNCTION(seabedClear);
 
 static int getPlayerShip(lua_State* L)
 {

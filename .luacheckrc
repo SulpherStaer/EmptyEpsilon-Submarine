@@ -36,6 +36,8 @@ stds.ee_api = {
         "queryScienceDatabaseById", "random", "removeGMFunction", "require", "sectorToXY",
         "setBanner", "setCommsMessage", "setScenario", "shutdownGame", "toJSON", "traceback",
         "unpauseGame", "victory",
+        -- Ours (src/gameGlobalInfo.cpp).
+        "seabedChannel", "seabedClear", "seabedRidge", "seabedSeed",
         -- Object constructors / class tables (REGISTER_SCRIPT_[SUB]CLASS[_NO_CREATE]).
         "Artifact", "Asteroid", "BeamEffect", "BlackHole", "CpuShip", "EMPMissile",
         "ElectricExplosionEffect", "ExplosionEffect", "FactionInfo", "HVLI", "HomingMissile",

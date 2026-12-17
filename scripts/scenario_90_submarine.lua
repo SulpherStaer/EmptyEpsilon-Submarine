@@ -52,6 +52,10 @@ function init()
     enableSonarSystem(playerSub, {playSound = true})
     enableSonarSystem(enemySub)
 
+    -- The rest of the seabed is generated from a random seed; these shape it near the player.
+    seabedChannel({30000, 14000}, {33000, 18600}, {38000, 20000}, {44000, 26000}, 1500)
+    seabedRidge({29000, 21500}, {34000, 22500}, {39000, 24000}, 1200)
+
     addGMFunction(_("buttonGM", "Delete unselected"), function()
         local selection = getGMSelection()
         local objects = getAllObjects()
