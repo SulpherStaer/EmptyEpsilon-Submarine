@@ -14,6 +14,7 @@ Every scenario gets a random seabed for free; the sonar draws it as the ping rin
 seabedSeed(42)                                          -- optional: the same seabed every run
 seabedChannel({0, 0}, {5000, 2000}, {9000, 0}, 1500)    -- deep route along the waypoints, 1500 wide
 seabedRidge({0, 3000}, {6000, 3000}, 1200)              -- rock wall; one waypoint makes a peak
+seabedRidge({0, 0}, {2000, 0}, 250, 0.3)                -- optional height 0..1 (default 1): a low wall, e.g. a wreck
 seabedClear()                                           -- remove all channels and ridges
 ```
 

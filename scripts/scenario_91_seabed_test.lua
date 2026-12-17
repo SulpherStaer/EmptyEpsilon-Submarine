@@ -28,6 +28,11 @@ function init()
     seabedRidge({-4000, 0}, 1200)
     -- West: a wall 12 km away, behind the small peak
     seabedRidge({-12000, -4000}, {-12000, 4000}, 1500)
+    -- North, behind the north wall: a sunken wreck, low enough (0.3) that sonar sees the floor behind it.
+    -- About 2.5 km long so 125 m sonar samples can resolve it.
+    seabedRidge({-1250, -11400}, {1000, -11400}, {1250, -11000}, {1000, -10600}, {-1250, -10600}, {-1250, -11400},
+        250, 0.3)
+    seabedRidge({-500, -11000}, {200, -11000}, 300, 0.45)
 end
 
 function update(delta)

@@ -437,10 +437,17 @@ static int seabedSeed(lua_State* L)
 /// Example: seabedSeed(42)
 REGISTER_SCRIPT_FUNCTION(seabedSeed);
 
-// Arguments: one or more {x, y} waypoints, then the width in world units.
-static int addSeabedFeature(lua_State* L, float kind)
+// Arguments: one or more {x, y} waypoints, then the width in world units; a ridge may add its height (0..1).
+static int addSeabedFeature(lua_State* L, float kind, bool takes_height)
 {
     int argument_count = lua_gettop(L);
+    if (takes_height && argument_count >= 3 && lua_type(L, argument_count) == LUA_TNUMBER && lua_type(L, argument_count - 1) == LUA_TNUMBER)
+    {
+        kind = float(lua_tonumber(L, argument_count));
+        if (kind <= 0.0f || kind > 1.0f)
+            return luaL_argerror(L, argument_count, "height must be above 0 and at most 1");
+        argument_count--;
+    }
     if (argument_count < 2)
         return luaL_error(L, "expected one or more {x, y} waypoints and then a width");
     float width = float(luaL_checknumber(L, argument_count));
@@ -467,7 +474,7 @@ static int addSeabedFeature(lua_State* L, float kind)
 
 static int seabedChannel(lua_State* L)
 {
-    return addSeabedFeature(L, seabed_channel);
+    return addSeabedFeature(L, seabed_channel, false);
 }
 /// void seabedChannel(table point, ..., float width)
 /// Carves a deep passable route along the {x, y} waypoints, fully deep within half the width.
@@ -477,11 +484,14 @@ REGISTER_SCRIPT_FUNCTION(seabedChannel);
 
 static int seabedRidge(lua_State* L)
 {
-    return addSeabedFeature(L, seabed_ridge);
+    return addSeabedFeature(L, seabed_ridge, true);
 }
-/// void seabedRidge(table point, ..., float width)
-/// Raises a shallow rock wall along the {x, y} waypoints. One waypoint makes a round peak.
+/// void seabedRidge(table point, ..., float width, std::optional<float> height)
+/// Raises a rock wall along the {x, y} waypoints. One waypoint makes a round peak.
+/// Height runs from 0 (the deep floor) to 1 (the default, taller than a sub: an endless sonar shadow behind it).
+/// A lower ridge, like a wreck's hull at 0.3, casts a short shadow with lit floor behind it.
 /// Example: seabedRidge({0, 3000}, {6000, 3000}, 1200)
+/// Example: seabedRidge({0, 0}, {2000, 0}, 250, 0.3) -- a low wall the sonar can see over
 REGISTER_SCRIPT_FUNCTION(seabedRidge);
 
 static int seabedClear(lua_State* L)

@@ -12,7 +12,7 @@
 
 // Feature list layout, flat so it replicates as one vector: kind, width, point count, then x,y per point.
 static constexpr float seabed_channel = 0.0f;
-static constexpr float seabed_ridge = 1.0f;
+static constexpr float seabed_ridge = 1.0f;     // a full-height ridge; a lower ridge stores its own height (0..1) as kind
 static constexpr float seabed_cell_size = 500.0f;   // world units between cached height samples
 
 void seabedAddFeature(std::vector<float>& features, float kind, float width, const std::vector<glm::vec2>& points);
@@ -26,9 +26,18 @@ static constexpr float seabed_listener_height = 0.87f;  // the sub's depth as a 
 // One ping's echoes on a polar grid around origin: returns[bearing * bin_count + bin], 0 (none) to 1 (a wall at
 // the sub's depth). Bearing i points at angle i * 360 / bearing_count degrees (0 = +x, turning towards +y); bin n
 // sits at distance (n + 1) * range / bin_count. Rock hidden behind a nearer rise is in acoustic shadow and returns 0.
-// Return strength rises with height, plus a little for slopes facing the sub; flat deep floor is sparse faint speckle.
+// Return strength rises with height, plus some for slopes facing the sub; flat deep floor is a dark speckled field.
+// Something floating above the floor (a fish, a sub, a monster), as a sphere: it echoes, and the floor behind it
+// is in shadow where the sight line passes through it. Height is its centre above the floor in seabed heights (0..1).
+class SeabedObject
+{
+public:
+    glm::vec2 position;
+    float radius;   // world units
+    float height;
+};
 std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& features, glm::vec2 origin, float range,
-    int bearing_count, int bin_count, uint32_t speckle_seed);
+    int bearing_count, int bin_count, uint32_t speckle_seed, const std::vector<SeabedObject>& objects = {});
 // The sonar's colour for a return strength, opaque: black, red, orange, yellow, pale yellow (JW Fisher style).
 glm::u8vec4 seabedReturnColor(float strength);
 

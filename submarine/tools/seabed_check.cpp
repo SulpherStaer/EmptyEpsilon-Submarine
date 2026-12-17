@@ -60,13 +60,14 @@ int main()
     seabedAddFeature(seamount, seabed_ridge, 4000.0f, {{9000.0f, 0.0f}});
     const int bins = 160;
     const float range = 20000.0f;
-    std::vector<float> echoes = seabedSonarReturns(0, seamount, glm::vec2(5500.0f, 0.0f), range, 720, bins, 7u);
+    // The sub 4.5 km from the hill's centre, just short of its foot (its slope starts 4 km out).
+    std::vector<float> echoes = seabedSonarReturns(0, seamount, glm::vec2(4500.0f, 0.0f), range, 720, bins, 7u);
     auto binAt = [&](float distance) { return int(distance / range * float(bins)) - 1; };
     float floor_in_front = 0.0f;
     for(int bin = binAt(250.0f); bin <= binAt(500.0f); bin++)
         floor_in_front = std::max(floor_in_front, echoes[size_t(bin)]);
-    float face = 0.0f;   // bearing 0 points east, straight at the hill; its face reaches sub depth about 1 km out
-    for(int bin = binAt(750.0f); bin <= binAt(1500.0f); bin++)
+    float face = 0.0f;   // bearing 0 points east, straight at the hill; its face reaches sub depth about 1.8 km out
+    for(int bin = binAt(1250.0f); bin <= binAt(2250.0f); bin++)
         face = std::max(face, echoes[size_t(bin)]);
     check(face > floor_in_front * 2.0f && face > 0.5f, "the seamount's face at sub depth returns stronger than the floor in front");
 
@@ -75,6 +76,21 @@ int main()
     for(int bearing = 0; bearing < 720; bearing++)
         floor_at_1km = std::max(floor_at_1km, flat[size_t(bearing * bins + binAt(1000.0f))]);
     check(floor_at_1km < 0.25f, "flat floor 1 km away stays faint");
+
+    // A low wall (0.3, below the sub) 3 km east: a short shadow behind it, then lit floor again.
+    std::vector<float> low_wall;
+    seabedAddFeature(low_wall, 0.3f, 250.0f, {{3000.0f, -3000.0f}, {3000.0f, 3000.0f}});
+    std::vector<float> behind_wall = seabedSonarReturns(0, low_wall, glm::vec2(0.0f, 0.0f), range, 720, bins, 7u);
+    check(behind_wall[size_t(binAt(3750.0f))] == 0.0f && behind_wall[size_t(binAt(4250.0f))] == 0.0f, "a low ridge casts a shadow");
+    check(behind_wall[size_t(binAt(5000.0f))] > 0.0f && behind_wall[size_t(binAt(8000.0f))] > 0.0f, "the floor is lit again behind a low ridge");
+
+    // A fish 3 km east at mid-water: its echo, lit floor just behind it, then its shadow further out, then floor again.
+    std::vector<SeabedObject> fish = {{{3000.0f, 0.0f}, 100.0f, 0.45f}};
+    std::vector<float> around_fish = seabedSonarReturns(0, none, glm::vec2(0.0f, 0.0f), range, 720, bins, 7u, fish);
+    check(around_fish[size_t(binAt(3000.0f))] > 0.5f, "a floating object echoes");
+    check(around_fish[size_t(binAt(4000.0f))] > 0.0f, "the floor just behind a floating object is lit (a gap)");
+    check(around_fish[size_t(binAt(6000.0f))] == 0.0f, "a floating object's shadow falls further behind it");
+    check(around_fish[size_t(binAt(9000.0f))] > 0.0f, "the floor beyond that shadow is lit");
 
     std::printf(failures ? "seabed check: %d failed\n" : "seabed check: all passed\n", failures);
     return failures ? 1 : 0;
