@@ -121,6 +121,7 @@ ScienceScreen::ScienceScreen(GuiContainer* owner, ECrewPosition crew_position)
     info_type_button->setTextSize(20)->setPosition(0, 1, sp::Alignment::TopLeft)->setSize(50, 28);
     info_shields = new GuiKeyValueDisplay(info_sidebar, "SCIENCE_SHIELDS", 0.4, tr("science", "Shields"), "");
     info_shields->setSize(GuiElement::GuiSizeMax, 30);
+    info_shields->hide(); // Nothing underwater has shields.
     info_hull = new GuiKeyValueDisplay(info_sidebar, "SCIENCE_HULL", 0.4, tr("science", "Hull"), "");
     info_hull->setSize(GuiElement::GuiSizeMax, 30);
 
@@ -375,7 +376,7 @@ void ScienceScreen::onDraw(sp::RenderTarget& renderer)
 
                     for(int n = 0; n < SYS_COUNT; n++)
                     {
-                        info_system[n]->show();
+                        info_system[n]->setVisible(ship->hasSystem(ESystem(n)));
                     }
 
                     info_description->hide();

@@ -324,6 +324,7 @@ public:
      * Check if ship has certain system
      */
     bool hasSystem(ESystem system);
+    bool hasBeamWeapons();
 
     /*!
      * Check effectiveness of system.

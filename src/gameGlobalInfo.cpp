@@ -33,7 +33,7 @@ GameGlobalInfo::GameGlobalInfo()
     scanning_complexity = SC_Normal;
     hacking_difficulty = 2;
     hacking_games = HG_All;
-    use_beam_shield_frequencies = true;
+    use_beam_shield_frequencies = false;
     use_system_damage = true;
     allow_main_screen_tactical_radar = true;
     allow_main_screen_long_range_radar = true;

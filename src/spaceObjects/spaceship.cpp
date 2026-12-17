@@ -1580,6 +1580,16 @@ void SpaceShip::destroyedByDamage(DamageInfo& info)
     }
 }
 
+bool SpaceShip::hasBeamWeapons()
+{
+    for(int n = 0; n < max_beam_weapons; n++)
+    {
+        if (beam_weapons[n].getRange() > 0.0f)
+            return true;
+    }
+    return false;
+}
+
 bool SpaceShip::hasSystem(ESystem system)
 {
     switch(system)
@@ -1600,7 +1610,7 @@ bool SpaceShip::hasSystem(ESystem system)
     case SYS_Reactor:
         return true;
     case SYS_BeamWeapons:
-        return true;
+        return hasBeamWeapons();
     case SYS_Maneuver:
         return turn_speed > 0.0f;
     case SYS_Impulse:
