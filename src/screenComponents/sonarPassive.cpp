@@ -114,6 +114,41 @@ void SonarPassiveLayer::draw(sp::RenderTarget& renderer, glm::vec2 center, float
     renderer.drawLine(center + direction * (inner_radius * radius), center + direction * radius, withAlpha(sweep_color, 0.6f));
 }
 
+void SonarPassiveLayer::drawRimBars(sp::RenderTarget& renderer, glm::vec2 center, float radius, float length)
+{
+    if (!my_spaceship)
+        return;
+    float now = engine->getElapsedTime();
+    glm::vec2 origin = my_spaceship->getPosition();
+    std::vector<float> row(bearing_bins, 0.0f);
+    foreach(SpaceObject, obj, space_object_list)
+    {
+        if (obj == my_spaceship)
+            continue;
+        float level = passiveLoudness(glm::length(obj->getVelocity()), glm::length(obj->getPosition() - origin));
+        if (level > 0.01f)
+            passiveAddSource(row, passiveBearing(origin, obj->getPosition()), level, trace_width);
+    }
+    for(const Flash& flash : flashes)
+        passiveAddSource(row, flash.bearing, 1.5f * (1.0f - (now - flash.time) / ping_flash_time), trace_width * 0.5f);
+    // Same rule as the strobes: what the own noise drowns out shows no bar.
+    float drowned = passiveNoiseFloor(glm::length(my_spaceship->getVelocity())) * 0.5f;
+
+    float bin_width = 360.0f / float(bearing_bins);
+    float base = radius + 3.0f;
+    for(int bin = 0; bin < bearing_bins; bin++)
+    {
+        float level = std::min(row[size_t(bin)] - drowned, 1.0f);
+        if (level < draw_threshold)
+            continue;
+        glm::vec2 left = vec2FromAngle(float(bin) * bin_width - 90.0f);
+        glm::vec2 right = vec2FromAngle(float(bin + 1) * bin_width - 90.0f);
+        float top = base + std::max(level * length, 2.0f);
+        renderer.drawTriangleStrip({center + left * base, center + right * base, center + left * top, center + right * top},
+            withAlpha(strobe_color, 0.5f + 0.5f * level));
+    }
+}
+
 void SonarPassiveLayer::listenForPings(float now)
 {
     glm::vec2 origin = my_spaceship->getPosition();

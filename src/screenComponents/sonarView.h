@@ -52,6 +52,7 @@ public:
     GuiSonarView* enableSound() { play_sound = true; return this; }
     GuiSonarView* compact() { show_bearing_labels = false; return this; }
     GuiSonarView* enablePassive() { show_passive = true; return this; }    // passive bearing strobes, Sonar station only
+    float passiveRim() const { return show_passive ? 26.0f : 0.0f; }   // band outside the scope for passive volume bars
 private:
     void updatePing(float range, float radius);
     void sampleTerrain(glm::vec2 origin, float range, float now, float radius);

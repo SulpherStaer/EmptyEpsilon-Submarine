@@ -13,6 +13,9 @@ class SonarPassiveLayer
 {
 public:
     void draw(sp::RenderTarget& renderer, glm::vec2 center, float radius);
+    // Volume bars just outside the scope's rim, 'length' pixels at full loudness: loudness per bearing right now,
+    // nothing about distance.
+    void drawRimBars(sp::RenderTarget& renderer, glm::vec2 center, float radius, float length);
 private:
     void listenForPings(float now);
     void sweep(float from, float to, float now);

@@ -73,7 +73,7 @@ GuiSonarView::GuiSonarView(GuiContainer* owner, string id)
 void GuiSonarView::onDraw(sp::RenderTarget& renderer)
 {
     glm::vec2 center = getCenterPoint();
-    float radius = std::min(rect.size.x, rect.size.y) / 2.0f - (show_bearing_labels ? 30.0f : 4.0f);
+    float radius = std::min(rect.size.x, rect.size.y) / 2.0f - (show_bearing_labels ? 30.0f : 4.0f) - passiveRim();
     if (radius <= 0.0f)
         return;
 
@@ -92,6 +92,8 @@ void GuiSonarView::onDraw(sp::RenderTarget& renderer)
     }
     drawScope(renderer, center, radius);
     drawCrtEffects(renderer, center, radius);
+    if (show_passive)
+        passive.drawRimBars(renderer, center, radius, passiveRim() - 6.0f);
 }
 
 void GuiSonarView::drawPingRing(sp::RenderTarget& renderer, glm::vec2 center, float ring, float radius)
@@ -296,7 +298,7 @@ void GuiSonarView::drawScope(sp::RenderTarget& renderer, glm::vec2 center, float
         renderer.drawLine(center + direction * (radius - length), center + direction * radius, scope_line);
         if (show_bearing_labels && bearing % 30 == 0)
         {
-            glm::vec2 label = center + direction * (radius + 16.0f);
+            glm::vec2 label = center + direction * (radius + 16.0f + passiveRim());    // labels sit outside the rim bars
             renderer.drawText(sp::Rect(label.x, label.y, 0, 0), string(bearing), sp::Alignment::Center, 16, bold_font, scope_line);
         }
     }
