@@ -43,6 +43,7 @@
     }
     
     [label] {
+        color: #D8FFE4
         [label.back] {
             image: gui/widget/LabelBackground.png
         }

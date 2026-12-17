@@ -33,19 +33,22 @@ WeaponsScreen::WeaponsScreen(GuiContainer* owner)
     // Render the alert level color overlay.
     (new AlertLevelOverlay(this));
 
-    radar = new GuiRadarView(this, "HELMS_RADAR", &targets);
+    // The sonar is the picture; EE's radar on top of it only adds the heading ring, aim arcs and targeting.
+    // 8 px larger than the radar because the compact sonar keeps a 4 px rim, so both use the same scale.
+    (new GuiSonarView(this, "WEAPONS_SONAR"))->compact()->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 808);
+    radar = new GuiRadarView(this, "HELMS_RADAR", 20000.0f, &targets);
     radar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 800);
-    radar->setRangeIndicatorStepSize(1000.0)->shortRange()->enableCallsigns()->enableHeadingIndicators()->setStyle(GuiRadarView::Circular);
+    radar->overlayOnly()->setBackgroundAlpha(0)->shortRange()->enableHeadingIndicators()->setStyle(GuiRadarView::Circular);
     radar->setCallbacks(
         [this](sp::io::Pointer::Button button, glm::vec2 position) {
-            targets.setToClosestTo(position, 250, TargetsContainer::Targetable);
+            // About 20 px around the click, whatever the sonar range.
+            targets.setToClosestTo(position, radar->getDistance() / 20.0f, TargetsContainer::Targetable);
             if (my_spaceship && targets.get())
                 my_spaceship->commandSetTarget(targets.get());
             else if (my_spaceship)
                 my_spaceship->commandSetTarget(NULL);
         }, nullptr, nullptr
     );
-    radar->setAutoRotating(PreferencesManager::get("weapons_radar_lock","0")=="1");
 
     missile_aim = new AimLock(this, "MISSILE_AIM", radar, -90, 360 - 90, 0, [this](float value){
         tube_controls->setMissileTargetAngle(value);
@@ -95,9 +98,6 @@ WeaponsScreen::WeaponsScreen(GuiContainer* owner)
         shield_controls = (new GuiShieldsEnableButton(this, "SHIELDS_ENABLE"))->setPosition(-20, -20, sp::Alignment::BottomRight)->setSize(280, 50);
     }
 
-    // Sonar copy without controls, to find torpedo targets.
-    (new GuiSonarView(this, "SONAR_MINI"))->compact()->setPosition(20, 230, sp::Alignment::TopLeft)->setSize(260, 260);
-
     (new GuiCustomShipFunctions(this, weaponsOfficer, ""))->setPosition(-20, 120, sp::Alignment::TopRight)->setSize(250, GuiElement::GuiSizeMax);
 }
 
@@ -105,6 +105,7 @@ void WeaponsScreen::onDraw(sp::RenderTarget& renderer)
 {
     if (my_spaceship)
     {
+        radar->setDistance(my_spaceship->getSonarRange());
         energy_display->setValue(string(int(my_spaceship->energy_level)));
         if (beam_info_box)
             beam_info_box->setVisible(my_spaceship->hasBeamWeapons());

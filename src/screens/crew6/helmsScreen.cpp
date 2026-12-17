@@ -10,7 +10,6 @@
 #include "screenComponents/impulseControls.h"
 #include "screenComponents/warpControls.h"
 #include "screenComponents/jumpControls.h"
-#include "screenComponents/dockingButton.h"
 #include "screenComponents/alertOverlay.h"
 #include "screenComponents/customShipFunctions.h"
 
@@ -31,31 +30,34 @@ HelmsScreen::HelmsScreen(GuiContainer* owner)
     // Render the alert level color overlay.
     (new AlertLevelOverlay(this));
 
-    GuiRadarView* radar = new GuiRadarView(this, "HELMS_RADAR", nullptr);
+    // The sonar is the picture; EE's radar on top of it only adds the heading ring, waypoints and click-to-steer.
+    // 8 px larger than the radar because the compact sonar keeps a 4 px rim, so both use the same scale.
+    (new GuiSonarView(this, "HELMS_SONAR"))->compact()->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 808);
+    radar = new GuiRadarView(this, "HELMS_RADAR", 20000.0f, nullptr);
 
     combat_maneuver = new GuiCombatManeuver(this, "COMBAT_MANEUVER");
     combat_maneuver->setPosition(-20, -20, sp::Alignment::BottomRight)->setSize(280, 215)->setVisible(my_spaceship && my_spaceship->getCanCombatManeuver());
 
     radar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 800);
-    radar->setRangeIndicatorStepSize(1000.0)->shortRange()->enableGhostDots()->enableWaypoints()->enableCallsigns()->enableHeadingIndicators()->setStyle(GuiRadarView::Circular);
+    radar->overlayOnly()->setBackgroundAlpha(0)->shortRange()->enableWaypoints()->enableHeadingIndicators()->setStyle(GuiRadarView::Circular);
     radar->enableMissileTubeIndicators();
     radar->setCallbacks(
-        [radar, this](sp::io::Pointer::Button button, glm::vec2 position) {
+        [this](sp::io::Pointer::Button button, glm::vec2 position) {
             if (my_spaceship)
             {
                 auto r = radar->getRect();
                 float angle = vec2ToAngle(position - my_spaceship->getPosition());
-                auto draw_position = rect.center() + (position - my_spaceship->getPosition()) / my_spaceship->getShortRangeRadarRange() * std::min(r.size.x, r.size.y) * 0.5f;
+                auto draw_position = rect.center() + (position - my_spaceship->getPosition()) / radar->getDistance() * std::min(r.size.x, r.size.y) * 0.5f;
                 heading_hint->setText(string(fmodf(angle + 90.f + 360.f, 360.f), 1))->setPosition(draw_position - rect.position - glm::vec2(0, 50))->show();
                 my_spaceship->commandTargetRotation(angle);
             }
         },
-        [radar, this](glm::vec2 position) {
+        [this](glm::vec2 position) {
             if (my_spaceship)
             {
                 auto r = radar->getRect();
                 float angle = vec2ToAngle(position - my_spaceship->getPosition());
-                auto draw_position = rect.center() + (position - my_spaceship->getPosition()) / my_spaceship->getShortRangeRadarRange() * std::min(r.size.x, r.size.y) * 0.5f;
+                auto draw_position = rect.center() + (position - my_spaceship->getPosition()) / radar->getDistance() * std::min(r.size.x, r.size.y) * 0.5f;
                 heading_hint->setText(string(fmodf(angle + 90.f + 360.f, 360.f), 1))->setPosition(draw_position - rect.position - glm::vec2(0, 50))->show();
                 my_spaceship->commandTargetRotation(angle);
             }
@@ -66,7 +68,6 @@ HelmsScreen::HelmsScreen(GuiContainer* owner)
             heading_hint->hide();
         }
     );
-    radar->setAutoRotating(PreferencesManager::get("helms_radar_lock","0")=="1");
 
     heading_hint = new GuiLabel(this, "HEADING_HINT", "", 30);
     heading_hint->setAlignment(sp::Alignment::Center)->setSize(0, 0);
@@ -84,12 +85,6 @@ HelmsScreen::HelmsScreen(GuiContainer* owner)
     warp_controls = (new GuiWarpControls(engine_layout, "WARP"))->setSize(100, GuiElement::GuiSizeMax);
     jump_controls = (new GuiJumpControls(engine_layout, "JUMP"))->setSize(100, GuiElement::GuiSizeMax);
 
-    docking_button = new GuiDockingButton(this, "DOCKING");
-    docking_button->setPosition(20, -20, sp::Alignment::BottomLeft)->setSize(280, 50)->setVisible(my_spaceship && my_spaceship->getCanDock());
-
-    // Sonar copy without controls, to navigate by.
-    (new GuiSonarView(this, "SONAR_MINI"))->compact()->setPosition(20, 230, sp::Alignment::TopLeft)->setSize(260, 260);
-
     (new GuiCustomShipFunctions(this, helmsOfficer, ""))->setPosition(-20, 120, sp::Alignment::TopRight)->setSize(250, GuiElement::GuiSizeMax);
 }
 
@@ -98,6 +93,7 @@ void HelmsScreen::onDraw(sp::RenderTarget& renderer)
     if (my_spaceship)
     {
         energy_display->setValue(string(int(my_spaceship->energy_level)));
+        radar->setDistance(my_spaceship->getSonarRange());
         heading_display->setValue(string(my_spaceship->getHeading(), 1));
         float velocity = glm::length(my_spaceship->getVelocity()) / 1000 * 60;
         velocity_display->setValue(tr("{value} {unit}/min").format({{"value", string(velocity, 1)}, {"unit", DISTANCE_UNIT_1K}}));

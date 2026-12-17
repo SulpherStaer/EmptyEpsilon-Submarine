@@ -26,7 +26,8 @@
 ScreenMainScreen::ScreenMainScreen(RenderLayer* render_layer)
 : GuiCanvas(render_layer)
 {
-    new GuiOverlay(this, "", glm::u8vec4(0,0,0,255));
+    // Station background colour, so the area around the round sonar matches the Sonar station.
+    new GuiOverlay(this, "", colorConfig.background);
 
     viewport = new GuiViewportMainScreen(this, "VIEWPORT");
     viewport->setPosition(0, 0, sp::Alignment::TopLeft)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);

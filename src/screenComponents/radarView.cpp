@@ -123,7 +123,7 @@ void GuiRadarView::onDraw(sp::RenderTarget& renderer)
         drawBackground(renderer);
     }
     
-    if ((style == CircularMasked || style == Circular))
+    if ((style == CircularMasked || style == Circular) && !overlay_only)
     {
         // Draw the radar's outline. First, and before any stencil kicks in.
         // this way, the outline is not even a part of the rendering area.
@@ -188,7 +188,8 @@ void GuiRadarView::onDraw(sp::RenderTarget& renderer)
 
     // These always draw within the radar's confine.
     glStencilFunc(GL_EQUAL, as_mask(RadarStencil::RadarBounds), as_mask(RadarStencil::RadarBounds));
-    drawSectorGrid(renderer);
+    if (!overlay_only)
+        drawSectorGrid(renderer);
     drawRangeIndicators(renderer);
     if (show_target_projection)
         drawTargetProjections(renderer);
@@ -205,7 +206,8 @@ void GuiRadarView::onDraw(sp::RenderTarget& renderer)
         drawGhostDots(renderer);
     }
 
-    drawObjects(renderer);
+    if (!overlay_only)
+        drawObjects(renderer);
 
     // Post masking
     renderer.finish();
