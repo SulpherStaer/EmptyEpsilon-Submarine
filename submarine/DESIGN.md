@@ -11,4 +11,5 @@ Agreed with Carlo on 2026-12-17. The handoff PDF in the workspace's reference/ f
 - **Sea monsters and fish:** scenario scripts and the GM can both place them, either as a new artifact-like object or as a ship with an identifier. They draw as a spooky, vague sonar image, so the ocean feels alive.
 - **Passive sonar:** a ship that pings gives itself away. Passive listeners get a rough position of the pinger, as the current script does.
 - **Torpedoes:** stay EE homing missiles. Still to design: a dodge or countermeasure (Carlo is open to suggestions).
+- **Data path (decided 2026-12-17, differs from the handoff PDF):** the server replicates a ping counter per ship, and each client detects echoes itself as its ring passes objects. EE sends every object to every client anyway, so this needs no Lua contact string.
 - **No scanning:** Sonar can tag a contact (for example ship, hostile or creature), and the tag shows on the other stations.
