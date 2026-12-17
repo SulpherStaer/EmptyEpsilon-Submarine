@@ -17,14 +17,14 @@ cd "$REPO" || exit 1
 trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$STATE"' EXIT
 HOME="$STATE/server" "$BINARY" headless="$SCENARIO" httpserver=8080 "${MUTE[@]}" > "$STATE/server.log" 2>&1 &
 sleep 3
-start_client() {  # crew position number (1 Helms, 4 Science/Sonar), window x offset
-    HOME="$STATE/client$1" "$BINARY" autoconnect="$1" autoconnect_address=127.0.0.1 fullscreen=0 "${MUTE[@]}" > "$STATE/client$1.log" 2>&1 &
+start_client() {  # crew position number (1 Helms, 4 Science/Sonar), window x offset, UI theme (see README)
+    HOME="$STATE/client$1" "$BINARY" autoconnect="$1" autoconnect_address=127.0.0.1 fullscreen=0 guitheme="$3" "${MUTE[@]}" > "$STATE/client$1.log" 2>&1 &
     local pid=$!
     local window
     window="$(xdotool search --sync --pid "$pid" --name EmptyEpsilon | head -1)"
     xdotool windowsize "$window" 1600 900 windowmove "$window" "$2" 0
 }
-start_client 4 0
-start_client 1 1920
+start_client 4 0 amber
+start_client 1 1920 default
 echo "Running $SCENARIO. Sonar on the left, Helms on the right. Ctrl-C to stop."
 wait -n

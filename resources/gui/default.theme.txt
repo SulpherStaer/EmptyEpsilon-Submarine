@@ -142,6 +142,11 @@
         }
     }
     
+    # Screen background behind the station widgets (main.cpp copies it into colorConfig.background).
+    [background] {
+        color: #0B1A16
+    }
+
     # Stronger font used at a few locations without UI widgets.
     [bold] {
         font: gui/fonts/BigShouldersDisplay-ExtraBold.ttf

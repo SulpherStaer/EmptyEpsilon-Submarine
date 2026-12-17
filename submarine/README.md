@@ -6,6 +6,16 @@ Branch `submarine` = EE-2024.12.08 + our changes. Stay on this release: master u
 - `tools/check.sh <file>`: checks one file against them (bash; on Windows use Git Bash). Needs luac5.3, luacheck, and a build in `../build` next to this repo.
 - Build with the version pinned so builds can connect: `-DCPACK_PACKAGE_VERSION_MAJOR=2024 -DCPACK_PACKAGE_VERSION_MINOR=12 -DCPACK_PACKAGE_VERSION_PATCH=8`.
 
+## Station colours
+
+Each station PC picks its UI theme once: Options, Interface Theme (saved as `guitheme` in that PC's EE options; `guitheme=<name>` on the command line also works). The sonar scope picks its own colours per station, so only the UI needs this.
+
+- Sonar and the main screen: `amber`
+- Weapons: `red`
+- Helms: `default` (sea-green)
+
+A PC that switches stations keeps its theme; restart EE after changing it so the screen background follows.
+
 ## Seabed
 
 Every scenario gets a random seabed for free; the sonar draws it as the ping ring passes (shallow rock brightest). To shape it, call these from `init()` or the GM Lua console:

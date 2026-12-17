@@ -59,6 +59,7 @@ private:
     bool show_heading_indicators;
     bool show_game_master_data;
     bool overlay_only = false;
+    glm::u8vec4 heading_color{255, 255, 255, 255};
     float range_indicator_step_size;
     uint8_t background_alpha;
     ERadarStyle style;
@@ -92,7 +93,7 @@ public:
     GuiRadarView* enableHeadingIndicators() { show_heading_indicators = true; return this; }
     GuiRadarView* disableHeadingIndicators() { show_heading_indicators = false; return this; }
     // Skip the outline, sector grid and objects: only overlays, for use on top of another view such as the sonar.
-    GuiRadarView* overlayOnly() { overlay_only = true; return this; }
+    GuiRadarView* overlayOnly(glm::u8vec4 color) { overlay_only = true; heading_color = color; return this; }   // over the sonar; color: its heading ring
     GuiRadarView* gameMaster() { show_game_master_data = true; return this; }
     GuiRadarView* setBackgroundAlpha(uint8_t background_alpha) { this->background_alpha = background_alpha; return this; }
     GuiRadarView* setStyle(ERadarStyle style) { this->style = style; return this; }

@@ -761,8 +761,8 @@ void GuiRadarView::drawHeadingIndicators(sp::RenderTarget& renderer)
         small_tig_interval = 10;
     }
 
-    // Over the sonar, the heading ring takes the scope's amber.
-    glm::u8vec4 tig_color = overlay_only ? glm::u8vec4(210, 120, 60, 255) : glm::u8vec4(255, 255, 255, 255);
+    // Over the sonar, the heading ring takes the scope's colour.
+    glm::u8vec4 tig_color = heading_color;
 
     // Main radar tigs
     for(unsigned int n = 0; n < 360; n += tig_interval)

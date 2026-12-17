@@ -32,10 +32,21 @@ static constexpr float terrain_threshold = 0.02f;   // weaker seabed returns are
 static constexpr float terrain_hold = 4.0f;         // seconds at full strength: a full 18 km (long range) sweep stays whole until it ends
 static constexpr float terrain_decay = 4.0f;        // then it fades as exp(-age / decay)
 
-// Red-amber scope like a JW Fisher scanning sonar (Sil chose it 2026-12-17); the station UI around it stays sea-green.
-static const glm::u8vec4 scope_background{10, 3, 2, 240};
-static const glm::u8vec4 scope_line{210, 120, 60, 150};
-static const glm::u8vec4 phosphor{255, 150, 60, 255};
+// Scope colours per station (Sil, 2026-12-17): red-amber like a JW Fisher scanning sonar for Sonar and the main screen,
+// red for Weapons, sea-green for Helms, each matching its station's UI theme.
+class ScopeColors
+{
+public:
+    glm::u8vec4 background;
+    glm::u8vec4 line;
+    glm::u8vec4 phosphor;
+    glm::u8vec4 ring;       // bright core of the ping ring
+};
+static const ScopeColors scope_palettes[3] = {
+    {{10, 3, 2, 240}, {210, 120, 60, 150}, {255, 150, 60, 255}, {255, 220, 170, 255}},     // ESonarPalette::Amber
+    {{12, 2, 2, 240}, {220, 70, 60, 150}, {255, 60, 50, 255}, {255, 205, 195, 255}},       // ESonarPalette::Red
+    {{2, 10, 7, 240}, {90, 190, 130, 150}, {110, 235, 160, 255}, {205, 255, 220, 255}},    // ESonarPalette::SeaGreen
+};
 // Contacts: white core and cyan halo, so they stand out from the red-orange seabed.
 static const glm::u8vec4 echo_core{255, 255, 255, 255};
 static const glm::u8vec4 echo_halo{80, 220, 255, 255};
@@ -70,6 +81,13 @@ GuiSonarView::GuiSonarView(GuiContainer* owner, string id)
 {
 }
 
+glm::u8vec4 GuiSonarView::headingColor() const
+{
+    glm::u8vec4 color = scope_palettes[int(palette)].line;
+    color.a = 255;
+    return color;
+}
+
 void GuiSonarView::onDraw(sp::RenderTarget& renderer)
 {
     glm::vec2 center = getCenterPoint();
@@ -77,7 +95,7 @@ void GuiSonarView::onDraw(sp::RenderTarget& renderer)
     if (radius <= 0.0f)
         return;
 
-    renderer.fillCircle(center, radius, scope_background);
+    renderer.fillCircle(center, radius, scope_palettes[int(palette)].background);
     // Passive strobes first, so active terrain and echoes stay readable on top.
     if (show_passive)
         passive.draw(renderer, center, radius);
@@ -99,6 +117,8 @@ void GuiSonarView::onDraw(sp::RenderTarget& renderer)
 void GuiSonarView::drawPingRing(sp::RenderTarget& renderer, glm::vec2 center, float ring, float radius)
 {
     float fade = std::max(0.0f, 1.0f - ring / radius);
+    const glm::u8vec4 phosphor = scope_palettes[int(palette)].phosphor;
+    const glm::u8vec4 core = scope_palettes[int(palette)].ring;
     // Afterglow trail: the phosphor behind the ring is still glowing as it moves on.
     for(int n = 1; n <= 6; n++)
     {
@@ -107,11 +127,12 @@ void GuiSonarView::drawPingRing(sp::RenderTarget& renderer, glm::vec2 center, fl
             renderer.drawCircleOutline(center, trail, 6.0f, glm::u8vec4(phosphor.r, phosphor.g, phosphor.b, uint8_t(50 * fade / n)));
     }
     renderer.drawCircleOutline(center, ring, 10.0f, glm::u8vec4(phosphor.r, phosphor.g, phosphor.b, uint8_t(60 * fade)));
-    renderer.drawCircleOutline(center, ring, 3.0f, glm::u8vec4(255, 220, 170, uint8_t(230 * fade)));
+    renderer.drawCircleOutline(center, ring, 3.0f, glm::u8vec4(core.r, core.g, core.b, uint8_t(230 * fade)));
 }
 
 void GuiSonarView::drawCrtEffects(sp::RenderTarget& renderer, glm::vec2 center, float radius)
 {
+    const glm::u8vec4 phosphor = scope_palettes[int(palette)].phosphor;
     // Scanlines, clipped to the round scope.
     for(float y = -radius; y < radius; y += scanline_spacing)
     {
@@ -240,7 +261,7 @@ void GuiSonarView::drawTerrain(sp::RenderTarget& renderer, glm::vec2 center, flo
             if (glm::length(position - center) > radius - cell * 0.5f)
                 continue;
             // Full palette colour while fresh, like the offline stills (seabed_render); the fade only lowers alpha.
-            glm::u8vec4 color = seabedReturnColor(sample.strength);
+            glm::u8vec4 color = seabedReturnColor(sample.strength, palette);
             color.a = uint8_t(255.0f * std::exp(-std::max(0.0f, age - terrain_hold) / terrain_decay));
             if (color.a < 4)
                 continue;
@@ -286,6 +307,8 @@ void GuiSonarView::drawEchoes(sp::RenderTarget& renderer, glm::vec2 center, floa
 
 void GuiSonarView::drawScope(sp::RenderTarget& renderer, glm::vec2 center, float radius)
 {
+    const glm::u8vec4 scope_line = scope_palettes[int(palette)].line;
+    const glm::u8vec4 phosphor = scope_palettes[int(palette)].phosphor;
     for(int ring = 1; ring < 4; ring++)
         renderer.drawCircleOutline(center, radius * ring / 4.0f, 1.0f, glm::u8vec4(scope_line.r, scope_line.g, scope_line.b, 30));
     renderer.drawCircleOutline(center, radius, 2.0f, scope_line);

@@ -38,7 +38,15 @@ public:
 };
 std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& features, glm::vec2 origin, float range,
     int bearing_count, int bin_count, uint32_t speckle_seed, const std::vector<SeabedObject>& objects = {});
-// The sonar's colour for a return strength, opaque: black, red, orange, yellow, pale yellow (JW Fisher style).
-glm::u8vec4 seabedReturnColor(float strength);
+// Scope colour scheme per station: amber for Sonar and the main screen, red for Weapons, sea-green for Helms.
+enum class ESonarPalette
+{
+    Amber,
+    Red,
+    SeaGreen
+};
+
+// The sonar's colour for a return strength, opaque. Amber: black, red, orange, yellow, pale yellow (JW Fisher style).
+glm::u8vec4 seabedReturnColor(float strength, ESonarPalette palette = ESonarPalette::Amber);
 
 #endif//SEABED_H

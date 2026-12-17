@@ -250,6 +250,11 @@ int main(int argc, char** argv)
     {
         GuiTheme::setCurrentTheme(theme_name);
     }
+    // Each station PC's theme also tints the screen background (amber Sonar, red Weapons, sea-green Helms).
+    GuiTheme* theme = GuiTheme::getCurrentTheme();
+    const GuiThemeStyle* background_style = theme->getStyle("background");
+    if (background_style != theme->getStyle("fallback"))
+        colorConfig.background = background_style->get(GuiElement::State::Normal).color;
 
     if (PreferencesManager::get("headless") == "")
     {

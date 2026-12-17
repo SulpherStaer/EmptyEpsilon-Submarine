@@ -32,14 +32,15 @@ HelmsScreen::HelmsScreen(GuiContainer* owner)
 
     // The sonar is the picture; EE's radar on top of it only adds the heading ring, waypoints and click-to-steer.
     // 8 px larger than the radar because the compact sonar keeps a 4 px rim, so both use the same scale.
-    (new GuiSonarView(this, "HELMS_SONAR"))->compact()->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 808);
+    GuiSonarView* sonar = (new GuiSonarView(this, "HELMS_SONAR"))->setPalette(ESonarPalette::SeaGreen)->compact();
+    sonar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 808);
     radar = new GuiRadarView(this, "HELMS_RADAR", 20000.0f, nullptr);
 
     combat_maneuver = new GuiCombatManeuver(this, "COMBAT_MANEUVER");
     combat_maneuver->setPosition(-20, -20, sp::Alignment::BottomRight)->setSize(280, 215)->setVisible(my_spaceship && my_spaceship->getCanCombatManeuver());
 
     radar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 800);
-    radar->overlayOnly()->setBackgroundAlpha(0)->shortRange()->enableWaypoints()->enableHeadingIndicators()->setStyle(GuiRadarView::Circular);
+    radar->overlayOnly(sonar->headingColor())->setBackgroundAlpha(0)->shortRange()->enableWaypoints()->enableHeadingIndicators()->setStyle(GuiRadarView::Circular);
     radar->enableMissileTubeIndicators();
     radar->setCallbacks(
         [this](sp::io::Pointer::Button button, glm::vec2 position) {

@@ -35,10 +35,11 @@ WeaponsScreen::WeaponsScreen(GuiContainer* owner)
 
     // The sonar is the picture; EE's radar on top of it only adds the heading ring, aim arcs and targeting.
     // 8 px larger than the radar because the compact sonar keeps a 4 px rim, so both use the same scale.
-    (new GuiSonarView(this, "WEAPONS_SONAR"))->compact()->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 808);
+    GuiSonarView* sonar = (new GuiSonarView(this, "WEAPONS_SONAR"))->setPalette(ESonarPalette::Red)->compact();
+    sonar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 808);
     radar = new GuiRadarView(this, "HELMS_RADAR", 20000.0f, &targets);
     radar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 800);
-    radar->overlayOnly()->setBackgroundAlpha(0)->shortRange()->enableHeadingIndicators()->setStyle(GuiRadarView::Circular);
+    radar->overlayOnly(sonar->headingColor())->setBackgroundAlpha(0)->shortRange()->enableHeadingIndicators()->setStyle(GuiRadarView::Circular);
     radar->setCallbacks(
         [this](sp::io::Pointer::Button button, glm::vec2 position) {
             // About 20 px around the click, whatever the sonar range.

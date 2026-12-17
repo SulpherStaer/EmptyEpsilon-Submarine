@@ -148,9 +148,14 @@ float seabedCellHeight(int32_t seed, const std::vector<float>& features, glm::iv
     return height;
 }
 
-glm::u8vec4 seabedReturnColor(float strength)
+glm::u8vec4 seabedReturnColor(float strength, ESonarPalette palette)
 {
-    static const float stops[5][4] = {{0.0f, 8, 2, 2}, {0.3f, 120, 12, 0}, {0.6f, 230, 80, 0}, {0.85f, 255, 190, 20}, {1.0f, 255, 255, 190}};
+    static const float palettes[3][5][4] = {
+        {{0.0f, 8, 2, 2}, {0.3f, 120, 12, 0}, {0.6f, 230, 80, 0}, {0.85f, 255, 190, 20}, {1.0f, 255, 255, 190}},    // amber
+        {{0.0f, 8, 1, 1}, {0.3f, 110, 4, 6}, {0.6f, 215, 24, 24}, {0.85f, 255, 90, 80}, {1.0f, 255, 225, 215}},     // red
+        {{0.0f, 2, 8, 5}, {0.3f, 4, 70, 40}, {0.6f, 30, 160, 90}, {0.85f, 130, 225, 150}, {1.0f, 225, 255, 225}},   // sea-green
+    };
+    const auto& stops = palettes[int(palette)];
     strength = std::clamp(strength, 0.0f, 1.0f);
     int index = 0;
     while(index < 3 && strength > stops[index + 1][0])

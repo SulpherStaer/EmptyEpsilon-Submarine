@@ -3,6 +3,7 @@
 
 #include "gui/gui2_element.h"
 #include "screenComponents/sonarPassive.h"
+#include "seabed.h"
 
 // Active sonar scope: a ping ring expands from the own ship and reveals contacts as it passes them.
 // Echoes are snapshots taken when the ring hits, so a contact that moves on leaves a fading ghost behind.
@@ -43,6 +44,7 @@ private:
     bool play_sound;
     bool show_bearing_labels;
     bool show_passive = false;
+    ESonarPalette palette = ESonarPalette::Amber;
     SonarPassiveLayer passive;
 public:
     GuiSonarView(GuiContainer* owner, string id);
@@ -51,6 +53,8 @@ public:
 
     GuiSonarView* enableSound() { play_sound = true; return this; }
     GuiSonarView* compact() { show_bearing_labels = false; return this; }
+    GuiSonarView* setPalette(ESonarPalette value) { palette = value; return this; }   // station colours, see seabedReturnColor
+    glm::u8vec4 headingColor() const;   // opaque scope line colour, for the radar heading ring drawn over the scope
     GuiSonarView* enablePassive() { show_passive = true; return this; }    // passive bearing strobes, Sonar station only
     float passiveRim() const { return show_passive ? 35.0f : 0.0f; }   // band outside the scope for passive volume bars
 private:
