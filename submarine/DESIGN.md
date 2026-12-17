@@ -27,4 +27,6 @@ Agreed with Carlo on 2026-12-17. The handoff PDF in the workspace's reference/ f
   - **Range:** fine-grained at close range, coarse at long range. Built: Sonar picks Short 2 km / Medium 6 km / Long 18 km; every ping has the same number of samples, so short is sharp and long is blurry. Other stations' scopes follow the last ping's range.
   - **Passive sonar** should show things too, mostly moving (noisy) ones; active ping is for when you really need to know where something is.
 - **Design principle (Sil, 2026-12-17):** players have no sonar-operator training, so every display must be readable at a glance and make them feel qualified. Prefer pictures that explain themselves (shapes, shadows, streaks on the one circle) over realistic but expert-only displays such as a passive waterfall.
+- **Station colours (Sil, 2026-12-17):** Weapons red (screen and scope), Helms keeps today's sea-green (not teal: too "space"), Sonar and the main screen amber with the red/amber scope. Each station PC picks its theme with EE's existing "theme" preference.
+- **Passive display (Sil, 2026-12-17):** strobes don't fade with time; each bearing keeps what the last sweep painted until the sweep passes again with new information.
 - **No scanning:** Sonar can tag a contact (for example ship, hostile or creature), and the tag shows on the other stations.
