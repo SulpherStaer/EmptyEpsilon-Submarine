@@ -31,6 +31,18 @@ kraken:setHull(150)
 kraken:setSpeed(40, 8, 20)
 kraken:setBeamWeapon(0, 120, 0, 450, 4, 10)
 
+-- The kraken's arms, spawned with the body by creatures.lua (spawnKraken), so hidden from the GM's Create list.
+-- Deliberately imperfect (Sil): a little faster than the body (40) but much slower than a homing torpedo (100, 200 or
+-- 400 a second from large, medium or small tubes), so they don't always get in front of one. Only while the body
+-- flees do they speed up (creatures.lua, TENTACLE_FLIGHT_SPEED). Their hull is set from TENTACLE_TORPEDO_HITS there.
+local tentacle = creatureTemplate("Kraken tentacle", _("creature", "Kraken tentacle"), _("subclass", "Monster"),
+    "creature_tentacle")
+tentacle:setDescription(_("creature", "One of a kraken's arms. It grabs at anything near its body."))
+tentacle:hidden()
+tentacle:setHull(35)   -- overridden by creatures.lua from TENTACLE_TORPEDO_HITS
+tentacle:setSpeed(60, 30, 40)
+tentacle:setBeamWeapon(0, 90, 0, 250, 3, 3)
+
 local leviathan = creatureTemplate("Leviathan", _("creature", "Leviathan"), _("subclass", "Monster"),
     "creature_leviathan")
 leviathan:setDescription(_("creature", "Something very large and very old. Slow, but one bite can crack a hull."))

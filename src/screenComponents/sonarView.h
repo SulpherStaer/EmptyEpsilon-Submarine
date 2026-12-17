@@ -12,6 +12,7 @@ enum class ECreatureLook
     None,
     Fish,       // a few bright sparks per fish of the shape, no shadow
     Plain,      // the radar trace's shape in speckle (any other creature_ trace)
+    Tentacle,   // a kraken's arm tip (creature_tentacle), drawn plain with its arm reaching back to the body
     Leviathan   // the shape soft and spilling past its outline, leaving fading ghosts of earlier pings
 };
 
@@ -32,6 +33,7 @@ private:
         float heading;      // degrees, at the moment the ring hit
         string trace;       // radar trace path, whose image is the creature's shape (empty for objects without one)
         glm::vec2 swim;     // the swim wave at the ping: phase, amplitude (see swimWave in the .cpp)
+        std::vector<SeabedObject> arm;  // a kraken arm's discs, from the body to this tip, decided at the ping
     };
     std::vector<Echo> echoes;
     class TerrainSample
