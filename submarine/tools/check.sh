@@ -43,7 +43,7 @@ case "$FILE" in
     # Syntax check with the build's own flags; a header borrows its .cpp's (or a neighbour's) command.
     SRC="$FILE"; [[ "$FILE" != *.cpp ]] && SRC="${FILE%.*}.cpp"
     # compdb, not 'commands': it also lists targets outside the default build, like seabed_check.
-    ALL="$(ninja -C "$ROOT/build" -t compdb 2>/dev/null | sed -n 's/^ *"command": "\(.*\)",$/\1/p' | sed 's/\\"/"/g')"
+    ALL="$(ninja -C "$ROOT/build" -t compdb 2>/dev/null | python3 -c 'import json, sys; print("\n".join(entry["command"] for entry in json.load(sys.stdin)))')"
     CMD="$(printf '%s\n' "$ALL" | grep -F -- " -c $SRC" | head -1)"
     if [ -z "$CMD" ]; then
         NEIGHBOUR="$(printf '%s\n' "$ALL" | grep -F -- " -c $(dirname "$FILE")/" | head -1)"
