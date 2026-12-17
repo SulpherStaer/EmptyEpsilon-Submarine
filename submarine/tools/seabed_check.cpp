@@ -49,6 +49,8 @@ int main()
     check(seabedHeight(seed, features, peak) == 1.0f, "a ridge point is raised to the top");
     check(seabedHeight(seed, features, waypoint) == channel, "a later feature leaves distant ones alone");
 
+    check(seabedHeight(0, none, probe) == 0.0f, "seed 0 is a flat deep floor");
+
     glm::ivec2 cell(4, 4);
     check(seabedCellHeight(seed, features, cell) == seabedHeight(seed, features, waypoint), "the cache matches the exact height");
     check(seabedCellHeight(seed, none, cell) == seabedHeight(seed, none, waypoint), "the cache rebuilds when features change");

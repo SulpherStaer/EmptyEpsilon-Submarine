@@ -11,7 +11,7 @@ FINDINGS=""
 add() { FINDINGS+="- $1"$'\n'; }
 
 REPO=""; UPSTREAM=0
-case "$FILE" in "$SELF"/*) REPO="$SELF";; "$ROOT"/src-SeriousProton/*) REPO="$ROOT/src-SeriousProton";; esac
+case "$FILE" in "$SELF"/*) REPO="$SELF";; "$ROOT"/src-SeriousProton/*) REPO="$ROOT/src-SeriousProton";; *) exit 0;; esac  # not our code
 if [ -n "$REPO" ] && git -C "$REPO" cat-file -e "$TAG:${FILE#$REPO/}" 2>/dev/null; then UPSTREAM=1; fi
 
 added_lines() {  # our lines only: the diff for upstream files, the whole file otherwise
@@ -42,7 +42,8 @@ case "$FILE" in
     fi
     # Syntax check with the build's own flags; a header borrows its .cpp's (or a neighbour's) command.
     SRC="$FILE"; [[ "$FILE" != *.cpp ]] && SRC="${FILE%.*}.cpp"
-    ALL="$(ninja -C "$ROOT/build" -t commands 2>/dev/null)"
+    # compdb, not 'commands': it also lists targets outside the default build, like seabed_check.
+    ALL="$(ninja -C "$ROOT/build" -t compdb 2>/dev/null | sed -n 's/^ *"command": "\(.*\)",$/\1/p' | sed 's/\\"/"/g')"
     CMD="$(printf '%s\n' "$ALL" | grep -F -- " -c $SRC" | head -1)"
     if [ -z "$CMD" ]; then
         NEIGHBOUR="$(printf '%s\n' "$ALL" | grep -F -- " -c $(dirname "$FILE")/" | head -1)"

@@ -58,12 +58,17 @@ void seabedAddFeature(std::vector<float>& features, float kind, float width, con
 
 float seabedHeight(int32_t seed, const std::vector<float>& features, glm::vec2 position)
 {
-    uint32_t base = uint32_t(seed);
-    float height = valueNoise(base, position, 6000.0f) * 0.55f
-        + valueNoise(base + 1u, position, 2500.0f) * 0.3f
-        + valueNoise(base + 2u, position, 900.0f) * 0.15f;
-    // Value noise bunches up around 0.5; stretch it so there are real deeps and shallows.
-    height = std::clamp((height - 0.5f) * 2.2f + 0.5f, 0.0f, 1.0f);
+    // Seed 0 is a flat deep floor, so a test map shows only its own channels and ridges.
+    float height = 0.0f;
+    if (seed != 0)
+    {
+        uint32_t base = uint32_t(seed);
+        height = valueNoise(base, position, 6000.0f) * 0.55f
+            + valueNoise(base + 1u, position, 2500.0f) * 0.3f
+            + valueNoise(base + 2u, position, 900.0f) * 0.15f;
+        // Value noise bunches up around 0.5; stretch it so there are real deeps and shallows.
+        height = std::clamp((height - 0.5f) * 2.2f + 0.5f, 0.0f, 1.0f);
+    }
 
     // Features in list order: each pulls the height towards its floor or ceiling, fully within half its width.
     size_t index = 0;

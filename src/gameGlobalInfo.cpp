@@ -433,6 +433,7 @@ static int seabedSeed(lua_State* L)
 }
 /// void seabedSeed(int seed)
 /// Chooses the generated seabed. Each scenario start picks a random seed; set one to get the same seabed every run.
+/// Seed 0 gives a flat deep floor with only the channels and ridges the script adds.
 /// Example: seabedSeed(42)
 REGISTER_SCRIPT_FUNCTION(seabedSeed);
 
