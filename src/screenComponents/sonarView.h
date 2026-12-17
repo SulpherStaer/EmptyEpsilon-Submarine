@@ -4,15 +4,15 @@
 #include "gui/gui2_element.h"
 #include "screenComponents/sonarPassive.h"
 #include "seabed.h"
+#include <map>
 
 // Sea creatures draw in their own look, picked from the template's radar trace (radar/creature_<look>...png).
 enum class ECreatureLook
 {
     None,
-    Fish,       // a cloud of shimmering sparks, no shadow
-    Shark,      // an elongated speckle body along its heading
-    Kraken,     // a lumpy body with tendrils, a new shape every ping
-    Leviathan   // a soft edgeless cloud that leaves fading ghosts of earlier pings
+    Fish,       // a few bright sparks per fish of the shape, no shadow
+    Plain,      // the radar trace's shape in speckle (any other creature_ trace)
+    Leviathan   // the shape soft and spilling past its outline, leaving fading ghosts of earlier pings
 };
 
 // Active sonar scope: a ping ring expands from the own ship and reveals contacts as it passes them.
@@ -31,6 +31,7 @@ private:
         ECreatureLook look;
         float heading;      // degrees, at the moment the ring hit
         string trace;       // radar trace path, whose image is the creature's shape (empty for objects without one)
+        glm::vec2 swim;     // the swim wave at the ping: phase, amplitude (see swimWave in the .cpp)
     };
     std::vector<Echo> echoes;
     class TerrainSample
@@ -50,6 +51,7 @@ private:
         std::vector<TerrainSample> samples;
     };
     std::vector<TerrainPing> terrain_pings;     // the latest ping, and the one before it until the new ring passes
+    std::map<int32_t, glm::vec2> swim_waves;    // per creature id, decided at the latest ping
     int32_t last_ping_count;
     float ping_start_time;
     float previous_ring_distance;

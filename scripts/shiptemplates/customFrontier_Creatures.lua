@@ -1,7 +1,7 @@
 -- Sea creatures: CpuShips of the "Creatures" faction (factionInfo_customFrontier.lua), behaviours in creatures.lua.
--- The radar trace image is the creature's shape and shadow on the sonar, and its name picks the look: creature_fish,
--- creature_shark, creature_kraken or creature_leviathan (any name starting with one of those). How to draw one and add
--- a template: submarine/guides/creature-shapes.md.
+-- The radar trace image is the creature's shape and shadow on the sonar, and its name picks the look: creature_fish
+-- (sparks), creature_leviathan (soft, with ghosts) or any other creature_ name (the plain shape). How to draw one and
+-- add a template: submarine/guides/creature-shapes.md.
 -- The bite is a short beam; its range must reach past the creature's own radius (model_data_customFrontier.lua).
 
 local function creatureTemplate(name, localeName, subclass, model)
@@ -26,7 +26,7 @@ shark:setSpeed(80, 12, 40)
 shark:setBeamWeapon(0, 60, 0, 300, 3, 6)
 
 local kraken = creatureTemplate("Kraken", _("creature", "Kraken"), _("subclass", "Monster"), "creature_kraken")
-kraken:setDescription(_("creature", "A giant octopus. Its arms reach far, and it never looks the same twice."))
+kraken:setDescription(_("creature", "A giant octopus. Its arms reach far."))
 kraken:setHull(150)
 kraken:setSpeed(40, 8, 20)
 kraken:setBeamWeapon(0, 120, 0, 450, 4, 10)
