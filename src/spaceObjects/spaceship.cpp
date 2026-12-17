@@ -269,6 +269,18 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(SpaceShip, ShipTemplateBasedObject)
     /// Returns this SpaceShip's current jump drive charge.
     /// Example: jump_charge = ship:getJumpDriveCharge()
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getJumpDriveCharge);
+    /// Sends out an active sonar ping. The ship's crew sees a ping ring expand on every sonar display.
+    /// Example: ship:sonarPing()
+    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, sonarPing);
+    /// Returns how many sonar pings this ship has sent. Poll it to react to pings from the Sonar station.
+    /// Example: if ship:getSonarPingCount() ~= last_count then ... end
+    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getSonarPingCount);
+    /// Sets how far this ship's active sonar reaches, in world units. Defaults to 20000 (20U).
+    /// Example: ship:setSonarRange(15000)
+    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setSonarRange);
+    /// Returns how far this ship's active sonar reaches, in world units.
+    /// Example: range = ship:getSonarRange()
+    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getSonarRange);
     /// Returns the time required by this SpaceShip to complete a jump once initiated.
     /// A ship can't perform certain actions, such as docking, while its jump delay is not 0.
     /// Returns a value between 0.0 (no delay, ready to jump) to 10.0.
@@ -569,6 +581,11 @@ SpaceShip::SpaceShip(string multiplayerClassName, float multiplayer_significant_
         registerMemberReplication(&weapon_storage[n]);
         registerMemberReplication(&weapon_storage_max[n]);
     }
+
+    sonar_ping_count = 0;
+    sonar_range = 20000.0f;
+    registerMemberReplication(&sonar_ping_count);
+    registerMemberReplication(&sonar_range);
 
     scanning_complexity_value = -1;
     scanning_depth_value = -1;

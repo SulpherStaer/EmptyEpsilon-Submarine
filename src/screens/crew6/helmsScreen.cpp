@@ -6,6 +6,7 @@
 
 #include "screenComponents/combatManeuver.h"
 #include "screenComponents/radarView.h"
+#include "screenComponents/sonarView.h"
 #include "screenComponents/impulseControls.h"
 #include "screenComponents/warpControls.h"
 #include "screenComponents/jumpControls.h"
@@ -85,6 +86,9 @@ HelmsScreen::HelmsScreen(GuiContainer* owner)
 
     docking_button = new GuiDockingButton(this, "DOCKING");
     docking_button->setPosition(20, -20, sp::Alignment::BottomLeft)->setSize(280, 50)->setVisible(my_spaceship && my_spaceship->getCanDock());
+
+    // Sonar copy without controls, to navigate by.
+    (new GuiSonarView(this, "SONAR_MINI"))->compact()->setPosition(20, 230, sp::Alignment::TopLeft)->setSize(260, 260);
 
     (new GuiCustomShipFunctions(this, helmsOfficer, ""))->setPosition(-20, 120, sp::Alignment::TopRight)->setSize(250, GuiElement::GuiSizeMax);
 }

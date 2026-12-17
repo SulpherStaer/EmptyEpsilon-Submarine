@@ -630,3 +630,5 @@ model:setScale(2):setRadius(100)
 model:setMesh("mesh/various/debris-blob.obj")
 model:setTexture("mesh/various/debris-blob.jpg")
 model:setSpecular("mesh/various/debris-blob-specular.jpg")
+
+require("model_data_customFrontier.lua")

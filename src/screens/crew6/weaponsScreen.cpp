@@ -13,6 +13,7 @@
 #include "screenComponents/shieldsEnableButton.h"
 #include "screenComponents/alertOverlay.h"
 #include "screenComponents/customShipFunctions.h"
+#include "screenComponents/sonarView.h"
 
 #include "gui/gui2_rotationdial.h"
 #include "gui/gui2_label.h"
@@ -93,6 +94,9 @@ WeaponsScreen::WeaponsScreen(GuiContainer* owner)
     }else{
         shield_controls = (new GuiShieldsEnableButton(this, "SHIELDS_ENABLE"))->setPosition(-20, -20, sp::Alignment::BottomRight)->setSize(280, 50);
     }
+
+    // Sonar copy without controls, to find torpedo targets.
+    (new GuiSonarView(this, "SONAR_MINI"))->compact()->setPosition(20, 230, sp::Alignment::TopLeft)->setSize(260, 260);
 
     (new GuiCustomShipFunctions(this, weaponsOfficer, ""))->setPosition(-20, 120, sp::Alignment::TopRight)->setSize(250, GuiElement::GuiSizeMax);
 }

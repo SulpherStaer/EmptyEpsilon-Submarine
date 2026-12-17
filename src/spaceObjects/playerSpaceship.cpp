@@ -492,6 +492,7 @@ static const int16_t CMD_SET_MAIN_SCREEN_OVERLAY = 0x0027;
 static const int16_t CMD_HACKING_FINISHED = 0x0028;
 static const int16_t CMD_CUSTOM_FUNCTION = 0x0029;
 static const int16_t CMD_TURN_SPEED = 0x002A;
+static const int16_t CMD_SONAR_PING = 0x002B;
 
 string alertLevelToString(EAlertLevel level)
 {
@@ -1394,6 +1395,9 @@ void PlayerSpaceship::onReceiveClientCommand(int32_t client_id, sp::io::DataBuff
         target_rotation = getRotation();
         packet >> turnSpeed;
         break;
+    case CMD_SONAR_PING:
+        sonarPing();
+        break;
     case CMD_IMPULSE:
         packet >> impulse_request;
         break;
@@ -1875,6 +1879,13 @@ void PlayerSpaceship::commandTurnSpeed(float turnSpeed)
 {
     sp::io::DataBuffer packet;
     packet << CMD_TURN_SPEED << turnSpeed;
+    sendClientCommand(packet);
+}
+
+void PlayerSpaceship::commandSonarPing()
+{
+    sp::io::DataBuffer packet;
+    packet << CMD_SONAR_PING;
     sendClientCommand(packet);
 }
 

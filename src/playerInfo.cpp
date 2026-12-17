@@ -7,6 +7,7 @@
 #include "screens/crew6/weaponsScreen.h"
 #include "screens/crew6/engineeringScreen.h"
 #include "screens/crew6/scienceScreen.h"
+#include "screens/crew6/sonarScreen.h"
 #include "screens/crew6/relayScreen.h"
 
 #include "screens/crew4/tacticalScreen.h"
@@ -190,7 +191,7 @@ void PlayerInfo::spawnUI(int monitor_index, RenderLayer* render_layer)
         if (crew_position[engineering] & (1 << monitor_index))
             screen->addStationTab(new EngineeringScreen(container), engineering, getCrewPositionName(engineering), getCrewPositionIcon(engineering));
         if (crew_position[scienceOfficer] & (1 << monitor_index))
-            screen->addStationTab(new ScienceScreen(container), scienceOfficer, getCrewPositionName(scienceOfficer), getCrewPositionIcon(scienceOfficer));
+            screen->addStationTab(new SonarScreen(container), scienceOfficer, getCrewPositionName(scienceOfficer), getCrewPositionIcon(scienceOfficer));
         if (crew_position[relayOfficer] & (1 << monitor_index))
             screen->addStationTab(new RelayScreen(container, true), relayOfficer, getCrewPositionName(relayOfficer), getCrewPositionIcon(relayOfficer));
 

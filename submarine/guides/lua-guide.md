@@ -52,6 +52,8 @@ Run `submarine/tools/check.sh <file>` to apply it, plus the other checks.
 
 **Names:** full English words, except `i`/`j`/`k` loop counters and the coordinate names `x`, `y`, `dx`, `dy` (Sil, 2026-12-17).
 
+**Loops:** never `for _, item in ipairs(list)`, because `_` is the translate function. Use `for index = 1, #list do local item = list[index]`. No luacheck `ignore` rules: a loop whose counter is unused is a bug, so fix it or comment it out with a TODO.
+
 **Translation:** wrap every player-visible string in `_("context", "text")` in our files (Sil, 2026-12-17). That's how text gets renamed or translated through `resources/locale/*.po` without touching code. The C++ equivalent is `tr()`.
 
 Current result on Carlo's two files: 7 warnings in `sonar_system.lua` (complexity 13 and 14, a global helper, an unused loop variable) and 15 in `scenario_10_empty.lua` (globals, whitespace, line length, unused loop variables). See section 5.
@@ -228,6 +230,8 @@ So: the sonar *display* (sweep, blips, hostile colouring, monster blips) is C++.
 ---
 
 ## 5. Review: `sonar_system.lua` and `scenario_10_empty.lua`
+
+**Status 2026-12-17:** all findings below are fixed. `sonar_system.lua` was rewritten, and the test scenario moved to `scenario_90_submarine.lua`, with upstream's `scenario_10_empty.lua` restored. Kept for the reasoning.
 
 luacheck output with the config above: `sonar_system.lua` 7 warnings, `scenario_10_empty.lua` 15. Not run under luac 5.3 (not installed).
 

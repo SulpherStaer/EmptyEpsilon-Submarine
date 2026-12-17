@@ -263,6 +263,7 @@ set(MAIN_SOURCES
     src/screens/crew4/tacticalScreen.cpp
     src/screens/crew6/engineeringScreen.cpp
     src/screens/crew6/scienceScreen.cpp
+    src/screens/crew6/sonarScreen.cpp
     src/screens/crew6/relayScreen.cpp
     src/screens/crew6/weaponsScreen.cpp
     src/screens/crew6/helmsScreen.cpp
@@ -299,6 +300,7 @@ set(MAIN_SOURCES
     src/screenComponents/shipInternalView.cpp
     src/screenComponents/beamFrequencySelector.cpp
     src/screenComponents/radarView.cpp
+    src/screenComponents/sonarView.cpp
     src/screenComponents/rawScannerDataRadarOverlay.cpp
     src/screenComponents/scanTargetButton.cpp
     src/screenComponents/snapSlider.cpp
@@ -448,6 +450,7 @@ set(MAIN_SOURCES
     src/screenComponents/openCommsButton.h
     src/screenComponents/powerDamageIndicator.h
     src/screenComponents/radarView.h
+    src/screenComponents/sonarView.h
     src/screenComponents/rawScannerDataRadarOverlay.h
     src/screenComponents/rotatingModelView.h
     src/screenComponents/scanningDialog.h
@@ -476,6 +479,7 @@ set(MAIN_SOURCES
     src/screens/crew6/helmsScreen.h
     src/screens/crew6/relayScreen.h
     src/screens/crew6/scienceScreen.h
+    src/screens/crew6/sonarScreen.h
     src/screens/crew6/weaponsScreen.h
     src/screens/crewStationScreen.h
     src/screens/extra/commsScreen.h

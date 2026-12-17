@@ -244,6 +244,7 @@ public:
     virtual void onReceiveClientCommand(int32_t client_id, sp::io::DataBuffer& packet) override;
     void commandTargetRotation(float target);
     void commandTurnSpeed(float turnSpeed);
+    void commandSonarPing();
     void commandImpulse(float target);
     void commandWarp(int8_t target);
     void commandJump(float distance);

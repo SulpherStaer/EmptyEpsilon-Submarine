@@ -14,6 +14,7 @@
 #include "screenComponents/commsOverlay.h"
 #include "screenComponents/viewportMainScreen.h"
 #include "screenComponents/radarView.h"
+#include "screenComponents/sonarView.h"
 #include "screenComponents/shipDestroyedPopup.h"
 #include "screenComponents/impulseSound.h"
 
@@ -40,6 +41,9 @@ ScreenMainScreen::ScreenMainScreen(RenderLayer* render_layer)
     long_range_radar->setPosition(0, 0, sp::Alignment::TopLeft)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
     long_range_radar->setRangeIndicatorStepSize(5000.0f)->longRange()->enableCallsigns()->hide();
     long_range_radar->setFogOfWarStyle(GuiRadarView::NebulaFogOfWar);
+    // The long-range slot shows sonar instead. This client is the one with speakers, so it plays the ping.
+    sonar_view = new GuiSonarView(this, "MAIN_SONAR");
+    sonar_view->enableSound()->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, GuiElement::GuiSizeMax)->hide();
     onscreen_comms = new GuiCommsOverlay(this);
     onscreen_comms->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)->setVisible(false);
 
@@ -122,16 +126,19 @@ void ScreenMainScreen::update(float delta)
             viewport->show();
             tactical_radar->hide();
             long_range_radar->hide();
+            sonar_view->hide();
             break;
         case MSS_Tactical:
             viewport->hide();
             tactical_radar->show();
             long_range_radar->hide();
+            sonar_view->hide();
             break;
         case MSS_LongRange:
             viewport->hide();
             tactical_radar->hide();
-            long_range_radar->show();
+            long_range_radar->hide();
+            sonar_view->show();
             break;
         }
 

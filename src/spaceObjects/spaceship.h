@@ -413,6 +413,14 @@ public:
         }
      }
     float getJumpDriveCharge() { return jump_drive_charge; }
+
+    // Sonar: every client watches this counter and starts its own ping ring when it changes.
+    int32_t sonar_ping_count;
+    float sonar_range;
+    void sonarPing() { sonar_ping_count++; }
+    int getSonarPingCount() { return sonar_ping_count; }
+    void setSonarRange(float range) { sonar_range = range; }
+    float getSonarRange() { return sonar_range; }
     void setJumpDriveCharge(float charge) { jump_drive_charge = charge; }
     float getJumpDelay() { return jump_delay; }
 

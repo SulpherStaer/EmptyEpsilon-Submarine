@@ -9,6 +9,7 @@
 
 class GuiViewportMainScreen;
 class GuiRadarView;
+class GuiSonarView;
 class GuiCommsOverlay;
 class GuiHelpOverlay;
 class ImpulseSound;
@@ -23,6 +24,7 @@ private:
     GuiRadarView* main_screen_radar;
     GuiRadarView* tactical_radar;
     GuiRadarView* long_range_radar;
+    GuiSonarView* sonar_view;
     GuiCommsOverlay* onscreen_comms;
     std::unique_ptr<ImpulseSound> impulse_sound;
 public:
