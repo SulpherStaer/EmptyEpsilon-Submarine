@@ -9,6 +9,10 @@ Backlog for the next session, written 2026-12-17 at the end of the session that 
 - **Stations:** the sonar is the big circle on Sonar, Helms, Weapons and the main screen. Colours per PC with `guitheme`: red Weapons, sea-green Helms, amber Sonar and main screen.
 - **Tools:** `submarine/tools/run-test.sh` (muted test game), `seabed_check`, `passive_sonar_check`, `seabed_render` (offline stills), `scenario_91_seabed_test.lua` (known test map, truth image `submarine/seabed-test-map.png`).
 
+## Top priority for the next session
+
+**Moving sea monsters and fish** (Sil, 2026-12-17: "now important"; Sil has no idea yet how to do it, so start by proposing options with stills).
+
 ## Carlo asked for, not built yet
 
 1. **Sea monsters and fish:** placed by scenario scripts and the GM, drawn as a spooky, vague sonar image, each with its own sound. The maths for floating objects with detached shadows exists in `seabedSonarReturns`; what's missing is the game object, its sonar look and the GM/Lua way to place it.
@@ -16,16 +20,15 @@ Backlog for the next session, written 2026-12-17 at the end of the session that 
 3. **Torpedo countermeasure or dodge:** needs a design talk with Carlo first.
 4. **Leftover stations:** whether Operations and Single Pilot keep any scan features, and a Relay/Engineering noise mechanic. Ask Carlo.
 
-## Sil's direction, not built yet
+## Sil's direction, for later (Sil said "later" on 2026-12-17)
 
 5. **Sonar classifies, other stations remember** (DESIGN.md "Memory model"):
-   - Sonar tags contacts. Start simple: an echo that sits on a passive streak gets a "moving" ring (see `progress/review/mockup-passive-vs-active.png`); then a small click minigame to classify (open design).
+   - Sonar tags contacts; how is an open design. Claude proposed a cyan "moving" ring on echoes that sit on a passive streak (`progress/review/mockup-passive-vs-active.png`); Sil has NOT approved it.
    - Weapons shows tagged contacts where they were last seen until the next ping. This also fixes a known leak: today Weapons can click-target a contact sonar hasn't found, and its marker tracks it live.
    - Helms gets a heading-up map that scrolls and turns with the sub, built up from each ping and fading very slowly or not at all.
-6. **Floor brightness on random seabeds:** at Short range large shallow areas glow bright orange, because colour follows absolute height. Colour by how much something stands out from the local floor instead.
-7. **Rim bar polish:** the bars are stair-stepped blobs; make them smooth, solid level bars. The meter band also shrinks the Sonar scope.
-8. **Solid terrain (optional):** walls that stop the sub. The height function is shared code, so the server can use it.
-9. **Greyscale PNG heightmap import (optional, later):** the third terrain layer agreed with Carlo.
+6. **Greyscale PNG heightmap import:** the third terrain layer agreed with Carlo. Solid walls are not wanted for now.
+
+Floor brightness and the rim bars are fine as they are (Sil, 2026-12-17).
 
 ## Loose ends
 
