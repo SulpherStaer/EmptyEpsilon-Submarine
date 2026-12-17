@@ -23,6 +23,7 @@ cp "$REPO/cmake/_win32/SDL2-2.0.16/i686-w64-mingw32/bin/SDL2.dll" \
     "$GCC_DLLS/libstdc++-6.dll" "$GCC_DLLS/libgcc_s_dw2-1.dll" \
     /usr/i686-w64-mingw32/lib/libwinpthread-1.dll "$STAGE/"
 cp "$REPO/LICENSE" "$STAGE/"
+mkdir -p "$STAGE/logs"   # the server writes its game state log here and warns when the folder is missing
 mkdir -p "$ROOT/dist"
 rm -f "$ROOT/dist/$NAME.zip"
 (cd "$BUILD" && rm -rf "$NAME" && mv stage "$NAME" && zip -qr "$ROOT/dist/$NAME.zip" "$NAME" && mv "$NAME" stage)
