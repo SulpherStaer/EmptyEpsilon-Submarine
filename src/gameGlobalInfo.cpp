@@ -476,7 +476,8 @@ static int seabedChannel(lua_State* L)
 {
     return addSeabedFeature(L, seabed_channel, false);
 }
-/// void seabedChannel(table point, ..., float width)
+/// void seabedChannel(table point1, table point2, float width)
+/// Takes one or more {x, y} waypoints before the width; two are shown.
 /// Carves a deep passable route along the {x, y} waypoints, fully deep within half the width.
 /// Features apply in the order they are added, so a later channel can cut through an earlier ridge.
 /// Example: seabedChannel({0, 0}, {5000, 2000}, {9000, 0}, 1500)
@@ -486,7 +487,8 @@ static int seabedRidge(lua_State* L)
 {
     return addSeabedFeature(L, seabed_ridge, true);
 }
-/// void seabedRidge(table point, ..., float width, std::optional<float> height)
+/// void seabedRidge(table point1, table point2, float width, std::optional<float> height)
+/// Takes one or more {x, y} waypoints before the width; two are shown.
 /// Raises a rock wall along the {x, y} waypoints. One waypoint makes a round peak.
 /// Height runs from 0 (the deep floor) to 1 (the default, taller than a sub: an endless sonar shadow behind it).
 /// A lower ridge, like a wreck's hull at 0.3, casts a short shadow with lit floor behind it.
