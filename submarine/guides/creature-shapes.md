@@ -38,8 +38,8 @@ manta:setSpeed(45, 6, 20)
 manta:setBeamWeapon(0, 60, 0, 350, 5, 8)    -- leave this out for a harmless creature
 ```
 
-The last argument names both the model and the radar trace (`<name>.png`). The model only sets the size. Add its radius in world units to the creature list in `scripts/model_data_customFrontier.lua`, e.g. `creature_shark_manta = 220`. The bite's range must reach past that radius.
+The last argument names both the model and the radar trace (`<name>.png`). The model only sets the size. Add its radius in world units to the creature list in `scripts/model_data_customFrontier.lua`, e.g. `creature_shark_manta = 220` (keep lines under 120 characters; wrap the table if needed). The bite's range must reach past that radius.
 
-Then, in `scripts/creatures.lua`, add the template name to `CREATURE_TEMPLATES`, so that one the GM creates under another faction still becomes a creature. To make it wander on its own like the fish, add it to `WANDERING_TEMPLATES` too.
+Then, in `scripts/creatures.lua`, add the template name to `CREATURE_TEMPLATES` (wrap that line too), so that one the GM creates under another faction still becomes a creature. To make it wander on its own like the fish, add it to `WANDERING_TEMPLATES` too.
 
 Spawn it from a scenario with `CpuShip():setTemplate("Manta ray"):setPosition(x, y)`, or from the GM's Create menu. The GM's "Creatures: fight / flight / freeze" buttons work on it straight away.
