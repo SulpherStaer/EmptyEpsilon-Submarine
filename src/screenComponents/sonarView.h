@@ -75,8 +75,8 @@ private:
     void drawTerrain(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius);
     void drawScope(sp::RenderTarget& renderer, glm::vec2 center, float radius);
     void drawEchoes(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius);
-    void drawCreature(sp::RenderTarget& renderer, const Echo& echo, glm::vec2 position, float scale, float alpha);
-    void speckle(sp::RenderTarget& renderer, glm::vec2 position, float strength, float alpha);
+    void drawCreature(sp::RenderTarget& renderer, const Echo& echo, glm::vec2 position, glm::vec2 center, float scale, float radius, float alpha);
+    void speckle(sp::RenderTarget& renderer, glm::vec2 position, glm::vec2 center, float radius, float strength, float alpha);
     void drawPingRing(sp::RenderTarget& renderer, glm::vec2 center, float ring, float radius);
     void drawCrtEffects(sp::RenderTarget& renderer, glm::vec2 center, float radius);
 };

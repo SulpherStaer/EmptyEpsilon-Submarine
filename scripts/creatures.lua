@@ -106,6 +106,14 @@ local function keepFleeing(creature)
     end
 end
 
+-- A fight outlives its first target: once that is gone, go for the nearest sub again.
+-- A fish school has no target (it swims at the sub's last position), so this also keeps it chasing.
+local function keepFighting(creature)
+    if not creature:getOrderTarget() then
+        creatureFight(creature)
+    end
+end
+
 local function updateCreature(creature)
     if not creature.creature_ready then
         setUpCreature(creature)
@@ -116,6 +124,8 @@ local function updateCreature(creature)
     end
     if creature.creature_mode == "flight" then
         keepFleeing(creature)
+    elseif creature.creature_mode == "fight" then
+        keepFighting(creature)
     elseif not creature.creature_mode and WANDERING_TEMPLATES[creature:getTypeName()]
         and (order == "Idle" or order == "Roaming") then
         wander(creature)

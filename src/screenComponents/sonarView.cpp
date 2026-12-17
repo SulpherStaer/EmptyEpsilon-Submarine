@@ -323,7 +323,7 @@ void GuiSonarView::drawEchoes(sp::RenderTarget& renderer, glm::vec2 center, floa
         float age = now - echo.time;
         if (echo.look != ECreatureLook::None)
         {
-            drawCreature(renderer, echo, position, scale, std::exp(-age / (echo.look == ECreatureLook::Leviathan ? ghost_decay : echo_decay)));
+            drawCreature(renderer, echo, position, center, scale, radius, std::exp(-age / (echo.look == ECreatureLook::Leviathan ? ghost_decay : echo_decay)));
             continue;
         }
         float alpha = std::exp(-age / echo_decay);
@@ -347,8 +347,10 @@ void GuiSonarView::drawEchoes(sp::RenderTarget& renderer, glm::vec2 center, floa
     }
 }
 
-void GuiSonarView::speckle(sp::RenderTarget& renderer, glm::vec2 position, float strength, float alpha)
+void GuiSonarView::speckle(sp::RenderTarget& renderer, glm::vec2 position, glm::vec2 center, float radius, float strength, float alpha)
 {
+    if (glm::length(position - center) > radius - terrain_pixels_per_bin * 0.5f)
+        return;     // stay inside the scope, like the seabed picture
     glm::u8vec4 color = seabedReturnColor(strength, palette);
     color.a = uint8_t(255.0f * std::clamp(alpha, 0.0f, 1.0f));
     const float cell = terrain_pixels_per_bin;     // the same grain as the seabed picture
@@ -357,7 +359,7 @@ void GuiSonarView::speckle(sp::RenderTarget& renderer, glm::vec2 position, float
 
 // Creatures are drawn as speckle in the scope's own palette, shaped by their look (mock-up I, panels A-D).
 // The echo's seed includes the ping count, so every ping draws a fresh pattern, and the kraken a new shape.
-void GuiSonarView::drawCreature(sp::RenderTarget& renderer, const Echo& echo, glm::vec2 position, float scale, float alpha)
+void GuiSonarView::drawCreature(sp::RenderTarget& renderer, const Echo& echo, glm::vec2 position, glm::vec2 center, float scale, float radius, float alpha)
 {
     const uint32_t seed = echo.seed;
     const float size = std::max(echo.radius * scale, 4.0f);    // pixels
@@ -377,7 +379,7 @@ void GuiSonarView::drawCreature(sp::RenderTarget& renderer, const Echo& echo, gl
             if (noise(seed + frame * 104729u, index) < 0.3f)
                 continue;
             glm::vec2 offset(spread(index * 2u), spread(index * 2u + 1u));
-            speckle(renderer, position + offset * size * 2.5f, 0.8f + 0.2f * noise(seed, index + 500u), alpha);
+            speckle(renderer, position + offset * size * 2.5f, center, radius, 0.8f + 0.2f * noise(seed, index + 500u), alpha);
         }
         break;
     }
@@ -392,7 +394,7 @@ void GuiSonarView::drawCreature(sp::RenderTarget& renderer, const Echo& echo, gl
             float bend = size * 0.35f * t * t;
             float across = noise(seed, uint32_t(index) * 2u + 1u) * 2.0f - 1.0f;
             glm::vec2 point = position + along * (t * size * 1.6f) + side * (bend + across * width);
-            speckle(renderer, point, 0.55f + 0.45f * noise(seed, uint32_t(index) + 3000u), alpha);
+            speckle(renderer, point, center, radius, 0.55f + 0.45f * noise(seed, uint32_t(index) + 3000u), alpha);
         }
         break;
     }
@@ -407,7 +409,7 @@ void GuiSonarView::drawCreature(sp::RenderTarget& renderer, const Echo& echo, gl
             float angle = noise(seed, uint32_t(index) * 2u) * 6.2831853f;
             float lump = 0.65f + 0.2f * std::sin(3.0f * angle + phase_a) + 0.15f * std::sin(5.0f * angle + phase_b);
             float reach = size * 0.8f * lump * std::sqrt(noise(seed, uint32_t(index) * 2u + 1u));
-            speckle(renderer, position + glm::vec2(std::cos(angle), std::sin(angle)) * reach, 0.5f + 0.5f * noise(seed, uint32_t(index) + 3000u), alpha);
+            speckle(renderer, position + glm::vec2(std::cos(angle), std::sin(angle)) * reach, center, radius, 0.5f + 0.5f * noise(seed, uint32_t(index) + 3000u), alpha);
         }
         // Tendrils: thin curling lines of speckle reaching out from the body, fading towards their tips.
         int tendrils = 6 + int(noise(seed, 210) * 3.0f);
@@ -422,7 +424,7 @@ void GuiSonarView::drawCreature(sp::RenderTarget& renderer, const Echo& echo, gl
                 float f = float(step) / float(steps);
                 float angle = base + curl * f * f;
                 glm::vec2 point = position + glm::vec2(std::cos(angle), std::sin(angle)) * (size * 0.5f + length * f);
-                speckle(renderer, point, 0.85f - 0.4f * f, alpha * (1.0f - 0.6f * f));
+                speckle(renderer, point, center, radius, 0.85f - 0.4f * f, alpha * (1.0f - 0.6f * f));
             }
         }
         break;
@@ -436,7 +438,7 @@ void GuiSonarView::drawCreature(sp::RenderTarget& renderer, const Echo& echo, gl
             glm::vec2 offset(spread(uint32_t(index) * 2u), spread(uint32_t(index) * 2u + 1u));
             float falloff = std::max(0.0f, 1.0f - glm::length(offset));
             glm::vec2 point = position + along * (offset.x * size * 1.5f) + side * (offset.y * size);
-            speckle(renderer, point, 0.3f + 0.5f * falloff * noise(seed, uint32_t(index) + 3000u), alpha * (0.25f + 0.75f * falloff));
+            speckle(renderer, point, center, radius, 0.3f + 0.5f * falloff * noise(seed, uint32_t(index) + 3000u), alpha * (0.25f + 0.75f * falloff));
         }
         break;
     }
