@@ -46,6 +46,10 @@ static constexpr float swim_full_speed = 50.0f;     // world units per second at
 static constexpr float swim_rate = 1.5f;            // radians per second of the wave when barely moving...
 static constexpr float swim_rate_per_speed = 0.05f; // ...plus this per unit of speed
 static constexpr float swim_wavenumber = 4.0f;      // radians of wave along the body, head to tail
+// Kraken arms: the arm tips are ships of their own (scripts/creatures.lua); the sonar draws the arm between.
+static constexpr float arm_link_range = 2500.0f;    // the leash (ARM_LENGTH, 1500) plus margin for an arm swinging back
+static constexpr float arm_curl = 0.15f;            // the arm bows sideways by up to this fraction of its length
+static constexpr int arm_disc_limit = 24;           // discs per arm, overlapping so the arm reads as one band
 
 // Scope colours per station (Sil, 2026-12-17): red-amber like a JW Fisher scanning sonar for Sonar and the main screen,
 // red for Weapons, sea-green for Helms, each matching its station's UI theme.
@@ -95,6 +99,8 @@ static ECreatureLook creatureLook(P<SpaceObject> obj)
         return ECreatureLook::Fish;
     if (trace.find("radar/creature_leviathan") == 0)
         return ECreatureLook::Leviathan;
+    if (trace.find("radar/creature_tentacle") == 0)
+        return ECreatureLook::Tentacle;
     if (trace.find("radar/creature_") == 0)
         return ECreatureLook::Plain;
     return ECreatureLook::None;
@@ -178,6 +184,66 @@ static glm::vec2 swimWave(P<SpaceObject> obj, float now)
 {
     float speed = glm::length(obj->getVelocity());
     return glm::vec2(now * (swim_rate + speed * swim_rate_per_speed), std::min(speed / swim_full_speed, 1.0f) * swim_amplitude);
+}
+
+// An echo's position error, fixed by its seed (object id and ping count): sonar is never exact.
+static glm::vec2 echoError(uint32_t seed, float distance)
+{
+    return glm::vec2(noise(seed, 100) - 0.5f, noise(seed, 101) - 0.5f) * distance * position_error;
+}
+
+static uint32_t echoSeed(P<SpaceObject> obj, int32_t ping_count)
+{
+    return uint32_t(obj->getMultiplayerId()) * 31u + uint32_t(ping_count);
+}
+
+// The kraken body an arm tip belongs to.
+// shortcut: nearest body heuristic, two krakens touching can cross-link; upgrade with a replicated owner id if that happens
+static P<SpaceObject> krakenBodyFor(P<SpaceObject> tip)
+{
+    P<SpaceObject> nearest;
+    float nearest_distance = arm_link_range;
+    foreach(SpaceObject, obj, space_object_list)
+    {
+        P<ShipTemplateBasedObject> body = obj;
+        if (!body || body->radar_trace != "radar/creature_kraken.png")
+            continue;
+        float distance = glm::length(body->getPosition() - tip->getPosition());
+        if (distance < nearest_distance)
+        {
+            nearest = obj;
+            nearest_distance = distance;
+        }
+    }
+    return nearest;
+}
+
+// A kraken arm as a chain of discs from the body's edge to the tip, bowed by a curl fixed by the seed, tapering, and
+// bent by the tip's swim wave like a body (see shapeDiscs). Shadow and picture both use it.
+static void armDiscs(glm::vec2 body, float body_radius, glm::vec2 tip, float tip_radius, uint32_t seed, glm::vec2 wave,
+    std::vector<SeabedObject>& discs)
+{
+    float gap = glm::length(tip - body);
+    if (gap < 1.0f)
+        return;
+    glm::vec2 start = body + (tip - body) / gap * body_radius * 0.7f;
+    float length = glm::length(tip - start);
+    if (length < tip_radius)
+        return;
+    glm::vec2 along = (tip - start) / length;
+    glm::vec2 side(-along.y, along.x);
+    float curl = (noise(seed, 200) * 2.0f - 1.0f) * arm_curl * length;
+    float base_size = body_radius * 0.28f;
+    float tip_size = tip_radius * 0.35f;
+    int count = std::clamp(int(length / ((base_size + tip_size) * 0.4f)), 2, arm_disc_limit);
+    for(int index = 0; index < count; index++)
+    {
+        float t = float(index) / float(count - 1);     // 0 at the body, 1 at the tip
+        float bend = curl * 4.0f * t * (1.0f - t) + wave.y * tip_radius * 2.0f * t * std::sin(wave.x - swim_wavenumber * (1.0f - t));
+        float thickness = 0.9f - 0.45f * t;
+        discs.push_back(SeabedObject{start + along * length * t + side * bend, base_size + (tip_size - base_size) * t,
+            creature_height, false, thickness * tip_radius * shape_thickness});
+    }
 }
 
 // Faction colour for a thin ring around ship and station echoes; fully transparent for everything else.
@@ -295,14 +361,24 @@ void GuiSonarView::updatePing(float range, float radius)
         float distance = glm::length(obj->getPosition() - origin);
         if (distance > previous_ring_distance && distance <= ring_distance && distance <= range)
         {
-            uint32_t seed = uint32_t(obj->getMultiplayerId()) * 31u + uint32_t(last_ping_count);
-            glm::vec2 error = glm::vec2(noise(seed, 100) - 0.5f, noise(seed, 101) - 0.5f) * distance * position_error;
+            uint32_t seed = echoSeed(obj, last_ping_count);
+            glm::vec2 error = echoError(seed, distance);
             ECreatureLook look = creatureLook(obj);
             glm::u8vec4 color = look == ECreatureLook::None ? echoColor(obj) : glm::u8vec4(0, 0, 0, 0);    // creatures get no faction ring
             P<ShipTemplateBasedObject> traced = obj;
             auto wave = swim_waves.find(obj->getMultiplayerId());    // the bend its shadow was cast with
+            glm::vec2 swim = wave != swim_waves.end() ? wave->second : glm::vec2(0.0f, 0.0f);
             echoes.push_back(Echo{obj->getPosition() + error, obj->getRadius(), color, now, seed, look, obj->getRotation(),
-                traced ? traced->radar_trace : string(), wave != swim_waves.end() ? wave->second : glm::vec2(0.0f, 0.0f)});
+                traced ? traced->radar_trace : string(), swim, {}});
+            // The arm runs from where the body's own echo lands (its error, too) to this tip, so it stays attached.
+            P<SpaceObject> body;
+            if (look == ECreatureLook::Tentacle)
+                body = krakenBodyFor(obj);
+            if (body)
+            {
+                glm::vec2 body_echo = body->getPosition() + echoError(echoSeed(body, last_ping_count), glm::length(body->getPosition() - origin));
+                armDiscs(body_echo, body->getRadius(), echoes.back().position, obj->getRadius(), seed, swim, echoes.back().arm);
+            }
         }
     }
     previous_ring_distance = ring_distance;
@@ -336,6 +412,12 @@ void GuiSonarView::sampleTerrain(glm::vec2 origin, float range, float now, float
             swim_waves[obj->getMultiplayerId()] = swimWave(obj, now);
         if (look == ECreatureLook::Fish)
             continue;   // a school is too loose to cast a shadow
+        P<SpaceObject> body;
+        if (look == ECreatureLook::Tentacle)
+            body = krakenBodyFor(obj);
+        if (body)   // the arm's shadow; the seed is the one its echo gets when the ring passes (updatePing)
+            armDiscs(body->getPosition(), body->getRadius(), obj->getPosition(), obj->getRadius(),
+                echoSeed(obj, my_spaceship->getSonarPingCount()), swim_waves[obj->getMultiplayerId()], objects);
         P<ShipTemplateBasedObject> traced = obj;
         const std::vector<ShapeCell>* shape = traced ? &traceShape(traced->radar_trace) : nullptr;
         if (shape && !shape->empty())
@@ -460,6 +542,7 @@ void GuiSonarView::drawCreature(sp::RenderTarget& renderer, const Echo& echo, gl
     {
     case ECreatureLook::Fish:
     case ECreatureLook::Plain:
+    case ECreatureLook::Tentacle:
     case ECreatureLook::Leviathan:
     {
         // The body is the radar trace's shape (the same discs that cast its shadow), filled with speckle that is fixed by
@@ -467,6 +550,7 @@ void GuiSonarView::drawCreature(sp::RenderTarget& renderer, const Echo& echo, gl
         // Leviathan: soft, spilling past its outline (its ghosts are older echoes that fade slowly).
         std::vector<SeabedObject> discs;
         shapeDiscs(traceShape(echo.trace), echo.position, echo.heading, echo.radius, creature_height, false, echo.swim, discs);
+        discs.insert(discs.end(), echo.arm.begin(), echo.arm.end());
         if (discs.empty())
         {
             speckle(renderer, position, center, radius, 0.8f, alpha);

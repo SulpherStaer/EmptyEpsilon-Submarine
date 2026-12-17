@@ -62,7 +62,7 @@ function init()
     -- so the predators lurk silently until the GM's creature buttons wake them.
     CpuShip():setTemplate("Fish school"):setPosition(34500, 17600)
     CpuShip():setTemplate("Shark"):setPosition(36000, 15500)
-    CpuShip():setTemplate("Kraken"):setPosition(29000, 15000)
+    spawnKraken(29000, 15000)
     CpuShip():setTemplate("Leviathan"):setPosition(38000, 26000)
     addCreatureGMFunctions()
 

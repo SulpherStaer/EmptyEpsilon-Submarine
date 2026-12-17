@@ -12,7 +12,7 @@ A creature's radar trace image is its shape. The same picture is the creature's 
 - **Background:** white on transparent (like the existing traces) or white on black both work. The sonar uses brightness times alpha.
 - **Where:** `resources/radar/`. The file name chooses the sonar look (next section).
 
-The starter kit in `resources/radar/`: `creature_fish`, `creature_shark`, `creature_kraken`, `creature_leviathan`, `creature_eel`, `creature_manta` and `creature_jellyfish`. The kraken is its mantle and head only (its arms are planned as separate ships, see `submarine/NEXT.md`). The script that drew them isn't in the repo. Draw new ones in any paint program.
+The starter kit in `resources/radar/`: `creature_fish`, `creature_shark`, `creature_kraken`, `creature_tentacle`, `creature_leviathan`, `creature_eel`, `creature_manta` and `creature_jellyfish`. The kraken is its mantle and head only; `creature_tentacle` is the tip of one of its arms (see "The kraken" below). The script that drew them isn't in the repo. Draw new ones in any paint program.
 
 ## The looks
 
@@ -22,6 +22,7 @@ The start of the file name picks how the sonar draws the body on top of the shar
 |---|---|
 | `creature_fish` | a few bright sparks per fish in the picture; no shadow |
 | `creature_leviathan` | the shape blurred past its outline, with fading ghosts of earlier pings |
+| `creature_tentacle` | a kraken's arm tip: the plain shape, plus the arm reaching back to the nearest kraken body |
 | any other `creature_` name | the plain shape |
 
 Any other name (a ship's trace) is drawn as a normal sonar contact with the same shape and shadow. Whatever the look, a creature's picture is fixed when the ping ring passes it and only fades until the next ping.
@@ -43,3 +44,14 @@ The last argument names both the model and the radar trace (`<name>.png`). The m
 Then, in `scripts/creatures.lua`, add the template name to `CREATURE_TEMPLATES` (wrap that line too), so that one the GM creates under another faction still becomes a creature. To make it wander on its own like the fish, add it to `WANDERING_TEMPLATES` too.
 
 Spawn it from a scenario with `CpuShip():setTemplate("Manta ray"):setPosition(x, y)`, or from the GM's Create menu. The GM's "Creatures: fight / flight / freeze" buttons work on it straight away.
+
+## The kraken
+
+One monster, nine ships: a body (template "Kraken", trace `creature_kraken`) and 8 arms (template "Kraken tentacle", trace `creature_tentacle`, hidden from the GM's Create list). Each arm has its own AI, hull (40) and small bite, and can be torpedoed on its own; losing arms doesn't hurt the body, but when the body dies its arms die with it.
+
+- **Spawning:** `spawnKraken(x, y)` from `creatures.lua` makes the body and its arms. A body made any other way (the GM's Create list, `CpuShip():setTemplate("Kraken")`) grows its arms within a second, once only: a kraken that lost all its arms doesn't grow new ones.
+- **Leash:** an arm farther than `ARM_LENGTH` (1500) from its body swims back until it is half as far, then carries on with its mode.
+- **Modes per arm:** fight, flight and freeze as for any creature, plus guard ("Kraken: guard" button). A GM button pressed with a body selected acts on the body and all its arms; with arms selected, only on those. An arm without a mode drifts about near the body and now and then (3% a second) lashes at a sub within reach for 8 s.
+- **Torpedoes:** every 0.25 s each kraken looks for homing torpedoes within 4 km that are aimed at the body or flying straight at it. For each, the nearest free arm (no fight, flight or freeze) swims to a point on the torpedo's line, 450 from the body's centre. A torpedo hits the first enemy it touches, so the arm takes the hit.
+- **Guard:** an arm in guard mode with no torpedo to block lines up with the other guards, 200 apart, across the line from the body to the nearest sub, 450 out: a wall the sub must shoot through.
+- **Sonar:** each arm is drawn as a chain of tapering discs from the body's edge to its tip, bowed a little and bent by the tip's swim wave. Like the rest of a creature it is decided when the ping ring passes and then only fades. The client links a tip to the nearest kraken body within 2500, so two krakens touching can swap arms on the sonar.
