@@ -1,6 +1,7 @@
 -- Sea creatures: CpuShips of the "Creatures" faction (factionInfo_customFrontier.lua), behaviours in creatures.lua.
--- The sonar picks a creature's look from its radar trace: creature_fish, creature_shark, creature_kraken or
--- creature_leviathan (any trace file whose name starts with one of those), so a new creature only needs a template.
+-- The radar trace image is the creature's shape and shadow on the sonar, and its name picks the look: creature_fish,
+-- creature_shark, creature_kraken or creature_leviathan (any name starting with one of those). How to draw one and add
+-- a template: submarine/guides/creature-shapes.md.
 -- The bite is a short beam; its range must reach past the creature's own radius (model_data_customFrontier.lua).
 
 local function creatureTemplate(name, localeName, subclass, model)

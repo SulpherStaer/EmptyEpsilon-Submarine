@@ -7,7 +7,7 @@ Backlog for the next session, written 2026-12-17 at the end of the session that 
 - **Active sonar:** expanding ping ring; JW-Fisher-style red/amber picture; seabed terrain with shadows (`seabedSeed`, `seabedChannel`, `seabedRidge` with optional height, `seabedClear`); Short/Medium/Long range (2/6/18 km).
 - **Passive sonar (Sonar station only):** sweep line, bearing streaks that hold until the next sweep, live rim bars for loudness.
 - **Stations:** the sonar is the big circle on Sonar, Helms, Weapons and the main screen. Colours per PC with `guitheme`: red Weapons, sea-green Helms, amber Sonar and main screen.
-- **Sea creatures:** Fish school, Shark, Kraken, Leviathan as CpuShips in faction "Creatures", each with its own sonar look; flight/fight/freeze from `creatures.lua` and the GM buttons (DESIGN.md).
+- **Sea creatures:** Fish school, Shark, Kraken, Leviathan as CpuShips in faction "Creatures", each with its own sonar look on a shape and shadow taken from its radar trace (ships too); flight/fight/freeze from `creatures.lua` and the GM buttons (DESIGN.md).
 - **Tools:** `submarine/tools/run-test.sh` (muted test game), `seabed_check`, `passive_sonar_check`, `seabed_render` (offline stills), `scenario_91_seabed_test.lua` (known test map, truth image `submarine/seabed-test-map.png`).
 
 ## Carlo asked for, not built yet
@@ -29,7 +29,7 @@ Floor brightness and the rim bars are fine as they are (Sil, 2026-12-17).
 
 ## Loose ends
 
-- **Creatures, not done yet:** no sounds; no 3D model (nothing shows them on a 3D view, only sonar and the GM map); a creature the GM creates under another faction only becomes a creature if its template is listed in `creatures.lua`; sizes, speeds and bite strength are first guesses; scripted creatures start idle (EE's default for `CpuShip()`) until the GM or the script gives an order; the fourth F (Sil: "too tropy") is left out. Show Carlo the looks (`progress/review/J-creatures-*.png`).
+- **Creatures, not done yet:** no sounds; no 3D model (nothing shows them on a 3D view, only sonar and the GM map); a creature the GM creates under another faction only becomes a creature if its template is listed in `creatures.lua`; sizes, speeds and bite strength are first guesses; scripted creatures start idle (EE's default for `CpuShip()`) until the GM or the script gives an order; the fourth F (Sil: "too tropy") is left out; the eel, manta and jellyfish shapes have no templates yet (the guide `submarine/guides/creature-shapes.md` shows how to add one); a shape is cut into 12 x 12 discs, so features under about 3 pixels of a 32-pixel trace are lost. Show Carlo the looks (`progress/review/J-creatures-*.png`).
 - **Carlo hasn't seen** the red/amber look, the passive streaks or the station colours; he approved the older green look. Refresh `progress/send-to-carlo/` with current screenshots and ask him.
 - **Push:** the session's commits are only local. Push `submarine` to GitHub when Sil agrees.
 - **MSVC:** nothing from this session was built under MSVC. Every machine needs our build: the seabed adds networked values a stock client misreads.

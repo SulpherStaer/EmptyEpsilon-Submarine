@@ -30,6 +30,7 @@ private:
         uint32_t seed;
         ECreatureLook look;
         float heading;      // degrees, at the moment the ring hit
+        string trace;       // radar trace path, whose image is the creature's shape (empty for objects without one)
     };
     std::vector<Echo> echoes;
     class TerrainSample

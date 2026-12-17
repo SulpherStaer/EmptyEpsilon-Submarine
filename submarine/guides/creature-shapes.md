@@ -1,0 +1,45 @@
+# Creature shapes
+
+A creature's radar trace image is its shape. The same picture is the creature's icon on the GM map, its body on the sonar, and the shadow it casts on the sea floor. Ships work the same way, using their own radar traces.
+
+## Drawing one
+
+- **Size:** a square PNG; 32 x 32 is what the radar traces use. The sonar reads it as a 12 x 12 grid, so details smaller than about 3 pixels are lost.
+- **Facing:** the head points **right**. The image is turned with the creature, so the right edge is the way it swims.
+- **Scale:** the image spans the creature's diameter (twice its model radius, see below). Fill the square, with a pixel or two of margin.
+- **Brightness is thickness:** white is a thick body, grey is something thin (a fin, a wing or a tentacle), and black or transparent is open water. Thin parts cast short, faint shadows; a thick body casts a long one. About 150 grey suits a fin and 70 to 90 a tentacle. Below about 20 counts as nothing.
+- **Background:** white on transparent (like the existing traces) or white on black both work. The sonar uses brightness times alpha.
+- **Where:** `resources/radar/`. The file name chooses the sonar look (next section).
+
+The starter kit in `resources/radar/`: `creature_fish`, `creature_shark`, `creature_kraken`, `creature_leviathan`, `creature_shark_eel`, `creature_shark_manta` and `creature_kraken_jellyfish`. The script that drew them isn't in the repo. Draw new ones in any paint program.
+
+## The four looks
+
+The start of the file name picks how the sonar draws the body on top of the shared shape and shadow:
+
+| Name starts with | Look |
+|---|---|
+| `creature_fish` | a school of shimmering sparks; the shape is ignored and there is no shadow |
+| `creature_shark` | the plain shape |
+| `creature_kraken` | the shape wobbles, a little different every ping (its shadow too) |
+| `creature_leviathan` | the shape blurred past its outline, with fading ghosts of earlier pings |
+
+So an eel drawn as `creature_shark_eel.png` shows its plain shape, and a jellyfish drawn as `creature_kraken_jellyfish.png` wobbles. Any other name (a ship's trace) is drawn as a normal sonar contact with the same shape and shadow.
+
+## A new creature template
+
+Add it to `scripts/shiptemplates/customFrontier_Creatures.lua` with the `creatureTemplate` helper there. For example, a manta ray:
+
+```lua
+local manta = creatureTemplate("Manta ray", _("creature", "Manta ray"), _("subclass", "Ray"), "creature_shark_manta")
+manta:setDescription(_("creature", "A huge ray gliding along the bottom."))
+manta:setHull(80)
+manta:setSpeed(45, 6, 20)
+manta:setBeamWeapon(0, 60, 0, 350, 5, 8)    -- leave this out for a harmless creature
+```
+
+The last argument names both the model and the radar trace (`<name>.png`). The model only sets the size. Add its radius in world units to the creature list in `scripts/model_data_customFrontier.lua`, e.g. `creature_shark_manta = 220`. The bite's range must reach past that radius.
+
+Then, in `scripts/creatures.lua`, add the template name to `CREATURE_TEMPLATES`, so that one the GM creates under another faction still becomes a creature. To make it wander on its own like the fish, add it to `WANDERING_TEMPLATES` too.
+
+Spawn it from a scenario with `CpuShip():setTemplate("Manta ray"):setPosition(x, y)`, or from the GM's Create menu. The GM's "Creatures: fight / flight / freeze" buttons work on it straight away.
