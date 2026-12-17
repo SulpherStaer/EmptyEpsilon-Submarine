@@ -94,7 +94,7 @@ local function refreshActiveContactDisplay(ship)
         local contact = ship.sonar_contacts[index]
         local name = "active_contact_" .. index
         if contact then
-            addInfo(ship, name, _("sonar", "Active sonar contact: bearing ") .. contact.bearing, 20)
+            addInfo(ship, name, _("sonar", "Active contact: bearing ") .. contact.bearing, 20)
         else
             removeInfo(ship, name)
         end
