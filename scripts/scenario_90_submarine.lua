@@ -49,7 +49,7 @@ end
 function init()
     local playerSub = PlayerSpaceship():setTemplate("Test Sub"):setPosition(33176, 18624)
     local enemySub = PlayerSpaceship():setTemplate("Test Sub"):setPosition(-17372, -10302):setFaction("Kraylor")
-    enableSonarSystem(playerSub, {iconExempt = true, playSound = true})
+    enableSonarSystem(playerSub, {playSound = true})
     enableSonarSystem(enemySub)
 
     addGMFunction(_("buttonGM", "Delete unselected"), function()

@@ -2,7 +2,7 @@
 -- detection of enemy pings, shown as custom info on the sonar stations. The scope itself is drawn
 -- in C++ (GuiSonarView); a ping here or from the Sonar station's button goes through ship:sonarPing().
 --
--- Usage: require("sonar_system.lua"), then enableSonarSystem(ship, {iconExempt = true, playSound = true})
+-- Usage: require("sonar_system.lua"), then enableSonarSystem(ship, {playSound = true})
 -- for each sub, and call updateSonar(delta) from the scenario's update(delta).
 require("utils.lua")
 
@@ -10,23 +10,11 @@ local ACTIVE_SONAR_RANGE = 20000
 local SONAR_PING_INTERVAL = 12          -- seconds between automatic pings while active sonar is on
 local ACTIVE_ALERT_DURATION = 8
 local MAX_ACTIVE_CONTACTS = 6
-local SONAR_FADE_DURATION = 6.0         -- seconds for a pinged ship's radar icon to fade out again
 local PASSIVE_DETECT_RANGE = 9000       -- how far away an enemy ping is heard
 local PASSIVE_ALERT_DURATION = 8
 local SONAR_SOUND = "sfx/customFrontier/sonar-ping.wav"
 local PASSIVE_SONAR_SOUND = "sfx/customFrontier/passive-ping.wav"
 local SONAR_STATIONS = {"Science"}
-
--- Radar icon frames from fully opaque to fully invisible (resources/radar/sonar_ping_0..5.png).
-local ICON_FRAMES = {
-    "sonar_ping_0.png",
-    "sonar_ping_1.png",
-    "sonar_ping_2.png",
-    "sonar_ping_3.png",
-    "sonar_ping_4.png",
-    "sonar_ping_5.png",
-}
-local ICON_STEPS = #ICON_FRAMES - 1
 
 local sonarShips = {}
 local refreshSonarButtons
@@ -89,17 +77,9 @@ function enableSonarSystem(ship, options)
     ship.sonar_passive_active = true
     ship.sonar_timer = SONAR_PING_INTERVAL
     ship.sonar_last_ping_count = ship:getSonarPingCount()
-    ship.sonar_reveal_timer = 0
-    ship.sonar_icon_index = ICON_STEPS
     ship.sonar_passive_alert_timer = 0
     ship.sonar_contacts = {}
-    ship.sonar_icon_exempt = options.iconExempt or false
     ship.sonar_play_sound = options.playSound or false
-
-    -- Exempt ships keep their template's icon; this script never calls setRadarTrace on them.
-    if not ship.sonar_icon_exempt then
-        ship:setRadarTrace(ICON_FRAMES[ICON_STEPS + 1])
-    end
     table.insert(sonarShips, ship)
     if isPlayerShip(ship) then
         refreshSonarButtons(ship)
@@ -126,9 +106,6 @@ local function revealContact(ship, other, contacts)
         return
     end
     table.insert(contacts, {bearing = bearingTo(ship, other), timer = ACTIVE_ALERT_DURATION})
-    if not other.sonar_icon_exempt then
-        other.sonar_reveal_timer = SONAR_FADE_DURATION
-    end
 end
 
 -- A listener with passive sonar on hears an enemy ping and gets a bearing to the pinger.
@@ -184,21 +161,6 @@ local function tickPingTimer(ship, delta)
     end
 end
 
-local function updateIcon(ship)
-    if ship.sonar_icon_exempt then
-        return
-    end
-    local index = ICON_STEPS
-    if ship.sonar_reveal_timer > 0 then
-        local progress = 1 - (ship.sonar_reveal_timer / SONAR_FADE_DURATION)
-        index = math.max(0, math.min(ICON_STEPS, math.floor(progress * ICON_STEPS + 0.5)))
-    end
-    if index ~= ship.sonar_icon_index then
-        ship.sonar_icon_index = index
-        ship:setRadarTrace(ICON_FRAMES[index + 1])
-    end
-end
-
 local function decayContacts(ship, delta)
     local kept = {}
     for index = 1, #ship.sonar_contacts do
@@ -226,8 +188,6 @@ end
 
 local function updateShip(ship, delta)
     decayContacts(ship, delta)
-    ship.sonar_reveal_timer = math.max(0, ship.sonar_reveal_timer - delta)
-    updateIcon(ship)
     decayPassiveAlert(ship, delta)
 end
 
