@@ -69,9 +69,11 @@ local function setMode(creature, mode)
     creature.creature_order = creature:getOrder()
 end
 
--- A blind flight that arrived turns idle by itself (src/ai/ai.cpp); that is not the GM taking over.
+-- A kraken arm's blind flight (guard, leash) that arrived turns idle by itself (src/ai/ai.cpp); that is not the GM
+-- taking over.
 local function keepsOrder(creature, order)
-    return order == creature.creature_order or (order == IDLE and creature.creature_order == FLY_BLIND)
+    return order == creature.creature_order
+        or (creature.kraken_body ~= nil and order == IDLE and creature.creature_order == FLY_BLIND)
 end
 
 -- Steer without ending the mode.
@@ -373,7 +375,9 @@ local function updateCreature(creature)
         creature.creature_mode = nil
     end
     if creature.kraken_body then
-        updateTentacle(creature, creature.kraken_body)
+        if creature.kraken_body:isValid() then    -- a dead body's arms are destroyed on the guard tick
+            updateTentacle(creature, creature.kraken_body)
+        end
         return
     end
     if creature:getTypeName() == "Kraken" and not creature.kraken_grown then

@@ -32,7 +32,8 @@ kraken:setSpeed(40, 8, 20)
 kraken:setBeamWeapon(0, 120, 0, 450, 4, 10)
 
 -- The kraken's arms, spawned with the body by creatures.lua (spawnKraken), so hidden from the GM's Create list.
--- Fast, because an arm must get into a torpedo's path (creatures.lua, guardKraken) before the torpedo (200/s) arrives.
+-- Fast, because an arm must get into a torpedo's path (creatures.lua, guardKraken) before the torpedo arrives
+-- (homing torpedoes fly 400, 200 or 100 a second from small, medium or large tubes).
 local tentacle = creatureTemplate("Kraken tentacle", _("creature", "Kraken tentacle"), _("subclass", "Monster"),
     "creature_tentacle")
 tentacle:setDescription(_("creature", "One of a kraken's arms. It grabs at anything near its body."))
