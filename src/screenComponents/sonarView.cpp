@@ -75,6 +75,9 @@ void GuiSonarView::onDraw(sp::RenderTarget& renderer)
         return;
 
     renderer.fillCircle(center, radius, scope_background);
+    // Passive strobes first, so active terrain and echoes stay readable on top.
+    if (show_passive)
+        passive.draw(renderer, center, radius);
     if (my_spaceship)
     {
         float range = my_spaceship->getSonarPingRange();

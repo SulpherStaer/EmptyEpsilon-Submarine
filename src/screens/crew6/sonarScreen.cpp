@@ -16,7 +16,7 @@ SonarScreen::SonarScreen(GuiContainer* owner, ECrewPosition crew_position)
 {
     (new AlertLevelOverlay(this));
 
-    (new GuiSonarView(this, "SONAR_VIEW"))->setPosition(-135, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, GuiElement::GuiSizeMax);
+    (new GuiSonarView(this, "SONAR_VIEW"))->enablePassive()->setPosition(-135, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, GuiElement::GuiSizeMax);
 
     (new GuiButton(this, "SONAR_PING", tr("sonar", "Ping"), []() {
         if (my_spaceship)

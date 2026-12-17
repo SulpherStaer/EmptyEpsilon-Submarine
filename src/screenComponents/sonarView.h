@@ -2,6 +2,7 @@
 #define SONAR_VIEW_H
 
 #include "gui/gui2_element.h"
+#include "screenComponents/sonarPassive.h"
 
 // Active sonar scope: a ping ring expands from the own ship and reveals contacts as it passes them.
 // Echoes are snapshots taken when the ring hits, so a contact that moves on leaves a fading ghost behind.
@@ -41,6 +42,8 @@ private:
     bool ping_active;
     bool play_sound;
     bool show_bearing_labels;
+    bool show_passive = false;
+    SonarPassiveLayer passive;
 public:
     GuiSonarView(GuiContainer* owner, string id);
 
@@ -48,6 +51,7 @@ public:
 
     GuiSonarView* enableSound() { play_sound = true; return this; }
     GuiSonarView* compact() { show_bearing_labels = false; return this; }
+    GuiSonarView* enablePassive() { show_passive = true; return this; }    // passive bearing strobes, Sonar station only
 private:
     void updatePing(float range, float radius);
     void sampleTerrain(glm::vec2 origin, float range, float now, float radius);

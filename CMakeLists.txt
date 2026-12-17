@@ -302,6 +302,7 @@ set(MAIN_SOURCES
     src/screenComponents/beamFrequencySelector.cpp
     src/screenComponents/radarView.cpp
     src/screenComponents/sonarView.cpp
+    src/screenComponents/sonarPassive.cpp
     src/screenComponents/rawScannerDataRadarOverlay.cpp
     src/screenComponents/scanTargetButton.cpp
     src/screenComponents/snapSlider.cpp
@@ -382,6 +383,7 @@ set(MAIN_SOURCES
     src/featureDefs.h
     src/gameGlobalInfo.h
     src/seabed.h
+    src/passiveSonar.h
     src/gameStateLogger.h
     src/glObjects.h
     src/GMActions.h
@@ -453,6 +455,7 @@ set(MAIN_SOURCES
     src/screenComponents/powerDamageIndicator.h
     src/screenComponents/radarView.h
     src/screenComponents/sonarView.h
+    src/screenComponents/sonarPassive.h
     src/screenComponents/rawScannerDataRadarOverlay.h
     src/screenComponents/rotatingModelView.h
     src/screenComponents/scanningDialog.h
@@ -566,6 +569,10 @@ endif()
 add_executable(seabed_check EXCLUDE_FROM_ALL src/seabed.cpp submarine/tools/seabed_check.cpp)
 target_include_directories(seabed_check PRIVATE src)
 target_link_libraries(seabed_check PRIVATE seriousproton)  # for its glm include path
+# Self-check for the passive sonar maths, no GUI: cmake --build <build> --target passive_sonar_check, then run it.
+add_executable(passive_sonar_check EXCLUDE_FROM_ALL submarine/tools/passive_sonar_check.cpp)
+target_include_directories(passive_sonar_check PRIVATE src)
+target_link_libraries(passive_sonar_check PRIVATE seriousproton)  # for its glm include path
 # Offline sonar stills of the seabed test map: cmake --build <build> --target seabed_render (usage in the file).
 add_executable(seabed_render EXCLUDE_FROM_ALL src/seabed.cpp submarine/tools/seabed_render.cpp)
 target_include_directories(seabed_render PRIVATE src)
