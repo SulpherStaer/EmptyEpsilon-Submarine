@@ -55,6 +55,27 @@ int main()
     check(seabedCellHeight(seed, features, cell) == seabedHeight(seed, features, waypoint), "the cache matches the exact height");
     check(seabedCellHeight(seed, none, cell) == seabedHeight(seed, none, waypoint), "the cache rebuilds when features change");
 
+    // Sonar returns, on scenario 91's seamount: a flat floor (seed 0) with a round hill at 9000, 0.
+    std::vector<float> seamount;
+    seabedAddFeature(seamount, seabed_ridge, 4000.0f, {{9000.0f, 0.0f}});
+    const int bins = 160;
+    const float range = 20000.0f;
+    std::vector<float> echoes = seabedSonarReturns(0, seamount, glm::vec2(5500.0f, 0.0f), range, 720, bins, 7u);
+    auto binAt = [&](float distance) { return int(distance / range * float(bins)) - 1; };
+    float floor_in_front = 0.0f;
+    for(int bin = binAt(250.0f); bin <= binAt(500.0f); bin++)
+        floor_in_front = std::max(floor_in_front, echoes[size_t(bin)]);
+    float face = 0.0f;   // bearing 0 points east, straight at the hill; its face reaches sub depth about 1 km out
+    for(int bin = binAt(750.0f); bin <= binAt(1500.0f); bin++)
+        face = std::max(face, echoes[size_t(bin)]);
+    check(face > floor_in_front * 2.0f && face > 0.5f, "the seamount's face at sub depth returns stronger than the floor in front");
+
+    std::vector<float> flat = seabedSonarReturns(0, none, glm::vec2(0.0f, 0.0f), range, 720, bins, 7u);
+    float floor_at_1km = 0.0f;
+    for(int bearing = 0; bearing < 720; bearing++)
+        floor_at_1km = std::max(floor_at_1km, flat[size_t(bearing * bins + binAt(1000.0f))]);
+    check(floor_at_1km < 0.25f, "flat floor 1 km away stays faint");
+
     std::printf(failures ? "seabed check: %d failed\n" : "seabed check: all passed\n", failures);
     return failures ? 1 : 0;
 }

@@ -19,4 +19,14 @@ float seabedHeight(int32_t seed, const std::vector<float>& features, glm::vec2 p
 // Height at the centre of a grid cell, cached until the seed or the features change.
 float seabedCellHeight(int32_t seed, const std::vector<float>& features, glm::ivec2 cell);
 
+static constexpr float seabed_relief = 1500.0f;         // world units from the deepest floor to the shallowest rock
+static constexpr float seabed_listener_height = 0.87f;  // the sub's depth as a seabed height; rock this high is a wall
+
+// One ping's echoes on a polar grid around origin: returns[bearing * bin_count + bin], 0 (none) to 1 (a wall at
+// the sub's depth). Bearing i points at angle i * 360 / bearing_count degrees (0 = +x, turning towards +y); bin n
+// sits at distance (n + 1) * range / bin_count. Rock hidden behind a nearer rise is in acoustic shadow and returns 0.
+// Return strength rises with height, plus a little for slopes facing the sub; flat deep floor is sparse faint speckle.
+std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& features, glm::vec2 origin, float range,
+    int bearing_count, int bin_count, uint32_t speckle_seed);
+
 #endif//SEABED_H

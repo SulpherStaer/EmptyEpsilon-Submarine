@@ -114,3 +114,58 @@ float seabedCellHeight(int32_t seed, const std::vector<float>& features, glm::iv
     cache.emplace(key, height);
     return height;
 }
+
+std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& features, glm::vec2 origin, float range,
+    int bearing_count, int bin_count, uint32_t speckle_seed)
+{
+    // Copy the cached heights around the origin into a flat grid once, so the rays sample it cheaply.
+    glm::ivec2 low = glm::ivec2(glm::floor((origin - range) / seabed_cell_size)) - 1;
+    int grid_size = int(std::ceil(range * 2.0f / seabed_cell_size)) + 3;
+    std::vector<float> grid(size_t(grid_size * grid_size));
+    for(int x = 0; x < grid_size; x++)
+        for(int y = 0; y < grid_size; y++)
+            grid[size_t(x * grid_size + y)] = seabedCellHeight(seed, features, low + glm::ivec2(x, y));
+    auto heightAt = [&](glm::vec2 position) {
+        glm::vec2 cell = position / seabed_cell_size - glm::vec2(low);
+        int x = std::clamp(int(std::floor(cell.x)), 0, grid_size - 2);
+        int y = std::clamp(int(std::floor(cell.y)), 0, grid_size - 2);
+        float blend_x = cell.x - float(x);
+        float blend_y = cell.y - float(y);
+        float top = grid[size_t(x * grid_size + y)] + (grid[size_t((x + 1) * grid_size + y)] - grid[size_t(x * grid_size + y)]) * blend_x;
+        float bottom = grid[size_t(x * grid_size + y + 1)] + (grid[size_t((x + 1) * grid_size + y + 1)] - grid[size_t(x * grid_size + y + 1)]) * blend_x;
+        return top + (bottom - top) * blend_y;
+    };
+
+    std::vector<float> returns(size_t(bearing_count * bin_count), 0.0f);
+    float bin_size = range / float(bin_count);
+    for(int bearing = 0; bearing < bearing_count; bearing++)
+    {
+        float angle = float(bearing) * 6.2831853f / float(bearing_count);
+        glm::vec2 direction(std::cos(angle), std::sin(angle));
+        float horizon = -1.0e9f;
+        float previous_height = heightAt(origin);
+        for(int bin = 0; bin < bin_count; bin++)
+        {
+            float distance = float(bin + 1) * bin_size;
+            float height = heightAt(origin + direction * distance);
+            float rise = (height - previous_height) * seabed_relief / bin_size;
+            previous_height = height;
+            // Viewshed: a point below the steepest sight line so far is in acoustic shadow.
+            float sight = (height - seabed_listener_height) * seabed_relief / distance;
+            if (sight < horizon)
+                continue;
+            horizon = sight;
+
+            uint32_t sample = uint32_t(bearing) * 4099u + uint32_t(bin);
+            float grain = latticeValue(speckle_seed, int32_t(sample), 1);
+            float level = std::min(height / seabed_listener_height, 1.0f);
+            float facing = std::clamp(rise * 0.5f, 0.0f, 1.0f);
+            float strength = (level * level * 0.85f + facing * 0.25f) * (0.6f + 0.8f * grain);
+            float floor_speckle = latticeValue(speckle_seed, int32_t(sample), 2);
+            floor_speckle = floor_speckle * floor_speckle * floor_speckle * floor_speckle * 0.2f;
+            float falloff = 1.0f - 0.35f * distance / range;
+            returns[size_t(bearing * bin_count + bin)] = std::min(std::max(strength, floor_speckle) * falloff, 1.0f);
+        }
+    }
+    return returns;
+}
