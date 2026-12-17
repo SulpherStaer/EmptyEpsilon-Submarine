@@ -3,14 +3,15 @@
 # Prints findings; exit 1 if any. Files that exist at the release tag are upstream: only our added lines are checked.
 # Expects the workspace layout: <root>/src-EmptyEpsilon (this repo), <root>/src-SeriousProton, <root>/build.
 TAG="EE-2024.12.08"
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+SELF="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"  # this repo, or a worktree of it
+ROOT="$(dirname "$(dirname "$(git -C "$SELF" rev-parse --path-format=absolute --git-common-dir)")")"
 FILE="$(realpath -m "$1")"
 [ -f "$FILE" ] || exit 0
 FINDINGS=""
 add() { FINDINGS+="- $1"$'\n'; }
 
 REPO=""; UPSTREAM=0
-case "$FILE" in "$ROOT"/src-EmptyEpsilon/*) REPO="$ROOT/src-EmptyEpsilon";; "$ROOT"/src-SeriousProton/*) REPO="$ROOT/src-SeriousProton";; esac
+case "$FILE" in "$SELF"/*) REPO="$SELF";; "$ROOT"/src-SeriousProton/*) REPO="$ROOT/src-SeriousProton";; esac
 if [ -n "$REPO" ] && git -C "$REPO" cat-file -e "$TAG:${FILE#$REPO/}" 2>/dev/null; then UPSTREAM=1; fi
 
 added_lines() {  # our lines only: the diff for upstream files, the whole file otherwise
@@ -23,7 +24,7 @@ case "$FILE" in
     OUT="$(luac5.3 -p "$FILE" 2>&1)" || add "luac5.3: $OUT"
     [ "$UPSTREAM" = 1 ] && [[ "$FILE" == */scripts/scenario_* ]] && [ -n "$(added_lines)" ] && add "edited an upstream scenario; copy it to a new scenario file instead (lua-guide)"
     if [ "$UPSTREAM" = 0 ]; then
-        OUT="$(luacheck --no-color --codes --config "$ROOT/src-EmptyEpsilon/.luacheckrc" "$FILE" 2>&1)" || add "luacheck:"$'\n'"$OUT"
+        OUT="$(luacheck --no-color --codes --config "$SELF/.luacheckrc" "$FILE" 2>&1)" || add "luacheck:"$'\n'"$OUT"
     fi
     BAD_REQUIRE="$(added_lines | grep -nE "require\(\s*[\"'][^\"']*[\"']\s*\)" | grep -vE "\.lua[\"']")"
     [ -n "$BAD_REQUIRE" ] && add "require without .lua (EE needs the extension):"$'\n'"$BAD_REQUIRE"
@@ -36,7 +37,7 @@ case "$FILE" in
     printf '%s\n' "$ADDED" | grep -q $'\t' && add "tab characters in our lines; use 4 spaces"
     printf '%s\n' "$ADDED" | grep -q '#pragma once' && add "#pragma once; use #ifndef include guards like the rest of the code"
     printf '%s\n' "$ADDED" | grep -qE '(^|[^A-Za-z_])delete\b' && add "'delete' in our lines; game objects use destroy(), GUI elements are owned by their parent (cpp-guide)"
-    if [ "$UPSTREAM" = 0 ] && [[ "$FILE" == *.cpp ]] && [ "$REPO" = "$ROOT/src-EmptyEpsilon" ]; then
+    if [ "$UPSTREAM" = 0 ] && [[ "$FILE" == *.cpp ]] && [ "$REPO" = "$SELF" ]; then
         grep -qF "${FILE#$REPO/}" "$REPO/CMakeLists.txt" || add "new file not listed in src-EmptyEpsilon/CMakeLists.txt; it will not be compiled"
     fi
     # Syntax check with the build's own flags; a header borrows its .cpp's (or a neighbour's) command.
