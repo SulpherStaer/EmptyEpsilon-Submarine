@@ -23,8 +23,11 @@ static constexpr float echo_decay = 3.0f;           // phosphor afterglow: brigh
 static constexpr float echo_flash_time = 0.6f;      // seconds an echo glows white before taking its own colour
 static constexpr float scanline_spacing = 3.0f;     // pixels between CRT scanlines
 static constexpr float position_error = 0.03f;      // echo offset as a fraction of its distance: sonar is never exact
-static constexpr float terrain_floor = 0.3f;        // seabed below this height is too deep to return an echo
-static constexpr float terrain_alpha = 150.0f;      // brightest seabed return, kept below contact echoes
+static constexpr float terrain_relief = 1500.0f;    // world units between the deepest floor and the shallowest rock
+static constexpr float terrain_listener_depth = 1300.0f; // the sonar's height above the deepest floor, just below the highest rock
+static constexpr int terrain_bearings = 360;        // rays per ping
+static constexpr float terrain_bin_size = 250.0f;   // world units between samples along a ray
+static constexpr float terrain_alpha = 140.0f;      // brightest seabed return, well below contact echoes
 
 // Green phosphor CRT palette. Ships keep their faction colour so hostiles stand out.
 static const glm::u8vec4 scope_background{3, 14, 8, 240};
@@ -164,20 +167,57 @@ void GuiSonarView::sampleTerrain(glm::vec2 origin, float range, float now)
     if (terrain_pings.size() > 1)
         terrain_pings.erase(terrain_pings.begin());
     TerrainPing ping{origin, now, {}};
-    glm::ivec2 low = glm::ivec2(glm::floor((origin - range) / seabed_cell_size));
-    glm::ivec2 high = glm::ivec2(glm::ceil((origin + range) / seabed_cell_size));
-    for(int x = low.x; x <= high.x; x++)
+
+    // Copy the cached heights around the ship into a flat grid once, so the rays below sample it cheaply.
+    glm::ivec2 low = glm::ivec2(glm::floor((origin - range) / seabed_cell_size)) - 1;
+    int grid_size = int(std::ceil(range * 2.0f / seabed_cell_size)) + 3;
+    std::vector<float> grid(size_t(grid_size * grid_size));
+    for(int x = 0; x < grid_size; x++)
+        for(int y = 0; y < grid_size; y++)
+            grid[size_t(x * grid_size + y)] = seabedCellHeight(gameGlobalInfo->seabed_seed, gameGlobalInfo->seabed_features, low + glm::ivec2(x, y));
+    auto elevation = [&](glm::vec2 position) {
+        glm::vec2 cell = position / seabed_cell_size - glm::vec2(low);
+        int x = std::clamp(int(std::floor(cell.x)), 0, grid_size - 2);
+        int y = std::clamp(int(std::floor(cell.y)), 0, grid_size - 2);
+        float blend_x = cell.x - float(x);
+        float blend_y = cell.y - float(y);
+        float top = grid[size_t(x * grid_size + y)] + (grid[size_t((x + 1) * grid_size + y)] - grid[size_t(x * grid_size + y)]) * blend_x;
+        float bottom = grid[size_t(x * grid_size + y + 1)] + (grid[size_t((x + 1) * grid_size + y + 1)] - grid[size_t(x * grid_size + y + 1)]) * blend_x;
+        return (top + (bottom - top) * blend_y) * terrain_relief;
+    };
+
+    // March each bearing outward, viewshed style: a cell below the steepest sight line so far is in acoustic shadow.
+    int bin_count = int(range / terrain_bin_size);
+    for(int bearing = 0; bearing < terrain_bearings; bearing++)
     {
-        for(int y = low.y; y <= high.y; y++)
+        glm::vec2 direction = vec2FromAngle(float(bearing) * 360.0f / float(terrain_bearings));
+        float horizon = -1.0e9f;
+        for(int bin = 1; bin <= bin_count; bin++)
         {
-            glm::vec2 position = glm::vec2(float(x), float(y)) * seabed_cell_size;
-            float distance = glm::length(position - origin);
-            if (distance > range)
+            float distance = float(bin) * terrain_bin_size;
+            glm::vec2 position = origin + direction * distance;
+            float height = elevation(position);
+            float sight = (height - terrain_listener_depth) / distance;
+            if (sight < horizon)
                 continue;
-            float height = seabedCellHeight(gameGlobalInfo->seabed_seed, gameGlobalInfo->seabed_features, glm::ivec2(x, y));
-            float brightness = (height - terrain_floor) / (1.0f - terrain_floor);
-            if (brightness > 0.0f)
-                ping.samples.push_back(TerrainSample{position, distance, brightness});
+            horizon = sight;
+            // Near the ship the rays crowd together; keep only every n-th bearing so returns don't pile up there.
+            int stride = std::max(1, int(terrain_bin_size / (distance * glm::radians(360.0f / float(terrain_bearings)))));
+            if (bearing % stride != 0)
+                continue;
+
+            // Slopes facing the ship send the sound back; flat floor at a grazing angle barely does.
+            float step = seabed_cell_size * 0.5f;
+            glm::vec3 normal = glm::normalize(glm::vec3(
+                elevation(position - glm::vec2(step, 0.0f)) - elevation(position + glm::vec2(step, 0.0f)),
+                elevation(position - glm::vec2(0.0f, step)) - elevation(position + glm::vec2(0.0f, step)),
+                step * 2.0f));
+            glm::vec3 to_ship = glm::normalize(glm::vec3(-direction * distance, terrain_listener_depth - height));
+            float facing = std::max(0.0f, glm::dot(normal, to_ship));
+            float speckle = 0.5f + noise(uint32_t(bearing), uint32_t(bin) + uint32_t(last_ping_count) * 977u);
+            float brightness = facing * speckle * (1.0f - 0.6f * distance / range);
+            if (brightness > 0.02f)
+                ping.samples.push_back(TerrainSample{position, distance, std::min(brightness, 1.0f)});
         }
     }
     terrain_pings.push_back(std::move(ping));
@@ -187,7 +227,6 @@ void GuiSonarView::drawTerrain(sp::RenderTarget& renderer, glm::vec2 center, flo
 {
     float now = engine->getElapsedTime();
     glm::vec2 origin = my_spaceship->getPosition();
-    float cell = std::max(seabed_cell_size * scale, 1.0f);
     for(size_t index = 0; index < terrain_pings.size(); index++)
     {
         const TerrainPing& ping = terrain_pings[index];
@@ -200,6 +239,7 @@ void GuiSonarView::drawTerrain(sp::RenderTarget& renderer, glm::vec2 center, flo
                 continue;
             if (newer && glm::length(sample.position - newer->origin) <= newer_ring)
                 continue;
+            float cell = std::max(std::max(terrain_bin_size, sample.distance * glm::radians(360.0f / float(terrain_bearings))) * scale, 1.5f);
             glm::vec2 position = center + (sample.position - origin) * scale;
             if (glm::length(position - center) > radius - cell * 0.5f)
                 continue;

@@ -485,7 +485,6 @@ REGISTER_SCRIPT_FUNCTION(seabedRidge);
 
 static int seabedClear(lua_State* L)
 {
-    (void)L;
     gameGlobalInfo->seabed_features.clear();
     return 0;
 }
