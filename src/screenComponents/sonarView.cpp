@@ -23,17 +23,18 @@ static constexpr float echo_decay = 3.0f;           // phosphor afterglow: brigh
 static constexpr float echo_flash_time = 0.6f;      // seconds an echo glows white before taking its own colour
 static constexpr float scanline_spacing = 3.0f;     // pixels between CRT scanlines
 static constexpr float position_error = 0.03f;      // echo offset as a fraction of its distance: sonar is never exact
-static constexpr float terrain_relief = 1500.0f;    // world units between the deepest floor and the shallowest rock
-static constexpr float terrain_listener_depth = 1300.0f; // the sonar's height above the deepest floor, just below the highest rock
-static constexpr int terrain_bearings = 360;        // rays per ping
-static constexpr float terrain_bin_size = 250.0f;   // world units between samples along a ray
-static constexpr float terrain_alpha = 140.0f;      // brightest seabed return, well below contact echoes
+static constexpr float terrain_pixels_per_bin = 2.6f; // seabed sample spacing on screen: fine speckle, bounded count
+static constexpr float terrain_threshold = 0.02f;   // weaker seabed returns are as dark as the scope, so they are not drawn
+static constexpr float terrain_hold = 4.0f;         // seconds at full strength: a full 20 km sweep stays whole until it ends
+static constexpr float terrain_decay = 4.0f;        // then it fades as exp(-age / decay)
 
-// Green phosphor CRT palette. Ships keep their faction colour so hostiles stand out.
-static const glm::u8vec4 scope_background{3, 14, 8, 240};
-static const glm::u8vec4 scope_line{70, 200, 110, 150};
-static const glm::u8vec4 phosphor{90, 255, 140, 255};
-static const glm::u8vec4 neutral_echo = phosphor;
+// Red-amber scope like a JW Fisher scanning sonar (Sil chose it 2026-12-17); the station UI around it stays sea-green.
+static const glm::u8vec4 scope_background{10, 3, 2, 240};
+static const glm::u8vec4 scope_line{210, 120, 60, 150};
+static const glm::u8vec4 phosphor{255, 150, 60, 255};
+// Contacts: white core and cyan halo, so they stand out from the red-orange seabed.
+static const glm::u8vec4 echo_core{255, 255, 255, 255};
+static const glm::u8vec4 echo_halo{80, 220, 255, 255};
 
 // Cheap repeatable pseudo-random value in [0, 1], so a blob keeps its shape from frame to frame.
 static float noise(uint32_t seed, uint32_t index)
@@ -51,11 +52,12 @@ static bool returnsEcho(P<SpaceObject> obj)
         || P<Mine>(obj) || P<SupplyDrop>(obj) || P<ScanProbe>(obj) || P<MissileWeapon>(obj);
 }
 
+// Faction colour for a thin ring around ship and station echoes; fully transparent for everything else.
 static glm::u8vec4 echoColor(P<SpaceObject> obj)
 {
     if (P<ShipTemplateBasedObject>(obj) && factionInfo[obj->getFactionId()])
         return factionInfo[obj->getFactionId()]->getGMColor();
-    return neutral_echo;
+    return glm::u8vec4(0, 0, 0, 0);
 }
 
 GuiSonarView::GuiSonarView(GuiContainer* owner, string id)
@@ -75,7 +77,7 @@ void GuiSonarView::onDraw(sp::RenderTarget& renderer)
     if (my_spaceship)
     {
         float range = my_spaceship->getSonarRange();
-        updatePing(range);
+        updatePing(range, radius);
         drawTerrain(renderer, center, radius / range, radius);
         drawEchoes(renderer, center, radius / range, radius);
         if (ping_active)
@@ -96,7 +98,7 @@ void GuiSonarView::drawPingRing(sp::RenderTarget& renderer, glm::vec2 center, fl
             renderer.drawCircleOutline(center, trail, 6.0f, glm::u8vec4(phosphor.r, phosphor.g, phosphor.b, uint8_t(50 * fade / n)));
     }
     renderer.drawCircleOutline(center, ring, 10.0f, glm::u8vec4(phosphor.r, phosphor.g, phosphor.b, uint8_t(60 * fade)));
-    renderer.drawCircleOutline(center, ring, 3.0f, glm::u8vec4(210, 255, 220, uint8_t(230 * fade)));
+    renderer.drawCircleOutline(center, ring, 3.0f, glm::u8vec4(255, 220, 170, uint8_t(230 * fade)));
 }
 
 void GuiSonarView::drawCrtEffects(sp::RenderTarget& renderer, glm::vec2 center, float radius)
@@ -105,7 +107,7 @@ void GuiSonarView::drawCrtEffects(sp::RenderTarget& renderer, glm::vec2 center, 
     for(float y = -radius; y < radius; y += scanline_spacing)
     {
         float half_width = std::sqrt(radius * radius - y * y);
-        renderer.drawLine(center + glm::vec2(-half_width, y), center + glm::vec2(half_width, y), glm::u8vec4(0, 0, 0, 70));
+        renderer.drawLine(center + glm::vec2(-half_width, y), center + glm::vec2(half_width, y), glm::u8vec4(0, 0, 0, 35));
     }
     // A faint bright band rolling down the tube, like an old CRT's refresh.
     float band = std::fmod(engine->getElapsedTime() * 60.0f, radius * 4.0f) - radius * 2.0f;
@@ -121,7 +123,7 @@ void GuiSonarView::drawCrtEffects(sp::RenderTarget& renderer, glm::vec2 center, 
         renderer.drawCircleOutline(center, radius - n * 4.0f, 4.0f, glm::u8vec4(0, 0, 0, uint8_t(16 * (8 - n))));
 }
 
-void GuiSonarView::updatePing(float range)
+void GuiSonarView::updatePing(float range, float radius)
 {
     float now = engine->getElapsedTime();
     if (my_spaceship->getSonarPingCount() != last_ping_count)
@@ -132,7 +134,7 @@ void GuiSonarView::updatePing(float range)
             ping_active = true;
             ping_start_time = now;
             previous_ring_distance = 0.0f;
-            sampleTerrain(my_spaceship->getPosition(), range, now);
+            sampleTerrain(my_spaceship->getPosition(), range, now, radius);
             if (play_sound)
                 soundManager->playSound("sfx/customFrontier/sonar-ping.wav");
         }
@@ -160,66 +162,35 @@ void GuiSonarView::updatePing(float range)
         ping_active = false;
 }
 
-void GuiSonarView::sampleTerrain(glm::vec2 origin, float range, float now)
+void GuiSonarView::sampleTerrain(glm::vec2 origin, float range, float now, float radius)
 {
     if (!gameGlobalInfo)
         return;
     if (terrain_pings.size() > 1)
         terrain_pings.erase(terrain_pings.begin());
-    TerrainPing ping{origin, now, {}};
-
-    // Copy the cached heights around the ship into a flat grid once, so the rays below sample it cheaply.
-    glm::ivec2 low = glm::ivec2(glm::floor((origin - range) / seabed_cell_size)) - 1;
-    int grid_size = int(std::ceil(range * 2.0f / seabed_cell_size)) + 3;
-    std::vector<float> grid(size_t(grid_size * grid_size));
-    for(int x = 0; x < grid_size; x++)
-        for(int y = 0; y < grid_size; y++)
-            grid[size_t(x * grid_size + y)] = seabedCellHeight(gameGlobalInfo->seabed_seed, gameGlobalInfo->seabed_features, low + glm::ivec2(x, y));
-    auto elevation = [&](glm::vec2 position) {
-        glm::vec2 cell = position / seabed_cell_size - glm::vec2(low);
-        int x = std::clamp(int(std::floor(cell.x)), 0, grid_size - 2);
-        int y = std::clamp(int(std::floor(cell.y)), 0, grid_size - 2);
-        float blend_x = cell.x - float(x);
-        float blend_y = cell.y - float(y);
-        float top = grid[size_t(x * grid_size + y)] + (grid[size_t((x + 1) * grid_size + y)] - grid[size_t(x * grid_size + y)]) * blend_x;
-        float bottom = grid[size_t(x * grid_size + y + 1)] + (grid[size_t((x + 1) * grid_size + y + 1)] - grid[size_t(x * grid_size + y + 1)]) * blend_x;
-        return (top + (bottom - top) * blend_y) * terrain_relief;
-    };
-
-    // March each bearing outward, viewshed style: a cell below the steepest sight line so far is in acoustic shadow.
-    int bin_count = int(range / terrain_bin_size);
-    for(int bearing = 0; bearing < terrain_bearings; bearing++)
+    // Sample spacing follows the scope's size on screen, so a small scope costs less.
+    int bin_count = std::clamp(int(radius / terrain_pixels_per_bin), 40, 200);
+    int bearing_count = bin_count * 9 / 2;
+    float bin_size = range / float(bin_count);
+    TerrainPing ping{origin, now, bin_size, bin_size, {}};
+    std::vector<float> returns = seabedSonarReturns(gameGlobalInfo->seabed_seed, gameGlobalInfo->seabed_features, origin, range,
+        bearing_count, bin_count, uint32_t(last_ping_count));
+    for(int bin = 0; bin < bin_count; bin++)
     {
-        glm::vec2 direction = vec2FromAngle(float(bearing) * 360.0f / float(terrain_bearings));
-        float horizon = -1.0e9f;
-        for(int bin = 1; bin <= bin_count; bin++)
+        float distance = float(bin + 1) * bin_size;
+        // Near the ship the rays crowd together; keep every n-th bearing so returns don't pile up there.
+        float arc = distance * 6.2831853f / float(bearing_count);
+        int stride = std::max(1, int(bin_size / arc));
+        for(int bearing = 0; bearing < bearing_count; bearing += stride)
         {
-            float distance = float(bin) * terrain_bin_size;
-            glm::vec2 position = origin + direction * distance;
-            float height = elevation(position);
-            float sight = (height - terrain_listener_depth) / distance;
-            if (sight < horizon)
+            float strength = returns[size_t(bearing * bin_count + bin)];
+            if (strength < terrain_threshold)
                 continue;
-            horizon = sight;
-            // Near the ship the rays crowd together; keep only every n-th bearing so returns don't pile up there.
-            int stride = std::max(1, int(terrain_bin_size / (distance * glm::radians(360.0f / float(terrain_bearings)))));
-            if (bearing % stride != 0)
-                continue;
-
-            // Slopes facing the ship send the sound back; flat floor at a grazing angle barely does.
-            float step = seabed_cell_size * 0.5f;
-            glm::vec3 normal = glm::normalize(glm::vec3(
-                elevation(position - glm::vec2(step, 0.0f)) - elevation(position + glm::vec2(step, 0.0f)),
-                elevation(position - glm::vec2(0.0f, step)) - elevation(position + glm::vec2(0.0f, step)),
-                step * 2.0f));
-            glm::vec3 to_ship = glm::normalize(glm::vec3(-direction * distance, terrain_listener_depth - height));
-            float facing = std::max(0.0f, glm::dot(normal, to_ship));
-            float speckle = 0.5f + noise(uint32_t(bearing), uint32_t(bin) + uint32_t(last_ping_count) * 977u);
-            float brightness = facing * speckle * (1.0f - 0.6f * distance / range);
-            if (brightness > 0.02f)
-                ping.samples.push_back(TerrainSample{position, distance, std::min(brightness, 1.0f)});
+            glm::vec2 position = origin + vec2FromAngle(float(bearing) * 360.0f / float(bearing_count)) * distance;
+            ping.samples.push_back(TerrainSample{position, distance, strength});
         }
     }
+    ping.arc_per_distance = 6.2831853f / float(bearing_count);
     terrain_pings.push_back(std::move(ping));
 }
 
@@ -239,14 +210,16 @@ void GuiSonarView::drawTerrain(sp::RenderTarget& renderer, glm::vec2 center, flo
                 continue;
             if (newer && glm::length(sample.position - newer->origin) <= newer_ring)
                 continue;
-            float cell = std::max(std::max(terrain_bin_size, sample.distance * glm::radians(360.0f / float(terrain_bearings))) * scale, 1.5f);
+            float cell = std::max(std::max(ping.bin_size, sample.distance * ping.arc_per_distance) * scale, 1.5f);
             glm::vec2 position = center + (sample.position - origin) * scale;
             if (glm::length(position - center) > radius - cell * 0.5f)
                 continue;
-            float alpha = terrain_alpha * sample.brightness * std::exp(-age / echo_decay);
-            if (alpha < 2.0f)
+            // Full palette colour while fresh, like the offline stills (seabed_render); the fade only lowers alpha.
+            glm::u8vec4 color = seabedReturnColor(sample.strength);
+            color.a = uint8_t(255.0f * std::exp(-std::max(0.0f, age - terrain_hold) / terrain_decay));
+            if (color.a < 4)
                 continue;
-            renderer.fillRect(sp::Rect(position.x - cell * 0.5f, position.y - cell * 0.5f, cell, cell), glm::u8vec4(phosphor.r, phosphor.g, phosphor.b, uint8_t(alpha)));
+            renderer.fillRect(sp::Rect(position.x - cell * 0.5f, position.y - cell * 0.5f, cell, cell), color);
         }
     }
 }
@@ -267,12 +240,9 @@ void GuiSonarView::drawEchoes(sp::RenderTarget& renderer, glm::vec2 center, floa
         float age = now - echo.time;
         float alpha = std::exp(-age / echo_decay);
         float flash = std::max(0.0f, 1.0f - age / echo_flash_time);
-        glm::u8vec4 color = glm::u8vec4(
-            uint8_t(echo.color.r + (255 - echo.color.r) * flash),
-            uint8_t(echo.color.g + (255 - echo.color.g) * flash),
-            uint8_t(echo.color.b + (255 - echo.color.b) * flash),
-            uint8_t(230 * alpha));
-        glm::u8vec4 glow = glm::u8vec4(color.r, color.g, color.b, uint8_t(color.a / 6));
+        glm::u8vec4 color = glm::u8vec4(echo_core.r, echo_core.g, echo_core.b, uint8_t(230 * alpha));
+        // The halo is brightest just after the hit, then settles to a steady cyan glow.
+        glm::u8vec4 glow = glm::u8vec4(echo_halo.r, echo_halo.g, echo_halo.b, uint8_t((60 + 100 * flash) * alpha));
 
         // A blob of soft dots instead of an icon: big contacts give bigger, busier blobs.
         float spread = std::max(echo.radius * scale, 4.0f);
@@ -286,6 +256,8 @@ void GuiSonarView::drawEchoes(sp::RenderTarget& renderer, glm::vec2 center, floa
             renderer.fillCircle(dot, dot_size * 2.5f, glow);
             renderer.fillCircle(dot, dot_size, color);
         }
+        if (echo.color.a > 0)
+            renderer.drawCircleOutline(position, spread + 6.0f, 2.0f, glm::u8vec4(echo.color.r, echo.color.g, echo.color.b, uint8_t(220 * alpha)));
     }
 }
 

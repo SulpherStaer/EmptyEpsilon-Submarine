@@ -761,13 +761,16 @@ void GuiRadarView::drawHeadingIndicators(sp::RenderTarget& renderer)
         small_tig_interval = 10;
     }
 
+    // Over the sonar, the heading ring takes the scope's amber.
+    glm::u8vec4 tig_color = overlay_only ? glm::u8vec4(210, 120, 60, 255) : glm::u8vec4(255, 255, 255, 255);
+
     // Main radar tigs
     for(unsigned int n = 0; n < 360; n += tig_interval)
     {
         renderer.drawLine(
             radar_screen_center + vec2FromAngle(float(n) - 90 - view_rotation) * (scale - 20),
             radar_screen_center + vec2FromAngle(float(n) - 90 - view_rotation) * (scale - 40),
-            {255, 255, 255, 255});
+            tig_color);
     }
 
     for(unsigned int n = 0; n < 360; n += small_tig_interval)
@@ -775,14 +778,14 @@ void GuiRadarView::drawHeadingIndicators(sp::RenderTarget& renderer)
         renderer.drawLine(
             radar_screen_center + vec2FromAngle(float(n) - 90 - view_rotation) * (scale - 20),
             radar_screen_center + vec2FromAngle(float(n) - 90 - view_rotation) * (scale - 30),
-            {255, 255, 255, 255});
+            tig_color);
     }
 
     for(unsigned int n = 0; n < 360; n += tig_interval)
     {
         renderer.drawRotatedText(
             radar_screen_center + vec2FromAngle(float(n) - 90 - view_rotation) * (scale - 50), n-view_rotation,
-            string(n), 15.0f, main_font, {255, 255, 255, 255});
+            string(n), 15.0f, main_font, tig_color);
     }
 }
 

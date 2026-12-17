@@ -115,6 +115,18 @@ float seabedCellHeight(int32_t seed, const std::vector<float>& features, glm::iv
     return height;
 }
 
+glm::u8vec4 seabedReturnColor(float strength)
+{
+    static const float stops[5][4] = {{0.0f, 8, 2, 2}, {0.3f, 120, 12, 0}, {0.6f, 230, 80, 0}, {0.85f, 255, 190, 20}, {1.0f, 255, 255, 190}};
+    strength = std::clamp(strength, 0.0f, 1.0f);
+    int index = 0;
+    while(index < 3 && strength > stops[index + 1][0])
+        index++;
+    float blend = (strength - stops[index][0]) / (stops[index + 1][0] - stops[index][0]);
+    auto channel = [&](int component) { return uint8_t(stops[index][component] + (stops[index + 1][component] - stops[index][component]) * blend); };
+    return glm::u8vec4(channel(1), channel(2), channel(3), 255);
+}
+
 std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& features, glm::vec2 origin, float range,
     int bearing_count, int bin_count, uint32_t speckle_seed)
 {

@@ -2,6 +2,7 @@
 #define SEABED_H
 
 #include <glm/vec2.hpp>
+#include <glm/gtc/type_precision.hpp>
 #include <cstdint>
 #include <vector>
 
@@ -28,5 +29,7 @@ static constexpr float seabed_listener_height = 0.87f;  // the sub's depth as a 
 // Return strength rises with height, plus a little for slopes facing the sub; flat deep floor is sparse faint speckle.
 std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& features, glm::vec2 origin, float range,
     int bearing_count, int bin_count, uint32_t speckle_seed);
+// The sonar's colour for a return strength, opaque: black, red, orange, yellow, pale yellow (JW Fisher style).
+glm::u8vec4 seabedReturnColor(float strength);
 
 #endif//SEABED_H

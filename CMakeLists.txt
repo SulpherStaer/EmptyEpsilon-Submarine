@@ -566,6 +566,10 @@ endif()
 add_executable(seabed_check EXCLUDE_FROM_ALL src/seabed.cpp submarine/tools/seabed_check.cpp)
 target_include_directories(seabed_check PRIVATE src)
 target_link_libraries(seabed_check PRIVATE seriousproton)  # for its glm include path
+# Offline sonar stills of the seabed test map: cmake --build <build> --target seabed_render (usage in the file).
+add_executable(seabed_render EXCLUDE_FROM_ALL src/seabed.cpp submarine/tools/seabed_render.cpp)
+target_include_directories(seabed_render PRIVATE src)
+target_link_libraries(seabed_render PRIVATE seriousproton)  # for its glm include path
 
 target_compile_definitions(${PROJECT_NAME}
     PUBLIC

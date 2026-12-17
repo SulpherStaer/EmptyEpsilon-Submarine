@@ -13,7 +13,7 @@ private:
     public:
         glm::vec2 position;
         float radius;
-        glm::u8vec4 color;
+        glm::u8vec4 color;  // faction ring colour; alpha 0 for no ring
         float time;
         uint32_t seed;
     };
@@ -23,13 +23,15 @@ private:
     public:
         glm::vec2 position;
         float distance;     // from the ping origin, so the ring reaches it at distance / sound speed
-        float brightness;
+        float strength;     // 0..1, see seabedSonarReturns
     };
     class TerrainPing
     {
     public:
         glm::vec2 origin;
         float time;
+        float bin_size;         // world units between samples along a ray
+        float arc_per_distance; // angle between rays, in radians
         std::vector<TerrainSample> samples;
     };
     std::vector<TerrainPing> terrain_pings;     // the latest ping, and the one before it until the new ring passes
@@ -47,8 +49,8 @@ public:
     GuiSonarView* enableSound() { play_sound = true; return this; }
     GuiSonarView* compact() { show_bearing_labels = false; return this; }
 private:
-    void updatePing(float range);
-    void sampleTerrain(glm::vec2 origin, float range, float now);
+    void updatePing(float range, float radius);
+    void sampleTerrain(glm::vec2 origin, float range, float now, float radius);
     void drawTerrain(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius);
     void drawScope(sp::RenderTarget& renderer, glm::vec2 center, float radius);
     void drawEchoes(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius);
