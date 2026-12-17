@@ -26,7 +26,12 @@ local FLEE_DISTANCE = 6000      -- a fleeing creature swims on until the nearest
 local WANDER_DISTANCE = 1500    -- how far a wandering creature swims before it picks a new spot
 local UPDATE_INTERVAL = 1       -- seconds between behaviour updates
 
--- The kraken (balance is a first guess, see customFrontier_Creatures.lua for hulls, speeds and bites).
+-- The kraken (balance is a first guess; the arm's speed and bite are in customFrontier_Creatures.lua).
+-- Homing torpedoes it takes to kill an arm. One medium homing torpedo does 35 damage
+-- (src/spaceObjects/missiles/homingMissile.cpp:24, category_modifier * 35); large ones do 70, small 17.5.
+local TENTACLE_TORPEDO_HITS = 1
+local TENTACLE_HULL = TENTACLE_TORPEDO_HITS * 35    -- arms have no shields; hull 0 destroys them
+local TENTACLE_FLIGHT_SPEED = 120   -- arms of a fleeing body speed up from the template's 60 to keep up
 local KRAKEN_ARMS = 8
 local ARM_LENGTH = 1500         -- an arm farther than this from its body is pulled back until it is half as far
 local GUARD_INTERVAL = 0.25     -- seconds between guard updates: torpedoes are fast
@@ -170,6 +175,7 @@ local function growTentacles(body)
     for index = 1, KRAKEN_ARMS do
         local angle = index * 360 / KRAKEN_ARMS
         local tentacle = CpuShip():setTemplate("Kraken tentacle"):setRotation(angle)
+        tentacle:setHullMax(TENTACLE_HULL):setHull(TENTACLE_HULL)
         local spread = ARM_LENGTH / 2
         tentacle:setPosition(x + math.cos(math.rad(angle)) * spread, y + math.sin(math.rad(angle)) * spread)
         setUpCreature(tentacle)
@@ -286,7 +292,26 @@ local function holdGuard(body, free)
     end
 end
 
+-- Arms are only fast while their body flees, so they keep up with it; otherwise they can't always beat a torpedo.
+local function matchFlightSpeed(kraken)
+    local fleeing = kraken.body.creature_mode == "flight"
+    if fleeing == kraken.fleeing then
+        return
+    end
+    kraken.fleeing = fleeing
+    for index = 1, #kraken.tentacles do
+        local tentacle = kraken.tentacles[index]
+        if fleeing then
+            tentacle.kraken_normal_speed = tentacle.kraken_normal_speed or tentacle:getImpulseMaxSpeed()
+            tentacle:setImpulseMaxSpeed(TENTACLE_FLIGHT_SPEED)
+        elseif tentacle.kraken_normal_speed then
+            tentacle:setImpulseMaxSpeed(tentacle.kraken_normal_speed)
+        end
+    end
+end
+
 local function guardKraken(kraken)
+    matchFlightSpeed(kraken)
     local free = {}
     for index = 1, #kraken.tentacles do
         local tentacle = kraken.tentacles[index]

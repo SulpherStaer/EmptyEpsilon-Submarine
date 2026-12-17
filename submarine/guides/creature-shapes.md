@@ -47,8 +47,9 @@ Spawn it from a scenario with `CpuShip():setTemplate("Manta ray"):setPosition(x,
 
 ## The kraken
 
-One monster, nine ships: a body (template "Kraken", trace `creature_kraken`) and 8 arms (template "Kraken tentacle", trace `creature_tentacle`, hidden from the GM's Create list). Each arm has its own AI, hull (40) and small bite, and can be torpedoed on its own; losing arms doesn't hurt the body, but when the body dies its arms die with it.
+One monster, nine ships: a body (template "Kraken", trace `creature_kraken`) and 8 arms (template "Kraken tentacle", trace `creature_tentacle`, hidden from the GM's Create list). Each arm has its own AI, hull and small bite (3 damage every 3 s), and can be torpedoed on its own; losing arms doesn't hurt the body, but when the body dies its arms die with it.
 
+- **Weak and imperfect (Sil):** an arm swims at 60 (the body 40, a homing torpedo 100 to 400), so it doesn't always get in front of a torpedo. Its hull is `TENTACLE_TORPEDO_HITS` (top of `creatures.lua`, default 1) times a medium homing torpedo's 35 damage, with no shields; a large torpedo (70) kills it in one hit either way. While its body is in flight mode, an arm speeds up to `TENTACLE_FLIGHT_SPEED` (120) to keep up, and drops back when the flight ends.
 - **Spawning:** `spawnKraken(x, y)` from `creatures.lua` makes the body and its arms. A body made any other way (the GM's Create list, `CpuShip():setTemplate("Kraken")`) grows its arms within a second, once only: a kraken that lost all its arms doesn't grow new ones.
 - **Orders:** a mode lasts until the GM gives the creature another order. For an arm, Idle is the exception: its guard and leash swims turn idle when they arrive.
 - **Leash:** an arm farther than `ARM_LENGTH` (1500) from its body swims back until it is half as far, then carries on with its mode.
