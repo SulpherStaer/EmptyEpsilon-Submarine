@@ -165,6 +165,24 @@ glm::u8vec4 seabedReturnColor(float strength, ESonarPalette palette)
     return glm::u8vec4(channel(1), channel(2), channel(3), 255);
 }
 
+bool seabedLineOfSight(int32_t seed, const std::vector<float>& features, glm::vec2 origin, glm::vec2 target, float top_height)
+{
+    const float listener = seabed_listener_height * seabed_relief;
+    glm::vec2 offset = target - origin;
+    float distance = std::sqrt(offset.x * offset.x + offset.y * offset.y);
+    // 100 m steps, like a Short-range ping's samples; capped so a Long-range check stays cheap.
+    int steps = std::min(std::max(int(distance / 100.0f), 1), 200);
+    float target_slope = (top_height - listener) / std::max(distance, 1.0f);
+    for(int step = 1; step < steps; step++)
+    {
+        float along = float(step) / float(steps);
+        float rock = seabedHeight(seed, features, origin + offset * along) * seabed_relief;
+        if ((rock - listener) / (distance * along) > target_slope)
+            return false;
+    }
+    return true;
+}
+
 std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& features, glm::vec2 origin, float range,
     int bearing_count, int bin_count, uint32_t speckle_seed, const std::vector<SeabedObject>& objects)
 {

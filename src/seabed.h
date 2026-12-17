@@ -39,6 +39,9 @@ public:
     float half_height = -1.0f;  // vertical half size at the centre, world units; below 0: the radius (a sphere).
                                 // A flat disc (a fin, a tentacle) casts a shorter shadow than a thick one.
 };
+// Whether a ping from origin reaches something at target whose top is top_height world units above the deepest floor:
+// no rock between them rises above the straight sound path from the listener's depth to that top.
+bool seabedLineOfSight(int32_t seed, const std::vector<float>& features, glm::vec2 origin, glm::vec2 target, float top_height);
 std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& features, glm::vec2 origin, float range,
     int bearing_count, int bin_count, uint32_t speckle_seed, const std::vector<SeabedObject>& objects = {});
 // Scope colour scheme per station: amber for Sonar and the main screen, red for Weapons, sea-green for Helms.

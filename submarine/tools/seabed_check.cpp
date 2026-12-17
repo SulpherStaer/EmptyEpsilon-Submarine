@@ -128,6 +128,17 @@ int main()
     std::printf("long-range ping with 5 x 100 shape discs: %.1f ms\n", milliseconds);
     check(crowd_returns.size() == size_t(900 * 200), "a crowded ping returns every sample");
 
+    // Contacts behind rock: a full wall hides a mid-water contact, a low wreck does not, open water never does.
+    const float contact_top = 0.42f * seabed_relief + 100.0f;
+    std::vector<float> wall;
+    seabedAddFeature(wall, seabed_ridge, 800.0f, {{3000.0f, -2000.0f}, {3000.0f, 2000.0f}});
+    std::vector<float> wreck;
+    seabedAddFeature(wreck, 0.3f, 800.0f, {{3000.0f, -2000.0f}, {3000.0f, 2000.0f}});
+    check(seabedLineOfSight(0, none, glm::vec2(0.0f, 0.0f), glm::vec2(6000.0f, 0.0f), contact_top), "open water: a contact is in sight");
+    check(!seabedLineOfSight(0, wall, glm::vec2(0.0f, 0.0f), glm::vec2(6000.0f, 0.0f), contact_top), "a wall hides the contact behind it");
+    check(seabedLineOfSight(0, wall, glm::vec2(0.0f, 0.0f), glm::vec2(2000.0f, 0.0f), contact_top), "a contact in front of a wall is in sight");
+    check(seabedLineOfSight(0, wreck, glm::vec2(0.0f, 0.0f), glm::vec2(6000.0f, 0.0f), contact_top), "a low wreck does not hide a contact");
+
     std::printf(failures ? "seabed check: %d failed\n" : "seabed check: all passed\n", failures);
     return failures ? 1 : 0;
 }

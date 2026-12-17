@@ -361,6 +361,10 @@ void GuiSonarView::updatePing(float range, float radius)
         float distance = glm::length(obj->getPosition() - origin);
         if (distance > previous_ring_distance && distance <= ring_distance && distance <= range)
         {
+            // Rock between the sub and a contact blocks its echo, the same rule that shadows the terrain.
+            if (gameGlobalInfo && !seabedLineOfSight(gameGlobalInfo->seabed_seed, gameGlobalInfo->seabed_features, origin,
+                obj->getPosition(), contact_height * seabed_relief + obj->getRadius()))
+                continue;
             uint32_t seed = echoSeed(obj, last_ping_count);
             glm::vec2 error = echoError(seed, distance);
             ECreatureLook look = creatureLook(obj);
