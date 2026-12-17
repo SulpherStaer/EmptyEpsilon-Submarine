@@ -5,6 +5,16 @@
 #include "screenComponents/sonarPassive.h"
 #include "seabed.h"
 
+// Sea creatures draw in their own look, picked from the template's radar trace (radar/creature_<look>...png).
+enum class ECreatureLook
+{
+    None,
+    Fish,       // a cloud of shimmering sparks, no shadow
+    Shark,      // an elongated speckle body along its heading
+    Kraken,     // a lumpy body with tendrils, a new shape every ping
+    Leviathan   // a soft edgeless cloud that leaves fading ghosts of earlier pings
+};
+
 // Active sonar scope: a ping ring expands from the own ship and reveals contacts as it passes them.
 // Echoes are snapshots taken when the ring hits, so a contact that moves on leaves a fading ghost behind.
 class GuiSonarView : public GuiElement
@@ -18,6 +28,8 @@ private:
         glm::u8vec4 color;  // faction ring colour; alpha 0 for no ring
         float time;
         uint32_t seed;
+        ECreatureLook look;
+        float heading;      // degrees, at the moment the ring hit
     };
     std::vector<Echo> echoes;
     class TerrainSample
@@ -63,6 +75,8 @@ private:
     void drawTerrain(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius);
     void drawScope(sp::RenderTarget& renderer, glm::vec2 center, float radius);
     void drawEchoes(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius);
+    void drawCreature(sp::RenderTarget& renderer, const Echo& echo, glm::vec2 position, float scale, float alpha);
+    void speckle(sp::RenderTarget& renderer, glm::vec2 position, float strength, float alpha);
     void drawPingRing(sp::RenderTarget& renderer, glm::vec2 center, float ring, float radius);
     void drawCrtEffects(sp::RenderTarget& renderer, glm::vec2 center, float radius);
 };

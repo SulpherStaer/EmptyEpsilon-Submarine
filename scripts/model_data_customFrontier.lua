@@ -10,3 +10,10 @@ model:setRenderOffset(-4.26, -2.37, -1.21)
 model:setScale(15)
 model:setRadius(70)
 model:setCollisionBox(130, 70)
+
+-- Sea creatures have no mesh: nothing shows them in 3D, the sonar draws them (src/screenComponents/sonarView.cpp).
+-- The radius sets their size on sonar and in collisions.
+local CREATURE_RADII = {creature_fish = 150, creature_shark = 110, creature_kraken = 200, creature_leviathan = 450}
+for name, radius in pairs(CREATURE_RADII) do
+    ModelData():setName(name):setRadius(radius)
+end

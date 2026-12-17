@@ -7,15 +7,12 @@ Backlog for the next session, written 2026-12-17 at the end of the session that 
 - **Active sonar:** expanding ping ring; JW-Fisher-style red/amber picture; seabed terrain with shadows (`seabedSeed`, `seabedChannel`, `seabedRidge` with optional height, `seabedClear`); Short/Medium/Long range (2/6/18 km).
 - **Passive sonar (Sonar station only):** sweep line, bearing streaks that hold until the next sweep, live rim bars for loudness.
 - **Stations:** the sonar is the big circle on Sonar, Helms, Weapons and the main screen. Colours per PC with `guitheme`: red Weapons, sea-green Helms, amber Sonar and main screen.
+- **Sea creatures:** Fish school, Shark, Kraken, Leviathan as CpuShips in faction "Creatures", each with its own sonar look; flight/fight/freeze from `creatures.lua` and the GM buttons (DESIGN.md).
 - **Tools:** `submarine/tools/run-test.sh` (muted test game), `seabed_check`, `passive_sonar_check`, `seabed_render` (offline stills), `scenario_91_seabed_test.lua` (known test map, truth image `submarine/seabed-test-map.png`).
-
-## Top priority for the next session
-
-**Moving sea monsters and fish** (Sil, 2026-12-17: "now important"; Sil has no idea yet how to do it, so start by proposing options with stills).
 
 ## Carlo asked for, not built yet
 
-1. **Sea monsters and fish:** placed by scenario scripts and the GM, drawn as a spooky, vague sonar image, each with its own sound. The maths for floating objects with detached shadows exists in `seabedSonarReturns`; what's missing is the game object, its sonar look and the GM/Lua way to place it.
+1. **Creature sounds:** each creature its own sound. Passive sonar already hears moving creatures like any other contact.
 2. **Tagging instead of scanning:** Sonar tags contacts (ship, hostile, creature) and the tags show on the other stations.
 3. **Torpedo countermeasure or dodge:** needs a design talk with Carlo first.
 4. **Leftover stations:** whether Operations and Single Pilot keep any scan features, and a Relay/Engineering noise mechanic. Ask Carlo.
@@ -32,10 +29,11 @@ Floor brightness and the rim bars are fine as they are (Sil, 2026-12-17).
 
 ## Loose ends
 
+- **Creatures, not done yet:** no sounds; no 3D model (nothing shows them on a 3D view, only sonar and the GM map); a creature the GM creates under another faction only becomes a creature if its template is listed in `creatures.lua`; sizes, speeds and bite strength are first guesses; scripted creatures start idle (EE's default for `CpuShip()`) until the GM or the script gives an order; the fourth F (Sil: "too tropy") is left out. Show Carlo the looks (`progress/review/J-creatures-*.png`).
 - **Carlo hasn't seen** the red/amber look, the passive streaks or the station colours; he approved the older green look. Refresh `progress/send-to-carlo/` with current screenshots and ask him.
 - **Push:** the session's commits are only local. Push `submarine` to GitHub when Sil agrees.
 - **MSVC:** nothing from this session was built under MSVC. Every machine needs our build: the seabed adds networked values a stock client misreads.
-- **Translations:** new strings (Short, Medium, Long, ...) aren't in the `.po` files; run the locale update.
+- **Translations:** new strings (Short, Medium, Long, the creature names and GM buttons, ...) aren't in the `.po` files; run the locale update.
 - **Themes:** a PC keeps one theme when switching stations (automatic switching needs a hook in station setup); some EE images have blue-grey baked in; the hostile faction ring is hard to see on the red Weapons scope.
 - **Stills tool:** `seabed_render` has scenario 91's shapes copied in; update it when that map changes.
 - **Leftover agent worktrees** under `.claude/worktrees/` (ignored by git) can be removed.

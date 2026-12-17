@@ -22,6 +22,7 @@ require("shiptemplates/ktlitan.lua")
 require("shiptemplates/transport.lua")
 require("shiptemplates/satellites.lua")
 require("shiptemplates/customFrontier_Subs.lua")
+require("shiptemplates/customFrontier_Creatures.lua")
 
 --For now, we add our old ship templates as well. These should be removed at some point.
 require("shiptemplates/OLD.lua")

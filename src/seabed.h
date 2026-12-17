@@ -35,6 +35,7 @@ public:
     glm::vec2 position;
     float radius;   // world units
     float height;
+    bool echoes = true; // false: casts its shadow only, for sea creatures the sonar draws in their own look
 };
 std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& features, glm::vec2 origin, float range,
     int bearing_count, int bin_count, uint32_t speckle_seed, const std::vector<SeabedObject>& objects = {});
