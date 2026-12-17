@@ -23,7 +23,10 @@ static constexpr float echo_decay = 3.0f;           // phosphor afterglow: brigh
 static constexpr float echo_flash_time = 0.6f;      // seconds an echo glows white before taking its own colour
 static constexpr float scanline_spacing = 3.0f;     // pixels between CRT scanlines
 static constexpr float contact_outline_size = 10.0f; // pixels: a contact this big shows its own shape in the seabed picture
-static constexpr float position_error = 0.03f;      // echo offset as a fraction of its distance: sonar is never exact
+static constexpr float position_error = 0.03f;
+// Contacts count as mid-water for the seabed picture, so their detached shadows land inside the scope
+// (at the sub's own depth they would fall far beyond it). Purely visual; the game stays one 2D plane.
+static constexpr float contact_height = 0.42f;      // seabed heights, as in the passive-vs-active mock-up      // echo offset as a fraction of its distance: sonar is never exact
 static constexpr float terrain_pixels_per_bin = 2.6f; // seabed sample spacing on screen: fine speckle, bounded count
 static constexpr float terrain_threshold = 0.02f;   // weaker seabed returns are as dark as the scope, so they are not drawn
 static constexpr float terrain_hold = 4.0f;         // seconds at full strength: a full 18 km (long range) sweep stays whole until it ends
@@ -37,7 +40,7 @@ static const glm::u8vec4 phosphor{255, 150, 60, 255};
 static const glm::u8vec4 echo_core{255, 255, 255, 255};
 static const glm::u8vec4 echo_halo{80, 220, 255, 255};
 
-// Cheap repeatable pseudo-random value in [0, 1], so a blob keeps its shape from frame to frame.
+// Cheap repeatable pseudo-random value in [0, 1], so an echo's position error stays put from frame to frame.
 static float noise(uint32_t seed, uint32_t index)
 {
     uint32_t hash = seed * 747796405u + index * 2891336453u;
@@ -111,7 +114,7 @@ void GuiSonarView::drawCrtEffects(sp::RenderTarget& renderer, glm::vec2 center, 
     for(float y = -radius; y < radius; y += scanline_spacing)
     {
         float half_width = std::sqrt(radius * radius - y * y);
-        renderer.drawLine(center + glm::vec2(-half_width, y), center + glm::vec2(half_width, y), glm::u8vec4(0, 0, 0, 35));
+        renderer.drawLine(center + glm::vec2(-half_width, y), center + glm::vec2(half_width, y), glm::u8vec4(0, 0, 0, 15));   // light, so the picture stays as crisp as the stills
     }
     // A faint bright band rolling down the tube, like an old CRT's refresh.
     float band = std::fmod(engine->getElapsedTime() * 60.0f, radius * 4.0f) - radius * 2.0f;
@@ -188,9 +191,9 @@ void GuiSonarView::sampleTerrain(glm::vec2 origin, float range, float now, float
         {
             glm::vec2 along = vec2FromAngle(obj->getRotation()) * obj->getRadius() * 0.6f;
             for(int part = -1; part <= 1; part++)
-                objects.push_back(SeabedObject{obj->getPosition() + along * float(part), obj->getRadius() * 0.4f, seabed_listener_height});
+                objects.push_back(SeabedObject{obj->getPosition() + along * float(part), obj->getRadius() * 0.4f, contact_height});
         }else{
-            objects.push_back(SeabedObject{obj->getPosition(), obj->getRadius(), seabed_listener_height});
+            objects.push_back(SeabedObject{obj->getPosition(), obj->getRadius(), contact_height});
         }
     }
     std::vector<float> returns = seabedSonarReturns(gameGlobalInfo->seabed_seed, gameGlobalInfo->seabed_features, origin, range,
@@ -262,22 +265,17 @@ void GuiSonarView::drawEchoes(sp::RenderTarget& renderer, glm::vec2 center, floa
         float flash = std::max(0.0f, 1.0f - age / echo_flash_time);
         glm::u8vec4 color = glm::u8vec4(echo_core.r, echo_core.g, echo_core.b, uint8_t(230 * alpha));
         // The halo is brightest just after the hit, then settles to a steady cyan glow.
-        glm::u8vec4 glow = glm::u8vec4(echo_halo.r, echo_halo.g, echo_halo.b, uint8_t((60 + 100 * flash) * alpha));
+        glm::u8vec4 glow = glm::u8vec4(echo_halo.r, echo_halo.g, echo_halo.b, uint8_t((160 + 95 * flash) * alpha));
 
-        // A blob of soft dots instead of an icon: big contacts give bigger, busier blobs. Once a contact is big
-        // enough on screen that the ping draws its own outline (short range), only a halo marks it.
+        // A small white dot in a cyan halo, on top of the contact's own return and shadow in the seabed picture.
+        // Once a contact is big enough on screen that the ping draws its outline (short range), only a halo marks it.
         float spread = std::max(echo.radius * scale, 4.0f);
-        int dot_count = spread < contact_outline_size ? std::min(14, 3 + int(spread / 3.0f)) : 0;
-        if (dot_count == 0)
-            renderer.drawCircleOutline(position, spread + 3.0f, 2.0f, glow);
-        for(int n = 0; n < dot_count; n++)
+        if (spread < contact_outline_size)
         {
-            float angle = noise(echo.seed, n * 3) * 360.0f;
-            float distance = std::sqrt(noise(echo.seed, n * 3 + 1)) * spread;
-            float dot_size = 1.5f + noise(echo.seed, n * 3 + 2) * 2.5f;
-            glm::vec2 dot = position + vec2FromAngle(angle) * distance;
-            renderer.fillCircle(dot, dot_size * 2.5f, glow);
-            renderer.fillCircle(dot, dot_size, color);
+            renderer.fillCircle(position, 5.0f, glow);
+            renderer.fillCircle(position, 2.5f, color);
+        }else{
+            renderer.drawCircleOutline(position, spread + 3.0f, 2.0f, glow);
         }
         if (echo.color.a > 0)
             renderer.drawCircleOutline(position, spread + 6.0f, 2.0f, glm::u8vec4(echo.color.r, echo.color.g, echo.color.b, uint8_t(220 * alpha)));
