@@ -4,6 +4,16 @@
 #include "gui/gui2_element.h"
 #include "screenComponents/sonarPassive.h"
 #include "seabed.h"
+#include <map>
+
+// Sea creatures draw in their own look, picked from the template's radar trace (radar/creature_<look>...png).
+enum class ECreatureLook
+{
+    None,
+    Fish,       // a few bright sparks per fish of the shape, no shadow
+    Plain,      // the radar trace's shape in speckle (any other creature_ trace)
+    Leviathan   // the shape soft and spilling past its outline, leaving fading ghosts of earlier pings
+};
 
 // Active sonar scope: a ping ring expands from the own ship and reveals contacts as it passes them.
 // Echoes are snapshots taken when the ring hits, so a contact that moves on leaves a fading ghost behind.
@@ -18,6 +28,10 @@ private:
         glm::u8vec4 color;  // faction ring colour; alpha 0 for no ring
         float time;
         uint32_t seed;
+        ECreatureLook look;
+        float heading;      // degrees, at the moment the ring hit
+        string trace;       // radar trace path, whose image is the creature's shape (empty for objects without one)
+        glm::vec2 swim;     // the swim wave at the ping: phase, amplitude (see swimWave in the .cpp)
     };
     std::vector<Echo> echoes;
     class TerrainSample
@@ -37,6 +51,7 @@ private:
         std::vector<TerrainSample> samples;
     };
     std::vector<TerrainPing> terrain_pings;     // the latest ping, and the one before it until the new ring passes
+    std::map<int32_t, glm::vec2> swim_waves;    // per creature id, decided at the latest ping
     int32_t last_ping_count;
     float ping_start_time;
     float previous_ring_distance;
@@ -63,6 +78,8 @@ private:
     void drawTerrain(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius);
     void drawScope(sp::RenderTarget& renderer, glm::vec2 center, float radius);
     void drawEchoes(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius);
+    void drawCreature(sp::RenderTarget& renderer, const Echo& echo, glm::vec2 position, glm::vec2 center, float scale, float radius, float alpha);
+    void speckle(sp::RenderTarget& renderer, glm::vec2 position, glm::vec2 center, float radius, float strength, float alpha);
     void drawPingRing(sp::RenderTarget& renderer, glm::vec2 center, float ring, float radius);
     void drawCrtEffects(sp::RenderTarget& renderer, glm::vec2 center, float radius);
 };

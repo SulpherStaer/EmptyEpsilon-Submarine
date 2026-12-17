@@ -1,10 +1,12 @@
 -- Name: Submarine Test
--- Description: Two test subs and an empty ocean. Use the GM screen to add contacts.
+-- Description: Two test subs and a few sea creatures. Use the GM screen to add contacts and to make creatures fight,
+-- flee or freeze.
 -- Type: Development
 
 --- Scenario
 -- @script scenario_90_submarine
 require("sonar_system.lua")
+require("creatures.lua")
 
 -- TODO: the "Random asteroid field" and "Random nebula field" GM buttons were disabled because their
 -- placement loops repeated N times without using the counter. Rebuild them as an underwater
@@ -56,6 +58,14 @@ function init()
     seabedChannel({30000, 14000}, {33000, 18600}, {38000, 20000}, {44000, 26000}, 1500)
     seabedRidge({29000, 21500}, {34000, 22500}, {39000, 24000}, 1200)
 
+    -- Sea life around the player: a fish school close by, the predators further out. Scripted CpuShips start idle,
+    -- so the predators lurk silently until the GM's creature buttons wake them.
+    CpuShip():setTemplate("Fish school"):setPosition(34500, 17600)
+    CpuShip():setTemplate("Shark"):setPosition(36000, 15500)
+    CpuShip():setTemplate("Kraken"):setPosition(29000, 15000)
+    CpuShip():setTemplate("Leviathan"):setPosition(38000, 26000)
+    addCreatureGMFunctions()
+
     addGMFunction(_("buttonGM", "Delete unselected"), function()
         local selection = getGMSelection()
         local objects = getAllObjects()
@@ -75,4 +85,5 @@ end
 
 function update(delta)
     updateSonar(delta)
+    updateCreatures(delta)
 end

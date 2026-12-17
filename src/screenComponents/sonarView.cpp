@@ -6,8 +6,11 @@
 #include "factionInfo.h"
 #include "soundManager.h"
 #include "vectorUtils.h"
+#include "resources.h"
+#include "graphics/image.h"
 #include <algorithm>
 #include <cmath>
+#include <map>
 #include "spaceObjects/playerSpaceship.h"
 #include "spaceObjects/spaceStation.h"
 #include "spaceObjects/asteroid.h"
@@ -31,6 +34,18 @@ static constexpr float terrain_pixels_per_bin = 2.6f; // seabed sample spacing o
 static constexpr float terrain_threshold = 0.02f;   // weaker seabed returns are as dark as the scope, so they are not drawn
 static constexpr float terrain_hold = 4.0f;         // seconds at full strength: a full 18 km (long range) sweep stays whole until it ends
 static constexpr float terrain_decay = 4.0f;        // then it fades as exp(-age / decay)
+static constexpr float ghost_lifetime = 36.0f;      // a leviathan's echoes linger as ghosts over the next pings (12 s apart)
+static constexpr float ghost_decay = 18.0f;
+static constexpr float creature_height = 0.2f;      // creatures swim near the floor, so their shadows fall close behind them
+static constexpr int shape_grid = 12;               // a radar trace becomes at most 12 x 12 discs
+static constexpr float shape_threshold = 0.08f;     // darker cells are empty water
+static constexpr float shape_thickness = 0.35f;     // a white cell's half height, as a fraction of the object's radius
+static constexpr int creature_speckle_budget = 700; // speckles per creature echo, so a big one up close stays cheap
+static constexpr float swim_amplitude = 0.4f;       // sideways tail swing at full speed, as a fraction of the radius
+static constexpr float swim_full_speed = 50.0f;     // world units per second at which the swing is full
+static constexpr float swim_rate = 1.5f;            // radians per second of the wave when barely moving...
+static constexpr float swim_rate_per_speed = 0.05f; // ...plus this per unit of speed
+static constexpr float swim_wavenumber = 4.0f;      // radians of wave along the body, head to tail
 
 // Scope colours per station (Sil, 2026-12-17): red-amber like a JW Fisher scanning sonar for Sonar and the main screen,
 // red for Weapons, sea-green for Helms, each matching its station's UI theme.
@@ -58,6 +73,8 @@ static float noise(uint32_t seed, uint32_t index)
     hash ^= hash >> 16;
     hash *= 2246822519u;
     hash ^= hash >> 13;
+    hash *= 0x45d9f3bu;     // a second round, so neighbouring indices don't line up into a lattice (creature speckle)
+    hash ^= hash >> 16;
     return float(hash & 0xFFFF) / 65535.0f;
 }
 
@@ -65,6 +82,102 @@ static bool returnsEcho(P<SpaceObject> obj)
 {
     return P<SpaceShip>(obj) || P<SpaceStation>(obj) || P<Asteroid>(obj) || P<Artifact>(obj)
         || P<Mine>(obj) || P<SupplyDrop>(obj) || P<ScanProbe>(obj) || P<MissileWeapon>(obj);
+}
+
+// A creature's look comes from its template's radar trace, so a new creature template in Lua can reuse one.
+static ECreatureLook creatureLook(P<SpaceObject> obj)
+{
+    P<SpaceShip> ship = obj;
+    if (!ship)
+        return ECreatureLook::None;
+    const string& trace = ship->radar_trace;
+    if (trace.find("radar/creature_fish") == 0)
+        return ECreatureLook::Fish;
+    if (trace.find("radar/creature_leviathan") == 0)
+        return ECreatureLook::Leviathan;
+    if (trace.find("radar/creature_") == 0)
+        return ECreatureLook::Plain;
+    return ECreatureLook::None;
+}
+
+// A radar trace sampled into a coarse grid: the object's top-down shape. Brightness (luminance times alpha, so
+// white-on-transparent and white-on-black both work) is body thickness: white thick, grey a thin fin, black none.
+class ShapeCell
+{
+public:
+    glm::vec2 local;    // -1..1 across the image; x is forward (traces point right), y is to the right of it
+    float size;         // cell width in the same units
+    float thickness;    // 0..1
+};
+
+// Loaded once per path; an image that is missing or empty gives no cells, and the caller falls back to one sphere.
+static const std::vector<ShapeCell>& traceShape(const string& path)
+{
+    static std::map<string, std::vector<ShapeCell>> cache;
+    auto found = cache.find(path);
+    if (found != cache.end())
+        return found->second;
+    std::vector<ShapeCell>& cells = cache[path];
+    sp::Image image;
+    P<ResourceStream> stream = getResourceStream(path);
+    if (!stream || !image.loadFromStream(stream))
+        return cells;
+    glm::ivec2 size = image.getSize();
+    int grid = std::min(shape_grid, std::min(size.x, size.y));
+    if (grid <= 0)
+        return cells;
+    const glm::u8vec4* pixels = image.getPtr();
+    for(int cell_y = 0; cell_y < grid; cell_y++)
+    {
+        for(int cell_x = 0; cell_x < grid; cell_x++)
+        {
+            float sum = 0.0f;
+            int count = 0;
+            for(int y = cell_y * size.y / grid; y < (cell_y + 1) * size.y / grid; y++)
+            {
+                for(int x = cell_x * size.x / grid; x < (cell_x + 1) * size.x / grid; x++)
+                {
+                    glm::u8vec4 pixel = pixels[size_t(y * size.x + x)];
+                    float luminance = (0.299f * pixel.r + 0.587f * pixel.g + 0.114f * pixel.b) / 255.0f;
+                    sum += luminance * pixel.a / 255.0f;
+                    count++;
+                }
+            }
+            float thickness = count > 0 ? sum / float(count) : 0.0f;
+            if (thickness < shape_threshold)
+                continue;
+            glm::vec2 local((float(cell_x) + 0.5f) / float(grid) * 2.0f - 1.0f, (float(cell_y) + 0.5f) / float(grid) * 2.0f - 1.0f);
+            cells.push_back(ShapeCell{local, 2.0f / float(grid), thickness});
+        }
+    }
+    return cells;
+}
+
+// The shape as discs in the world, turned to the heading and scaled so the image spans the object's diameter.
+// A swimming creature's body bends in a wave running from head to tail (swimWave), frozen at the ping.
+static void shapeDiscs(const std::vector<ShapeCell>& shape, glm::vec2 position, float rotation, float radius, float height,
+    bool echoes, glm::vec2 wave, std::vector<SeabedObject>& discs)
+{
+    glm::vec2 forward = vec2FromAngle(rotation);
+    glm::vec2 right = vec2FromAngle(rotation + 90.0f);
+    for(size_t index = 0; index < shape.size(); index++)
+    {
+        const ShapeCell& cell = shape[index];
+        glm::vec2 local = cell.local;
+        float from_head = (1.0f - local.x) * 0.5f;     // 0 at the head (right edge of the image), 1 at the tail
+        local.y += wave.y * from_head * std::sin(wave.x - swim_wavenumber * from_head);
+        glm::vec2 center = position + (forward * local.x + right * local.y) * radius;
+        // The disc covers its square cell; its height follows the cell's brightness.
+        discs.push_back(SeabedObject{center, cell.size * radius * 0.71f, height, echoes, cell.thickness * radius * shape_thickness});
+    }
+}
+
+// The swim wave at this moment: x is its phase, y its amplitude (as a fraction of the radius). Both grow with speed,
+// so a creature that stops or freezes lies straight, and each ping catches a swimmer in another bend.
+static glm::vec2 swimWave(P<SpaceObject> obj, float now)
+{
+    float speed = glm::length(obj->getVelocity());
+    return glm::vec2(now * (swim_rate + speed * swim_rate_per_speed), std::min(speed / swim_full_speed, 1.0f) * swim_amplitude);
 }
 
 // Faction colour for a thin ring around ship and station echoes; fully transparent for everything else.
@@ -184,7 +297,12 @@ void GuiSonarView::updatePing(float range, float radius)
         {
             uint32_t seed = uint32_t(obj->getMultiplayerId()) * 31u + uint32_t(last_ping_count);
             glm::vec2 error = glm::vec2(noise(seed, 100) - 0.5f, noise(seed, 101) - 0.5f) * distance * position_error;
-            echoes.push_back(Echo{obj->getPosition() + error, obj->getRadius(), echoColor(obj), now, seed});
+            ECreatureLook look = creatureLook(obj);
+            glm::u8vec4 color = look == ECreatureLook::None ? echoColor(obj) : glm::u8vec4(0, 0, 0, 0);    // creatures get no faction ring
+            P<ShipTemplateBasedObject> traced = obj;
+            auto wave = swim_waves.find(obj->getMultiplayerId());    // the bend its shadow was cast with
+            echoes.push_back(Echo{obj->getPosition() + error, obj->getRadius(), color, now, seed, look, obj->getRotation(),
+                traced ? traced->radar_trace : string(), wave != swim_waves.end() ? wave->second : glm::vec2(0.0f, 0.0f)});
         }
     }
     previous_ring_distance = ring_distance;
@@ -204,17 +322,27 @@ void GuiSonarView::sampleTerrain(glm::vec2 origin, float range, float now, float
     float bin_size = range / float(bin_count);
     TerrainPing ping{origin, now, bin_size, bin_size, {}};
     // Contacts go into the same ping, so at short range a ship shows its outline and shadow among the rocks.
-    // A ship is three overlapping spheres along its heading, roughly hull-shaped; anything else is one sphere.
+    // Anything with a radar trace takes that image's shape (traceShape); anything else is one sphere.
+    // Creatures cast the shadow only: drawCreature paints their body in its own look on top.
+    // Everything a creature shows is decided now and stays frozen until the next ping.
+    swim_waves.clear();
     std::vector<SeabedObject> objects;
     foreach(SpaceObject, obj, space_object_list)
     {
         if (obj == my_spaceship || !returnsEcho(obj) || glm::length(obj->getPosition() - origin) > range + obj->getRadius())
             continue;
-        if (P<SpaceShip>(obj))
+        ECreatureLook look = creatureLook(obj);
+        if (look != ECreatureLook::None)
+            swim_waves[obj->getMultiplayerId()] = swimWave(obj, now);
+        if (look == ECreatureLook::Fish)
+            continue;   // a school is too loose to cast a shadow
+        P<ShipTemplateBasedObject> traced = obj;
+        const std::vector<ShapeCell>* shape = traced ? &traceShape(traced->radar_trace) : nullptr;
+        if (shape && !shape->empty())
         {
-            glm::vec2 along = vec2FromAngle(obj->getRotation()) * obj->getRadius() * 0.6f;
-            for(int part = -1; part <= 1; part++)
-                objects.push_back(SeabedObject{obj->getPosition() + along * float(part), obj->getRadius() * 0.4f, contact_height});
+            bool creature = look != ECreatureLook::None;
+            shapeDiscs(*shape, obj->getPosition(), obj->getRotation(), obj->getRadius(), creature ? creature_height : contact_height,
+                !creature, creature ? swim_waves[obj->getMultiplayerId()] : glm::vec2(0.0f, 0.0f), objects);
         }else{
             objects.push_back(SeabedObject{obj->getPosition(), obj->getRadius(), contact_height});
         }
@@ -274,7 +402,7 @@ void GuiSonarView::drawEchoes(sp::RenderTarget& renderer, glm::vec2 center, floa
 {
     float now = engine->getElapsedTime();
     echoes.erase(std::remove_if(echoes.begin(), echoes.end(), [now](const Echo& echo) {
-        return now - echo.time > echo_lifetime;
+        return now - echo.time > (echo.look == ECreatureLook::Leviathan ? ghost_lifetime : echo_lifetime);
     }), echoes.end());
 
     glm::vec2 origin = my_spaceship->getPosition();
@@ -284,6 +412,11 @@ void GuiSonarView::drawEchoes(sp::RenderTarget& renderer, glm::vec2 center, floa
         if (glm::length(position - center) > radius)
             continue;
         float age = now - echo.time;
+        if (echo.look != ECreatureLook::None)
+        {
+            drawCreature(renderer, echo, position, center, scale, radius, std::exp(-age / (echo.look == ECreatureLook::Leviathan ? ghost_decay : echo_decay)));
+            continue;
+        }
         float alpha = std::exp(-age / echo_decay);
         float flash = std::max(0.0f, 1.0f - age / echo_flash_time);
         glm::u8vec4 color = glm::u8vec4(echo_core.r, echo_core.g, echo_core.b, uint8_t(230 * alpha));
@@ -302,6 +435,70 @@ void GuiSonarView::drawEchoes(sp::RenderTarget& renderer, glm::vec2 center, floa
         }
         if (echo.color.a > 0)
             renderer.drawCircleOutline(position, spread + 6.0f, 2.0f, glm::u8vec4(echo.color.r, echo.color.g, echo.color.b, uint8_t(220 * alpha)));
+    }
+}
+
+void GuiSonarView::speckle(sp::RenderTarget& renderer, glm::vec2 position, glm::vec2 center, float radius, float strength, float alpha)
+{
+    if (glm::length(position - center) > radius - terrain_pixels_per_bin * 0.5f)
+        return;     // stay inside the scope, like the seabed picture
+    glm::u8vec4 color = seabedReturnColor(strength, palette);
+    color.a = uint8_t(255.0f * std::clamp(alpha, 0.0f, 1.0f));
+    const float cell = terrain_pixels_per_bin;     // the same grain as the seabed picture
+    renderer.fillRect(sp::Rect(position.x - cell * 0.5f, position.y - cell * 0.5f, cell, cell), color);
+}
+
+// Creatures are drawn as speckle in the scope's own palette, shaped by their look (mock-up I, panels A-D).
+// The echo's seed includes the ping count, so every ping draws a fresh pattern, and the kraken a new shape.
+void GuiSonarView::drawCreature(sp::RenderTarget& renderer, const Echo& echo, glm::vec2 position, glm::vec2 center, float scale, float radius, float alpha)
+{
+    const uint32_t seed = echo.seed;
+    auto spread = [seed](uint32_t index) {   // -1..1, denser in the middle (sum of two uniform values)
+        return noise(seed, index) + noise(seed, index + 7919u) - 1.0f;
+    };
+    switch(echo.look)
+    {
+    case ECreatureLook::Fish:
+    case ECreatureLook::Plain:
+    case ECreatureLook::Leviathan:
+    {
+        // The body is the radar trace's shape (the same discs that cast its shadow), filled with speckle that is fixed by
+        // the ping's seed, so it holds still until the next ping. Plain: the shape. Fish: a few bright sparks per fish.
+        // Leviathan: soft, spilling past its outline (its ghosts are older echoes that fade slowly).
+        std::vector<SeabedObject> discs;
+        shapeDiscs(traceShape(echo.trace), echo.position, echo.heading, echo.radius, creature_height, false, echo.swim, discs);
+        if (discs.empty())
+        {
+            speckle(renderer, position, center, radius, 0.8f, alpha);
+            break;
+        }
+        const bool soft = echo.look == ECreatureLook::Leviathan;
+        const bool sparks = echo.look == ECreatureLook::Fish;
+        const float density = soft ? 0.25f : (sparks ? 0.1f : 0.6f);
+        const float cell = terrain_pixels_per_bin;
+        const int per_disc_limit = std::max(1, creature_speckle_budget / int(discs.size()));
+        for(size_t disc_index = 0; disc_index < discs.size(); disc_index++)
+        {
+            const SeabedObject& disc = discs[disc_index];
+            float thickness = disc.half_height / (echo.radius * shape_thickness);
+            glm::vec2 disc_center = position + (disc.position - echo.position) * scale;
+            float reach = std::max(disc.radius * scale, cell * 0.5f) * (soft ? 2.2f : 1.0f);
+            int count = std::clamp(int(reach * reach * 3.1416f / (cell * cell) * density), 1, per_disc_limit);
+            for(int index = 0; index < count; index++)
+            {
+                uint32_t key = uint32_t(disc_index) * 64u + uint32_t(index);
+                float angle = noise(seed, key * 3u) * 6.2831853f;
+                float distance = soft ? std::abs(spread(key * 3u + 1u)) : std::sqrt(noise(seed, key * 3u + 1u));   // soft: denser inside
+                glm::vec2 point = disc_center + glm::vec2(std::cos(angle), std::sin(angle)) * distance * reach;
+                float strength = sparks ? 0.8f + 0.2f * noise(seed, key * 3u + 2u)
+                    : (soft ? 0.3f : 0.4f) + (soft ? 0.5f : 0.6f) * thickness * (0.6f + 0.4f * noise(seed, key * 3u + 2u));
+                speckle(renderer, point, center, radius, strength, soft ? alpha * (1.0f - 0.7f * distance) : alpha);
+            }
+        }
+        break;
+    }
+    case ECreatureLook::None:
+        break;
     }
 }
 

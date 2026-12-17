@@ -2,6 +2,7 @@
 // Build and run: g++ -std=c++17 -I src src/seabed.cpp submarine/tools/seabed_check.cpp -o /tmp/seabed_check && /tmp/seabed_check
 #include "seabed.h"
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 
@@ -102,6 +103,30 @@ int main()
     check(around_fish[size_t(binAt(4000.0f))] > 0.0f, "the floor just behind a floating object is lit (a gap)");
     check(around_fish[size_t(binAt(6000.0f))] == 0.0f, "a floating object's shadow falls further behind it");
     check(around_fish[size_t(binAt(9000.0f))] > 0.0f, "the floor beyond that shadow is lit");
+
+    // The same object as a flat disc (a fin): its shadow is shorter than the round one's.
+    auto shadowLength = [&](const std::vector<float>& returns) {
+        int shadowed = 0;
+        for(int bin = binAt(3500.0f); bin < bins; bin++)
+            shadowed += returns[size_t(bin)] == 0.0f ? 1 : 0;
+        return shadowed;
+    };
+    std::vector<SeabedObject> fin = {{{3000.0f, 0.0f}, 100.0f, 0.45f, true, 15.0f}};
+    std::vector<float> around_fin = seabedSonarReturns(0, none, glm::vec2(0.0f, 0.0f), range, 720, bins, 7u, fin);
+    check(shadowLength(around_fin) > 0, "a flat disc casts a shadow");
+    check(shadowLength(around_fin) < shadowLength(around_fish) / 2, "a flat disc's shadow is shorter than a round one's");
+
+    // Cost: a long-range ping as the Sonar station takes it (200 bins, 900 bearings) with five creatures
+    // of about 100 shape discs each. Printed, not checked; it runs once per ping.
+    std::vector<SeabedObject> crowd;
+    for(int creature = 0; creature < 5; creature++)
+        for(int disc = 0; disc < 100; disc++)
+            crowd.push_back(SeabedObject{{2000.0f + 3000.0f * float(creature) + float(disc % 10) * 40.0f, float(disc / 10) * 40.0f}, 50.0f, 0.2f, false, 20.0f});
+    auto start = std::chrono::steady_clock::now();
+    std::vector<float> crowd_returns = seabedSonarReturns(0, none, glm::vec2(0.0f, 0.0f), 18000.0f, 900, 200, 7u, crowd);
+    double milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+    std::printf("long-range ping with 5 x 100 shape discs: %.1f ms\n", milliseconds);
+    check(crowd_returns.size() == size_t(900 * 200), "a crowded ping returns every sample");
 
     std::printf(failures ? "seabed check: %d failed\n" : "seabed check: all passed\n", failures);
     return failures ? 1 : 0;

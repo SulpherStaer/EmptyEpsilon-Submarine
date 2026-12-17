@@ -63,6 +63,7 @@ static int getGMSelection(lua_State* L)
             objects = game_master_screen->getSelection();
         }
     }
+    objects.update();   // drop destroyed objects: each would be a nil hole in the Lua table, which breaks # and ipairs
     return convert<PVector<SpaceObject> >::returnType(L, objects);
 }
 /// PVector<SpaceObject> getGMSelection()

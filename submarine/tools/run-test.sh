@@ -21,7 +21,7 @@ start_client() {  # crew position number (1 Helms, 4 Science/Sonar), window x of
     HOME="$STATE/client$1" "$BINARY" autoconnect="$1" autoconnect_address=127.0.0.1 fullscreen=0 guitheme="$3" "${MUTE[@]}" > "$STATE/client$1.log" 2>&1 &
     local pid=$!
     local window
-    window="$(xdotool search --sync --pid "$pid" --name EmptyEpsilon | head -1)"
+    window="$(xdotool search --sync --all --pid "$pid" --name EmptyEpsilon | head -1)"  # --all: pid AND name, not any window titled EmptyEpsilon
     xdotool windowsize "$window" 1600 900 windowmove "$window" "$2" 0
 }
 start_client 4 0 amber

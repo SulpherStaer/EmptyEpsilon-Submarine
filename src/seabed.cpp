@@ -178,7 +178,9 @@ std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& fe
     public:
         float distance;
         float height;
-        float half_size;
+        float half_size;    // along the ray
+        float half_height;  // up and down
+        bool echoes;
     };
     std::vector<Crossing> crossings;
 
@@ -193,7 +195,12 @@ std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& fe
             float along = glm::dot(offset, direction);
             float aside = std::abs(offset.x * direction.y - offset.y * direction.x);
             if (along > 0.0f && aside < object.radius)
-                crossings.push_back(Crossing{along, object.height * seabed_relief, std::sqrt(object.radius * object.radius - aside * aside)});
+            {
+                float chord = std::sqrt(object.radius * object.radius - aside * aside);
+                // An ellipsoid: its slice is as much flatter than a sphere's as the object is.
+                float half_height = object.half_height < 0.0f ? chord : chord * object.half_height / object.radius;
+                crossings.push_back(Crossing{along, object.height * seabed_relief, chord, half_height, object.echoes});
+            }
         }
 
         float horizon = -1.0e9f;
@@ -213,8 +220,8 @@ std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& fe
             bool object_echo = false;
             for(const Crossing& crossing : crossings)
             {
-                if (std::abs(distance - crossing.distance) <= std::max(crossing.half_size, bin_size * 0.5f)
-                    && (crossing.height + crossing.half_size - listener) / distance >= horizon)
+                if (crossing.echoes && std::abs(distance - crossing.distance) <= std::max(crossing.half_size, bin_size * 0.5f)
+                    && (crossing.height + crossing.half_height - listener) / distance >= horizon)
                     object_echo = true;
             }
             if (object_echo)
@@ -234,7 +241,7 @@ std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& fe
             for(const Crossing& crossing : crossings)
             {
                 float line_height = listener + (height * seabed_relief - listener) * crossing.distance / distance;
-                if (crossing.distance < distance && std::abs(line_height - crossing.height) < crossing.half_size)
+                if (crossing.distance < distance && std::abs(line_height - crossing.height) < crossing.half_height)
                     hidden = true;
             }
             if (hidden)
