@@ -1,6 +1,6 @@
 underwater_loop1.wav by cubicApocalypse -- https://freesound.org/s/195509/ -- License: Creative Commons 0
 
-Torpedo launch underwater.wav by jobro -- https://freesound.org/s/35530/ -- License: Attribution 3.0 (used as rlaunch.wav)
+Torpedo launch underwater.wav by jobro -- https://freesound.org/s/35530/ -- License: Attribution 3.0 (used as torpedo_launch.wav)
 
 
 Sonar ping by nicorico_120 -- https://freesound.org/s/808185/ -- License: Creative Commons 0
