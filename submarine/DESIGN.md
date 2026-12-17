@@ -26,4 +26,5 @@ Agreed with Carlo on 2026-12-17. The handoff PDF in the workspace's reference/ f
   - **Sonar interface** helps by highlighting moving things; how, and what the player does to classify, is still open.
   - **Range:** fine-grained at close range, coarse at long range. Built: Sonar picks Short 2 km / Medium 6 km / Long 18 km; every ping has the same number of samples, so short is sharp and long is blurry. Other stations' scopes follow the last ping's range.
   - **Passive sonar** should show things too, mostly moving (noisy) ones; active ping is for when you really need to know where something is.
+- **Design principle (Sil, 2026-12-17):** players have no sonar-operator training, so every display must be readable at a glance and make them feel qualified. Prefer pictures that explain themselves (shapes, shadows, streaks on the one circle) over realistic but expert-only displays such as a passive waterfall.
 - **No scanning:** Sonar can tag a contact (for example ship, hostile or creature), and the tag shows on the other stations.
