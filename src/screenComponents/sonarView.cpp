@@ -4,6 +4,7 @@
 #include "factionInfo.h"
 #include "soundManager.h"
 #include "vectorUtils.h"
+#include <cmath>
 #include "spaceObjects/playerSpaceship.h"
 #include "spaceObjects/spaceStation.h"
 #include "spaceObjects/asteroid.h"
@@ -15,12 +16,16 @@
 
 static constexpr float sound_speed = 5000.0f;       // world units per second the ping ring travels
 static constexpr float echo_lifetime = 12.0f;       // seconds before an echo has faded out completely
+static constexpr float echo_decay = 3.0f;           // phosphor afterglow: brightness falls off as exp(-age / decay)
 static constexpr float echo_flash_time = 0.6f;      // seconds an echo glows white before taking its own colour
+static constexpr float scanline_spacing = 3.0f;     // pixels between CRT scanlines
 static constexpr float position_error = 0.03f;      // echo offset as a fraction of its distance: sonar is never exact
 
-static const glm::u8vec4 scope_background{4, 18, 24, 235};
-static const glm::u8vec4 scope_line{150, 210, 200, 160};
-static const glm::u8vec4 neutral_echo{60, 200, 255, 255};
+// Green phosphor CRT palette. Ships keep their faction colour so hostiles stand out.
+static const glm::u8vec4 scope_background{3, 14, 8, 240};
+static const glm::u8vec4 scope_line{70, 200, 110, 150};
+static const glm::u8vec4 phosphor{90, 255, 140, 255};
+static const glm::u8vec4 neutral_echo = phosphor;
 
 // Cheap repeatable pseudo-random value in [0, 1], so a blob keeps its shape from frame to frame.
 static float noise(uint32_t seed, uint32_t index)
@@ -65,14 +70,46 @@ void GuiSonarView::onDraw(sp::RenderTarget& renderer)
         updatePing(range);
         drawEchoes(renderer, center, radius / range, radius);
         if (ping_active)
-        {
-            float ring = (engine->getElapsedTime() - ping_start_time) * sound_speed * radius / range;
-            float fade = std::max(0.0f, 1.0f - ring / radius);
-            renderer.drawCircleOutline(center, ring, 10.0f, glm::u8vec4(200, 255, 255, uint8_t(40 * fade)));
-            renderer.drawCircleOutline(center, ring, 3.0f, glm::u8vec4(220, 255, 255, uint8_t(220 * fade)));
-        }
+            drawPingRing(renderer, center, (engine->getElapsedTime() - ping_start_time) * sound_speed * radius / range, radius);
     }
     drawScope(renderer, center, radius);
+    drawCrtEffects(renderer, center, radius);
+}
+
+void GuiSonarView::drawPingRing(sp::RenderTarget& renderer, glm::vec2 center, float ring, float radius)
+{
+    float fade = std::max(0.0f, 1.0f - ring / radius);
+    // Afterglow trail: the phosphor behind the ring is still glowing as it moves on.
+    for(int n = 1; n <= 6; n++)
+    {
+        float trail = ring - n * 6.0f;
+        if (trail > 0.0f)
+            renderer.drawCircleOutline(center, trail, 6.0f, glm::u8vec4(phosphor.r, phosphor.g, phosphor.b, uint8_t(50 * fade / n)));
+    }
+    renderer.drawCircleOutline(center, ring, 10.0f, glm::u8vec4(phosphor.r, phosphor.g, phosphor.b, uint8_t(60 * fade)));
+    renderer.drawCircleOutline(center, ring, 3.0f, glm::u8vec4(210, 255, 220, uint8_t(230 * fade)));
+}
+
+void GuiSonarView::drawCrtEffects(sp::RenderTarget& renderer, glm::vec2 center, float radius)
+{
+    // Scanlines, clipped to the round scope.
+    for(float y = -radius; y < radius; y += scanline_spacing)
+    {
+        float half_width = std::sqrt(radius * radius - y * y);
+        renderer.drawLine(center + glm::vec2(-half_width, y), center + glm::vec2(half_width, y), glm::u8vec4(0, 0, 0, 70));
+    }
+    // A faint bright band rolling down the tube, like an old CRT's refresh.
+    float band = std::fmod(engine->getElapsedTime() * 60.0f, radius * 4.0f) - radius * 2.0f;
+    for(float y = band; y < band + 40.0f; y += scanline_spacing)
+    {
+        if (y <= -radius || y >= radius)
+            continue;
+        float half_width = std::sqrt(radius * radius - y * y);
+        renderer.drawLine(center + glm::vec2(-half_width, y), center + glm::vec2(half_width, y), glm::u8vec4(phosphor.r, phosphor.g, phosphor.b, 6));
+    }
+    // Vignette: the tube darkens towards its curved edge.
+    for(int n = 0; n < 8; n++)
+        renderer.drawCircleOutline(center, radius - n * 4.0f, 4.0f, glm::u8vec4(0, 0, 0, uint8_t(16 * (8 - n))));
 }
 
 void GuiSonarView::updatePing(float range)
@@ -127,13 +164,14 @@ void GuiSonarView::drawEchoes(sp::RenderTarget& renderer, glm::vec2 center, floa
         if (glm::length(position - center) > radius)
             continue;
         float age = now - echo.time;
-        float alpha = 1.0f - age / echo_lifetime;
+        float alpha = std::exp(-age / echo_decay);
         float flash = std::max(0.0f, 1.0f - age / echo_flash_time);
         glm::u8vec4 color = glm::u8vec4(
             uint8_t(echo.color.r + (255 - echo.color.r) * flash),
             uint8_t(echo.color.g + (255 - echo.color.g) * flash),
             uint8_t(echo.color.b + (255 - echo.color.b) * flash),
-            uint8_t(220 * alpha * alpha));
+            uint8_t(230 * alpha));
+        glm::u8vec4 glow = glm::u8vec4(color.r, color.g, color.b, uint8_t(color.a / 6));
 
         // A blob of soft dots instead of an icon: big contacts give bigger, busier blobs.
         float spread = std::max(echo.radius * scale, 4.0f);
@@ -143,7 +181,9 @@ void GuiSonarView::drawEchoes(sp::RenderTarget& renderer, glm::vec2 center, floa
             float angle = noise(echo.seed, n * 3) * 360.0f;
             float distance = std::sqrt(noise(echo.seed, n * 3 + 1)) * spread;
             float dot_size = 1.5f + noise(echo.seed, n * 3 + 2) * 2.5f;
-            renderer.fillCircle(position + vec2FromAngle(angle) * distance, dot_size, color);
+            glm::vec2 dot = position + vec2FromAngle(angle) * distance;
+            renderer.fillCircle(dot, dot_size * 2.5f, glow);
+            renderer.fillCircle(dot, dot_size, color);
         }
     }
 }
@@ -169,7 +209,7 @@ void GuiSonarView::drawScope(sp::RenderTarget& renderer, glm::vec2 center, float
 
     if (my_spaceship)
     {
-        renderer.drawLine(center, center + vec2FromAngle(my_spaceship->getRotation()) * 16.0f, glm::u8vec4(255, 255, 255, 200));
-        renderer.fillCircle(center, 4.0f, glm::u8vec4(255, 255, 255, 200));
+        renderer.drawLine(center, center + vec2FromAngle(my_spaceship->getRotation()) * 16.0f, phosphor);
+        renderer.fillCircle(center, 4.0f, phosphor);
     }
 }

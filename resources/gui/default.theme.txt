@@ -2,7 +2,7 @@
     font: gui/fonts/BigShouldersDisplay-SemiBold.ttf
     
     [button] {
-        color: #ffffff
+        color: #D8FFE4
         size: 30
         [button.back] {
             image: gui/widget/ButtonBackground.png
@@ -120,7 +120,7 @@
     }
 
     [listbox] {
-        color: #ffffff
+        color: #D8FFE4
         [listbox.back] {
             image: gui/widget/ButtonBackground.png
             image.hover: gui/widget/ButtonBackground.hover.png

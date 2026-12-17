@@ -35,6 +35,8 @@ private:
     void updatePing(float range);
     void drawScope(sp::RenderTarget& renderer, glm::vec2 center, float radius);
     void drawEchoes(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius);
+    void drawPingRing(sp::RenderTarget& renderer, glm::vec2 center, float ring, float radius);
+    void drawCrtEffects(sp::RenderTarget& renderer, glm::vec2 center, float radius);
 };
 
 #endif//SONAR_VIEW_H
