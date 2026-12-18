@@ -123,7 +123,7 @@ They are **not** `shipTemplates_*.lua`. `scripts/shipTemplates.lua` `require`s `
   - `setCirclePos` (`:171`)
   - `formatTime` (`:327`)
 
-  `luax.lua` adds `table.contains`, `table.filter` and others. `ee.lua` has constants. `utils_customElements.lua` puts custom buttons on every station variant (6/4/1 crew).
+  Upstream's `luax.lua`, `ee.lua` and `utils_customElements.lua` were removed in the cleanup; get them from tag EE-2024.12.08 if needed.
 
 ### 2.7 `ship.someField = x`: safe, server-only, not networked
 
@@ -185,7 +185,7 @@ These are on `PlayerSpaceship` only (`EE src/spaceObjects/playerSpaceship.cpp:14
 Pitfalls:
 
 - `position` is case-insensitive: `helms`, `weapons`, `engineering`, `science`, `relay`, `tactical`, `engineering+`, `operations`, `single`, `damagecontrol`, `powermanagement`, `database`, `altrelay`, `commsonly`, `shiplog`. Anything else raises a Lua error (`EE src/playerInfo.cpp:296-339`).
-- **`name` is ship-global, not per station.** Each `add*` first calls `removeCustom(name)` (`:1200`, `:1214`, `:1227`, `:1239`), so adding the same name to a second station **removes it from the first**. Suffix the station: `name .. "_" .. station`, as `scripts/utils_customElements.lua:103` does.
+- **`name` is ship-global, not per station.** Each `add*` first calls `removeCustom(name)` (`:1200`, `:1214`, `:1227`, `:1239`), so adding the same name to a second station **removes it from the first**. Suffix the station: `name .. "_" .. station`, as upstream's `utils_customElements.lua:103` did (removed in the cleanup).
 - To refresh a caption, re-adding under the same name is the update idiom.
 - The button callback runs on the server when a client clicks (`:1840-1858`). Errors in it are logged as "Callback function error" and swallowed (`SP src/scriptInterface.cpp:609`).
 

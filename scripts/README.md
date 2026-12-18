@@ -15,27 +15,21 @@ The following files only need to exist on the server.
 
 ## Useful to `require` in scenarios
 
-- `ee.lua` with EmptyEpsilon constants
-- `luax.lua` with additional Lua functions
 - `utils.lua`
   - `perlin_noise.lua`
 
-## Scenarios and tutorials
+## Scenarios
 
-- `scenario_*.lua` (Some scenarios are not yet renamed.)
-  - 00 ... basic scenarios
-  - 05 ... missions
-  - 10 example showing creation of space objects
-  - 47 ... Xansta's scenarios
-  - 80 ... player vs. player
-  - 90 ... not really scenarios
-- `tutorial_*.lua`
+- `scenario_10_empty.lua`: an empty map for a GM
+- `scenario_90_submarine.lua`, `scenario_91_seabed_test.lua`: test maps
+- `scenario_92_showboat.lua`: the sonar demo
+
+The submarine build dropped upstream's other scenarios, the tutorials and their helper libraries; they are in git history (tag EE-2024.12.08).
 
 ## Scripts for scenarios
 
 - `supply_drop.lua`
   - uses `comms_supply_drop.lua`
-- `util_random_transports.lua`
 
 ## Communication
 
