@@ -1,14 +1,3 @@
-# Set minimum target macOS version: https://cmake.org/cmake/help/v3.8/variable/CMAKE_OSX_DEPLOYMENT_TARGET.html#variable:CMAKE_OSX_DEPLOYMENT_TARGET
-# SDL2 targets 10.5, however EE targets C++17 features only available in 10.15+ (Catalina, June 2019).
-# Must be first!
-if(APPLE)
-  if(NOT DEFINED ENV{MACOSX_DEPLOYMENT_TARGET})
-    set(ENV{MACOSX_DEPLOYMENT_TARGET} "10.15")
-  endif()
-  
-  message(STATUS "Mac deployment target is: $ENV{MACOSX_DEPLOYMENT_TARGET}")
-endif()
-
 cmake_minimum_required(VERSION 3.8 FATAL_ERROR)
 
 set(CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake" ${CMAKE_MODULE_PATH})
@@ -45,12 +34,7 @@ endif()
 
 # User-settings
 set(SERIOUS_PROTON_DIR "../SeriousProton" CACHE PATH "Path to SeriousProton")
-if(NOT ANDROID)
-    option(WITH_DISCORD "Build with Discord support" ${WITH_DISCORD_DEFAULT})
-else()
-    set(WITH_DISCORD OFF)
-    option(APK_WITH_PACKS "Build APK with pack files (3D assets)" ON)
-endif()
+option(WITH_DISCORD "Build with Discord support" ${WITH_DISCORD_DEFAULT})
 
 message(STATUS "EmptyEpsilon Version = ${PROJECT_VERSION}")
 
@@ -559,11 +543,7 @@ add_library(EE_GuiLIB ${EE_LIB_TYPE} ${GUI_LIB_SOURCES})
 target_link_libraries(EE_GuiLIB PUBLIC seriousproton meshoptimizer)
 target_include_directories(EE_GuiLIB PUBLIC "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/src;${CMAKE_CURRENT_BINARY_DIR}/include>")
 
-if(ANDROID)
-    add_library(${PROJECT_NAME} SHARED ${MAIN_SOURCES})
-else()
-    add_executable(${PROJECT_NAME} MACOSX_BUNDLE ${MAIN_SOURCES})
-endif()
+add_executable(${PROJECT_NAME} ${MAIN_SOURCES})
 
 # Self-check for the seabed maths, no GUI: cmake --build <build> --target seabed_check, then run it.
 add_executable(seabed_check EXCLUDE_FROM_ALL src/seabed.cpp submarine/tools/seabed_check.cpp)
@@ -592,20 +572,13 @@ target_include_directories(${PROJECT_NAME}
 target_link_libraries(${PROJECT_NAME}
     PUBLIC
         seriousproton meshoptimizer EE_GuiLIB
-        "$<$<BOOL:${ANDROID}>:log;android>"
         "$<$<BOOL:${WITH_DISCORD}>:discord_h>"
-        "$<$<PLATFORM_ID:Darwin>:-framework Foundation>"
 )
 if(WIN32)
     if (CMAKE_BUILD_TYPE STREQUAL "Debug")
         target_link_libraries(${PROJECT_NAME} PUBLIC "-mconsole")
     endif()
 endif()
-
-set_target_properties(${PROJECT_NAME}
-    PROPERTIES
-        MACOSX_BUNDLE_INFO_PLIST ${CMAKE_SOURCE_DIR}/osx/MacOSXBundleInfo.plist.in
-        MACOSX_BUNDLE_ICON_FILE "${PROJECT_NAME}.icns")
 
 include(InstallRequiredSystemLibraries)
 
@@ -619,11 +592,6 @@ if(WIN32 OR STEAMSDK)
       # Not all configuration emit a pdb (ie Release), make this optional.
       install(FILES "$<TARGET_PDB_FILE:${PROJECT_NAME}>" DESTINATION . OPTIONAL)
     endif()
-elseif(APPLE)
-  install(FILES logo.icns DESTINATION "$<TARGET_BUNDLE_CONTENT_DIR:${PROJECT_NAME}>/Resources" RENAME "${PROJECT_NAME}.icns")
-  install(DIRECTORY ${EE_RESOURCES} DESTINATION "$<TARGET_BUNDLE_CONTENT_DIR:${PROJECT_NAME}>/Resources")
-elseif(ANDROID)
-  android_apk(EmptyEpsilon ${APK_WITH_PACKS})
 else()
     install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
     install(DIRECTORY ${EE_RESOURCES} DESTINATION "${CMAKE_INSTALL_DATADIR}/emptyepsilon")
@@ -633,8 +601,6 @@ if(WITH_DISCORD)
     set(discord_install_prefix)
     if(WIN32)
         set(discord_install_prefix ".")
-    elseif(APPLE)
-        set(discord_install_prefix "${PROJECT_NAME}.app/Contents/Resources")
     else()
         set(discord_install_prefix "${CMAKE_INSTALL_DATADIR}/emptyepsilon")
     endif()
@@ -642,12 +608,12 @@ if(WITH_DISCORD)
     install(PROGRAMS "$<TARGET_PROPERTY:discord,IMPORTED_LOCATION>" DESTINATION "${discord_install_prefix}/plugins")
 endif()
 
-find_package(PythonInterp)
-if(PYTHONINTERP_FOUND)
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
     set(SCRIPT_REFERENCE_HTML "${PROJECT_BINARY_DIR}/script_reference.html")
     add_custom_command(
         OUTPUT "${SCRIPT_REFERENCE_HTML}"
-        COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_SOURCE_DIR}/compile_script_docs.py "${SCRIPT_REFERENCE_HTML}"
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/compile_script_docs.py "${SCRIPT_REFERENCE_HTML}"
         WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
         COMMENT "Building script reference documentation.")
     add_custom_target(script_reference ALL DEPENDS "${SCRIPT_REFERENCE_HTML}")
@@ -655,9 +621,7 @@ if(PYTHONINTERP_FOUND)
   # Matches install logic above.
   if(WIN32 OR STEAMSDK)
     install(FILES "${SCRIPT_REFERENCE_HTML}" DESTINATION . OPTIONAL)
-  elseif(APPLE)
-    install(FILES "${SCRIPT_REFERENCE_HTML}" DESTINATION "$<TARGET_BUNDLE_CONTENT_DIR:${PROJECT_NAME}>/Resources" OPTIONAL)
-  elseif(NOT ANDROID)
+  else()
     # DOCDIR already has PROJECT_NAME (EmptyEpsilon) appended (from CMake docs)
     install(FILES "${SCRIPT_REFERENCE_HTML}" DESTINATION "${CMAKE_INSTALL_DOCDIR}" OPTIONAL)
   endif()
@@ -667,13 +631,6 @@ add_custom_target(update_locale
     COMMAND xgettext --keyword=tr:1c,2 --keyword=tr:1 --keyword=trMark:1c,2 --keyword=trMark:1 --add-comments=TRANSLATORS --omit-header -d resources/locale/main.en ${MAIN_SOURCES} ${GUI_LIB_SOURCES}
     COMMAND python3 update_locale.py
     WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
-
-if(APPLE)
-  # This *MUST* be the last install target.
-  # Otherwise, for some messed up reason,
-  # other install targets will not be accounted for when creating a DMG bundle.
-  install(TARGETS ${PROJECT_NAME} BUNDLE DESTINATION . RUNTIME DESTINATION bin)
-endif()
 
 # Generic settings
 set(CPACK_PACKAGE_EXECUTABLES "${PROJECT_NAME};Empty Epsilon (${CPACK_PACKAGE_VERSION_MAJOR}.${CPACK_PACKAGE_VERSION_MINOR}.${CPACK_PACKAGE_VERSION_PATCH})")
@@ -710,23 +667,6 @@ endif()
 # Allows injection of per-generator logic.
 configure_file("${CMAKE_CURRENT_SOURCE_DIR}/cmake/CPackProjectConfig.cmake.in" "${PROJECT_BINARY_DIR}/CPackProjectConfig.cmake" @ONLY)
 set(CPACK_PROJECT_CONFIG_FILE "${PROJECT_BINARY_DIR}/CPackProjectConfig.cmake")
-
-if(APPLE)
-  if("DragNDrop" IN_LIST CPACK_GENERATOR)
-    if(SDL2_LIBRARIES MATCHES "\\.framework$")
-      # SDL2_LIBRARIES points to the framework itself.
-      # For fixup_bundle to pick it up, we need to get its parent directory as the 'root'.
-      # SDL2 also depends on hidapi.framework, which comes with the official DMG (https://libsdl.org/download-2.0.php)
-      # Same idea - need the path to it for the dependency manager to pick it up.
-      install(CODE "
-        include(BundleUtilities)
-        fixup_bundle(\"\${CMAKE_INSTALL_PREFIX}/EmptyEpsilon.app\" \"\" \"${SDL2_LIBRARIES}/..;${SDL2_LIBRARIES}/Versions/Current/Frameworks\")
-      ")
-    else()
-      message(WARNING "macOS DMG packaging: ${SDL2_LIBRARIES} does not appear to be a framework. The bundle will not be fixed up properly.")
-    endif()
-  endif()
-endif()
 
 set(sp_runtime_root "/")
 
@@ -771,7 +711,7 @@ include(CPack)
 
 configure_file(io.github.daid.EmptyEpsilon.metainfo.xml.in io.github.daid.EmptyEpsilon.metainfo.xml)
 
-if(UNIX AND NOT APPLE AND NOT STEAMSDK)
+if(UNIX AND NOT STEAMSDK)
   install(FILES io.github.daid.EmptyEpsilon.desktop DESTINATION "share/applications")
   install(FILES logo512.png DESTINATION "share/icons/hicolor/512x512/apps" RENAME "io.github.daid.EmptyEpsilon.png")
   install(FILES ${CMAKE_CURRENT_BINARY_DIR}/io.github.daid.EmptyEpsilon.metainfo.xml DESTINATION "share/metainfo")
