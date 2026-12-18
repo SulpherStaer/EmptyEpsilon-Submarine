@@ -14,6 +14,13 @@ Backlog for the next session, written 2026-12-17 at the end of the session that 
 - **Rock blocks echoes:** a wall (rock above the sub's depth) between the sub and a contact hides it from active sonar (`seabedLineOfSight`); rock within the contact's radius + 300 m is ignored, since terrain does not stop movement. On random seabeds this hides about 15% of contacts 3 km away.
 - **Windows build:** `submarine/tools/build-windows.sh` cross-compiles with mingw-w64 into a zip in `dist/`; tested under wine only.
 
+## Cleanup branch (2026-12-18)
+
+Branch `cleanup` strips upstream content the sub sim never uses: upstream scenarios, tutorials and their Lua libraries, space ship templates and stations, the Angryfly and msgamedev packs, music, non-English translations, Android/macOS builds, CI, docker, netboot, the Discord bot. Windows zip 276 MB -> 58 MB. Showboat, 90 and 91 run with no errors or warnings on 8 stations plus the main screen. Not merged into `submarine` yet.
+- **Next, needs a decision:** C++ removal (Discord Rich Presence, the unused station screens; Operations still embeds upstream's Science screen). Has to compile under MSVC for Carlo.
+- **Left in on purpose:** `Asteroids.pack` (Showboat places an Asteroid), the supply-drop/warp-jammer/artifact models (the engine asks for them by name), `comms_ship.lua`, `science_db.lua` and the space factions (not reviewed yet).
+- **Not covered by the smoke test:** GM screen, firing torpedoes, explosions, hails. Probes have no 3D model any more (the Test Sub cannot launch them).
+
 ## Carlo asked for, not built yet
 
 1. **Creature sounds:** each creature its own sound. Passive sonar already hears moving creatures like any other contact.
