@@ -20,6 +20,7 @@ private:
     GuiElement* warp_controls;
     GuiElement* jump_controls;
     GuiLabel* heading_hint;
+    GuiLabel* wall_contact_label;
     GuiCombatManeuver* combat_maneuver;
     GuiRadarView* radar;
 public:

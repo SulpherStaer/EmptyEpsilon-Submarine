@@ -33,6 +33,10 @@ int main()
     check(near(passiveLoudness(60.0f, passive_half_distance), 0.5f), "half loudness at the half distance");
     check(passiveNoiseFloor(60.0f) > passiveNoiseFloor(0.0f), "own speed raises the noise floor");
 
+    check(passiveReach(passive_silent_speed * 0.95f) == 0.0f && !passiveHeard(passive_silent_speed * 0.95f, 1.0f, 0.0f), "silent running is not heard at any distance");
+    float reach = passiveReach(60.0f);
+    check(passiveHeard(60.0f, reach * 0.99f, 0.0f) && !passiveHeard(60.0f, reach * 1.01f, 0.0f), "the noise ring is where a stopped listener loses the sub");
+
     std::vector<float> row(180, 0.0f);
     passiveAddSource(row, 359.5f, 1.0f, 2.0f);
     check(row[179] > 0.9f, "a source at 359.5 lights the last bin");

@@ -87,6 +87,9 @@ REGISTER_SCRIPT_SUBCLASS(CpuShip, SpaceShip)
     /// If its target doesn't exist, revert to Roaming orders.
     /// Example: ship:orderDock(spaceStation)
     REGISTER_SCRIPT_CLASS_FUNCTION(CpuShip, orderDock);
+    /// Sets whether this CpuShip flies backwards, facing away from where it is going, at its reverse impulse speed.
+    /// Example: ship:setFliesBackwards(true)
+    REGISTER_SCRIPT_CLASS_FUNCTION(CpuShip, setFliesBackwards);
     /// Returns this CpuShip's current orders.
     /// Example: ship_orders = ship:getOrder()
     REGISTER_SCRIPT_CLASS_FUNCTION(CpuShip, getOrder);

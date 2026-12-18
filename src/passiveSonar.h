@@ -33,6 +33,20 @@ inline float passiveNoiseFloor(float own_speed)
     return passive_quiet_floor + passive_self_noise * std::min(own_speed / passive_reference_speed, 2.0f);
 }
 
+// Whether a listener picks a source out of the noise: the scope's rule for drawing a strobe.
+static constexpr float passive_threshold = 0.03f;
+inline bool passiveHeard(float source_speed, float distance, float listener_speed)
+{
+    return passiveLoudness(source_speed, distance) - passiveNoiseFloor(listener_speed) * 0.5f >= passive_threshold;
+}
+
+// How far away a stopped listener (the sharpest ears there are) still hears a sub at this speed; 0 when it is silent.
+static constexpr float passive_silent_speed = (passive_threshold + passive_quiet_floor * 0.5f) * passive_reference_speed;
+inline float passiveReach(float speed)
+{
+    return speed <= passive_silent_speed ? 0.0f : passive_half_distance * std::sqrt(speed / passive_silent_speed - 1.0f);
+}
+
 // Adds a source to a row of bearing bins (bin i covers i * 360 / size degrees) as a bell curve 'width' degrees wide,
 // wrapping across 0/360.
 inline void passiveAddSource(std::vector<float>& row, float bearing, float level, float width)

@@ -88,7 +88,10 @@ CrewStationScreen::CrewStationScreen(RenderLayer* render_layer, bool with_main_s
 #endif
 
     // Initialize and play the impulse engine sound.
-    impulse_sound = std::unique_ptr<ImpulseSound>( new ImpulseSound(PreferencesManager::get("impulse_sound_enabled", "2") == "1") );
+    // Single Pilot has no main screen beside it, so it counts as one here.
+    string impulse_enabled = PreferencesManager::get("impulse_sound_enabled", "2");
+    bool is_main_screen = my_player_info && my_player_info->crew_position[singlePilot];
+    impulse_sound = std::unique_ptr<ImpulseSound>(new ImpulseSound(impulse_enabled == "1" || (impulse_enabled != "0" && is_main_screen)));
 }
 
 void CrewStationScreen::destroy()
@@ -253,8 +256,8 @@ void CrewStationScreen::update(float delta)
 
     if (viewport)
     {
-        // Responsively show/hide the 3D viewport.
-        if (getRect().size.x < 1250)
+        // Responsively show/hide the 3D viewport. Single Pilot has no use for it: the enemy sub hunts by sonar.
+        if (getRect().size.x < 1250 || current_position == singlePilot)
         {
             viewport->hide();
             main_panel->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
@@ -366,14 +369,7 @@ void CrewStationScreen::tileViewport()
     if (!viewport)
         return;
 
-    if (current_position == singlePilot)
-    {
-        main_panel->setSize(1000, GuiElement::GuiSizeMax);
-        main_panel->layout.fill_width = false;
-        viewport->setPosition(1000, 0, sp::Alignment::TopLeft);
-    } else {
-        main_panel->setSize(1200, GuiElement::GuiSizeMax);
-        main_panel->layout.fill_width = false;
-        viewport->setPosition(1200, 0, sp::Alignment::TopLeft);
-    }
+    main_panel->setSize(1200, GuiElement::GuiSizeMax);
+    main_panel->layout.fill_width = false;
+    viewport->setPosition(1200, 0, sp::Alignment::TopLeft);
 }

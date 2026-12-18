@@ -325,6 +325,7 @@ public:
      */
     bool hasSystem(ESystem system);
     bool hasBeamWeapons();
+    bool has_hull_charger = false;   // player subs only; set by their constructor on every machine
 
     /*!
      * Check effectiveness of system.

@@ -9,6 +9,8 @@
 class GuiMissileTubeControls;
 class GuiKeyValueDisplay;
 class GuiToggleButton;
+class GuiButton;
+class GuiProgressbar;
 class GuiRotationDial;
 
 class WeaponsScreen : public GuiOverlay
@@ -26,6 +28,10 @@ private:
     GuiToggleButton* lock_aim;
     GuiElement* beam_info_box;
     GuiElement* shield_controls;
+    GuiElement* hull_charge_box;
+    GuiProgressbar* hull_charge_bar;
+    GuiToggleButton* hull_charge_button;
+    GuiButton* hull_discharge_button;
 public:
     WeaponsScreen(GuiContainer* owner);
 

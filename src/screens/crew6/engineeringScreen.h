@@ -46,6 +46,7 @@ private:
         GuiProgressSlider* power_bar;
         GuiProgressSlider* coolant_bar;
         GuiImage* coolant_max_indicator;
+        GuiImage* power_min_indicator;
     };
     std::vector<SystemRow> system_rows;
     GuiElement* system_effects_container;

@@ -8,6 +8,7 @@
 #include "radarView.h"
 #include "missileTubeControls.h"
 #include "targetsContainer.h"
+#include "seabed.h"
 
 namespace
 {
@@ -190,6 +191,8 @@ void GuiRadarView::onDraw(sp::RenderTarget& renderer)
     glStencilFunc(GL_EQUAL, as_mask(RadarStencil::RadarBounds), as_mask(RadarStencil::RadarBounds));
     if (!overlay_only)
         drawSectorGrid(renderer);
+    if (!chart_levels.empty())
+        drawSeabedChart(renderer);   // outside the fog of war: the chart was known before the dive
     drawRangeIndicators(renderer);
     if (show_target_projection)
         drawTargetProjections(renderer);
@@ -354,6 +357,71 @@ void GuiRadarView::drawSectorGrid(sp::RenderTarget& renderer)
         }
     }
     //We finish the rendering here, to make sure the sector grid lines are drawn below anything else.
+    renderer.finish();
+}
+
+GuiRadarView* GuiRadarView::enableSeabedChart(bool walls_only)
+{
+    // The first is the wall line: the height that blocks sonar and stops the sub.
+    chart_levels = {seabed_listener_height};
+    if (!walls_only)
+        chart_levels.insert(chart_levels.end(), {0.7f, 0.55f, 0.4f, 0.25f});
+    return this;
+}
+
+void GuiRadarView::drawSeabedChart(sp::RenderTarget& renderer)
+{
+    if (!gameGlobalInfo)
+        return;
+    if (chart_seed != gameGlobalInfo->seabed_seed || chart_features != gameGlobalInfo->seabed_features)
+    {
+        chart_tiles.clear();
+        chart_seed = gameGlobalInfo->seabed_seed;
+        chart_features = gameGlobalInfo->seabed_features;
+    }
+
+    // Sample spacing doubles as the view zooms out, so a tile keeps about the same size on screen.
+    constexpr int tile_cells = 20;
+    constexpr float finest_cell = 62.5f;
+    constexpr int tiles_per_frame = 6;
+    constexpr int crowded_zoom_step = 3;    // zoomed out this far, only the walls and the middle height line stay readable
+    float scale = std::min(rect.size.x, rect.size.y) / 2.0f / distance;
+    int zoom_step = 0;
+    while(finest_cell * float(1 << zoom_step) * scale < 4.0f)
+        zoom_step++;
+    float cell = finest_cell * float(1 << zoom_step);
+    float tile = cell * float(tile_cells);
+
+    glm::vec2 half_view = rect.size * 0.5f / scale;
+    glm::ivec2 first(glm::floor((view_position - half_view) / tile));
+    glm::ivec2 last(glm::floor((view_position + half_view) / tile));
+    int budget = tiles_per_frame;
+    for(int y = first.y; y <= last.y; y++)
+    {
+        for(int x = first.x; x <= last.x; x++)
+        {
+            auto key = std::make_tuple(zoom_step, x, y);
+            auto found = chart_tiles.find(key);
+            if (found == chart_tiles.end())
+            {
+                if (budget-- <= 0)
+                    continue;
+                std::vector<std::vector<glm::vec2>> lines;
+                for(float level : chart_levels)
+                    lines.push_back(seabedContour(chart_seed, chart_features, glm::vec2(x, y) * tile, cell, tile_cells, level));
+                found = chart_tiles.emplace(key, std::move(lines)).first;
+            }
+            for(size_t level = 0; level < found->second.size(); level++)
+            {
+                if (zoom_step >= crowded_zoom_step && level != 0 && level != 2)
+                    continue;
+                const std::vector<glm::vec2>& lines = found->second[level];
+                glm::u8vec4 color = level == 0 ? glm::u8vec4(190, 205, 200, 255) : glm::u8vec4(110, 130, 130, 190);
+                for(size_t point = 0; point + 1 < lines.size(); point += 2)
+                    renderer.drawLine(worldToScreen(lines[point]), worldToScreen(lines[point + 1]), color);
+            }
+        }
+    }
     renderer.finish();
 }
 

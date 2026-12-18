@@ -16,7 +16,11 @@ static constexpr float seabed_ridge = 1.0f;     // a full-height ridge; a lower 
 static constexpr float seabed_cell_size = 500.0f;   // world units between cached height samples
 
 void seabedAddFeature(std::vector<float>& features, float kind, float width, const std::vector<glm::vec2>& points);
-float seabedHeight(int32_t seed, const std::vector<float>& features, glm::vec2 position);
+// boulders: include the small rubble only a ping shows. Charts and wall collisions leave it out, so they agree.
+float seabedHeight(int32_t seed, const std::vector<float>& features, glm::vec2 position, bool boulders = true);
+// Contour lines at a height, for a chart: point pairs (start, end) over a square of cells x cells samples from corner.
+std::vector<glm::vec2> seabedContour(int32_t seed, const std::vector<float>& features, glm::vec2 corner, float cell_size,
+    int cells, float level);
 // Height at the centre of a grid cell, cached until the seed or the features change.
 float seabedCellHeight(int32_t seed, const std::vector<float>& features, glm::ivec2 cell);
 
@@ -41,9 +45,9 @@ public:
 };
 // Whether a ping from origin reaches a contact at target: no rock between them rises above the straight sound path
 // from the listener's depth to top_height (world units above the deepest floor). Rock within clearance of the target
-// is ignored, because terrain does not stop movement and a contact may sit on or in it.
+// is ignored, because terrain does not stop movement and a contact may sit on or in it. Maps leave out boulders.
 bool seabedLineOfSight(int32_t seed, const std::vector<float>& features, glm::vec2 origin, glm::vec2 target, float top_height,
-    float clearance);
+    float clearance, bool boulders = true);
 std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& features, glm::vec2 origin, float range,
     int bearing_count, int bin_count, uint32_t speckle_seed, const std::vector<SeabedObject>& objects = {});
 // Scope colour scheme per station: amber for Sonar and the main screen, red for Weapons, sea-green for Helms.

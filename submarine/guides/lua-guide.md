@@ -168,7 +168,7 @@ Every C++ method returning `void` returns **self** to Lua (`SP src/scriptInterfa
 
 ### 3.5 Sound
 
-`playSoundFile("sfx/x.wav")` plays **on the server machine only** (`EE src/gameGlobalInfo.cpp:636-657`: "The sound is played only on the server, and not on any clients"). A file named `x.<lang>.wav` overrides it if present. Per-station or per-ship audio from Lua is **impossible**. Either run the server on the bridge PC, or move sound into C++.
+`playSoundFile("sfx/x.wav")` plays **on the server machine only** (`EE src/gameGlobalInfo.cpp:636-657`: "The sound is played only on the server, and not on any clients"). A file named `x.<lang>.wav` overrides it if present. For one ship's crew use `ship:playSoundOnMainScreen("sfx/x.wav", volume)` (volume 0 to 100): it plays on that ship's main screen and Single Pilot. The sea, engines and sonar pings are played by C++ (`src/screenComponents/impulseSound.cpp`).
 
 ### 3.6 Custom ship functions
 
@@ -240,7 +240,7 @@ luacheck output with the config above: `sonar_system.lua` 7 warnings, `scenario_
 1. **Header usage is wrong.** It says `require("sonar_system")` (`sonar_system.lua:45`), but EE needs `"sonar_system.lua"` (2.2). The scenario does it right.
 2. **The icon fade is never visible on hostile subs.** Unscanned contacts always draw `radar/ship.png` (`spaceship.cpp:901-906`). With `setCanScan(false)`, as the header recommends, nobody ever scans, so `setRadarTrace` frames only show to factions that already have the ship scanned. Fix in Lua: `setScannedByFaction(observerFaction, true)` at enrol time. Fix properly in C++ sonar. (Since retired: `GuiSonarView` draws echoes, and the icon frames are deleted.)
 3. **Multi-station alerts collide.** `addCustomInfo(station, "active_contact_" .. i, ...)` (`:179`) and `"passive_contact"` (`:220`) reuse one name per station. `addCustom*` removes the same name first (3.6), so with `SONAR_STATIONS = {"Science", "Helms", "Weapons"}` only the last station keeps the info lines. The two toggle buttons (`:141-157`) have the same bug. Use `name .. "_" .. station` and remove per station.
-4. **Sound is server-only.** `playSoundFile` (`:190`, `:217`) plays on the server PC whichever ship pings. The `playSonarSound` flag only decides whether the server beeps.
+4. **Sound was server-only** (fixed 2026-12-18: `impulseSound.cpp` plays each crew its own and others' pings). `playSoundFile` (`:190`, `:217`) played on the server PC whichever ship pinged.
 5. **`PlayerSpaceship` only.** `enableSonarSystem(cpuShip)` errors at `addCustomButton`. Also, a non-player ship being pinged with `passive_active` would error at `other:addCustomInfo` (`:221`) inside `update`, repeated every ping. Guard with `ship.typeName == "PlayerSpaceship"`, or split listener and UI.
 6. **Double enrolment.** Calling `enableSonarSystem` twice inserts the ship twice (`:135`), so it pings twice and its timers decay twice as fast. This becomes likely as soon as you also enrol from `onNewPlayerShip` (2.6). Guard with `if ship.sonar_enabled then return end`.
 7. **`sonarShips` is never pruned.** Destroyed ships stay forever. They are skipped by the `isValid` checks, so this isn't a crash, but GM "Delete unselected" or `cleanup()` leaves dead entries. Remove them when `not ship:isValid()`.

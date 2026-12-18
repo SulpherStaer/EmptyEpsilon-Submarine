@@ -10,7 +10,7 @@ class GuiLabel : public GuiElement
 protected:
     string text;
     float text_size;
-    glm::u8vec4 text_color{255,255,255,255};
+    glm::u8vec4 text_color{0,0,0,0};  // transparent: the theme's colour
     sp::Alignment text_alignment;
     bool background;
     bool bold;
@@ -24,6 +24,7 @@ public:
 
     GuiLabel* setText(string text);
     string getText() const;
+    GuiLabel* setColor(glm::u8vec4 color) { text_color = color; return this; }
     GuiLabel* setAlignment(sp::Alignment alignment);
     GuiLabel* addBackground();
     GuiLabel* setVertical();

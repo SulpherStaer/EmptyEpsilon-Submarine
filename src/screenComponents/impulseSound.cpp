@@ -1,76 +1,123 @@
 #include "impulseSound.h"
+#include "main.h"
 #include "playerInfo.h"
+#include "passiveSonar.h"
 #include "spaceObjects/playerSpaceship.h"
 #include "preferenceManager.h"
 #include "soundManager.h"
+#include <algorithm>
+#include <cmath>
 
+// Volumes in percent at the options menu's default engine volume (50).
+static constexpr float sea_volume = 25.0f;
+static constexpr float engine_idle_volume = 15.0f;
+static constexpr float engine_full_volume = 90.0f;
+static constexpr float other_sub_volume = 60.0f;
+static constexpr float ping_half_distance = 6000.0f;    // another sub's ping sounds half as loud this far away
+static constexpr float ping_faintest_volume = 12.0f;    // a ping carries across the whole map
+
+void ImpulseSound::Loop::update(string wanted_file, float volume, float pitch)
+{
+    if (wanted_file != file)
+        stop();
+    if (id < 0)
+    {
+        file = wanted_file;
+        id = soundManager->playSound(file, pitch, volume, true);
+    }
+    if (id < 0)
+        return;     // all sound channels are busy; try again next frame
+    soundManager->setSoundVolume(id, volume);
+    soundManager->setSoundPitch(id, pitch);
+}
+
+void ImpulseSound::Loop::stop()
+{
+    if (id >= 0)
+        soundManager->stopSound(id);
+    id = -1;
+}
 
 ImpulseSound::ImpulseSound(bool enabled)
+: enabled(enabled), volume(PreferencesManager::get("impulse_sound_volume", "50").toInt() / 50.0f)
 {
-    impulse_sound_id = -1;
-    impulse_sound_enabled = enabled;
-    impulse_sound_volume = PreferencesManager::get("impulse_sound_volume", "50").toInt();
-
-    // If defined, use this ship's impulse sound file.
-    if (my_spaceship)
-        impulse_sound_file = my_spaceship->impulse_sound_file;
-    else
-        impulse_sound_file = "sfx/engine.wav";
-
-    // If we can play an impulse sound, do so.
-    if (my_spaceship && impulse_sound_enabled && impulse_sound_volume > 0)
-        play(impulse_sound_file);
 }
 
 ImpulseSound::~ImpulseSound()
 {
-    if (soundManager) {
-        soundManager->stopSound(impulse_sound_id);
-    }
-}
-
-void ImpulseSound::play(string sound_file)
-{
-#ifndef __ANDROID__
-    // Play impulse sounds only on my ship.
-    if (!my_spaceship)
-        return;
-
-    // If there's already an impulse sound, stop it.
-    if (impulse_sound_id > -1)
-        soundManager->stopSound(impulse_sound_id);
-
-    // Play the new impulse sound and store its integer ID in the class.
-    impulse_sound_id = soundManager->playSound(sound_file, 0.0f, 0.0f, true);
-#endif
+    if (soundManager)
+        stop();
 }
 
 void ImpulseSound::stop()
 {
-    soundManager->stopSound(impulse_sound_id);
-    impulse_sound_id = -1;
+    sea.stop();
+    engine.stop();
+    other_sub.stop();
+}
+
+void ImpulseSound::playPings()
+{
+    foreach(SpaceObject, obj, space_object_list)
+    {
+        P<SpaceShip> ship = obj;
+        if (!ship)
+            continue;
+        int32_t count = ship->getSonarPingCount();
+        auto known = ping_counts.find(obj->getMultiplayerId());
+        // The first sighting only syncs the counter, so opening the screen does not replay old pings.
+        if (known != ping_counts.end() && known->second != count)
+        {
+            if (obj == my_spaceship)
+            {
+                soundManager->playSound("sfx/customFrontier/sonar-ping.wav");
+            }else{
+                float ratio = glm::length(obj->getPosition() - my_spaceship->getPosition()) / ping_half_distance;
+                soundManager->playSound("sfx/customFrontier/passive-ping.wav", 1.0f, std::max(ping_faintest_volume, 100.0f / (1.0f + ratio * ratio)));
+            }
+        }
+        ping_counts[obj->getMultiplayerId()] = count;
+    }
+}
+
+// The loudest other sub, if passive sonar hears it. Creatures make their own sounds (scripts/creatures.lua).
+void ImpulseSound::updateOtherSub()
+{
+    float own_speed = glm::length(my_spaceship->getVelocity());
+    float loudest = 0.0f;
+    foreach(SpaceObject, obj, space_object_list)
+    {
+        P<PlayerSpaceship> ship = obj;
+        if (!ship || ship == my_spaceship)
+            continue;
+        float speed = glm::length(ship->getVelocity());
+        float distance = glm::length(ship->getPosition() - my_spaceship->getPosition());
+        if (passiveHeard(speed, distance, own_speed))
+            loudest = std::max(loudest, passiveLoudness(speed, distance));
+    }
+    if (loudest > 0.0f)
+        other_sub.update("sfx/customFrontier/other-sub.wav", other_sub_volume * std::min(loudest, 1.0f) * volume, 1.0f);
+    else
+        other_sub.stop();
 }
 
 void ImpulseSound::update(float delta)
 {
 #ifndef __ANDROID__
-    // Update only if an impulse sound is defined.
-    if (impulse_sound_id > -1)
-    {
-        // Get whether the ship's impulse engines are functional.
-        float impulse_ability = std::max(0.0f, std::min(my_spaceship->getSystemEffectiveness(SYS_Impulse), my_spaceship->getSystemPower(SYS_Impulse)));
+    if (!enabled || !my_spaceship)
+        return;
 
-        // If so, update their pitch and volume.
-        if (impulse_ability > 0.0f)
-        {
-            soundManager->setSoundVolume(impulse_sound_id, (std::max(10.0f * impulse_ability, fabsf(my_spaceship->current_impulse) * 10.0f * std::max(0.1f, impulse_ability))) * (impulse_sound_volume / 100.0f));
-            soundManager->setSoundPitch(impulse_sound_id, std::max(0.7f * impulse_ability, fabsf(my_spaceship->current_impulse) + 0.2f * std::max(0.1f, impulse_ability)));
-        } else {
-            // If not, silence the impulse sound.
-            // TODO: Play an engine failure sound.
-            soundManager->setSoundVolume(impulse_sound_id, 0.0f);
-            soundManager->setSoundPitch(impulse_sound_id, 0.0f);
-        }
-    }
+    // Torpedo launches and explosions sound from where they happen. The 3D view sets this too, but not every screen has one.
+    soundManager->setListenerPosition(my_spaceship->getPosition(), my_spaceship->getRotation());
+    playPings();
+    if (volume <= 0.0f)
+        return;
+    sea.update("sfx/customFrontier/underwater_loop1.wav", sea_volume * volume, 1.0f);
+    // A damaged or unpowered engine is quieter and slower, and a dead one silent.
+    float ability = std::clamp(std::min(my_spaceship->getSystemEffectiveness(SYS_Impulse), my_spaceship->getSystemPower(SYS_Impulse)), 0.0f, 1.0f);
+    float impulse = std::min(std::abs(my_spaceship->current_impulse), 1.0f);
+    engine.update(my_spaceship->impulse_sound_file, (engine_idle_volume + (engine_full_volume - engine_idle_volume) * impulse) * ability * volume,
+        0.75f + 0.45f * impulse);
+    updateOtherSub();
 #endif
 }

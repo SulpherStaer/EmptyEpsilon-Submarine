@@ -586,7 +586,14 @@ REGISTER_SCRIPT_FUNCTION(getObjectsInRadius);
 
 static int getAllObjects(lua_State* L)
 {
-    return convert<PVector<SpaceObject> >::returnType(L, space_object_list);
+    // Objects destroyed this frame are still listed, and would reach the script as nil entries.
+    PVector<SpaceObject> objects;
+    foreach(SpaceObject, obj, space_object_list)
+    {
+        if (obj)
+            objects.push_back(obj);
+    }
+    return convert<PVector<SpaceObject> >::returnType(L, objects);
 }
 /// PVector<SpaceObject> getAllObjects()
 /// Returns a list of all SpaceObjects.

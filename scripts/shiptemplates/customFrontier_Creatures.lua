@@ -23,13 +23,13 @@ local shark = creatureTemplate("Shark", _("creature", "Shark"), _("subclass", "P
 shark:setDescription(_("creature", "A large shark. Fast, and it bites."))
 shark:setHull(60)
 shark:setSpeed(80, 12, 40)
-shark:setBeamWeapon(0, 60, 0, 300, 3, 6)
+shark:setBeamWeapon(0, 60, 0, 300, 3, 3)
 
 local kraken = creatureTemplate("Kraken", _("creature", "Kraken"), _("subclass", "Monster"), "creature_kraken")
-kraken:setDescription(_("creature", "A giant octopus. Its arms reach far."))
+kraken:setDescription(_("creature", "A giant squid. Its arms reach far."))
 kraken:setHull(150)
 kraken:setSpeed(40, 8, 20)
-kraken:setBeamWeapon(0, 120, 0, 450, 4, 10)
+kraken:setBeamWeapon(0, 120, 0, 650, 4, 5)
 
 -- The kraken's arms, spawned with the body by creatures.lua (spawnKraken), so hidden from the GM's Create list.
 -- Deliberately imperfect (Sil): a little faster than the body (40) but much slower than a homing torpedo (100, 200 or
@@ -41,11 +41,11 @@ tentacle:setDescription(_("creature", "One of a kraken's arms. It grabs at anyth
 tentacle:hidden()
 tentacle:setHull(35)   -- overridden by creatures.lua from TENTACLE_TORPEDO_HITS
 tentacle:setSpeed(60, 30, 40)
-tentacle:setBeamWeapon(0, 90, 0, 250, 3, 3)
+tentacle:setBeamWeapon(0, 90, 0, 250, 3, 1)
 
 local leviathan = creatureTemplate("Leviathan", _("creature", "Leviathan"), _("subclass", "Monster"),
     "creature_leviathan")
-leviathan:setDescription(_("creature", "Something very large and very old. Slow, but one bite can crack a hull."))
+leviathan:setDescription(_("creature", "Something very large and very old. Slow, but its bite can crack a hull."))
 leviathan:setHull(400)
 leviathan:setSpeed(30, 4, 10)
-leviathan:setBeamWeapon(0, 90, 0, 750, 6, 25)
+leviathan:setBeamWeapon(0, 90, 0, 750, 6, 12)

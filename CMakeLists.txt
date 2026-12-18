@@ -242,6 +242,7 @@ set(MAIN_SOURCES
     src/screenComponents/radarView.cpp
     src/screenComponents/sonarView.cpp
     src/screenComponents/sonarPassive.cpp
+    src/screenComponents/sonarMemory.cpp
     src/screenComponents/rawScannerDataRadarOverlay.cpp
     src/screenComponents/scanTargetButton.cpp
     src/screenComponents/snapSlider.cpp
@@ -391,6 +392,7 @@ set(MAIN_SOURCES
     src/screenComponents/radarView.h
     src/screenComponents/sonarView.h
     src/screenComponents/sonarPassive.h
+    src/screenComponents/sonarMemory.h
     src/screenComponents/rawScannerDataRadarOverlay.h
     src/screenComponents/rotatingModelView.h
     src/screenComponents/scanningDialog.h

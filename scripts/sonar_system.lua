@@ -1,8 +1,9 @@
 -- Sonar alerts for the submarine conversion: bearing lines for active-sonar contacts and passive
 -- detection of enemy pings, shown as custom info on the sonar stations. The scope itself is drawn
--- in C++ (GuiSonarView); a ping here or from the Sonar station's button goes through ship:sonarPing().
+-- in C++ (GuiSonarView), as are the ping sounds (ImpulseSound). A ping here or from the Sonar station's button
+-- goes through ship:sonarPing().
 --
--- Usage: require("sonar_system.lua"), then enableSonarSystem(ship, {playSound = true})
+-- Usage: require("sonar_system.lua"), then enableSonarSystem(ship)
 -- for each sub, and call updateSonar(delta) from the scenario's update(delta).
 require("utils.lua")
 
@@ -12,8 +13,6 @@ local ACTIVE_ALERT_DURATION = 8
 local MAX_ACTIVE_CONTACTS = 6
 local PASSIVE_DETECT_RANGE = 9000       -- how far away an enemy ping is heard
 local PASSIVE_ALERT_DURATION = 8
-local SONAR_SOUND = "sfx/customFrontier/sonar-ping.wav"
-local PASSIVE_SONAR_SOUND = "sfx/customFrontier/passive-ping.wav"
 local SONAR_STATIONS = {"Science"}
 
 local sonarShips = {}
@@ -67,11 +66,10 @@ refreshSonarButtons = function(ship)
     end
 end
 
-function enableSonarSystem(ship, options)
+function enableSonarSystem(ship)
     if ship.sonar_enabled then
         return
     end
-    options = options or {}
     ship.sonar_enabled = true
     ship.sonar_active = false
     ship.sonar_passive_active = true
@@ -79,7 +77,6 @@ function enableSonarSystem(ship, options)
     ship.sonar_last_ping_count = ship:getSonarPingCount()
     ship.sonar_passive_alert_timer = 0
     ship.sonar_contacts = {}
-    ship.sonar_play_sound = options.playSound or false
     table.insert(sonarShips, ship)
     if isPlayerShip(ship) then
         refreshSonarButtons(ship)
@@ -117,18 +114,12 @@ local function hearPing(listener, pinger)
         return
     end
     listener.sonar_passive_alert_timer = PASSIVE_ALERT_DURATION
-    if listener.sonar_play_sound then
-        playSoundFile(PASSIVE_SONAR_SOUND)
-    end
     if isPlayerShip(listener) then
         addInfo(listener, "passive_contact", _("sonar", "Passive contact: bearing ") .. bearingTo(listener, pinger), 30)
     end
 end
 
 local function applyPing(ship)
-    if ship.sonar_play_sound then
-        playSoundFile(SONAR_SOUND)
-    end
     local contacts = {}
     for index = 1, #sonarShips do
         local other = sonarShips[index]

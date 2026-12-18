@@ -564,6 +564,7 @@ string getSystemName(ESystem system)
     case SYS_JumpDrive: return "jumpdrive";
     case SYS_FrontShield: return "frontshield";
     case SYS_RearShield: return "rearshield";
+    case SYS_HullCharger: return "hullcharger";
     default:
         return "UNKNOWN";
     }
@@ -582,6 +583,7 @@ string getLocaleSystemName(ESystem system)
     case SYS_JumpDrive: return tr("system", "Jump Drive");
     case SYS_FrontShield: return tr("system", "Front Shield Generator");
     case SYS_RearShield: return tr("system", "Rear Shield Generator");
+    case SYS_HullCharger: return tr("system", "Hull Charger");
     default:
         return "UNKNOWN";
     }

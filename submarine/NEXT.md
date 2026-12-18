@@ -11,7 +11,7 @@ Backlog for the next session, written 2026-12-17 at the end of the session that 
 - **Tools:** `submarine/tools/run-test.sh` (muted test game), `seabed_check`, `passive_sonar_check`, `seabed_render` (offline stills), `scenario_91_seabed_test.lua` (known test map, truth image `submarine/seabed-test-map.png`).
 
 - **Showboat (scenario 92):** the demo for Carlo: flat floor with clear canyon walls, a side cave with a hiding sub, skittish fish, a guard shark, a frozen kraken in a cliff basin.
-- **Rock blocks echoes:** a wall (rock above the sub's depth) between the sub and a contact hides it from active sonar (`seabedLineOfSight`); rock within the contact's radius + 300 m is ignored, since terrain does not stop movement. On random seabeds this hides about 15% of contacts 3 km away.
+- **Rock blocks echoes:** a wall (rock above the sub's depth) between the sub and a contact hides it from active sonar (`seabedLineOfSight`); rock within the contact's radius + 300 m is ignored, since terrain does not stop CPU ships. On random seabeds this hides about 15% of contacts 3 km away.
 - **Windows build:** `submarine/tools/build-windows.sh` cross-compiles with mingw-w64 into a zip in `dist/`; tested under wine only.
 
 ## Cleanup branch (2026-12-18)
@@ -23,10 +23,10 @@ Branch `cleanup` strips upstream content the sub sim never uses: upstream scenar
 
 ## Carlo asked for, not built yet
 
-1. **Creature sounds:** each creature its own sound. Passive sonar already hears moving creatures like any other contact.
+1. **Creature sounds:** placeholders are in (`resources/sfx/customFrontier/creature-*.wav`, table at the top of `creatures.lua`), played on the main screen. Sil listened on 2026-12-18 and found all sounds good; real ones can still come from Carlo.
 2. **Tagging instead of scanning:** Sonar tags contacts (ship, hostile, creature) and the tags show on the other stations.
-3. **Torpedo countermeasure or dodge:** needs a design talk with Carlo first.
-4. **Leftover stations:** whether Operations and Single Pilot keep any scan features, and a Relay/Engineering noise mechanic. Ask Carlo.
+3. **Done, merged into `submarine` (2026-12-18):** dodge warning, electrified hull, neutral creatures, softer kraken, walls that stop the sub, height-line map for Relay and GM, own torpedo plotted. See DESIGN.md. Balance numbers are first guesses.
+4. **Leftover stations:** Single Pilot is rebuilt for the enemy sub (DESIGN.md), but Tactical and Operations still show the old radar, without sonar, hull charge, torpedo or wall warnings: upgrade or hide them? Also open: a Relay/Engineering noise mechanic. Ask Carlo.
 
 ## Sil's direction, for later (Sil said "later" on 2026-12-17)
 

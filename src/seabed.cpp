@@ -87,7 +87,7 @@ static float seabedDetail(uint32_t seed, glm::vec2 position)
     return detail;
 }
 
-float seabedHeight(int32_t seed, const std::vector<float>& features, glm::vec2 position)
+float seabedHeight(int32_t seed, const std::vector<float>& features, glm::vec2 position, bool boulders)
 {
     // Seed 0 is a flat deep floor, so a test map shows only its own channels and ridges.
     float height = 0.0f;
@@ -100,7 +100,8 @@ float seabedHeight(int32_t seed, const std::vector<float>& features, glm::vec2 p
         // Value noise bunches up around 0.5; stretch it so there are real deeps and shallows.
         height = std::clamp((height - 0.5f) * 2.2f + 0.5f, 0.0f, 1.0f);
         // Before the features, so channels and ridges keep their exact shape.
-        height = std::min(height + seabedDetail(base, position), 1.0f);
+        if (boulders)
+            height = std::min(height + seabedDetail(base, position), 1.0f);
     }
 
     // Features in list order: each pulls the height towards its floor or ceiling, fully within half its width.
@@ -125,6 +126,37 @@ float seabedHeight(int32_t seed, const std::vector<float>& features, glm::vec2 p
         height += (target - height) * strength;
     }
     return height;
+}
+
+std::vector<glm::vec2> seabedContour(int32_t seed, const std::vector<float>& features, glm::vec2 corner, float cell_size,
+    int cells, float level)
+{
+    const int side = cells + 1;
+    std::vector<float> heights(size_t(side * side));
+    for(int y = 0; y < side; y++)
+        for(int x = 0; x < side; x++)
+            heights[size_t(y * side + x)] = seabedHeight(seed, features, corner + glm::vec2(float(x), float(y)) * cell_size, false);
+
+    // Marching squares: the line crosses a cell edge where one end is above the level and the other is not.
+    static const glm::ivec2 corners[5] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}, {0, 0}};
+    std::vector<glm::vec2> lines;
+    for(int y = 0; y < cells; y++)
+    {
+        for(int x = 0; x < cells; x++)
+        {
+            // Two crossings make one line, four (a saddle) make two, so the points always come in pairs.
+            for(int edge = 0; edge < 4; edge++)
+            {
+                glm::ivec2 from = glm::ivec2(x, y) + corners[edge];
+                glm::ivec2 to = glm::ivec2(x, y) + corners[edge + 1];
+                float a = heights[size_t(from.y * side + from.x)];
+                float b = heights[size_t(to.y * side + to.x)];
+                if ((a >= level) != (b >= level))
+                    lines.push_back(corner + (glm::vec2(from) + glm::vec2(to - from) * ((level - a) / (b - a))) * cell_size);
+            }
+        }
+    }
+    return lines;
 }
 
 float seabedCellHeight(int32_t seed, const std::vector<float>& features, glm::ivec2 cell)
@@ -166,7 +198,7 @@ glm::u8vec4 seabedReturnColor(float strength, ESonarPalette palette)
 }
 
 bool seabedLineOfSight(int32_t seed, const std::vector<float>& features, glm::vec2 origin, glm::vec2 target, float top_height,
-    float clearance)
+    float clearance, bool boulders)
 {
     const float listener = seabed_listener_height * seabed_relief;
     glm::vec2 offset = target - origin;
@@ -179,7 +211,7 @@ bool seabedLineOfSight(int32_t seed, const std::vector<float>& features, glm::ve
         float along = float(step) / float(steps);
         if (distance * (1.0f - along) < clearance)
             break;
-        float rock = seabedHeight(seed, features, origin + offset * along) * seabed_relief;
+        float rock = seabedHeight(seed, features, origin + offset * along, boulders) * seabed_relief;
         if ((rock - listener) / (distance * along) > target_slope)
             return false;
     }

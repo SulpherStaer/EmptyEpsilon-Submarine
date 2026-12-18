@@ -1,5 +1,6 @@
 -- Name: Showboat
--- Description: Sonar tour up a canyon: skittish fish, a silent sub in a side cave, a guarding shark, a sleeping kraken.
+-- Description: Sonar tour up a canyon: skittish fish, a silent sub in a side cave, a shark, a sleeping kraken.
+-- Sea creatures are neutral until the GM turns them to the Hostile faction.
 -- Type: Development
 
 --- Scenario
@@ -145,7 +146,7 @@ local function buildSeabed()
     -- A rock massif against the west wall, with the cave tunnelled into it
     seabedRidge({-4300, -8500}, 3200)
     seabedChannel(CAVE_MOUTH, {-2600, -8300}, CAVE_END, 900)
-    -- The narrows the shark guards: two boulders pinch the canyon
+    -- The narrows the shark patrols: two boulders pinch the canyon
     seabedRidge({-1000, -12000}, 700)
     seabedRidge({1000, -12000}, 700)
     -- The basin: a ring of cliffs, open towards the canyon in the south
@@ -157,7 +158,7 @@ end
 function init()
     buildSeabed()
     local playerSub = PlayerSpaceship():setTemplate("Test Sub"):setPosition(0, 2000):setHeading(0)
-    enableSonarSystem(playerSub, {playSound = true})
+    enableSonarSystem(playerSub)
     onNewPlayerShip(function(ship)
         enableSonarSystem(ship)
     end)
@@ -175,7 +176,7 @@ function init()
     hide(hidingSub)
 
     -- Asleep in the basin: body and arms frozen, so it is silent on passive and its arms don't guard yet.
-    -- Wake it with the GM buttons (select the body: "Creatures: fight" or "Kraken: guard").
+    -- Wake it from the GM screen: select the body and pick the Hostile faction, or press "Creatures: fight".
     local kraken = spawnKraken(BASIN[1], BASIN[2])
     creatureFreeze(kraken)
     for index = 1, #kraken.kraken.tentacles do

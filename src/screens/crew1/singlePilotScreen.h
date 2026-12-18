@@ -2,38 +2,43 @@
 #define SINGLE_PILOT_SCREEN_H
 
 #include "gui/gui2_overlay.h"
-#include "screenComponents/targetsContainer.h"
 #include "gui/joystickConfig.h"
 
-class GuiViewport3D;
-class GuiMissileTubeControls;
-class GuiRadarView;
+class GuiButton;
 class GuiKeyValueDisplay;
+class GuiLabel;
+class GuiProgressbar;
+class GuiRadarView;
+class GuiSelector;
+class GuiSonarView;
 class GuiToggleButton;
-class GuiRotationDial;
-class GuiCombatManeuver;
 
+// One person runs a whole sub from here, such as the crew's enemy. The computer does the other stations' work: it plots
+// contacts and keeps them on the map, reloads the tubes, finds the power for the hull charger, and helps the sub hide.
 class SinglePilotScreen : public GuiOverlay
 {
 private:
-    GuiOverlay* background_crosses;
-
-    GuiKeyValueDisplay* energy_display;
-    GuiKeyValueDisplay* heading_display;
-    GuiKeyValueDisplay* velocity_display;
-    GuiKeyValueDisplay* shields_display;
-    GuiElement* warp_controls;
-    GuiElement* jump_controls;
-    GuiCombatManeuver* combat_maneuver;
-
-    TargetsContainer targets;
+    GuiSonarView* sonar;
     GuiRadarView* radar;
-    GuiRotationDial* missile_aim;
-    GuiMissileTubeControls* tube_controls;
-    GuiToggleButton* lock_aim;
-    GuiElement* beam_info_box;
-    GuiElement* shield_controls;
-    bool drag_rotate;
+    GuiKeyValueDisplay* noise_display;
+    GuiKeyValueDisplay* cover_display;
+    GuiLabel* cover_legend;
+    GuiKeyValueDisplay* speed_display;
+    GuiKeyValueDisplay* hull_display;
+    GuiSelector* range_selector;
+    GuiToggleButton* silent_button;
+    GuiButton* fire_button;
+    GuiLabel* torpedo_label;
+    GuiProgressbar* hull_charge_bar;
+    GuiButton* hull_button;
+    GuiLabel* alert_label;
+    float next_load_time = 0.0f;
+
+    void selectTarget(bool enemies_only);
+    void loadTubes();
+    void fireTorpedo();
+    void pressHullButton();
+    void updateAlert();
 public:
     SinglePilotScreen(GuiContainer* owner);
 

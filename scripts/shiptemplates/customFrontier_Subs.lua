@@ -2,7 +2,7 @@ local template = ShipTemplate():setName("Test Sub"):setClass(_("class", "Submari
 template:setModel("testsub"):setType("playership")
 template:setDescription(_([[]]))
 template:setRadarTrace("sub.png")
-template:setImpulseSoundFile("sfx/customFrontier/underwater_loop1.wav")
+template:setImpulseSoundFile("sfx/customFrontier/sub-engine.wav")
 template:setHull(100)
 template:setRepairCrewCount(0) -- no rooms yet, so no repair crew can walk anywhere
 template:setSpeed(60, 8, 40)

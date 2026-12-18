@@ -140,6 +140,24 @@ int main()
     check(seabedLineOfSight(0, wall, glm::vec2(0.0f, 0.0f), glm::vec2(2900.0f, 0.0f), contact_top, 400.0f), "a contact sitting in the edge of a wall still echoes");
     check(seabedLineOfSight(0, wreck, glm::vec2(0.0f, 0.0f), glm::vec2(6000.0f, 0.0f), contact_top, 400.0f), "a low wreck does not hide a contact");
 
+    // Chart contours: a straight ridge has one wall line on each side, where the rock reaches the sub's depth.
+    std::vector<float> ridge;
+    seabedAddFeature(ridge, seabed_ridge, 800.0f, {{0.0f, -9000.0f}, {0.0f, 9000.0f}});
+    std::vector<glm::vec2> chart = seabedContour(0, ridge, glm::vec2(-1250.0f, -1250.0f), 125.0f, 20, seabed_listener_height);
+    check(chart.size() == 80, "a straight ridge gives two chart lines of 20 cells");
+    bool on_wall = true;
+    for(glm::vec2 point : chart)
+        on_wall = on_wall && std::abs(seabedHeight(0, ridge, point) - seabed_listener_height) < 0.05f;
+    check(on_wall, "chart lines run where the rock reaches the sub's depth");
+    check(seabedContour(0, wreck, glm::vec2(2000.0f, -1000.0f), 125.0f, 20, seabed_listener_height).empty(), "a low wreck is no wall");
+    float most_boulder = 0.0f;
+    for(int step = 0; step < 4000; step++)
+    {
+        glm::vec2 point(float(step) * 37.0f, float(step) * 11.0f);
+        most_boulder = std::max(most_boulder, seabedHeight(42, none, point) - seabedHeight(42, none, point, false));
+    }
+    check(most_boulder > 0.005f, "the chart height leaves boulders out");
+
     std::printf(failures ? "seabed check: %d failed\n" : "seabed check: all passed\n", failures);
     return failures ? 1 : 0;
 }

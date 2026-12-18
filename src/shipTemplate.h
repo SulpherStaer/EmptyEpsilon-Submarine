@@ -27,6 +27,7 @@ enum ESystem
     SYS_JumpDrive,
     SYS_FrontShield,
     SYS_RearShield,
+    SYS_HullCharger,    // electrifies a player sub's hull (PlayerSpaceship::dischargeHull)
     SYS_COUNT
 };
 

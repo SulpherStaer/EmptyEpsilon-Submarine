@@ -23,6 +23,8 @@ template<> void convert<ESystem>::param(lua_State* L, int& idx, ESystem& es)
         es = SYS_FrontShield;
     else if (str == "rearshield")
         es = SYS_RearShield;
+    else if (str == "hullcharger")
+        es = SYS_HullCharger;
     else
         es = SYS_None;
 }

@@ -78,7 +78,6 @@ OptionsMenu::OptionsMenu()
     {
         PreferencesManager::set("helms_radar_lock", value ? "1" : "");
         PreferencesManager::set("tactical_radar_lock", value ? "1" : "");
-        PreferencesManager::set("single_pilot_radar_lock", value ? "1" : "");
     }))->setValue(PreferencesManager::get("helms_radar_lock", "0") == "1")->setSize(GuiElement::GuiSizeMax, 50);
 
     // Weapons rotation lock.

@@ -3,7 +3,7 @@
 
 
 GuiLabel::GuiLabel(GuiContainer* owner, string id, string text, float text_size)
-: GuiElement(owner, id), text(text), text_size(text_size), text_color(glm::u8vec4{255,255,255,255}), text_alignment(sp::Alignment::Center), background(false), bold(false), vertical(false)
+: GuiElement(owner, id), text(text), text_size(text_size), text_color(glm::u8vec4{0,0,0,0}), text_alignment(sp::Alignment::Center), background(false), bold(false), vertical(false)
 {
     front_style = theme->getStyle("label.front");
     back_style = theme->getStyle("label.back");
@@ -13,13 +13,14 @@ void GuiLabel::onDraw(sp::RenderTarget& renderer)
 {
     const auto& back = back_style->get(getState());
     const auto& front = front_style->get(getState());
-    
+    const glm::u8vec4 color = text_color.a > 0 ? text_color : front.color;
+
     if (background)
         renderer.drawStretched(rect, back.texture, back.color);
     if (vertical)
-        renderer.drawText(rect, text, text_alignment, text_size, front.font, front.color, sp::Font::FlagVertical);
+        renderer.drawText(rect, text, text_alignment, text_size, front.font, color, sp::Font::FlagVertical);
     else
-        renderer.drawText(rect, text, text_alignment, text_size, front.font, front.color);
+        renderer.drawText(rect, text, text_alignment, text_size, front.font, color);
 }
 
 GuiLabel* GuiLabel::setText(string text)

@@ -42,9 +42,9 @@ ScreenMainScreen::ScreenMainScreen(RenderLayer* render_layer)
     long_range_radar->setPosition(0, 0, sp::Alignment::TopLeft)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
     long_range_radar->setRangeIndicatorStepSize(5000.0f)->longRange()->enableCallsigns()->hide();
     long_range_radar->setFogOfWarStyle(GuiRadarView::NebulaFogOfWar);
-    // The long-range slot shows sonar instead. This client is the one with speakers, so it plays the ping.
+    // The long-range slot shows sonar instead.
     sonar_view = new GuiSonarView(this, "MAIN_SONAR");
-    sonar_view->enableSound()->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, GuiElement::GuiSizeMax)->hide();
+    sonar_view->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, GuiElement::GuiSizeMax)->hide();
     onscreen_comms = new GuiCommsOverlay(this);
     onscreen_comms->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)->setVisible(false);
 

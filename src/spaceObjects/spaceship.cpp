@@ -466,6 +466,7 @@ std::array<float, SYS_COUNT> SpaceShip::default_system_power_factors{
     /*SYS_JumpDrive*/     5.f,
     /*SYS_FrontShield*/   5.f,
     /*SYS_RearShield*/    5.f,
+    /*SYS_HullCharger*/   4.f,
 };
 
 SpaceShip::SpaceShip(string multiplayerClassName, float multiplayer_significant_range)
@@ -1627,6 +1628,8 @@ bool SpaceShip::hasSystem(ESystem system)
         return shield_count > 0;
     case SYS_RearShield:
         return shield_count > 1;
+    case SYS_HullCharger:
+        return has_hull_charger;
     case SYS_Reactor:
         return true;
     case SYS_BeamWeapons:

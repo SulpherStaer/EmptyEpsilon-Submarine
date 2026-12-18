@@ -3,6 +3,9 @@
 
 #include "gui/gui2_element.h"
 #include "engine.h"
+#include <map>
+#include <tuple>
+#include <vector>
 
 
 class GuiMissileTubeControls;
@@ -59,6 +62,11 @@ private:
     bool show_heading_indicators;
     bool show_game_master_data;
     bool overlay_only = false;
+    // Seabed chart: contour lines per map tile, worked out a few tiles per frame as the view reaches them.
+    std::vector<float> chart_levels;    // seabed heights to draw; the first is the wall line. Empty: no chart
+    std::map<std::tuple<int, int, int>, std::vector<std::vector<glm::vec2>>> chart_tiles;   // zoom step, x, y -> lines per level
+    int32_t chart_seed = 0;
+    std::vector<float> chart_features;
     glm::u8vec4 heading_color{255, 255, 255, 255};
     float range_indicator_step_size;
     uint8_t background_alpha;
@@ -94,6 +102,9 @@ public:
     GuiRadarView* disableHeadingIndicators() { show_heading_indicators = false; return this; }
     // Skip the outline, sector grid and objects: only overlays, for use on top of another view such as the sonar.
     GuiRadarView* overlayOnly(glm::u8vec4 color) { overlay_only = true; heading_color = color; return this; }   // over the sonar; color: its heading ring
+    // Draw the seabed as a topographical map: a bright line along the walls, fainter height lines below them
+    // (not with walls_only).
+    GuiRadarView* enableSeabedChart(bool walls_only = false);
     GuiRadarView* gameMaster() { show_game_master_data = true; return this; }
     GuiRadarView* setBackgroundAlpha(uint8_t background_alpha) { this->background_alpha = background_alpha; return this; }
     GuiRadarView* setStyle(ERadarStyle style) { this->style = style; return this; }
@@ -119,6 +130,7 @@ private:
 
     void drawBackground(sp::RenderTarget& target);
     void drawSectorGrid(sp::RenderTarget& target);
+    void drawSeabedChart(sp::RenderTarget& target);
     void drawNebulaBlockedAreas(sp::RenderTarget& target);
     void drawNoneFriendlyBlockedAreas(sp::RenderTarget& target);
     void drawFriendlyNotVisibleAreas(sp::RenderTarget& target);

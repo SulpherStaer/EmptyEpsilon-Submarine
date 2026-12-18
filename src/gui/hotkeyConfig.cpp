@@ -242,6 +242,7 @@ Keys::Keys() :
         {"ENGINEERING_SELECT_SYSTEM_JUMP_DRIVE", "7"},
         {"ENGINEERING_SELECT_SYSTEM_FRONT_SHIELD", "8"},
         {"ENGINEERING_SELECT_SYSTEM_READ_SHIELD", "9"},
+        {"ENGINEERING_SELECT_SYSTEM_HULL_CHARGER", "0"},
     },
     engineering_set_power_000("ENGINEERING_POWER_000"),
     engineering_set_power_030("ENGINEERING_POWER_030"),
@@ -275,6 +276,7 @@ Keys::Keys() :
         {"ENGINEERING_SET_SYSTEM_POWER_JUMP_DRIVE"},
         {"ENGINEERING_SET_SYSTEM_POWER_FRONT_SHIELD"},
         {"ENGINEERING_SET_SYSTEM_POWER_READ_SHIELD"},
+        {"ENGINEERING_SET_SYSTEM_POWER_HULL_CHARGER"},
     },
     engineering_set_coolant_for_system{
         {"ENGINEERING_SET_SYSTEM_COOLANT_REACTOR"},
@@ -286,6 +288,7 @@ Keys::Keys() :
         {"ENGINEERING_SET_SYSTEM_COOLANT_JUMP_DRIVE"},
         {"ENGINEERING_SET_SYSTEM_COOLANT_FRONT_SHIELD"},
         {"ENGINEERING_SET_SYSTEM_COOLANT_READ_SHIELD"},
+        {"ENGINEERING_SET_SYSTEM_COOLANT_HULL_CHARGER"},
     },
 
     relay_alert_level_none("RELAY_ALERT_NONE"),
@@ -413,6 +416,7 @@ void Keys::init()
     engineering_select_system[SYS_JumpDrive].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Select jump drive system"));
     engineering_select_system[SYS_FrontShield].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Select front shields system"));
     engineering_select_system[SYS_RearShield].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Select rear shields system"));
+    engineering_select_system[SYS_HullCharger].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Select hull charger system"));
     engineering_set_power_000.setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set system power to 0%"));
     engineering_set_power_030.setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set system power to 30%"));
     engineering_set_power_050.setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set system power to 50%"));
@@ -445,6 +449,7 @@ void Keys::init()
     engineering_set_power_for_system[SYS_JumpDrive].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set jump drive power (joystick)"));
     engineering_set_power_for_system[SYS_FrontShield].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set front shields power (joystick)"));
     engineering_set_power_for_system[SYS_RearShield].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set rear shields power (joystick)"));
+    engineering_set_power_for_system[SYS_HullCharger].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set hull charger power (joystick)"));
 
     engineering_set_coolant_for_system[SYS_Reactor].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set reactor coolant (joystick)"));
     engineering_set_coolant_for_system[SYS_BeamWeapons].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set beam weapon coolant (joystick)"));
@@ -455,6 +460,7 @@ void Keys::init()
     engineering_set_coolant_for_system[SYS_JumpDrive].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set jump drive coolant (joystick)"));
     engineering_set_coolant_for_system[SYS_FrontShield].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set front shields coolant (joystick)"));
     engineering_set_coolant_for_system[SYS_RearShield].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set rear shields coolant (joystick)"));
+    engineering_set_coolant_for_system[SYS_HullCharger].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set hull charger coolant (joystick)"));
 
     relay_alert_level_none.setLabel(tr("hotkey_menu", "Relay"), tr("hotkey_Relay", "Alert level: Normal"));
     relay_alert_level_yellow.setLabel(tr("hotkey_menu", "Relay"), tr("hotkey_Relay", "Alert level: Yellow"));

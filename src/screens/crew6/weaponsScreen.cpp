@@ -19,6 +19,9 @@
 #include "gui/gui2_label.h"
 #include "gui/gui2_image.h"
 #include "gui/gui2_keyvaluedisplay.h"
+#include "gui/gui2_button.h"
+#include "gui/gui2_progressbar.h"
+#include "gui/gui2_togglebutton.h"
 
 
 WeaponsScreen::WeaponsScreen(GuiContainer* owner)
@@ -99,6 +102,22 @@ WeaponsScreen::WeaponsScreen(GuiContainer* owner)
         shield_controls = (new GuiShieldsEnableButton(this, "SHIELDS_ENABLE"))->setPosition(-20, -20, sp::Alignment::BottomRight)->setSize(280, 50);
     }
 
+    // Above the beam and shield boxes, for ships that have those.
+    hull_charge_box = new GuiElement(this, "HULL_CHARGE_BOX");
+    hull_charge_box->setPosition(-20, -220, sp::Alignment::BottomRight)->setSize(280, 150)->setAttribute("layout", "vertical");
+    hull_charge_bar = new GuiProgressbar(hull_charge_box, "HULL_CHARGE", 0.0f, 1.0f, 0.0f);
+    hull_charge_bar->setColor(glm::u8vec4(80, 220, 255, 128))->setSize(GuiElement::GuiSizeMax, 50);
+    hull_charge_button = new GuiToggleButton(hull_charge_box, "HULL_CHARGE_BUTTON", tr("weapons", "Charge hull"), [](bool value) {
+        if (my_spaceship)
+            my_spaceship->commandChargeHull(value);
+    });
+    hull_charge_button->setSize(GuiElement::GuiSizeMax, 50);
+    hull_discharge_button = new GuiButton(hull_charge_box, "HULL_DISCHARGE_BUTTON", tr("weapons", "Electrify hull"), []() {
+        if (my_spaceship)
+            my_spaceship->commandDischargeHull();
+    });
+    hull_discharge_button->setSize(GuiElement::GuiSizeMax, 50);
+
     (new GuiCustomShipFunctions(this, weaponsOfficer, ""))->setPosition(-20, 120, sp::Alignment::TopRight)->setSize(250, GuiElement::GuiSizeMax);
 }
 
@@ -129,6 +148,16 @@ void WeaponsScreen::onDraw(sp::RenderTarget& renderer)
         targets.set(my_spaceship->getTarget());
 
         missile_aim->setVisible(tube_controls->getManualAim());
+
+        float charge = my_spaceship->getHullCharge();
+        string status = tr("weapons", "Hull charge: {charge}%").format({{"charge", string(int(charge * 100.0f))}});
+        if (charge >= 1.0f)
+            status = tr("weapons", "Hull charge: READY");
+        else if (!my_spaceship->isHullChargerPowered())
+            status = tr("weapons", "Hull: no power");
+        hull_charge_bar->setValue(charge)->setText(status);
+        hull_charge_button->setValue(my_spaceship->hull_charging)->setEnable(my_spaceship->isHullChargerPowered());
+        hull_discharge_button->setEnable(charge >= 1.0f);
     }
     GuiOverlay::onDraw(renderer);
 }

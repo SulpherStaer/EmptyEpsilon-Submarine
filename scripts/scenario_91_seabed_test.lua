@@ -9,7 +9,7 @@ require("creatures.lua")
 
 function init()
     local playerSub = PlayerSpaceship():setTemplate("Test Sub"):setPosition(0, 0)
-    enableSonarSystem(playerSub, {playSound = true})
+    enableSonarSystem(playerSub)
     onNewPlayerShip(function(ship)
         enableSonarSystem(ship)
     end)

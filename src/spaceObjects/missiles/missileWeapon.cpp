@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "missileWeapon.h"
 #include "particleEffect.h"
 #include "spaceObjects/explosionEffect.h"
@@ -52,6 +53,7 @@ MissileWeapon::MissileWeapon(string multiplayer_name, const MissileWeaponData& d
     lifetime = data.lifetime;
 
     registerMemberReplication(&target_id);
+    registerMemberReplication(&owner_id);
     registerMemberReplication(&target_angle);
     registerMemberReplication(&category_modifier);
 
@@ -68,6 +70,8 @@ void MissileWeapon::drawOnRadar(sp::RenderTarget& renderer, glm::vec2 position, 
 void MissileWeapon::update(float delta)
 {
     updateMovement();
+    if (game_server && owner)
+        owner_id = owner->getMultiplayerId();
 
     // Small missiles have a larger speed & rotational speed, large ones are slower and turn less fast
     float size_speed_modifier = 1 / category_modifier;
@@ -146,6 +150,19 @@ void MissileWeapon::updateMovement()
         else
             setAngularVelocity(angle_diff * data.turnrate * size_speed_modifier);
     }
+}
+
+std::vector<glm::vec2> MissileWeapon::plotCourse()
+{
+    std::vector<glm::vec2> course{getPosition()};
+    float heading = getRotation();
+    float turn = data.turnrate / category_modifier;     // per second, as in updateMovement
+    for(float seconds = lifetime * category_modifier; seconds > 0.0f; seconds -= 1.0f)
+    {
+        heading += std::clamp(angleDifference(heading, target_angle), -turn, turn);
+        course.push_back(course.back() + vec2FromAngle(heading) * (data.speed / category_modifier * std::min(seconds, 1.0f)));
+    }
+    return course;
 }
 
 P<SpaceObject> MissileWeapon::getOwner()

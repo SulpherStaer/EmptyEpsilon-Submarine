@@ -1,3 +1,4 @@
+#include <i18n.h>
 #include "sonarView.h"
 #include "main.h"
 #include "playerInfo.h"
@@ -40,16 +41,19 @@ static constexpr float creature_height = 0.2f;      // creatures swim near the f
 static constexpr int shape_grid = 12;               // a radar trace becomes at most 12 x 12 discs
 static constexpr float shape_threshold = 0.08f;     // darker cells are empty water
 static constexpr float shape_thickness = 0.35f;     // a white cell's half height, as a fraction of the object's radius
-static constexpr int creature_speckle_budget = 700; // speckles per creature echo, so a big one up close stays cheap
+static constexpr int creature_speckle_budget = 1800; // speckles per creature echo, so a big one up close stays cheap
 static constexpr float swim_amplitude = 0.4f;       // sideways tail swing at full speed, as a fraction of the radius
 static constexpr float swim_full_speed = 50.0f;     // world units per second at which the swing is full
 static constexpr float swim_rate = 1.5f;            // radians per second of the wave when barely moving...
 static constexpr float swim_rate_per_speed = 0.05f; // ...plus this per unit of speed
 static constexpr float swim_wavenumber = 4.0f;      // radians of wave along the body, head to tail
 // Kraken arms: the arm tips are ships of their own (scripts/creatures.lua); the sonar draws the arm between.
-static constexpr float arm_link_range = 2500.0f;    // the leash (ARM_LENGTH, 1500) plus margin for an arm swinging back
+static constexpr float arm_link_range = 2500.0f;    // the leash (ARM_LENGTH, 1700) plus margin for an arm swinging back
 static constexpr float arm_curl = 0.15f;            // the arm bows sideways by up to this fraction of its length
 static constexpr int arm_disc_limit = 24;           // discs per arm, overlapping so the arm reads as one band
+
+static constexpr float torpedo_warning_range = 2500.0f; // an incoming torpedo is heard this close: 25 s for a large one
+static constexpr float discharge_flash_time = 1.0f; // seconds the electrified hull's ring glows
 
 // Scope colours per station (Sil, 2026-12-17): red-amber like a JW Fisher scanning sonar for Sonar and the main screen,
 // red for Weapons, sea-green for Helms, each matching its station's UI theme.
@@ -82,8 +86,17 @@ static float noise(uint32_t seed, uint32_t index)
     return float(hash & 0xFFFF) / 65535.0f;
 }
 
+// The own torpedoes are plotted live (drawOwnTorpedoes), so a ping doesn't mark them a second time.
+static bool isOwnTorpedo(P<SpaceObject> obj)
+{
+    P<MissileWeapon> missile = obj;
+    return missile && my_spaceship && missile->owner_id == my_spaceship->getMultiplayerId();
+}
+
 static bool returnsEcho(P<SpaceObject> obj)
 {
+    if (isOwnTorpedo(obj))
+        return false;
     return P<SpaceShip>(obj) || P<SpaceStation>(obj) || P<Asteroid>(obj) || P<Artifact>(obj)
         || P<Mine>(obj) || P<SupplyDrop>(obj) || P<ScanProbe>(obj) || P<MissileWeapon>(obj);
 }
@@ -218,22 +231,24 @@ static P<SpaceObject> krakenBodyFor(P<SpaceObject> tip)
     return nearest;
 }
 
-// A kraken arm as a chain of discs from the body's edge to the tip, bowed by a curl fixed by the seed, tapering, and
+// Where a kraken's arms grow: the front of its head in creature_kraken.png.
+static glm::vec2 krakenMouth(P<SpaceObject> body, glm::vec2 position)
+{
+    return position + vec2FromAngle(body->getRotation()) * body->getRadius() * kraken_mouth;
+}
+
+// A kraken arm as a chain of discs from the front of the head (krakenMouth) to the tip, bowed by a curl fixed by the seed, tapering, and
 // bent by the tip's swim wave like a body (see shapeDiscs). Shadow and picture both use it.
-static void armDiscs(glm::vec2 body, float body_radius, glm::vec2 tip, float tip_radius, uint32_t seed, glm::vec2 wave,
+static void armDiscs(glm::vec2 start, float body_radius, glm::vec2 tip, float tip_radius, uint32_t seed, glm::vec2 wave,
     std::vector<SeabedObject>& discs)
 {
-    float gap = glm::length(tip - body);
-    if (gap < 1.0f)
-        return;
-    glm::vec2 start = body + (tip - body) / gap * body_radius * 0.7f;
     float length = glm::length(tip - start);
     if (length < tip_radius)
         return;
     glm::vec2 along = (tip - start) / length;
     glm::vec2 side(-along.y, along.x);
     float curl = (noise(seed, 200) * 2.0f - 1.0f) * arm_curl * length;
-    float base_size = body_radius * 0.28f;
+    float base_size = body_radius * 0.16f;
     float tip_size = tip_radius * 0.35f;
     int count = std::clamp(int(length / ((base_size + tip_size) * 0.4f)), 2, arm_disc_limit);
     for(int index = 0; index < count; index++)
@@ -256,7 +271,7 @@ static glm::u8vec4 echoColor(P<SpaceObject> obj)
 
 GuiSonarView::GuiSonarView(GuiContainer* owner, string id)
 : GuiElement(owner, id), last_ping_count(-1), ping_start_time(0.0f), previous_ring_distance(0.0f),
-  ping_active(false), play_sound(false), show_bearing_labels(true)
+  ping_active(false), show_bearing_labels(true)
 {
 }
 
@@ -280,21 +295,108 @@ void GuiSonarView::onDraw(sp::RenderTarget& renderer)
         passive.draw(renderer, center, radius);
     if (my_spaceship)
     {
-        float range = my_spaceship->getSonarPingRange();
-        updatePing(range, radius);
-        drawTerrain(renderer, center, radius / range, radius);
+        updatePing(my_spaceship->getSonarPingRange(), radius);
+        float range = show_memory ? my_spaceship->getSonarRange() : my_spaceship->getSonarPingRange();
+        if (!show_memory)
+        {
+            drawTerrain(renderer, center, radius / range, radius);
+        }else{
+            memory.update(engine->getElapsedTime(), range);
+            memory.drawFloor(renderer, center, radius / range, radius, (engine->getElapsedTime() - ping_start_time) * sound_speed);
+            memory.drawCover(renderer, center, radius / range, radius);
+        }
         drawEchoes(renderer, center, radius / range, radius);
+        drawOwnTorpedoes(renderer, center, radius / range, radius);
+        drawHullDischarge(renderer, center, radius / range, radius);
         if (ping_active)
             drawPingRing(renderer, center, (engine->getElapsedTime() - ping_start_time) * sound_speed * radius / range, radius);
     }
     drawScope(renderer, center, radius);
     drawCrtEffects(renderer, center, radius);
+    if (my_spaceship && show_memory)
+        memory.draw(renderer, center, radius / my_spaceship->getSonarRange(), radius, engine->getElapsedTime());
+    if (my_spaceship)
+        drawIncomingTorpedoes(renderer, center, radius);
     if (show_passive)
         passive.drawRimBars(renderer, center, radius, passiveRim() - 6.0f);
 }
 
+// Live, unlike echoes (Carlo, 2026-12-18): the crew launched it, so their computer plots where it is and where it will run.
+void GuiSonarView::drawOwnTorpedoes(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius)
+{
+    glm::vec2 origin = my_spaceship->getPosition();
+    foreach(SpaceObject, obj, space_object_list)
+    {
+        P<MissileWeapon> missile = obj;
+        if (!isOwnTorpedo(obj))
+            continue;
+        glm::vec2 position = center + (missile->getPosition() - origin) * scale;
+        if (glm::length(position - center) > radius - 10.0f)
+            continue;
+        std::vector<glm::vec2> course = missile->plotCourse();
+        for(size_t point = 1; point < course.size(); point++)
+        {
+            glm::vec2 from = center + (course[point - 1] - origin) * scale;
+            glm::vec2 to = center + (course[point] - origin) * scale;
+            if (glm::length(to - center) > radius)
+                break;
+            if (point % 2)  // dashes: one second run, one second gap
+                renderer.drawLine(from, to, glm::u8vec4(echo_halo.r, echo_halo.g, echo_halo.b, 200));
+        }
+        renderer.drawCircleOutline(position, 12.0f, 2.0f, echo_halo);
+        renderer.drawRotatedSprite("radar/missile.png", position, 24.0f, missile->getRotation(), echo_core);
+    }
+}
+
+// Passive hearing gives an incoming torpedo's bearing, so the crew can turn broadside and dodge it. No range, like passive.
+void GuiSonarView::drawIncomingTorpedoes(sp::RenderTarget& renderer, glm::vec2 center, float radius)
+{
+    bool lit = std::fmod(engine->getElapsedTime(), 0.5f) < 0.35f;
+    foreach(SpaceObject, obj, space_object_list)
+    {
+        P<MissileWeapon> missile = obj;
+        if (!missile || isOwnTorpedo(obj) || missile->target_id != my_spaceship->getMultiplayerId())
+            continue;
+        glm::vec2 offset = missile->getPosition() - my_spaceship->getPosition();
+        float distance = glm::length(offset);
+        if (distance > torpedo_warning_range || distance < 1.0f || !lit)
+            continue;
+        glm::vec2 direction = offset / distance;
+        glm::vec2 side(-direction.y, direction.x);
+        glm::vec2 tip = center + direction * (radius - 50.0f);
+        const glm::u8vec4 alarm(255, 40, 40, 255);
+        renderer.drawTriangleStrip({tip, tip + direction * 40.0f + side * 20.0f, tip + direction * 40.0f - side * 20.0f}, alarm);
+        glm::vec2 label = center + direction * (radius - 75.0f);
+        int bearing = int(std::lround(vec2ToAngle(offset) + 450.0f)) % 360;
+        renderer.drawText(sp::Rect(label.x, label.y, 0, 0), tr("sonar", "TORPEDO {bearing}").format({{"bearing", string(bearing)}}),
+            sp::Alignment::Center, 22, bold_font, alarm);
+    }
+}
+
+// A thin ring shows the electrified hull's torpedo reach while the capacitor is full; it flashes on discharge.
+void GuiSonarView::drawHullDischarge(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius)
+{
+    float now = engine->getElapsedTime();
+    int32_t count = my_spaceship->getHullDischargeCount();
+    if (last_discharge_count >= 0 && count != last_discharge_count)
+        discharge_time = now;
+    last_discharge_count = count;
+
+    float ring = std::min(PlayerSpaceship::hull_discharge_range * scale, radius);
+    if (my_spaceship->getHullCharge() >= 1.0f)
+        renderer.drawCircleOutline(center, ring, 1.5f, glm::u8vec4(echo_halo.r, echo_halo.g, echo_halo.b, 120));
+    float fade = 1.0f - (now - discharge_time) / discharge_flash_time;
+    if (fade > 0.0f)
+    {
+        renderer.fillCircle(center, ring, glm::u8vec4(echo_halo.r, echo_halo.g, echo_halo.b, uint8_t(120 * fade)));
+        renderer.drawCircleOutline(center, ring, 4.0f, glm::u8vec4(255, 255, 255, uint8_t(255 * fade)));
+    }
+}
+
 void GuiSonarView::drawPingRing(sp::RenderTarget& renderer, glm::vec2 center, float ring, float radius)
 {
+    if (ring > radius)
+        return;     // zoomed in on a longer ping
     float fade = std::max(0.0f, 1.0f - ring / radius);
     const glm::u8vec4 phosphor = scope_palettes[int(palette)].phosphor;
     const glm::u8vec4 core = scope_palettes[int(palette)].ring;
@@ -343,9 +445,10 @@ void GuiSonarView::updatePing(float range, float radius)
             ping_active = true;
             ping_start_time = now;
             previous_ring_distance = 0.0f;
-            sampleTerrain(my_spaceship->getPosition(), range, now, radius);
-            if (play_sound)
-                soundManager->playSound("sfx/customFrontier/sonar-ping.wav");
+            if (show_memory)
+                memory.ping(my_spaceship->getPosition(), range);
+            else
+                sampleTerrain(my_spaceship->getPosition(), range, now, radius);
         }
         last_ping_count = my_spaceship->getSonarPingCount();
     }
@@ -354,6 +457,8 @@ void GuiSonarView::updatePing(float range, float radius)
 
     float ring_distance = (now - ping_start_time) * sound_speed;
     glm::vec2 origin = my_spaceship->getPosition();
+    if (show_memory)
+        memory.ringPassed(origin, previous_ring_distance, std::min(ring_distance, range), ping_start_time);
     foreach(SpaceObject, obj, space_object_list)
     {
         if (obj == my_spaceship || !returnsEcho(obj))
@@ -368,6 +473,11 @@ void GuiSonarView::updatePing(float range, float radius)
                 continue;
             uint32_t seed = echoSeed(obj, last_ping_count);
             glm::vec2 error = echoError(seed, distance);
+            if (show_memory)
+            {
+                memory.echo(obj, obj->getPosition() + error, now);
+                continue;
+            }
             ECreatureLook look = creatureLook(obj);
             glm::u8vec4 color = look == ECreatureLook::None ? echoColor(obj) : glm::u8vec4(0, 0, 0, 0);    // creatures get no faction ring
             P<ShipTemplateBasedObject> traced = obj;
@@ -382,7 +492,7 @@ void GuiSonarView::updatePing(float range, float radius)
             if (body)
             {
                 glm::vec2 body_echo = body->getPosition() + echoError(echoSeed(body, last_ping_count), glm::length(body->getPosition() - origin));
-                armDiscs(body_echo, body->getRadius(), echoes.back().position, obj->getRadius(), seed, swim, echoes.back().arm);
+                armDiscs(krakenMouth(body, body_echo), body->getRadius(), echoes.back().position, obj->getRadius(), seed, swim, echoes.back().arm);
             }
         }
     }
@@ -421,7 +531,7 @@ void GuiSonarView::sampleTerrain(glm::vec2 origin, float range, float now, float
         if (look == ECreatureLook::Tentacle)
             body = krakenBodyFor(obj);
         if (body)   // the arm's shadow; the seed is the one its echo gets when the ring passes (updatePing)
-            armDiscs(body->getPosition(), body->getRadius(), obj->getPosition(), obj->getRadius(),
+            armDiscs(krakenMouth(body, body->getPosition()), body->getRadius(), obj->getPosition(), obj->getRadius(),
                 echoSeed(obj, my_spaceship->getSonarPingCount()), swim_waves[obj->getMultiplayerId()], objects);
         P<ShipTemplateBasedObject> traced = obj;
         const std::vector<ShapeCell>* shape = traced ? &traceShape(traced->radar_trace) : nullptr;

@@ -3,6 +3,7 @@
 
 #include "gui/gui2_element.h"
 #include "screenComponents/sonarPassive.h"
+#include "screenComponents/sonarMemory.h"
 #include "seabed.h"
 #include <map>
 
@@ -58,21 +59,27 @@ private:
     float ping_start_time;
     float previous_ring_distance;
     bool ping_active;
-    bool play_sound;
     bool show_bearing_labels;
     bool show_passive = false;
     ESonarPalette palette = ESonarPalette::Amber;
+    int32_t last_discharge_count = -1;
+    float discharge_time = -10.0f;
     SonarPassiveLayer passive;
+    bool show_memory = false;
+    SonarMemoryLayer memory;
 public:
     GuiSonarView(GuiContainer* owner, string id);
 
     virtual void onDraw(sp::RenderTarget& renderer) override;
 
-    GuiSonarView* enableSound() { play_sound = true; return this; }
     GuiSonarView* compact() { show_bearing_labels = false; return this; }
     GuiSonarView* setPalette(ESonarPalette value) { palette = value; return this; }   // station colours, see seabedReturnColor
     glm::u8vec4 headingColor() const;   // opaque scope line colour, for the radar heading ring drawn over the scope
     GuiSonarView* enablePassive() { show_passive = true; return this; }    // passive bearing strobes, Sonar station only
+    // For a sub one person runs: a plain map of the seabed that keeps what was pinged, named markers
+    // instead of echoes, and a range selector that zooms without a ping (SonarMemoryLayer).
+    GuiSonarView* enableMemory() { show_memory = true; return this; }
+    SonarMemoryLayer& getMemory() { return memory; }
     float passiveRim() const { return show_passive ? 35.0f : 0.0f; }   // band outside the scope for passive volume bars
 private:
     void updatePing(float range, float radius);
@@ -82,6 +89,9 @@ private:
     void drawEchoes(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius);
     void drawCreature(sp::RenderTarget& renderer, const Echo& echo, glm::vec2 position, glm::vec2 center, float scale, float radius, float alpha);
     void speckle(sp::RenderTarget& renderer, glm::vec2 position, glm::vec2 center, float radius, float strength, float alpha);
+    void drawOwnTorpedoes(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius);
+    void drawIncomingTorpedoes(sp::RenderTarget& renderer, glm::vec2 center, float radius);
+    void drawHullDischarge(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius);
     void drawPingRing(sp::RenderTarget& renderer, glm::vec2 center, float ring, float radius);
     void drawCrtEffects(sp::RenderTarget& renderer, glm::vec2 center, float radius);
 };

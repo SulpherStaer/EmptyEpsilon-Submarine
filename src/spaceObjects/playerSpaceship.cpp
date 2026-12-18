@@ -2,6 +2,9 @@
 #include "gui/colorConfig.h"
 #include "repairCrew.h"
 #include "explosionEffect.h"
+#include "electricExplosionEffect.h"
+#include "missiles/missileWeapon.h"
+#include "seabed.h"
 #include "gameGlobalInfo.h"
 #include "main.h"
 #include "preferenceManager.h"
@@ -11,6 +14,7 @@
 #include "scriptInterface.h"
 
 #include <SDL_assert.h>
+#include <algorithm>
 
 /// A PlayerSpaceship is a SpaceShip controlled by a player crew.
 /// If a function name begins with "command", the function is equivalent to the crew taking a corresponding action.
@@ -227,6 +231,22 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     /// Commands this PlayerSpaceship to raise (true) or lower (false) its shields.
     /// Example: player:commandSetShields(true) -- command raising shields
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandSetShields);
+    /// Commands this PlayerSpaceship to start (true) or stop (false) charging its hull capacitor.
+    /// It only fills while the "hullcharger" system has at least 50% power and the reactor isn't overloaded.
+    /// Example: player:commandChargeHull(true)
+    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandChargeHull);
+    /// Commands this PlayerSpaceship to electrify its hull. Does nothing unless the capacitor is full.
+    /// Example: player:commandDischargeHull()
+    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandDischargeHull);
+    /// Returns the hull capacitor's charge, from 0 to 1.
+    /// Example: if player:getHullCharge() >= 1 then ... end
+    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, getHullCharge);
+    /// Returns how many times this PlayerSpaceship has electrified its hull. Poll it to react to a discharge.
+    /// Example: if player:getHullDischargeCount() ~= last_count then ... end
+    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, getHullDischargeCount);
+    /// Plays a sound on this PlayerSpaceship's main screen at a volume from 0 to 100, also when the server runs elsewhere.
+    /// Example: player:playSoundOnMainScreen("sfx/laser.wav", 100)
+    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, playSoundOnMainScreen);
     /// Commands this PlayerSpaceship to change its Main Screen view to the given setting.
     /// Example: player:commandMainScreenSetting("tactical") -- command setting the main screen view to tactical radar
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandMainScreenSetting);
@@ -494,6 +514,8 @@ static const int16_t CMD_CUSTOM_FUNCTION = 0x0029;
 static const int16_t CMD_TURN_SPEED = 0x002A;
 static const int16_t CMD_SONAR_PING = 0x002B;
 static const int16_t CMD_SET_SONAR_RANGE = 0x002C;
+static const int16_t CMD_CHARGE_HULL = 0x002D;
+static const int16_t CMD_DISCHARGE_HULL = 0x002E;
 
 string alertLevelToString(EAlertLevel level)
 {
@@ -560,6 +582,10 @@ PlayerSpaceship::PlayerSpaceship()
     registerMemberReplication(&can_launch_probe);
     registerMemberReplication(&hull_damage_indicator, 0.5);
     registerMemberReplication(&jump_indicator, 0.5);
+    registerMemberReplication(&wall_contact_timer, 0.5f);
+    registerMemberReplication(&hull_charge, 0.1f);
+    registerMemberReplication(&hull_charging);
+    registerMemberReplication(&hull_discharge_count);
     registerMemberReplication(&energy_level, 0.1);
     registerMemberReplication(&energy_warp_per_second, .5f);
     registerMemberReplication(&energy_shield_use_per_second, .5f);
@@ -627,6 +653,11 @@ PlayerSpaceship::PlayerSpaceship()
         registerMemberReplication(&systems[n].heat_rate_per_second, .5f);
         registerMemberReplication(&systems[n].power_factor);
     }
+
+    // The hull charger starts cold: Engineering has to find the power for it.
+    has_hull_charger = true;
+    systems[SYS_HullCharger].power_level = 0.0f;
+    systems[SYS_HullCharger].power_request = 0.0f;
 
     if (game_server)
     {
@@ -938,10 +969,97 @@ void PlayerSpaceship::update(float delta)
 
     // Perform all other ship update actions.
     SpaceShip::update(delta);
+    if (game_server)
+        updateHullCharge(delta);
+    stopAtWalls(delta);
 
     // Cap energy at the max_energy_level.
     if (energy_level > max_energy_level)
         energy_level = max_energy_level;
+}
+
+float PlayerSpaceship::getPowerOverload()
+{
+    float overload = 0.0f;
+    for(int n = 0; n < SYS_COUNT; n++)
+    {
+        if (n == SYS_Reactor || !hasSystem(ESystem(n)))
+            continue;
+        overload += systems[n].power_level;
+        if (n != SYS_HullCharger)
+            overload -= 1.0f;
+    }
+    return overload;
+}
+
+bool PlayerSpaceship::isHullChargerPowered()
+{
+    const float rounding = 0.005f;     // the sliders show whole percents
+    return systems[SYS_HullCharger].power_level >= hull_charger_min_power - rounding && getPowerOverload() <= rounding;
+}
+
+void PlayerSpaceship::updateHullCharge(float delta)
+{
+    if (!isHullChargerPowered())
+        hull_charge -= delta / hull_charge_time;    // without power the capacitor leaks
+    else if (hull_charging)
+        hull_charge += delta / hull_charge_time * getSystemEffectiveness(SYS_HullCharger) / hull_charger_min_power;
+    hull_charge = std::clamp(hull_charge, 0.0f, 1.0f);
+}
+
+void PlayerSpaceship::dischargeHull()
+{
+    if (hull_charge < 1.0f)
+        return;
+    hull_charge = 0.0f;
+    hull_charging = false;
+    hull_discharge_count++;
+
+    P<ElectricExplosionEffect> effect = new ElectricExplosionEffect();
+    effect->setSize(hull_discharge_range);
+    effect->setPosition(getPosition());
+
+    glm::vec2 reach(hull_discharge_range, hull_discharge_range);
+    PVector<Collisionable> nearby = CollisionManager::queryArea(getPosition() - reach, getPosition() + reach);
+    foreach(Collisionable, obj, nearby)
+    {
+        P<MissileWeapon> missile = obj;
+        if (!missile || missile->owner == this || missile->isFriendly(this)
+            || glm::length(missile->getPosition() - getPosition()) > hull_discharge_range)
+            continue;
+        P<ExplosionEffect> explosion = new ExplosionEffect();
+        explosion->setSize(missile->category_modifier * 30.0f);
+        explosion->setPosition(missile->getPosition());
+        missile->destroy();
+    }
+}
+
+// Seabed walls stop a player sub dead, without damage. CPU ships ignore them: EE's path planner doesn't know the seabed.
+// Only moving up into a wall counts, so a sub that starts inside rock can always get out.
+void PlayerSpaceship::stopAtWalls(float delta)
+{
+    if (wall_contact_timer > 0.0f)
+        wall_contact_timer -= delta;
+    float speed = glm::length(getVelocity());
+    if (!gameGlobalInfo || delta <= 0.0f || speed < 0.1f)
+        return;
+    glm::vec2 ahead = getPosition() + getVelocity() / speed * std::max(getRadius(), speed * delta);
+    float rock = seabedHeight(gameGlobalInfo->seabed_seed, gameGlobalInfo->seabed_features, ahead, false);
+    if (rock < seabed_listener_height
+        || rock <= seabedHeight(gameGlobalInfo->seabed_seed, gameGlobalInfo->seabed_features, getPosition(), false))
+        return;
+
+    setVelocity(glm::vec2(0.0f, 0.0f));
+    current_impulse = 0.0f;
+    impulse_request = 0.0f;
+    combat_maneuver_boost_request = combat_maneuver_boost_active = 0.0f;
+    combat_maneuver_strafe_request = combat_maneuver_strafe_active = 0.0f;
+    if (game_server && wall_contact_timer <= 0.0f)
+    {
+        wall_contact_timer = 3.0f;
+        hull_damage_indicator = 1.5f;   // the red flash on every station; the hull takes no damage
+        playSoundOnMainScreen("sfx/customFrontier/hull-collision.wav");
+    }
 }
 
 void PlayerSpaceship::applyTemplateValues()
@@ -1037,12 +1155,13 @@ void PlayerSpaceship::addHeat(ESystem system, float amount)
         systems[system].heat_level = 0.0f;
 }
 
-void PlayerSpaceship::playSoundOnMainScreen(string sound_name)
+void PlayerSpaceship::playSoundOnMainScreen(string sound_name, float volume)
 {
     sp::io::DataBuffer packet;
     packet << CMD_PLAY_CLIENT_SOUND;
     packet << max_crew_positions;
     packet << sound_name;
+    packet << volume;
     broadcastServerCommand(packet);
 }
 
@@ -1406,6 +1525,12 @@ void PlayerSpaceship::onReceiveClientCommand(int32_t client_id, sp::io::DataBuff
             if (range > 0.0f)
                 setSonarRange(range);
         }
+        break;
+    case CMD_CHARGE_HULL:
+        packet >> hull_charging;
+        break;
+    case CMD_DISCHARGE_HULL:
+        dischargeHull();
         break;
     case CMD_IMPULSE:
         packet >> impulse_request;
@@ -1905,6 +2030,20 @@ void PlayerSpaceship::commandSetSonarRange(float range)
     sendClientCommand(packet);
 }
 
+void PlayerSpaceship::commandChargeHull(bool active)
+{
+    sp::io::DataBuffer packet;
+    packet << CMD_CHARGE_HULL << active;
+    sendClientCommand(packet);
+}
+
+void PlayerSpaceship::commandDischargeHull()
+{
+    sp::io::DataBuffer packet;
+    packet << CMD_DISCHARGE_HULL;
+    sendClientCommand(packet);
+}
+
 void PlayerSpaceship::commandImpulse(float target)
 {
     sp::io::DataBuffer packet;
@@ -2244,10 +2383,13 @@ void PlayerSpaceship::onReceiveServerCommand(sp::io::DataBuffer& packet)
         {
             ECrewPosition position;
             string sound_name;
-            packet >> position >> sound_name;
-            if ((position == max_crew_positions && my_player_info->main_screen) || (position < sizeof(my_player_info->crew_position) && my_player_info->crew_position[position]))
+            float volume;
+            packet >> position >> sound_name >> volume;
+            // Single Pilot has no main screen beside it, so it plays those sounds itself.
+            bool plays_main_screen = my_player_info->main_screen || my_player_info->crew_position[singlePilot];
+            if ((position == max_crew_positions && plays_main_screen) || (position < sizeof(my_player_info->crew_position) && my_player_info->crew_position[position]))
             {
-                soundManager->playSound(sound_name);
+                soundManager->playSound(sound_name, 1.0f, volume);
             }
         }
         break;

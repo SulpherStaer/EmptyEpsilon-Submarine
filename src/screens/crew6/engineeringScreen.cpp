@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <cmath>
 #include "playerInfo.h"
 #include "gameGlobalInfo.h"
 #include "engineeringScreen.h"
@@ -91,6 +93,11 @@ EngineeringScreen::EngineeringScreen(GuiContainer* owner, ECrewPosition crew_pos
         info.coolant_max_indicator->setAngle(90);
         info.coolant_max_indicator->setColor({255,255,255,0});
 
+        // The line the hull charger's power has to reach before Weapons can charge.
+        info.power_min_indicator = new GuiImage(info.power_bar, "", "gui/widget/SliderTick.png");
+        info.power_min_indicator->setSize(40, 40)->setVisible(n == SYS_HullCharger);
+        info.power_min_indicator->setAngle(90);
+
         info.row->moveToBack();
         system_rows.push_back(info);
     }
@@ -134,6 +141,7 @@ EngineeringScreen::EngineeringScreen(GuiContainer* owner, ECrewPosition crew_pos
     system_rows[SYS_JumpDrive].button->setIcon("gui/icons/system_jumpdrive");
     system_rows[SYS_FrontShield].button->setIcon("gui/icons/shields-fore");
     system_rows[SYS_RearShield].button->setIcon("gui/icons/shields-aft");
+    system_rows[SYS_HullCharger].button->setIcon("gui/icons/energy");
 
     system_effects_container = new GuiElement(system_config_container, "");
     system_effects_container->setPosition(0, -400, sp::Alignment::BottomRight)->setSize(270, 400)->setAttribute("layout", "verticalbottom");
@@ -252,6 +260,7 @@ void EngineeringScreen::onDraw(sp::RenderTarget& renderer)
                 info.heat_icon->hide();
 
             info.power_bar->setValue(system.power_level);
+            info.power_min_indicator->setPosition(-20 + info.power_bar->getSize().x * PlayerSpaceship::hull_charger_min_power / 3.0f, 5);
             info.coolant_bar->setValue(system.coolant_level);
             if (system.coolant_request > 0.0f) {
                 float f = system.coolant_request / 10.f;
@@ -331,6 +340,15 @@ void EngineeringScreen::onDraw(sp::RenderTarget& renderer)
                         addSystemEffect(tr("Extra damage"), toNearbyIntString(-damage_negate * 100) + "%");
                     else
                         addSystemEffect(tr("Damage negate"), toNearbyIntString(damage_negate * 100) + "%");
+                }
+                break;
+            case SYS_HullCharger:
+                {
+                    int minimum = int(std::lround(PlayerSpaceship::hull_charger_min_power * 100.0f));
+                    int overload = int(std::lround(my_spaceship->getPowerOverload() * 100.0f));
+                    addSystemEffect(tr("hullcharger", "Power needed"), string(minimum) + "%");
+                    addSystemEffect(tr("hullcharger", "Lower others by"), string(std::max(overload, 0)) + "%");
+                    addSystemEffect(tr("hullcharger", "Charger"), my_spaceship->isHullChargerPowered() ? tr("hullcharger", "Ready") : tr("hullcharger", "Off"));
                 }
                 break;
             case SYS_RearShield:

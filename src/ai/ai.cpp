@@ -563,7 +563,7 @@ void ShipAI::flyTowards(glm::vec2 target, float keep_distance)
         float distance = glm::length(diff);
 
         //Normal flying towards target code
-        owner->target_rotation = vec2ToAngle(diff);
+        owner->target_rotation = vec2ToAngle(diff) + (owner->flies_backwards ? 180.0f : 0.0f);
         float rotation_diff = fabs(angleDifference(owner->target_rotation, owner->getRotation()));
 
         if (owner->has_warp_drive && rotation_diff < 30.0f && distance > 2000.0f)
@@ -610,6 +610,8 @@ void ShipAI::flyTowards(glm::vec2 target, float keep_distance)
                 owner->setImpulseRequest(-owner->impulse_request);
             else if (rotation_diff < 45.0f)
                 owner->setImpulseRequest(owner->impulse_request * (1.0f - ((rotation_diff - 45.0f) / 45.0f)));
+            if (owner->flies_backwards)
+                owner->setImpulseRequest(-owner->impulse_request);
         }
     }
 }

@@ -33,6 +33,8 @@ class CpuShip : public SpaceShip
 
     string new_ai_name;
 public:
+    bool flies_backwards = false;       //Server only: steers with its back towards where it is going (a fleeing squid)
+
     CpuShip();
     virtual ~CpuShip();
 
@@ -53,6 +55,7 @@ public:
     void orderAttack(P<SpaceObject> object);
     void orderDock(P<SpaceObject> object);
 
+    void setFliesBackwards(bool backwards) { flies_backwards = backwards; }
     EAIOrder getOrder() { return orders; }
     glm::vec2 getOrderTargetLocation() { return order_target_location; }
     P<SpaceObject> getOrderTarget() { return order_target; }

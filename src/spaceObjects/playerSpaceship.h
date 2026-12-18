@@ -50,6 +50,11 @@ public:
     // Maximum number of self-destruction confirmation codes
     constexpr static int max_self_destruct_codes = 3;
 
+    // Electrified hull: Engineering powers the charger, Weapons charges the capacitor and discharges it.
+    constexpr static float hull_charger_min_power = 0.5f;   // the line on Engineering's power bar
+    constexpr static float hull_charge_time = 10.0f;        // seconds to a full charge at that power; more power is faster
+    constexpr static float hull_discharge_range = 300.0f;   // kills enemy torpedoes this close; creatures.lua reacts for creatures
+
     constexpr static int16_t CMD_PLAY_CLIENT_SOUND = 0x0001;
 
     // Content of a line in the ship's log
@@ -90,6 +95,13 @@ public:
     // Visual indicators of hull damage and in-progress jumps
     float hull_damage_indicator;
     float jump_indicator;
+    // Seconds left of the "hull contact" alarm after hitting a seabed wall
+    float wall_contact_timer = 0.0f;
+    // Hull capacitor, 0 to 1, and whether Weapons is charging it
+    float hull_charge = 0.0f;
+    bool hull_charging = false;
+    // Every client and creatures.lua watch this counter, like the sonar ping count
+    int32_t hull_discharge_count = 0;
     // Time in seconds it takes to recalibrate shields
     float shield_calibration_delay;
     // Ship automation features, mostly for single-person ships like fighters
@@ -101,6 +113,10 @@ public:
     string control_code;
 
 private:
+    void updateHullCharge(float delta);
+    void dischargeHull();
+    void stopAtWalls(float delta);
+
     bool on_new_player_ship_called=false;
     // Comms variables
     ECommsState comms_state;
@@ -246,6 +262,8 @@ public:
     void commandTurnSpeed(float turnSpeed);
     void commandSonarPing();
     void commandSetSonarRange(float range);
+    void commandChargeHull(bool active);
+    void commandDischargeHull();
     void commandImpulse(float target);
     void commandWarp(int8_t target);
     void commandJump(float distance);
@@ -311,13 +329,20 @@ public:
     float getEnergyWarpPerSecond() const { return energy_warp_per_second; }
     void setEnergyWarpPerSecond(float rate) { energy_warp_per_second = rate; }
 
+    // Electrified hull. The reactor carries 100% power for every other system; the charger has to fit in that too, so
+    // Engineering must lower something else. Returns how much is drawn above it (0.5 = 50%), 0 or less when it fits.
+    float getPowerOverload();
+    bool isHullChargerPowered();
+    float getHullCharge() { return hull_charge; }
+    int getHullDischargeCount() { return hull_discharge_count; }
+
     // Ship update functions
     virtual void update(float delta) override;
     virtual bool useEnergy(float amount) override;
     virtual void addHeat(ESystem system, float amount) override;
 
     // Call on the server to play a sound on the main screen.
-    void playSoundOnMainScreen(string sound_name);
+    void playSoundOnMainScreen(string sound_name, float volume = 100.0f);
 
     float getNetSystemEnergyUsage();
 

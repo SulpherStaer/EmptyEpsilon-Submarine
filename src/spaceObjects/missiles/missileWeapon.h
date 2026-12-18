@@ -15,6 +15,7 @@ protected:
 
 public:
     P<SpaceObject> owner; //Only valid on server.
+    int32_t owner_id = -1;  // the owner for clients, so a sub's scopes can plot its own torpedoes
     int32_t target_id;
     float target_angle;
     // Damage modifier for this missile which indicates it's size. (eg; Missiles by fighters have a low modifier), missiles from
@@ -37,6 +38,9 @@ public:
     //Called when the missile's lifetime is up. Missile is destroyed afterwards.
     virtual void lifeEnded() {}
     
+    // World positions from here to the end of its run on its current course, one per second of travel.
+    std::vector<glm::vec2> plotCourse();
+
     P<SpaceObject> getOwner();
     P<SpaceObject> getTarget();
     void setTarget(P<SpaceObject> target);
