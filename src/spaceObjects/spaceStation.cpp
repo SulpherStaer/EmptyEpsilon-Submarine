@@ -8,16 +8,16 @@
 #include "mesh.h"
 #include "main.h"
 #include "pathPlanner.h"
+#include "cpuShip.h"
 
 #include "scriptInterface.h"
 
-/// A SpaceStation is an immobile ship-like object that repairs, resupplies, and recharges ships that dock with it.
-/// It sets several ShipTemplateBasedObject properties upon creation:
-/// - Its default callsign begins with "DS".
-/// - It restocks scan probes and CpuShip weapons by default.
-/// - It uses the scripts/comms_station.lua comms script by default.
-/// - When destroyed by damage, it awards or deducts a number of reputation points relative to its total shield strength and segments.
-/// - Any non-hostile SpaceShip can dock with it by default.
+/// A SpaceStation is an immobile human structure: a base, a wreck, a container, a pipeline.
+/// Its template (scripts/shiptemplates/customFrontier_Structures.lua) decides what it is:
+/// - With a hull of 0 it is scenery that nothing can destroy. Otherwise damage destroys it.
+/// - Its default callsign is the template's name and a number.
+/// Nothing can dock with it, and it doesn't answer when hailed.
+/// Example: SpaceStation():setTemplate("Base"):setPosition(5000, 2000):setRotation(90)
 REGISTER_SCRIPT_SUBCLASS(SpaceStation, ShipTemplateBasedObject)
 {
 }
@@ -26,9 +26,9 @@ REGISTER_MULTIPLAYER_CLASS(SpaceStation, "SpaceStation");
 SpaceStation::SpaceStation()
 : ShipTemplateBasedObject(300, "SpaceStation")
 {
-    restocks_scan_probes = true;
-    restocks_missiles_docked = true;
-    comms_script_name = "comms_station.lua";
+    restocks_scan_probes = false;
+    restocks_missiles_docked = false;
+    comms_script_name = "";
     setRadarSignatureInfo(0.2, 0.5, 0.5);
 
     callsign = "DS" + string(getMultiplayerId());
@@ -56,11 +56,28 @@ void SpaceStation::drawOnRadar(sp::RenderTarget& renderer, glm::vec2 position, f
         else
             color = glm::u8vec4(128, 128, 255, 255);
     }
-    renderer.drawSprite(radar_trace, position, sprite_scale * 32, color);
+    renderer.drawRotatedSprite(radar_trace, position, sprite_scale * 32, getRotation() - rotation, color);
+}
+
+// Flat things on the floor, far below the depth the subs are at: subs and torpedoes pass over them.
+static bool liesOnFloor(const string& template_name)
+{
+    return template_name == "Pipeline" || template_name == "Wreck";
+}
+
+void SpaceStation::update(float delta)
+{
+    ShipTemplateBasedObject::update(delta);
+    if (liesOnFloor(template_name))
+        setCollisionPhysics(false, true);
 }
 
 void SpaceStation::applyTemplateValues()
 {
+    can_be_destroyed = ship_template->hull > 0.0f;
+    callsign = ship_template->getLocaleName() + " " + string(getMultiplayerId());
+    if (liesOnFloor(template_name))
+        return;     // nothing to steer around
     PathPlannerManager::getInstance()->addAvoidObject(this, getRadius() * 1.5f);
 }
 
@@ -90,14 +107,10 @@ void SpaceStation::destroyedByDamage(DamageInfo& info)
     }
 }
 
-DockStyle SpaceStation::canBeDockedBy(P<SpaceObject> obj)
+// The AI picks any enemy it can target, and a creature would bite a base forever.
+bool SpaceStation::canBeTargetedBy(P<SpaceObject> other)
 {
-    if (isEnemy(obj))
-        return DockStyle::None;
-    P<SpaceShip> ship = obj;
-    if (!ship)
-        return DockStyle::None;
-    return DockStyle::External;
+    return !liesOnFloor(template_name) && !P<CpuShip>(other);
 }
 
 string SpaceStation::getExportLine()
@@ -118,6 +131,7 @@ string SpaceStation::getExportLine()
     ret += ":setFaction(\"" + getFaction() + "\")";
     ret += ":setCallSign(\"" + getCallSign() + "\")";
     ret += ":setPosition(" + string(getPosition().x, 0) + ", " + string(getPosition().y, 0) + ")";
+    ret += ":setRotation(" + string(getRotation(), 0) + ")";
 
     return ret;
 }

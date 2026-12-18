@@ -37,7 +37,8 @@ stds.ee_api = {
         "setBanner", "setCommsMessage", "setScenario", "shutdownGame", "toJSON", "traceback",
         "unpauseGame", "victory",
         -- Ours (src/gameGlobalInfo.cpp).
-        "seabedChannel", "seabedClear", "seabedRidge", "seabedSeed", "seabedUndo",
+        "seabedChannel", "seabedCheckpoint", "seabedClear", "seabedImage", "seabedImages", "seabedRestore",
+        "seabedRidge", "seabedSaveImage", "seabedSeed", "seabedUndo",
         -- Object constructors / class tables (REGISTER_SCRIPT_[SUB]CLASS[_NO_CREATE]).
         "Artifact", "Asteroid", "BeamEffect", "BlackHole", "CpuShip", "EMPMissile",
         "ElectricExplosionEffect", "ExplosionEffect", "FactionInfo", "HVLI", "HomingMissile",

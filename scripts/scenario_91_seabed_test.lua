@@ -37,6 +37,15 @@ function init()
     seabedRidge({-1250, -11400}, {1000, -11400}, {1250, -11000}, {1000, -10600}, {-1250, -10600}, {-1250, -11400},
         250, 0.3)
     seabedRidge({-500, -11000}, {200, -11000}, 300, 0.45)
+
+    -- One of every structure, and a mine, within 5 km of the sub
+    SpaceStation():setTemplate("Base entrance"):setPosition(1500, -5050):setRotation(90)  -- in the north wall
+    SpaceStation():setTemplate("Base"):setPosition(3500, -3000)
+    SpaceStation():setTemplate("Container"):setPosition(1200, -1500):setRotation(30)
+    SpaceStation():setTemplate("Wreck"):setPosition(-1500, 2200):setRotation(20)
+    SpaceStation():setTemplate("Pipeline"):setPosition(600, 2800)
+    SpaceStation():setTemplate("Pipeline"):setPosition(1400, 2800)
+    Mine():setPosition(-1500, -2500)
 end
 
 function update(delta)
