@@ -10,6 +10,10 @@ Backlog for the next session, written 2026-12-17 at the end of the session that 
 - **Sea creatures:** Fish school, Shark, Kraken (a body plus 8 arm ships, `spawnKraken`), Leviathan as CpuShips in faction "Creatures", each with its own sonar look on a shape and shadow taken from its radar trace (ships too), bent by a swim wave and frozen between pings; flight/fight/freeze from `creatures.lua` and the GM buttons (DESIGN.md).
 - **Tools:** `submarine/tools/run-test.sh` (muted test game), `seabed_check`, `passive_sonar_check`, `seabed_render` (offline stills), `scenario_91_seabed_test.lua` (known test map, truth image `submarine/seabed-test-map.png`).
 
+- **Showboat (scenario 92):** the demo for Carlo: flat floor with clear canyon walls, a side cave with a hiding sub, skittish fish, a guard shark, a frozen kraken in a cliff basin.
+- **Rock blocks echoes:** a wall (rock above the sub's depth) between the sub and a contact hides it from active sonar (`seabedLineOfSight`); rock within the contact's radius + 300 m is ignored, since terrain does not stop movement. On random seabeds this hides about 15% of contacts 3 km away.
+- **Windows build:** `submarine/tools/build-windows.sh` cross-compiles with mingw-w64 into a zip in `dist/`; tested under wine only.
+
 ## Carlo asked for, not built yet
 
 1. **Creature sounds:** each creature its own sound. Passive sonar already hears moving creatures like any other contact.

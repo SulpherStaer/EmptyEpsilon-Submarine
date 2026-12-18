@@ -361,9 +361,10 @@ void GuiSonarView::updatePing(float range, float radius)
         float distance = glm::length(obj->getPosition() - origin);
         if (distance > previous_ring_distance && distance <= ring_distance && distance <= range)
         {
-            // Rock between the sub and a contact blocks its echo, the same rule that shadows the terrain.
+            // A wall (rock above the sub's depth) between the sub and a contact blocks its echo. The game is one plane,
+            // so the sound path runs level at the sub's depth; rock the contact sits on or in does not count.
             if (gameGlobalInfo && !seabedLineOfSight(gameGlobalInfo->seabed_seed, gameGlobalInfo->seabed_features, origin,
-                obj->getPosition(), contact_height * seabed_relief + obj->getRadius()))
+                obj->getPosition(), seabed_listener_height * seabed_relief, obj->getRadius() + 300.0f))
                 continue;
             uint32_t seed = echoSeed(obj, last_ping_count);
             glm::vec2 error = echoError(seed, distance);

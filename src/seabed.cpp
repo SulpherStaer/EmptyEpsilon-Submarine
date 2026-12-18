@@ -165,7 +165,8 @@ glm::u8vec4 seabedReturnColor(float strength, ESonarPalette palette)
     return glm::u8vec4(channel(1), channel(2), channel(3), 255);
 }
 
-bool seabedLineOfSight(int32_t seed, const std::vector<float>& features, glm::vec2 origin, glm::vec2 target, float top_height)
+bool seabedLineOfSight(int32_t seed, const std::vector<float>& features, glm::vec2 origin, glm::vec2 target, float top_height,
+    float clearance)
 {
     const float listener = seabed_listener_height * seabed_relief;
     glm::vec2 offset = target - origin;
@@ -176,6 +177,8 @@ bool seabedLineOfSight(int32_t seed, const std::vector<float>& features, glm::ve
     for(int step = 1; step < steps; step++)
     {
         float along = float(step) / float(steps);
+        if (distance * (1.0f - along) < clearance)
+            break;
         float rock = seabedHeight(seed, features, origin + offset * along) * seabed_relief;
         if ((rock - listener) / (distance * along) > target_slope)
             return false;
