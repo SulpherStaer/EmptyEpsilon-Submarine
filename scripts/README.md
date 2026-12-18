@@ -20,11 +20,10 @@ The following files only need to exist on the server.
 
 ## Scenarios
 
-- `scenario_10_empty.lua`: an empty map for a GM
 - `scenario_90_submarine.lua`, `scenario_91_seabed_test.lua`: test maps
 - `scenario_92_showboat.lua`: the sonar demo
 
-The submarine build dropped upstream's other scenarios, the tutorials and their helper libraries; they are in git history (tag EE-2024.12.08).
+The submarine build dropped upstream's scenarios, the tutorials and their helper libraries; they are in git history (tag EE-2024.12.08).
 
 ## Communication
 

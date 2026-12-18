@@ -79,7 +79,7 @@ Current result on Carlo's two files: 7 warnings in `sonar_system.lua` (complexit
   3. After that the engine calls the global `update(delta)` every frame (`:483-506`).
 
   `delta` is game-speed scaled, clamped to `[0.001, 0.5]` seconds, and multiplied by 0 when paused (`SP src/engine.cpp:133-138`).
-- **Our scenarios:** put them in `scripts/` as a **new** file, e.g. `scenario_90_submarine.lua`. Leave `scenario_10_empty.lua` upstream. Scripts are found through resource providers, in this order (`EE src/main.cpp:185-203`):
+- **Our scenarios:** put them in `scripts/` as a **new** file, e.g. `scenario_90_submarine.lua`. Scripts are found through resource providers, in this order (`EE src/main.cpp:185-203`):
   1. `resources/mods/<mod>/`
   2. `resources/`
   3. `scripts/`
