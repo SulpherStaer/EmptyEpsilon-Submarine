@@ -606,8 +606,9 @@ void ShipAI::flyTowards(glm::vec2 target, float keep_distance)
             else
                 owner->setImpulseRequest((distance - keep_distance) / owner->impulse_max_speed * 5.0f);
 
+            // What has no reverse speed (a sea creature) turns around with a little way on instead of backing up.
             if (rotation_diff > 90.0f)
-                owner->setImpulseRequest(-owner->impulse_request);
+                owner->setImpulseRequest(owner->impulse_request * (owner->impulse_max_reverse_speed > 0.01f ? -1.0f : 0.25f));
             else if (rotation_diff < 45.0f)
                 owner->setImpulseRequest(owner->impulse_request * (1.0f - ((rotation_diff - 45.0f) / 45.0f)));
             if (owner->flies_backwards)

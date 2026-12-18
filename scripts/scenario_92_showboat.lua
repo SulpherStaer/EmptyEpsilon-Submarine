@@ -69,7 +69,7 @@ end
 
 -- The fish keep to their spot and dart away from a sub that comes too close, then drift back.
 local function updateFish()
-    if not stillScripted(fish) then
+    if not stillScripted(fish) or fish.creature_mode == "flight" then    -- shot at: creatures.lua makes it flee
         return
     end
     local threat, range = nearestPlayer(fish)

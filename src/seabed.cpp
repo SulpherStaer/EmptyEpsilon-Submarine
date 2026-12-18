@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <queue>
 #include <unordered_map>
 
 static float latticeValue(uint32_t seed, int32_t x, int32_t y)
@@ -57,6 +58,184 @@ void seabedAddFeature(std::vector<float>& features, float kind, float width, con
     }
 }
 
+size_t seabedFeatureEnd(const std::vector<float>& features, size_t begin)
+{
+    if (begin + 3 > features.size())
+        return begin;
+    size_t point_count = size_t(features[begin + 2]);
+    size_t end = begin + 3 + point_count * 2;
+    return point_count == 0 || end > features.size() ? begin : end;
+}
+
+// From a point to the centre line of the feature between these indices.
+static float featureDistance(const std::vector<float>& features, size_t begin, size_t end, glm::vec2 position)
+{
+    glm::vec2 previous(features[begin + 3], features[begin + 4]);
+    float distance = glm::length(position - previous);
+    for(size_t index = begin + 5; index < end; index += 2)
+    {
+        glm::vec2 point(features[index], features[index + 1]);
+        distance = std::min(distance, distanceToSegment(position, previous, point));
+        previous = point;
+    }
+    return distance;
+}
+
+size_t seabedWallAt(const std::vector<float>& features, glm::vec2 position, float margin)
+{
+    size_t found = features.size();
+    for(size_t begin = 0, end = seabedFeatureEnd(features, 0); end != begin; begin = end, end = seabedFeatureEnd(features, begin))
+    {
+        // On deep floor a full ridge reaches the sub's depth about 0.6 of its width from its centre line.
+        if (features[begin] > seabed_channel && featureDistance(features, begin, end, position) < features[begin + 1] * 0.6f + margin)
+            found = begin;
+    }
+    return found;
+}
+
+static constexpr size_t image_header = 4;       // words before the pixels in a packed picture
+static std::vector<uint32_t> current_image;
+static int32_t current_image_id = 0;
+
+std::vector<uint32_t> seabedPackImage(const std::vector<uint8_t>& grey, int columns, int rows, float width)
+{
+    if (columns < 1 || rows < 1 || grey.size() < size_t(columns) * size_t(rows))
+        return {};
+    int side = std::max(columns, rows);
+    int shrink = (side + seabed_image_side - 1) / seabed_image_side;    // average shrink x shrink pixels into one
+    int packed_columns = std::max(1, columns / shrink);
+    int packed_rows = std::max(1, rows / shrink);
+    std::vector<uint32_t> packed{0u, uint32_t(packed_columns), uint32_t(packed_rows), uint32_t(width)};
+    packed.resize(image_header + size_t(packed_columns * packed_rows + 3) / 4, 0u);
+    for(int y = 0; y < packed_rows; y++)
+    {
+        for(int x = 0; x < packed_columns; x++)
+        {
+            int sum = 0;
+            int count = 0;
+            for(int source_y = y * shrink; source_y < std::min((y + 1) * shrink, rows); source_y++)
+            {
+                for(int source_x = x * shrink; source_x < std::min((x + 1) * shrink, columns); source_x++)
+                {
+                    sum += grey[size_t(source_y) * size_t(columns) + size_t(source_x)];
+                    count++;
+                }
+            }
+            size_t pixel = size_t(y * packed_columns + x);
+            packed[image_header + pixel / 4] |= uint32_t((sum + count / 2) / count) << (pixel % 4 * 8);
+        }
+    }
+    uint32_t hash = 2166136261u;
+    for(uint32_t word : packed)
+        hash = (hash ^ word) * 16777619u;
+    packed[0] = hash | 0x80000000u;     // a negative seed, so it never meets a random one (those are positive)
+    return packed;
+}
+
+int32_t seabedUseImage(const std::vector<uint32_t>& packed)
+{
+    if (packed.size() <= image_header || packed[1] < 1 || packed[2] < 1
+        || (packed.size() - image_header) * 4 < size_t(packed[1]) * size_t(packed[2]))
+        return 0;
+    if (int32_t(packed[0]) != current_image_id)
+    {
+        current_image = packed;
+        current_image_id = int32_t(packed[0]);
+    }
+    return current_image_id;
+}
+
+// The current picture's height, blended between pixel centres; its edge pixels carry on outside it.
+static float imageHeight(glm::vec2 position)
+{
+    int columns = int(current_image[1]);
+    int rows = int(current_image[2]);
+    float pixel_size = float(current_image[3]) / float(columns);
+    float x = std::clamp(position.x / pixel_size + float(columns) * 0.5f - 0.5f, 0.0f, float(columns - 1));
+    float y = std::clamp(position.y / pixel_size + float(rows) * 0.5f - 0.5f, 0.0f, float(rows - 1));
+    int left = int(x);
+    int top = int(y);
+    auto grey = [&](int column, int row) {
+        size_t pixel = size_t(std::min(row, rows - 1) * columns + std::min(column, columns - 1));
+        return float((current_image[image_header + pixel / 4] >> (pixel % 4 * 8)) & 0xFFu) / 255.0f;
+    };
+    float upper = grey(left, top) + (grey(left + 1, top) - grey(left, top)) * (x - float(left));
+    float lower = grey(left, top + 1) + (grey(left + 1, top + 1) - grey(left, top + 1)) * (x - float(left));
+    return upper + (lower - upper) * (y - float(top));
+}
+
+std::vector<uint8_t> seabedDrawImage(int32_t seed, const std::vector<float>& features, int side)
+{
+    std::vector<uint8_t> grey;
+    grey.reserve(size_t(side * side));
+    float pixel_size = seabed_map_reach * 2.0f / float(side);
+    for(int y = 0; y < side; y++)
+    {
+        for(int x = 0; x < side; x++)
+        {
+            glm::vec2 position = glm::vec2(float(x) + 0.5f, float(y) + 0.5f) * pixel_size - seabed_map_reach;
+            grey.push_back(uint8_t(std::clamp(seabedHeight(seed, features, position, false), 0.0f, 1.0f) * 255.0f + 0.5f));
+        }
+    }
+    return grey;
+}
+
+std::vector<uint8_t> seabedEncodePng(const std::vector<uint8_t>& grey, int columns, int rows)
+{
+    std::vector<uint8_t> png{0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'};
+    auto addNumber = [](std::vector<uint8_t>& bytes, uint32_t value) {
+        for(int shift = 24; shift >= 0; shift -= 8)
+            bytes.push_back(uint8_t(value >> shift));
+    };
+    auto addChunk = [&](const char* type, const std::vector<uint8_t>& data) {
+        addNumber(png, uint32_t(data.size()));
+        size_t checked_from = png.size();
+        png.insert(png.end(), type, type + 4);
+        png.insert(png.end(), data.begin(), data.end());
+        uint32_t crc = 0xFFFFFFFFu;
+        for(size_t index = checked_from; index < png.size(); index++)
+        {
+            crc ^= png[index];
+            for(int bit = 0; bit < 8; bit++)
+                crc = (crc >> 1) ^ (crc & 1u ? 0xEDB88320u : 0u);
+        }
+        addNumber(png, ~crc);
+    };
+
+    std::vector<uint8_t> header;
+    addNumber(header, uint32_t(columns));
+    addNumber(header, uint32_t(rows));
+    header.insert(header.end(), {8, 0, 0, 0, 0});   // 8 bits, greyscale
+    addChunk("IHDR", header);
+
+    // Every row starts with a filter byte (0: none). Zlib's "stored" blocks hold the bytes as they are, at most 65535 each.
+    std::vector<uint8_t> raw;
+    for(int row = 0; row < rows; row++)
+    {
+        raw.push_back(0);
+        raw.insert(raw.end(), grey.begin() + std::ptrdiff_t(row) * columns, grey.begin() + std::ptrdiff_t(row + 1) * columns);
+    }
+    std::vector<uint8_t> stream{0x78, 0x01};
+    for(size_t start = 0; start < raw.size(); start += 65535)
+    {
+        size_t size = std::min<size_t>(65535, raw.size() - start);
+        stream.push_back(start + size == raw.size() ? 1 : 0);
+        stream.insert(stream.end(), {uint8_t(size), uint8_t(size >> 8), uint8_t(~size), uint8_t(~size >> 8)});
+        stream.insert(stream.end(), raw.begin() + std::ptrdiff_t(start), raw.begin() + std::ptrdiff_t(start + size));
+    }
+    uint32_t low = 1;
+    uint32_t high = 0;
+    for(uint8_t byte : raw)
+    {
+        low = (low + byte) % 65521u;
+        high = (high + low) % 65521u;
+    }
+    addNumber(stream, high << 16 | low);
+    addChunk("IDAT", stream);
+    addChunk("IEND", {});
+    return png;
+}
+
 // Small relief for short-range sonar, in seabed heights: rubble patches and sparse boulders 30-150 m across.
 // Boulders sit on a grid with at most one per cell, so a point only needs its own and the 8 neighbouring cells.
 static float seabedDetail(uint32_t seed, glm::vec2 position)
@@ -92,8 +271,12 @@ float seabedHeight(int32_t seed, const std::vector<float>& features, glm::vec2 p
 {
     // Seed 0 is a flat deep floor, so a test map shows only its own channels and ridges.
     float height = 0.0f;
-    if (seed != 0)
+    if (seed != 0 && seed == current_image_id)
     {
+        height = imageHeight(position);
+        if (boulders)
+            height = std::min(height + seabedDetail(uint32_t(seed), position), 1.0f);
+    }else if (seed != 0){
         uint32_t base = uint32_t(seed);
         height = valueNoise(base, position, 6000.0f) * 0.55f
             + valueNoise(base + 1u, position, 2500.0f) * 0.3f
@@ -115,6 +298,20 @@ float seabedHeight(int32_t seed, const std::vector<float>& features, glm::vec2 p
         index += 3;
         if (point_count == 0 || index + point_count * 2 > features.size())
             break;
+        // Most features are nowhere near: a box test is several times cheaper than the distance.
+        glm::vec2 low(features[index], features[index + 1]);
+        glm::vec2 high = low;
+        for(size_t point = 1; point < point_count; point++)
+        {
+            glm::vec2 corner(features[index + point * 2], features[index + point * 2 + 1]);
+            low = glm::min(low, corner);
+            high = glm::max(high, corner);
+        }
+        if (position.x < low.x - width || position.y < low.y - width || position.x > high.x + width || position.y > high.y + width)
+        {
+            index += point_count * 2;
+            continue;
+        }
         float distance = glm::length(position - glm::vec2(features[index], features[index + 1]));
         for(size_t point = 1; point < point_count; point++)
         {
@@ -127,6 +324,132 @@ float seabedHeight(int32_t seed, const std::vector<float>& features, glm::vec2 p
         height += (target - height) * strength;
     }
     return height;
+}
+
+std::vector<float> seabedConnections(int32_t seed)
+{
+    const float spacing = 125.0f;       // much finer than the smallest noise (900), so no thin wall slips between samples
+    const float channel_width = 600.0f; // leaves about 1000 of open water where it cuts through solid rock
+    const int side = int(seabed_map_reach * 2.0f / spacing) + 1;
+    const int rock = -1;
+    const int unseen = -2;
+    if (seed == 0)
+        return {};
+
+    auto position = [&](int cell) { return glm::vec2(float(cell % side), float(cell / side)) * spacing - seabed_map_reach; };
+    auto neighbours = [&](int cell, auto visit) {
+        if (cell % side > 0)
+            visit(cell - 1);
+        if (cell % side < side - 1)
+            visit(cell + 1);
+        if (cell >= side)
+            visit(cell - side);
+        if (cell < side * (side - 1))
+            visit(cell + side);
+    };
+
+    // Number every piece of water.
+    const std::vector<float> none;
+    std::vector<int> piece(size_t(side * side));
+    for(int cell = 0; cell < side * side; cell++)
+        piece[size_t(cell)] = seabedHeight(seed, none, position(cell), false) >= seabed_listener_height ? rock : unseen;
+    std::vector<std::vector<int>> pieces;
+    for(int start = 0; start < side * side; start++)
+    {
+        if (piece[size_t(start)] != unseen)
+            continue;
+        std::vector<int> cells{start};
+        int number = int(pieces.size());
+        piece[size_t(start)] = number;
+        for(size_t index = 0; index < cells.size(); index++)
+        {
+            neighbours(cells[index], [&](int next) {
+                if (piece[size_t(next)] != unseen)
+                    return;
+                piece[size_t(next)] = number;
+                cells.push_back(next);
+            });
+        }
+        pieces.push_back(std::move(cells));
+    }
+    if (pieces.size() < 2)
+        return {};
+
+    // Grow outwards from the largest piece. The first time the growth meets another piece, a channel joins that
+    // piece to the water it was reached from, and it grows along from there.
+    class Step
+    {
+    public:
+        float distance;
+        int cell;
+        int from;   // the water cell it grew out of
+        bool operator<(const Step& other) const { return distance != other.distance ? distance > other.distance : cell > other.cell; }
+    };
+    std::priority_queue<Step> frontier;
+    std::vector<bool> reached(size_t(side * side), false);
+    std::vector<float> channels;
+    auto flood = [&](const std::vector<int>& cells) {
+        for(int cell : cells)
+            reached[size_t(cell)] = true;
+        for(int cell : cells)
+        {
+            neighbours(cell, [&](int next) {
+                if (!reached[size_t(next)])
+                    frontier.push(Step{spacing, next, cell});
+            });
+        }
+    };
+    flood(*std::max_element(pieces.begin(), pieces.end(), [](const std::vector<int>& a, const std::vector<int>& b) { return a.size() < b.size(); }));
+    while(!frontier.empty())
+    {
+        Step step = frontier.top();
+        frontier.pop();
+        if (reached[size_t(step.cell)])
+            continue;
+        if (piece[size_t(step.cell)] != rock)
+        {
+            seabedAddFeature(channels, seabed_channel, channel_width, {position(step.from), position(step.cell)});
+            flood(pieces[size_t(piece[size_t(step.cell)])]);
+            continue;
+        }
+        reached[size_t(step.cell)] = true;
+        neighbours(step.cell, [&](int next) {
+            if (!reached[size_t(next)])
+                frontier.push(Step{glm::length(position(next) - position(step.from)), next, step.from});
+        });
+    }
+    return channels;
+}
+
+glm::vec2 seabedNearestWater(int32_t seed, const std::vector<float>& features, glm::vec2 position, float radius)
+{
+    const float step = 100.0f;
+    const float furthest = 20000.0f;
+    auto isClear = [&](glm::vec2 point) {
+        if (seabedHeight(seed, features, point, false) >= seabed_listener_height)
+            return false;
+        for(int side = 0; side < 8; side++)
+        {
+            float angle = float(side) * 0.7853982f;
+            if (seabedHeight(seed, features, point + glm::vec2(std::cos(angle), std::sin(angle)) * radius, false) >= seabed_listener_height)
+                return false;
+        }
+        return true;
+    };
+    if (isClear(position))
+        return position;
+    for(float reach = step; reach < furthest; reach += step)
+    {
+        int points = int(reach * 6.2831853f / step);
+        for(int point = 0; point < points; point++)
+        {
+            float angle = float(point) * 6.2831853f / float(points);
+            glm::vec2 candidate = position + glm::vec2(std::cos(angle), std::sin(angle)) * reach;
+            if (isClear(candidate))
+                return candidate;
+        }
+    }
+    return position;    // nothing but rock for 20 km: leave it, the GM must have meant it
 }
 
 std::vector<glm::vec2> seabedContour(int32_t seed, const std::vector<float>& features, glm::vec2 corner, float cell_size,

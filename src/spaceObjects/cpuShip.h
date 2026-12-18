@@ -30,6 +30,7 @@ class CpuShip : public SpaceShip
     glm::vec2 order_target_location{};  //Server only
     P<SpaceObject> order_target;        //Server only
     ShipAI* ai;
+    glm::vec2 drift{};
 
     string new_ai_name;
 public:
@@ -57,6 +58,9 @@ public:
     void orderDock(P<SpaceObject> object);
 
     void setFliesBackwards(bool backwards) { flies_backwards = backwards; }
+    void setDrift(glm::vec2 velocity) { drift = velocity; }
+    float getRadius() { return SpaceObject::getRadius(); }  // the script binding can't take SpaceObject's const function
+    float getGapTo(P<SpaceObject> other);
     EAIOrder getOrder() { return orders; }
     glm::vec2 getOrderTargetLocation() { return order_target_location; }
     P<SpaceObject> getOrderTarget() { return order_target; }

@@ -19,6 +19,49 @@
 #include "gui/gui2_label.h"
 #include "gui/gui2_keyvaluedisplay.h"
 #include "gui/gui2_textentry.h"
+#include "seabed.h"
+#include <algorithm>
+
+// Draws the selected wall over the GM's map: its centre line, and a ring as wide as the rock at every bend.
+class GuiWallHighlight : public GuiElement
+{
+    GuiRadarView* radar;
+    GameMasterScreen* screen;
+public:
+    GuiWallHighlight(GuiRadarView* radar, GameMasterScreen* screen)
+    : GuiElement(radar, "WALL_HIGHLIGHT"), radar(radar), screen(screen)
+    {
+        setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+    }
+
+    virtual void onDraw(sp::RenderTarget& renderer) override
+    {
+        const std::vector<float>& wall = screen->getSelectedWall();
+        if (wall.empty())
+            return;
+        const glm::u8vec4 color(255, 230, 80, 255);
+        float pixels_per_unit = std::min(radar->getRect().size.x, radar->getRect().size.y) * 0.5f / radar->getDistance();
+        std::vector<glm::vec2> line;
+        for(size_t point = 3; point + 1 < wall.size(); point += 2)
+        {
+            line.push_back(radar->worldToScreen(glm::vec2(wall[point], wall[point + 1])));
+            renderer.drawCircleOutline(line.back(), std::max(wall[1] * 0.6f * pixels_per_unit, 4.0f), 2.0f, color);
+        }
+        renderer.drawLine(line, color);
+    }
+};
+
+// Where the same wall is in the seabed now, or features.size() when it is gone.
+static size_t findWall(const std::vector<float>& features, const std::vector<float>& wall)
+{
+    for(size_t begin = 0, end = seabedFeatureEnd(features, 0); end != begin; begin = end, end = seabedFeatureEnd(features, begin))
+    {
+        auto feature = features.begin() + std::ptrdiff_t(begin);
+        if (end - begin == wall.size() && std::equal(wall.begin(), wall.end(), feature))
+            return begin;
+    }
+    return features.size();
+}
 
 GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
 : GuiCanvas(render_layer), click_and_drag_state(CD_None)
@@ -35,6 +78,7 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
     box_selection_overlay->layout.fill_height = false;
     box_selection_overlay->layout.fill_width = false;
     box_selection_overlay->hide();
+    new GuiWallHighlight(main_radar, this);
 
     pause_button = new GuiToggleButton(this, "PAUSE_BUTTON", tr("button", "Pause"), [](bool value) {
         if (!value)
@@ -80,12 +124,12 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
     create_button->setPosition(20, -70, sp::Alignment::BottomLeft)->setSize(250, 50);
 
     copy_scenario_button = new GuiButton(this, "COPY_SCENARIO_BUTTON", tr("button", "Copy scenario"), [this]() {
-        Clipboard::setClipboard(getScriptExport(false));
+        copyToClipboard(false);
     });
     copy_scenario_button->setTextSize(20)->setPosition(-20, -20, sp::Alignment::BottomRight)->setSize(125, 25);
 
     copy_selected_button = new GuiButton(this, "COPY_SELECTED_BUTTON", tr("button", "Copy selected"), [this]() {
-        Clipboard::setClipboard(getScriptExport(true));
+        copyToClipboard(true);
     });
     copy_selected_button->setTextSize(20)->setPosition(-20, -45, sp::Alignment::BottomRight)->setSize(125, 25);
 
@@ -139,6 +183,20 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
         }
     });
     player_comms_hail->setPosition(20, -170, sp::Alignment::BottomLeft)->setSize(250, 50)->hide();
+
+    // In the place of the object buttons: a wall is never selected together with objects.
+    copy_wall_button = new GuiButton(this, "COPY_WALL", tr("button", "Copy wall"), [this]() {
+        copied_wall = selected_wall;
+    });
+    copy_wall_button->setPosition(20, -120, sp::Alignment::BottomLeft)->setSize(250, 50)->hide();
+    delete_wall_button = new GuiButton(this, "DELETE_WALL", tr("button", "Delete wall"), [this]() {
+        deleteSelectedWall();
+    });
+    delete_wall_button->setPosition(20, -170, sp::Alignment::BottomLeft)->setSize(250, 50)->hide();
+    paste_wall_button = new GuiButton(this, "PASTE_WALL", tr("button", "Paste wall at click"), [this]() {
+        gameGlobalInfo->on_gm_click = [this](glm::vec2 position) { pasteWall(position); };
+    });
+    paste_wall_button->setPosition(20, -220, sp::Alignment::BottomLeft)->setSize(250, 50)->hide();
 
     info_layout = new GuiElement(this, "INFO_LAYOUT");
     info_layout->setPosition(-20, 20, sp::Alignment::TopRight)->setSize(300, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
@@ -232,6 +290,10 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
 //due to a suspected compiler bug this deconstructor needs to be explicitly defined
 GameMasterScreen::~GameMasterScreen()
 {
+    if (!gameGlobalInfo)
+        return;
+    gameGlobalInfo->on_gm_click = nullptr;  // a paste in progress points at this screen
+    gameGlobalInfo->gm_dragging = false;
 }
 
 void GameMasterScreen::update(float delta)
@@ -258,10 +320,11 @@ void GameMasterScreen::update(float delta)
             if (obj)
                 obj->destroy();
         }
+        deleteSelectedWall();
     }
     if (keys.gm_clipboardcopy.getDown())
     {
-        Clipboard::setClipboard(getScriptExport(false));
+        copyToClipboard(false);
     }
 
     if (keys.escape.getDown())
@@ -279,6 +342,13 @@ void GameMasterScreen::update(float delta)
     } else {
         pause_button->setValue(false);
     }
+
+    gameGlobalInfo->gm_dragging = click_and_drag_state == CD_DragObjects;
+    if (findWall(gameGlobalInfo->seabed_features, selected_wall) == gameGlobalInfo->seabed_features.size())
+        selected_wall.clear();      // undone, cleared or redrawn
+    copy_wall_button->setVisible(!selected_wall.empty());
+    delete_wall_button->setVisible(!selected_wall.empty());
+    paste_wall_button->setVisible(!copied_wall.empty() && !gameGlobalInfo->on_gm_click);
 
     bool has_object = false;
     bool has_cpu_ship = false;
@@ -567,6 +637,12 @@ void GameMasterScreen::onMouseUp(glm::vec2 position)
             }
 
 
+            // A click that hits no object can pick the wall under it; dragging a box never does.
+            selected_wall.clear();
+            float drag_pixels = glm::length(main_radar->worldToScreen(drag_start_position) - main_radar->worldToScreen(position));
+            if (targets.getTargets().empty() && drag_pixels < 10.0f)
+                selectWall(position);
+
             if (space_objects.size() > 0)
                 faction_selector->setSelectionIndex(space_objects[0]->getFactionId());
         }
@@ -583,9 +659,88 @@ PVector<SpaceObject> GameMasterScreen::getSelection()
     return targets.getTargets();
 }
 
+void GameMasterScreen::selectWall(glm::vec2 position)
+{
+    const std::vector<float>& features = gameGlobalInfo->seabed_features;
+    float margin = main_radar->getDistance() / 450 * 5;    // about 5 pixels, so a thin wall can be hit from far out
+    size_t begin = seabedWallAt(features, position, margin);
+    if (begin < features.size())
+        selected_wall.assign(features.begin() + std::ptrdiff_t(begin), features.begin() + std::ptrdiff_t(seabedFeatureEnd(features, begin)));
+}
+
+void GameMasterScreen::deleteSelectedWall()
+{
+    std::vector<float>& features = gameGlobalInfo->seabed_features;
+    size_t begin = findWall(features, selected_wall);
+    if (begin == features.size())
+        return;
+    gameGlobalInfo->checkpointSeabed();
+    auto wall = features.begin() + std::ptrdiff_t(begin);
+    features.erase(wall, wall + std::ptrdiff_t(selected_wall.size()));
+    selected_wall.clear();
+}
+
+// Puts the copied wall with the middle of its extent at this position.
+void GameMasterScreen::pasteWall(glm::vec2 position)
+{
+    glm::vec2 low(copied_wall[3], copied_wall[4]);
+    glm::vec2 high = low;
+    for(size_t point = 5; point + 1 < copied_wall.size(); point += 2)
+    {
+        low = glm::min(low, glm::vec2(copied_wall[point], copied_wall[point + 1]));
+        high = glm::max(high, glm::vec2(copied_wall[point], copied_wall[point + 1]));
+    }
+    glm::vec2 offset = position - (low + high) * 0.5f;
+    std::vector<float> wall = copied_wall;
+    for(size_t point = 3; point + 1 < wall.size(); point += 2)
+    {
+        wall[point] += offset.x;
+        wall[point + 1] += offset.y;
+    }
+    gameGlobalInfo->checkpointSeabed();
+    gameGlobalInfo->seabed_features.insert(gameGlobalInfo->seabed_features.end(), wall.begin(), wall.end());
+}
+
+void GameMasterScreen::copyToClipboard(bool selected_only)
+{
+    string script = getScriptExport(selected_only);
+    Clipboard::setClipboard(script);
+    if (script == "")
+        gameGlobalInfo->gm_messages.emplace_back(tr("gm", "Nothing copied: select something first."));
+    else if (Clipboard::readClipboard().replace("\r\n", "\n") != script)     // Windows changes the line ends
+        gameGlobalInfo->gm_messages.emplace_back(tr("gm", "Copying failed: the clipboard didn't take the text. Try again."));
+    else
+        gameGlobalInfo->gm_messages.emplace_back(tr("gm", "Copied {count} lines of Lua. Paste them into the init() function of a scenario file.").format({
+            {"count", string(script.count("\n"))}}));
+}
+
+// The line that creates an object again, made fit to paste into init().
+static string exportLine(P<SpaceObject> obj)
+{
+    string line = obj->getExportLine();
+    // An order that needs another object is written with a ? for it, which isn't Lua: leave that order out.
+    int target = line.find("(?");
+    if (target > -1)
+        line = line.substr(0, line.substr(0, target).rfind(":")) + line.substr(line.find(")", target) + 1);
+    if (P<PlayerSpaceship>(obj))
+        line = "enableSonarSystem(" + line + ":setFaction(\"" + obj->getFaction() + "\"):setCallSign(\"" + obj->getCallSign() + "\"))";
+    return line;
+}
+
+static bool isRadarTrace(P<SpaceObject> obj, const string& trace)
+{
+    P<SpaceShip> ship = obj;
+    return ship && ship->radar_trace.startswith(trace);
+}
+
 string GameMasterScreen::getScriptExport(bool selected_only)
 {
     string output;
+    if (!selected_only)
+    {
+        output += "    -- Needs require(\"sonar_system.lua\") and require(\"creatures.lua\") at the top of the file.\n";
+        output += gameGlobalInfo->getSeabedExport();
+    }
     PVector<SpaceObject> objs;
     if (selected_only)
     {
@@ -596,7 +751,10 @@ string GameMasterScreen::getScriptExport(bool selected_only)
 
     foreach(SpaceObject, obj, objs)
     {
-        string line = obj->getExportLine();
+        // A kraken grows its own arms (creatures.lua), so exporting them would give it two sets.
+        if (isRadarTrace(obj, "radar/creature_tentacle"))
+            continue;
+        string line = exportLine(obj);
         if (line == "")
             continue;
         output += "    " + line + "\n";

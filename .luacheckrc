@@ -37,7 +37,8 @@ stds.ee_api = {
         "setBanner", "setCommsMessage", "setScenario", "shutdownGame", "toJSON", "traceback",
         "unpauseGame", "victory",
         -- Ours (src/gameGlobalInfo.cpp).
-        "seabedChannel", "seabedClear", "seabedRidge", "seabedSeed", "seabedUndo",
+        "seabedChannel", "seabedCheckpoint", "seabedClear", "seabedImage", "seabedImages", "seabedRestore",
+        "seabedRidge", "seabedSaveImage", "seabedSeed", "seabedUndo",
         -- Object constructors / class tables (REGISTER_SCRIPT_[SUB]CLASS[_NO_CREATE]).
         "Artifact", "Asteroid", "BeamEffect", "BlackHole", "CpuShip", "EMPMissile",
         "ElectricExplosionEffect", "ExplosionEffect", "FactionInfo", "HVLI", "HomingMissile",
@@ -62,11 +63,11 @@ files["**/comms_*.lua"] = {read_globals = {"comms_source", "comms_target"}}
 -- Add each module's public functions here, e.g. the sonar module's exports:
 files["**/sonar_system.lua"] = {globals = {"enableSonarSystem", "updateSonar"}}
 files["**/creatures.lua"] = {globals = {"creatureFight", "creatureFlight", "creatureFreeze", "creatureGuard",
-    "setCreaturesHunt", "spawnKraken", "updateCreatures", "addCreatureGMFunctions"}}
+    "spawnKraken", "updateCreatures", "addCreatureGMFunctions"}}
 files["**/seabed_tools.lua"] = {globals = {"addSeabedGMFunctions"}}
 -- Only scenarios define the engine entry points (scriptInterface.cpp:247-279 init, :483-506 update).
 files["**/scenario_*.lua"] = {globals = {"init", "update"}, read_globals = {"enableSonarSystem", "updateSonar",
-    "creatureFight", "creatureFlight", "creatureFreeze", "creatureGuard", "setCreaturesHunt", "spawnKraken",
+    "creatureFight", "creatureFlight", "creatureFreeze", "creatureGuard", "spawnKraken",
     "updateCreatures", "addCreatureGMFunctions", "addSeabedGMFunctions"}}
 
 -- Upstream files keep their own style: tools/check.sh skips luacheck for files git tracks upstream.

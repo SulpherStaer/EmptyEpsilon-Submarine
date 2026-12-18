@@ -90,6 +90,15 @@ REGISTER_SCRIPT_SUBCLASS(CpuShip, SpaceShip)
     /// Sets whether this CpuShip flies backwards, facing away from where it is going, at its reverse impulse speed.
     /// Example: ship:setFliesBackwards(true)
     REGISTER_SCRIPT_CLASS_FUNCTION(CpuShip, setFliesBackwards);
+    /// Sets the x and y velocity that the water gives this CpuShip, on top of its own. Seabed walls stop it.
+    /// Example: ship:setDrift(0, -20) -- carries the ship north at 20 units per second
+    REGISTER_SCRIPT_CLASS_FUNCTION(CpuShip, setDrift);
+    /// Returns this CpuShip's radius, which is its ModelData's.
+    /// Example: radius = ship:getRadius()
+    REGISTER_SCRIPT_CLASS_FUNCTION(CpuShip, getRadius);
+    /// Returns the distance between the edges of this CpuShip and another object, taking both as circles.
+    /// Example: if ship:getGapTo(player) < 20 then print("Bump!") end
+    REGISTER_SCRIPT_CLASS_FUNCTION(CpuShip, getGapTo);
     /// Returns this CpuShip's current orders.
     /// Example: ship_orders = ship:getOrder()
     REGISTER_SCRIPT_CLASS_FUNCTION(CpuShip, getOrder);
@@ -123,6 +132,8 @@ CpuShip::CpuShip()
 
     new_ai_name = "default";
     ai = nullptr;
+
+    registerMemberReplication(&drift, 0.5f);
 }
 
 CpuShip::~CpuShip()
@@ -153,6 +164,7 @@ void CpuShip::slideAlongWalls(float delta)
 void CpuShip::update(float delta)
 {
     SpaceShip::update(delta);
+    setVelocity(getVelocity() + drift);
     slideAlongWalls(delta);
 
     if (!game_server)
@@ -212,6 +224,13 @@ void CpuShip::applyTemplateValues()
 void CpuShip::setAI(string new_ai)
 {
     new_ai_name = new_ai;
+}
+
+float CpuShip::getGapTo(P<SpaceObject> other)
+{
+    if (!other)
+        return std::numeric_limits<float>::max();
+    return glm::length(other->getPosition() - getPosition()) - getRadius() - other->getRadius();
 }
 
 void CpuShip::orderIdle()
@@ -353,6 +372,9 @@ std::unordered_map<string, string> CpuShip::getGMInfo()
 
 string CpuShip::getExportLine()
 {
+    if (template_name == "Kraken tentacle")
+        return "";      // a copied kraken body grows its own arms (scripts/creatures.lua)
+
     string ret = "CpuShip():setFaction(\"" + getFaction() + "\"):setTemplate(\"" + template_name + "\"):setCallSign(\"" + getCallSign() + "\"):setPosition(" + string(getPosition().x, 0) + ", " + string(getPosition().y, 0) + ")";
 
     if (getShortRangeRadarRange() != ship_template->short_range_radar_range)

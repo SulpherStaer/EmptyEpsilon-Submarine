@@ -1,6 +1,7 @@
--- GM tools that build a seabed on the map while the game runs: draw walls click by click, scatter rocks, undo.
--- Usage: require("seabed_tools.lua") once and call addSeabedGMFunctions() from init(), after the scenario's own
--- seabedRidge and seabedChannel calls (undo takes away what was added last).
+-- GM tools that build a seabed on the map while the game runs: draw walls click by click, scatter rocks, undo, and
+-- open or save the whole seabed as a picture.
+-- Usage: require("seabed_tools.lua") once and call addSeabedGMFunctions() from init().
+-- To select, copy, paste or delete one wall, the GM clicks it on the map (src/screens/gm/gameMasterScreen.cpp).
 --
 -- A tool stays active until the GM presses Cancel (bottom left of the GM screen); dragging with the right mouse button
 -- still moves the map. Every function handed to addGMFunction or onGMClick uses a global first: EE needs a callback's
@@ -13,13 +14,31 @@ local ROCK_WIDTH = {300, 1200}
 local ROCK_HEIGHT = {0.4, 1.3}  -- of the seabed's height, cut off at 1; from 0.87 up (about half of them) it is a wall
 local ROCK_CLEARANCE = 800      -- rocks keep this far from subs and creatures
 
-local undoSteps = {}    -- per click: how many features it added, and where the wall being drawn ended before it
-local wallEnd = nil     -- the wall being drawn continues from here
+local wallPoints = {}   -- the wall being drawn: its points so far
+local wallSteps = {}    -- by seabedCheckpoint() number: wallPoints as it was before that step
 
+local function rememberPoints(step)
+    local points = {}
+    for index = 1, #wallPoints do
+        points[index] = wallPoints[index]
+    end
+    wallSteps[step] = points
+end
+
+-- The wall grows as one ridge, so the GM can select, copy and delete it whole.
 local function addWallPoint(x, y)
-    table.insert(undoSteps, {features = 1, wallEnd = wallEnd})
-    seabedRidge(wallEnd or {x, y}, {x, y}, WALL_WIDTH)
-    wallEnd = {x, y}
+    local step = seabedCheckpoint()
+    rememberPoints(step)
+    if #wallPoints > 0 then
+        seabedUndo()
+    end
+    wallPoints[#wallPoints + 1] = {x, y}
+    local ridge = {}
+    for index = 1, #wallPoints do
+        ridge[index] = wallPoints[index]
+    end
+    ridge[#ridge + 1] = WALL_WIDTH
+    seabedRidge(table.unpack(ridge))
 end
 
 local function isClear(x, y, radius)
@@ -48,8 +67,9 @@ local function addRock(centerX, centerY)
 end
 
 local function scatterRocks(x, y)
-    local step = {features = 0, wallEnd = nil}
-    table.insert(undoSteps, step)
+    local step = seabedCheckpoint()
+    rememberPoints(step)
+    wallPoints = {}
     local added = 0
     local tries = 0
     while added < ROCKS_PER_CLICK and tries < ROCKS_PER_CLICK * 3 do
@@ -58,23 +78,75 @@ local function scatterRocks(x, y)
             added = added + 1
         end
     end
-    step.features = added
-    wallEnd = nil
+end
+
+local function undo()
+    local number = seabedRestore()
+    wallPoints = wallSteps[number or 0] or {}
+    wallSteps[number or 0] = nil
+end
+
+local pictureButtons = {}   -- the file names shown as buttons while the GM picks one
+
+local function removePictureButtons()
+    for index = 1, #pictureButtons do
+        removeGMFunction(pictureButtons[index])
+    end
+    pictureButtons = {}
+end
+
+-- The picture is the whole seabed, so it replaces the walls and channels too.
+local function openPicture(name)
+    removePictureButtons()
+    rememberPoints(seabedCheckpoint())
+    wallPoints = {}
+    seabedClear()
+    if seabedImage(name) then
+        addGMMessage(string.format(_("msgGM", "Opened %s. \"Seabed: undo\" brings the old seabed back."), name))
+    else
+        undo()
+        addGMMessage(string.format(_("msgGM", "Can't read %s: is it a PNG picture?"), name))
+    end
+end
+
+local function listPictures()
+    onGMClick(nil)      -- a wall tool still active would draw on the new seabed
+    removePictureButtons()
+    local names = seabedImages()
+    if #names == 0 then
+        addGMMessage(_("msgGM", "No pictures found. Put PNG files in the game's resources/seabeds folder, or press"
+            .. " \"Seabed: save picture\" to make one. Black is deep, white is rock."))
+    end
+    for index = 1, #names do
+        local name = names[index]
+        local caption = "> " .. name
+        pictureButtons[index] = caption
+        addGMFunction(caption, function()
+            assert(name)
+            openPicture(name)
+        end)
+    end
+end
+
+local function savePicture()
+    local path = seabedSaveImage()
+    if path then
+        addGMMessage(string.format(_("msgGM", "Saved the seabed as %s. Edit it with any paint program (black is deep,"
+            .. " white is rock), then press \"Seabed: open picture\"."), path))
+    else
+        addGMMessage(_("msgGM", "Can't write the picture. EmptyEpsilon.log says where it tried."))
+    end
 end
 
 function addSeabedGMFunctions()
     addGMFunction(_("buttonGM", "Seabed: draw wall"), function()
         onGMClick(addWallPoint)
-        wallEnd = nil   -- pressing it again starts a new wall
+        wallPoints = {}     -- pressing it again starts a new wall
     end)
     addGMFunction(_("buttonGM", "Seabed: generate rocks"), function()
         onGMClick(scatterRocks)
     end)
-    addGMFunction(_("buttonGM", "Seabed: undo"), function()
-        local step = table.remove(undoSteps)
-        if step then
-            seabedUndo(step.features)
-            wallEnd = step.wallEnd
-        end
-    end)
+    addGMFunction(_("buttonGM", "Seabed: undo"), undo)
+    addGMFunction(_("buttonGM", "Seabed: open picture"), listPictures)
+    addGMFunction(_("buttonGM", "Seabed: save picture"), savePicture)
 end
