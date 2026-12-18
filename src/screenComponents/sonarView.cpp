@@ -587,6 +587,8 @@ void GuiSonarView::drawEchoes(sp::RenderTarget& renderer, glm::vec2 center, floa
 
         float marker = std::max(size, marker_min_size) + 4.0f;
         drawContactMarker(renderer, echo.contact_class, position, marker);
+        if (show_mine_rings && echo.contact_class == EContactClass::Mine && P<Mine>(echo.object))
+            renderer.drawCircleOutline(position, Mine::trigger_range * scale, 2.0f, glm::u8vec4(255, 60, 60, 255));
         if ((show_target && echo.object && echo.object == target) || (echo.object && echo.object == marked))
             renderer.drawCircleOutline(position, marker * 1.7f + 4.0f, 3.0f, glm::u8vec4(255, 255, 255, 255));
         string label = echo.object ? contactName(echo.object) : contactClassName(echo.contact_class);
