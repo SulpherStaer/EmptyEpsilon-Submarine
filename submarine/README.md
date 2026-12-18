@@ -36,7 +36,7 @@ Later features win where they overlap, so a channel added after a ridge cuts a g
 
 ### On the GM screen
 
-- "Seabed: draw wall" and "Seabed: generate rocks" work click by click until you press Cancel. "Seabed: undo" takes back the last change of any kind, up to 100.
+- "Seabed: draw wall" and "Seabed: rocks" work click by click until you press Cancel. "Seabed: undo" takes back the last change of any kind, up to 100.
 - Click a wall to select it (walls from the scenario file too), then "Copy wall", "Paste wall at click" or "Delete wall" (bottom left; the Delete key works too). An object under the click goes first.
 - "Create..." has the structures (wreck, container, base, base entrance, pipeline) and mines. Turn one with Tweak, "Heading". Only containers and mines can be destroyed.
 
@@ -46,8 +46,8 @@ The "Seabed:" buttons exist in scenarios that call `addSeabedGMFunctions()` (`sc
 
 A greyscale PNG: **black is the deepest floor, white is rock**. From grey 222 (of 255) up it is a wall at the sub's depth. The picture is centred on 0,0 and spans 120 km from left to right; north is up. A square picture of 800 x 800 works well: the game keeps at most 400 pixels per side, 300 m each, so make walls at least 5 pixels wide at 800.
 
-- "Seabed: save picture" writes the whole seabed as `seabed-1.png`, `seabed-2.png` and so on, and says where.
-- "Seabed: open picture" lists the files it finds; click one to use it. It replaces all walls and channels; undo brings them back.
+- "Seabed: save" writes the whole seabed as `seabed-1.png`, `seabed-2.png` and so on, and says where.
+- "Seabed: open" lists the files it finds; click one to use it. It replaces all walls and channels; undo brings them back.
 
 Where the files go, on the server's computer only (players get the seabed over the network, once, under 200 KB):
 

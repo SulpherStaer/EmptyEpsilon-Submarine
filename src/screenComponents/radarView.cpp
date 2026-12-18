@@ -494,15 +494,15 @@ void GuiRadarView::drawWaypoints(sp::RenderTarget& renderer)
     {
         auto screen_position = worldToScreen(my_spaceship->waypoints[n]);
 
-        renderer.drawSprite("waypoint.png", screen_position - glm::vec2(0, 10), 20, colorConfig.ship_waypoint_background);
-        renderer.drawText(sp::Rect(screen_position.x, screen_position.y - 10, 0, 0), string(n + 1), sp::Alignment::Center, 14, bold_font, colorConfig.ship_waypoint_text);
+        renderer.drawSprite("waypoint.png", screen_position - glm::vec2(0, 18), 36, colorConfig.ship_waypoint_background);
+        renderer.drawText(sp::Rect(screen_position.x, screen_position.y - 18, 0, 0), string(n + 1), sp::Alignment::Center, 24, bold_font, colorConfig.ship_waypoint_text);
 
         if (style != Rectangular && glm::length(screen_position - radar_screen_center) > std::min(rect.size.x, rect.size.y) * 0.5f)
         {
             screen_position = radar_screen_center + ((screen_position - radar_screen_center) / glm::length(screen_position - radar_screen_center) * std::min(rect.size.x, rect.size.y) * 0.4f);
 
-            renderer.drawRotatedSprite("waypoint.png", screen_position, 20, vec2ToAngle(screen_position - radar_screen_center) - 90, colorConfig.ship_waypoint_background);
-            renderer.drawText(sp::Rect(screen_position.x, screen_position.y, 0, 0), string(n + 1), sp::Alignment::Center, 14, bold_font, colorConfig.ship_waypoint_text);
+            renderer.drawRotatedSprite("waypoint.png", screen_position, 36, vec2ToAngle(screen_position - radar_screen_center) - 90, colorConfig.ship_waypoint_background);
+            renderer.drawText(sp::Rect(screen_position.x, screen_position.y, 0, 0), string(n + 1), sp::Alignment::Center, 24, bold_font, colorConfig.ship_waypoint_text);
         }
     }
 }

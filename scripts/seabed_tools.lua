@@ -115,7 +115,7 @@ local function listPictures()
     local names = seabedImages()
     if #names == 0 then
         addGMMessage(_("msgGM", "No pictures found. Put PNG files in the game's resources/seabeds folder, or press"
-            .. " \"Seabed: save picture\" to make one. Black is deep, white is rock."))
+            .. " \"Seabed: save\" to make one. Black is deep, white is rock."))
     end
     for index = 1, #names do
         local name = names[index]
@@ -132,7 +132,7 @@ local function savePicture()
     local path = seabedSaveImage()
     if path then
         addGMMessage(string.format(_("msgGM", "Saved the seabed as %s. Edit it with any paint program (black is deep,"
-            .. " white is rock), then press \"Seabed: open picture\"."), path))
+            .. " white is rock), then press \"Seabed: open\"."), path))
     else
         addGMMessage(_("msgGM", "Can't write the picture. EmptyEpsilon.log says where it tried."))
     end
@@ -143,10 +143,10 @@ function addSeabedGMFunctions()
         onGMClick(addWallPoint)
         wallPoints = {}     -- pressing it again starts a new wall
     end)
-    addGMFunction(_("buttonGM", "Seabed: generate rocks"), function()
+    addGMFunction(_("buttonGM", "Seabed: rocks"), function()
         onGMClick(scatterRocks)
     end)
     addGMFunction(_("buttonGM", "Seabed: undo"), undo)
-    addGMFunction(_("buttonGM", "Seabed: open picture"), listPictures)
-    addGMFunction(_("buttonGM", "Seabed: save picture"), savePicture)
+    addGMFunction(_("buttonGM", "Seabed: open"), listPictures)
+    addGMFunction(_("buttonGM", "Seabed: save"), savePicture)
 end

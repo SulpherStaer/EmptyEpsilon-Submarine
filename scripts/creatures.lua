@@ -4,7 +4,7 @@
 -- Creatures are neutral. They wander about near where they were put, and swim away when they are hurt. Only the GM
 -- makes one attack: the fight button, or the "Hostile" faction (the faction selector, or setFaction in a scenario).
 -- A hostile creature hunts player subs within HUNT_RANGE and rams them: it charges, hits for a percentage of the
--- sub's full hull (the GM's "Ram damage" buttons), swims off and charges again. Back to "Creatures" makes it stop, and
+-- sub's full hull (the GM's "Ram" buttons), swims off and charges again. Back to "Creatures" makes it stop, and
 -- so does a sub that electrifies its hull (shockCreatures): every creature in reach turns neutral and flees.
 -- Jellyfish, mantas and whales are peaceful: they never turn hostile. Mantas and whales visit a sub that comes close;
 -- jellyfish drift in the wake of whatever moves past them. Killing a creature that isn't hostile makes a sad sound.
@@ -62,7 +62,7 @@ local STEER_INTERVAL = 0.25     -- seconds between steering updates: ramming, vi
 local HUNT_RANGE = 3000         -- a hostile creature notices a player sub this close
 local LOSE_RANGE = 4000         -- and gives up once it is this far away
 local RAM_PERCENT = 1           -- damage per hit, in percent of the sub's full hull, until the GM changes it
-local RAM_STEPS = {0, 0.5, 1, 2, 3, 5, 10, 15, 20, 30, 50}  -- what the GM's "Ram damage" buttons step through
+local RAM_STEPS = {0, 0.5, 1, 2, 3, 5, 10, 15, 20, 30, 50}  -- what the GM's "Ram" buttons step through
 local RAM_SOUND = SOUND_FOLDER .. "creature-ram.wav"
 -- What has a hull to ram: player subs, and what the GM orders a creature to attack.
 local RAMMABLE = {PlayerSpaceship = true, CpuShip = true, SpaceStation = true}
@@ -131,7 +131,7 @@ local FREE_ORDERS = {[IDLE] = true, [ROAMING] = true, ["Defend Location"] = true
 
 local updateTimer = 0
 local steerTimer = 0
-local ramButtons = nil  -- labels of the GM's "Ram damage" buttons; nil until addCreatureGMFunctions
+local ramButtons = nil  -- labels of the GM's "Ram" buttons; nil until addCreatureGMFunctions
 local krakens = {}      -- {body = CpuShip, tentacles = {CpuShip, ...}} per kraken
 local steered = {}      -- creatures that need steering updates: ramming, visiting or drifting
 
@@ -1155,8 +1155,8 @@ local function refreshRamButtons()
     local damage = selectedRamDamage()
     local labels = {}
     if damage then
-        labels[1] = string.format(_("buttonGM", "Ram damage %s: more"), damage)
-        labels[2] = string.format(_("buttonGM", "Ram damage %s: less"), damage)
+        labels[1] = string.format(_("buttonGM", "Ram %s: more"), damage)
+        labels[2] = string.format(_("buttonGM", "Ram %s: less"), damage)
     end
     if table.concat(labels, "|") == table.concat(ramButtons, "|") then
         return

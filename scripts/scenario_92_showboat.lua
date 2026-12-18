@@ -159,6 +159,7 @@ end
 function init()
     buildSeabed()
     local playerSub = PlayerSpaceship():setTemplate("Test Sub"):setPosition(0, 2000):setHeading(0)
+    playerSub:commandTargetRotation(-90)  -- keep pointing north
     enableSonarSystem(playerSub)
     onNewPlayerShip(function(ship)
         enableSonarSystem(ship)
