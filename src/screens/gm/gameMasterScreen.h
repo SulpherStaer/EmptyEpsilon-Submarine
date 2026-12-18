@@ -73,6 +73,13 @@ private:
 
     GuiButton* create_button;
     GuiButton* cancel_action_button;
+
+    // A wall (a ridge of the seabed) has no object to point at, so these hold its own floats from seabed_features.
+    std::vector<float> selected_wall;       // empty: none
+    std::vector<float> copied_wall;
+    GuiButton* copy_wall_button;
+    GuiButton* delete_wall_button;
+    GuiButton* paste_wall_button;
 public:
 
     GameMasterScreen(RenderLayer* render_layer);
@@ -85,8 +92,14 @@ public:
     void onMouseUp(glm::vec2 position);
 
     PVector<SpaceObject> getSelection();
+    const std::vector<float>& getSelectedWall() const { return selected_wall; }
 
     string getScriptExport(bool selected_only);
+private:
+    void selectWall(glm::vec2 position);
+    void deleteSelectedWall();
+    void pasteWall(glm::vec2 position);
+    void copyToClipboard(bool selected_only);
 };
 
 

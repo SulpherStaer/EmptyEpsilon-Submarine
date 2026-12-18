@@ -3,6 +3,7 @@
 
 #include <glm/vec2.hpp>
 #include <glm/gtc/type_precision.hpp>
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 
@@ -16,8 +17,31 @@ static constexpr float seabed_ridge = 1.0f;     // a full-height ridge; a lower 
 static constexpr float seabed_cell_size = 500.0f;   // world units between cached height samples
 
 void seabedAddFeature(std::vector<float>& features, float kind, float width, const std::vector<glm::vec2>& points);
+// Where the feature that begins at this index ends (the next one's begin), or begin itself when no whole feature is left.
+size_t seabedFeatureEnd(const std::vector<float>& features, size_t begin);
+// The index where the wall under a point begins: the last ridge within margin of it, or features.size() for none.
+size_t seabedWallAt(const std::vector<float>& features, glm::vec2 position, float margin);
+
+// A greyscale picture as the seabed instead of a seed: black (0) is the deepest floor, white (255) rock. The packed
+// form is what the server replicates: id, columns, rows, width in world units, then the pixels, four to a word.
+static constexpr int seabed_image_side = 400;   // more pixels than this per side are averaged; keeps it under 200 KB
+std::vector<uint32_t> seabedPackImage(const std::vector<uint8_t>& grey, int columns, int rows, float width);
+// Makes a packed picture this machine's current one and returns its id. Passing that id as the seed to any function
+// here builds the seabed from the picture, centred on 0,0. Cheap when it is the current one already.
+int32_t seabedUseImage(const std::vector<uint32_t>& packed);
+// The seabed as such a picture, side x side pixels, seabed_map_reach to every side of 0,0; boulders left out.
+std::vector<uint8_t> seabedDrawImage(int32_t seed, const std::vector<float>& features, int side);
+// A greyscale picture as an (uncompressed) PNG file.
+std::vector<uint8_t> seabedEncodePng(const std::vector<uint8_t>& grey, int columns, int rows);
 // boulders: include the small rubble only a ping shows. Charts and wall collisions leave it out, so they agree.
 float seabedHeight(int32_t seed, const std::vector<float>& features, glm::vec2 position, bool boulders = true);
+// Generated seabeds have all their water in one piece within this distance of 0,0 (x and y); beyond it they may not.
+static constexpr float seabed_map_reach = 60000.0f;
+// The channels that join every pocket of water of a generated seabed to the main water, as a feature list to put
+// before the scenario's own. Takes a few hundred ms, so only the server works it out, once per seed.
+std::vector<float> seabedConnections(int32_t seed);
+// The closest point from where a circle of this radius is clear of rock; the point itself if it is clear already.
+glm::vec2 seabedNearestWater(int32_t seed, const std::vector<float>& features, glm::vec2 position, float radius);
 // Contour lines at a height, for a chart: point pairs (start, end) over a square of cells x cells samples from corner.
 std::vector<glm::vec2> seabedContour(int32_t seed, const std::vector<float>& features, glm::vec2 corner, float cell_size,
     int cells, float level);

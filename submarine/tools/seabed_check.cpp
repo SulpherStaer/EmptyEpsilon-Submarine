@@ -1,5 +1,6 @@
 // Self-check for the seabed maths in src/seabed.cpp; needs no engine or GUI.
 // Build and run: g++ -std=c++17 -I src src/seabed.cpp submarine/tools/seabed_check.cpp -o /tmp/seabed_check && /tmp/seabed_check
+// With a file name it also writes a seabed picture there, to open in an image viewer.
 #include "seabed.h"
 #include <algorithm>
 #include <chrono>
@@ -17,7 +18,141 @@ static void check(bool passed, const char* what)
     }
 }
 
-int main()
+// How many samples of water within seabed_map_reach can't be reached from the largest piece of it.
+static int cutOffWater(int32_t seed, const std::vector<float>& features, float spacing)
+{
+    const int side = int(seabed_map_reach * 2.0f / spacing) + 1;
+    std::vector<bool> water;
+    for(int cell = 0; cell < side * side; cell++)
+        water.push_back(seabedHeight(seed, features, glm::vec2(float(cell % side), float(cell / side)) * spacing - seabed_map_reach, false) < seabed_listener_height);
+    size_t total = 0;
+    size_t largest = 0;
+    for(int start = 0; start < side * side; start++)
+    {
+        std::vector<int> piece;
+        auto visit = [&](int cell) {
+            if (!water[size_t(cell)])
+                return;
+            water[size_t(cell)] = false;
+            piece.push_back(cell);
+        };
+        visit(start);
+        for(size_t index = 0; index < piece.size(); index++)
+        {
+            int cell = piece[index];
+            if (cell % side > 0)
+                visit(cell - 1);
+            if (cell % side < side - 1)
+                visit(cell + 1);
+            if (cell >= side)
+                visit(cell - side);
+            if (cell < side * (side - 1))
+                visit(cell + side);
+        }
+        total += piece.size();
+        largest = std::max(largest, piece.size());
+    }
+    return int(total - largest);
+}
+
+// Generated seabeds: all water in one piece, rock left as cover, and a way out for what starts inside rock.
+static void checkConnections()
+{
+    const std::vector<float> none;
+    for(int32_t seed : {1, 2, 42, 12345, 777777, 31337, 987654321, 2000000000})
+    {
+        auto start = std::chrono::steady_clock::now();
+        std::vector<float> channels = seabedConnections(seed);
+        double milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+        // Twice as fine as the sampling that placed the channels. The few spots it may still find are dips in a rock's
+        // top narrower than a sub is long.
+        int before = cutOffWater(seed, none, 62.5f);
+        int after = cutOffWater(seed, channels, 62.5f);
+        int rock = 0;
+        int rescued = 0;
+        for(int step = 0; step < 2000; step++)
+        {
+            glm::vec2 point(float(step % 50) * 2300.0f - 57000.0f, float(step / 50) * 2900.0f - 57000.0f);
+            if (seabedHeight(seed, channels, point, false) < seabed_listener_height)
+                continue;
+            rock++;
+            glm::vec2 open = seabedNearestWater(seed, channels, point, 70.0f);
+            rescued += seabedHeight(seed, channels, open, false) < seabed_listener_height ? 1 : 0;
+        }
+        std::printf("seed %d: %d channels in %.0f ms, cut-off water %d -> %d samples, %.0f%% rock\n", seed, int(channels.size() / 7),
+            milliseconds, before, after, rock / 20.0);
+        check(before > 1000 && after <= 20, "a generated seabed's water is all connected");
+        check(rock > 100, "a generated seabed keeps rock as cover");
+        check(rescued == rock, "everything that starts in rock finds open water");
+        check(channels == seabedConnections(seed), "the same seed gives the same channels");
+    }
+    check(seabedConnections(0).empty(), "a flat seabed needs no channels");
+    glm::vec2 open_water(1234.0f, 567.0f);
+    check(seabedNearestWater(0, none, open_water, 70.0f) == open_water, "what is in open water stays where it is");
+}
+
+static void checkWallAt()
+{
+    std::vector<float> features;
+    seabedAddFeature(features, seabed_channel, 1000.0f, {{0.0f, 0.0f}, {5000.0f, 0.0f}});
+    size_t wall = features.size();
+    seabedAddFeature(features, seabed_ridge, 600.0f, {{0.0f, 3000.0f}, {2000.0f, 3000.0f}, {2000.0f, 5000.0f}});
+    size_t on_top = features.size();
+    seabedAddFeature(features, 0.4f, 600.0f, {{2000.0f, 3000.0f}});
+    check(seabedWallAt(features, glm::vec2(1000.0f, 3200.0f), 0.0f) == wall, "a point on a wall finds that wall");
+    check(seabedWallAt(features, glm::vec2(2000.0f, 3000.0f), 0.0f) == on_top, "where walls overlap, the last one is found");
+    check(seabedWallAt(features, glm::vec2(1000.0f, 3600.0f), 0.0f) == features.size(), "a point beside a wall finds nothing");
+    check(seabedWallAt(features, glm::vec2(1000.0f, 3600.0f), 300.0f) == wall, "unless the margin reaches the wall");
+    check(seabedWallAt(features, glm::vec2(1000.0f, 0.0f), 0.0f) == features.size(), "a channel is no wall");
+    check(seabedFeatureEnd(features, on_top) == features.size() && seabedFeatureEnd(features, features.size()) == features.size(),
+        "the last feature ends the list");
+}
+
+// A seabed drawn as a picture and read back keeps its water and rock.
+static void checkImage(const char* png_path)
+{
+    const int32_t seed = 42;
+    const int side = 800;
+    std::vector<float> features = seabedConnections(seed);
+    seabedAddFeature(features, seabed_ridge, 600.0f, {{-20000.0f, -20000.0f}, {10000.0f, -5000.0f}});
+    std::vector<uint8_t> picture = seabedDrawImage(seed, features, side);
+    std::vector<uint32_t> packed = seabedPackImage(picture, side, side, seabed_map_reach * 2.0f);
+    check(packed.size() * 4 < 200000, "a packed picture stays light");
+    int32_t image_seed = seabedUseImage(packed);
+    check(image_seed < 0, "a picture gets a seed of its own");
+    const std::vector<float> none;
+    int same = 0;
+    const int points = 10000;
+    for(int step = 0; step < points; step++)
+    {
+        glm::vec2 point(float(step % 100) * 1200.0f - 59400.0f, float(step / 100) * 1200.0f - 59400.0f);
+        bool drawn = seabedHeight(seed, features, point, false) >= seabed_listener_height;
+        same += (seabedHeight(image_seed, none, point, false) >= seabed_listener_height) == drawn ? 1 : 0;
+    }
+    std::printf("seabed picture: %d of %d points keep being rock or water\n", same, points);
+    check(same > points * 98 / 100, "a seabed survives being saved and opened as a picture");
+    bool wall_holds = true;
+    for(int step = 0; step <= 100; step++)
+        wall_holds = wall_holds && seabedHeight(image_seed, none, glm::vec2(-20000.0f + 300.0f * float(step), -20000.0f + 150.0f * float(step)), false) >= seabed_listener_height;
+    check(wall_holds, "a drawn wall has no gaps in the picture");
+
+    // Two pixels side by side, black and white, over 1000 units: deep on the left, rock on the right.
+    int32_t two = seabedUseImage(seabedPackImage({0, 255}, 2, 1, 1000.0f));
+    check(seabedHeight(two, none, glm::vec2(-400.0f, 0.0f), false) == 0.0f && seabedHeight(two, none, glm::vec2(400.0f, 0.0f), false) == 1.0f,
+        "black is deep and white is rock");
+    check(seabedUseImage({}) == 0 && seabedUseImage({1u, 100u, 100u, 1000u, 0u}) == 0, "a broken picture is refused");
+
+    if (png_path)
+    {
+        std::vector<uint8_t> png = seabedEncodePng(picture, side, side);
+        std::FILE* output = std::fopen(png_path, "wb");
+        check(output && std::fwrite(png.data(), 1, png.size(), output) == png.size(), "the picture can be written");
+        if (output)
+            std::fclose(output);
+    }
+}
+
+int main(int argument_count, char** arguments)
 {
     const int32_t seed = 12345;
     std::vector<float> none;
@@ -157,6 +292,10 @@ int main()
         most_boulder = std::max(most_boulder, seabedHeight(42, none, point) - seabedHeight(42, none, point, false));
     }
     check(most_boulder > 0.005f, "the chart height leaves boulders out");
+
+    checkConnections();
+    checkWallAt();
+    checkImage(argument_count > 1 ? arguments[1] : nullptr);
 
     std::printf(failures ? "seabed check: %d failed\n" : "seabed check: all passed\n", failures);
     return failures ? 1 : 0;

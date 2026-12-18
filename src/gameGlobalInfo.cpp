@@ -10,7 +10,11 @@
 #include "config.h"
 #include "seabed.h"
 #include "io/json.h"
+#include "graphics/image.h"
 #include <SDL_assert.h>
+#include <filesystem>
+#include <fstream>
+#include <set>
 
 P<GameGlobalInfo> gameGlobalInfo;
 
@@ -63,6 +67,7 @@ GameGlobalInfo::GameGlobalInfo()
     registerMemberReplication(&reputation_points, 1.0);
     registerMemberReplication(&seabed_seed);
     registerMemberReplication(&seabed_features);
+    registerMemberReplication(&seabed_image);
 }
 
 //due to a suspected compiler bug this deconstructor needs to be explicitly defined
@@ -128,6 +133,14 @@ void GameGlobalInfo::update(float delta)
         }
     }
     elapsed_time += delta;
+
+    seabedUseImage(seabed_image);
+    // Placing objects happens with the game paused too, so this runs on real time.
+    if (game_server && !gm_dragging && engine->getElapsedTime() >= next_rock_check)
+    {
+        next_rock_check = engine->getElapsedTime() + 0.25f;
+        moveShipsOutOfRock();
+    }
 }
 
 string GameGlobalInfo::getNextShipCallsign()
@@ -258,14 +271,17 @@ void GameGlobalInfo::startScenario(string filename, std::unordered_map<string, s
         script->setMaxRunCycles(max_cycles);
 
     // A fresh random seabed per scenario start; the script may pick its own with seabedSeed().
-    seabed_seed = irandom(1, 0x7FFFFFFF);
     seabed_features.clear();
+    seabed_connections = 0;
+    seabed_steps.clear();
+    setSeabedSeed(irandom(1, 0x7FFFFFFF));
 
     // Initialize scenario settings.
     setScenarioSettings(filename, new_settings);
 
     script->run(filename);
     engine->registerObject("scenario", script);
+    moveShipsOutOfRock();
 
     if (PreferencesManager::get("game_logs", "1").toInt())
     {
@@ -431,16 +447,211 @@ bool GameGlobalInfo::isSeabedWall(glm::vec2 position)
     return seabedHeight(seabed_seed, seabed_features, position, false) >= seabed_listener_height;
 }
 
+void GameGlobalInfo::setSeabedSeed(int32_t seed)
+{
+    std::vector<float> connections = seabedConnections(seed);
+    auto own_end = seabed_features.begin() + std::ptrdiff_t(seabed_connections);
+    seabed_features.insert(seabed_features.erase(seabed_features.begin(), own_end), connections.begin(), connections.end());
+    seabed_connections = connections.size();
+    seabed_seed = seed;
+    seabed_image.clear();
+    seabed_image_name = "";
+}
+
+static const string seabed_image_folder = "seabeds/";
+
+std::vector<string> GameGlobalInfo::findSeabedImages()
+{
+    std::set<string> names;     // sorted, and a picture in two resources folders counts once
+    for(const string& path : findResources(seabed_image_folder + "*.png"))
+        names.insert(path.substr(int(seabed_image_folder.length())));
+    return std::vector<string>(names.begin(), names.end());
+}
+
+bool GameGlobalInfo::loadSeabedImage(string name, float width)
+{
+    P<ResourceStream> stream = getResourceStream(seabed_image_folder + name);
+    sp::Image picture;
+    if (!stream || !picture.loadFromStream(stream))
+    {
+        LOG(ERROR) << "Can't read seabed picture " << seabed_image_folder + name;
+        return false;
+    }
+    glm::ivec2 size = picture.getSize();
+    std::vector<uint8_t> grey;
+    const glm::u8vec4* pixels = picture.getPtr();
+    for(int pixel = 0; pixel < size.x * size.y; pixel++)
+        grey.push_back(uint8_t((int(pixels[pixel].r) + pixels[pixel].g + pixels[pixel].b) / 3));
+    std::vector<uint32_t> packed = seabedPackImage(grey, size.x, size.y, width);
+    int32_t id = seabedUseImage(packed);
+    if (id == 0)
+        return false;
+    setSeabedSeed(0);   // a drawn map keeps the shape it was given, so it gets no connecting channels
+    seabed_image = packed;
+    seabed_seed = id;
+    seabed_image_name = name;
+    return true;
+}
+
+string GameGlobalInfo::saveSeabedImage()
+{
+    namespace fs = std::filesystem;
+    const int side = 800;   // 150 world units to a pixel, so drawn walls stay a few pixels wide
+    // One of the folders main.cpp reads resources from: the player's own, or the game's where there is no HOME (Windows).
+    const char* home = getenv("HOME");
+    fs::path folder = fs::path(home ? std::string(home) + "/.emptyepsilon/resources" : "resources") / "seabeds";
+    std::error_code error;
+    fs::create_directories(folder, error);
+    int number = 1;
+    while(fs::exists(folder / ("seabed-" + std::to_string(number) + ".png"), error))
+        number++;
+    fs::path path = folder / ("seabed-" + std::to_string(number) + ".png");
+    std::vector<uint8_t> png = seabedEncodePng(seabedDrawImage(seabed_seed, seabed_features, side), side, side);
+    std::ofstream file(path, std::ios::binary);
+    file.write(reinterpret_cast<const char*>(png.data()), std::streamsize(png.size()));
+    file.close();
+    if (!file)
+    {
+        LOG(ERROR) << "Can't write seabed picture " << path.u8string();
+        return "";
+    }
+    return fs::absolute(path, error).u8string();
+}
+
+int GameGlobalInfo::checkpointSeabed()
+{
+    const size_t most_steps = 100;
+    if (seabed_steps.size() >= most_steps)
+        seabed_steps.erase(seabed_steps.begin());
+    seabed_step_number++;
+    seabed_steps.push_back(SeabedStep{seabed_step_number, seabed_seed, seabed_features, seabed_image, seabed_connections, seabed_image_name});
+    return seabed_step_number;
+}
+
+int GameGlobalInfo::restoreSeabed()
+{
+    if (seabed_steps.empty())
+        return 0;
+    SeabedStep step = std::move(seabed_steps.back());
+    seabed_steps.pop_back();
+    seabed_seed = step.seed;
+    seabed_features = std::move(step.features);
+    seabed_image = std::move(step.image);
+    seabed_connections = step.connections;
+    seabed_image_name = step.image_name;
+    seabedUseImage(seabed_image);
+    return step.number;
+}
+
+string GameGlobalInfo::getSeabedExport()
+{
+    string output;
+    if (seabed_image_name != "")
+        output = "    seabedImage(\"" + seabed_image_name + "\", " + string(int(seabed_image[3])) + ")\n";
+    else
+        output = "    seabedSeed(" + string(seabed_seed) + ")\n";
+    const std::vector<float>& features = seabed_features;
+    for(size_t begin = seabed_connections, end = seabedFeatureEnd(features, begin); end != begin; begin = end, end = seabedFeatureEnd(features, begin))
+    {
+        output += features[begin] > seabed_channel ? "    seabedRidge(" : "    seabedChannel(";
+        for(size_t point = begin + 3; point < end; point += 2)
+            output += "{" + string(features[point], 0) + ", " + string(features[point + 1], 0) + "}, ";
+        output += string(features[begin + 1], 0);
+        if (features[begin] > seabed_channel && features[begin] < seabed_ridge)
+            output += ", " + string(features[begin], 3);
+        output += ")\n";
+    }
+    return output;
+}
+
+// Subs and creatures placed in rock go to the nearest open water. Structures stay: a base entrance belongs in a wall.
+void GameGlobalInfo::moveShipsOutOfRock()
+{
+    const float most_room = 300.0f;     // the largest creatures don't get a spot as wide as they are
+    foreach(SpaceObject, object, space_object_list)
+    {
+        P<SpaceShip> ship = object;
+        // A kraken's arms reach into rock, and follow its body anyway.
+        if (!ship || ship->radar_trace.find("radar/creature_tentacle") == 0 || !isSeabedWall(ship->getPosition()))
+            continue;
+        ship->setPosition(seabedNearestWater(seabed_seed, seabed_features, ship->getPosition(), std::min(ship->getRadius(), most_room)));
+    }
+}
+
 static int seabedSeed(lua_State* L)
 {
-    gameGlobalInfo->seabed_seed = int32_t(luaL_checkinteger(L, 1));
+    gameGlobalInfo->setSeabedSeed(int32_t(luaL_checkinteger(L, 1)));
     return 0;
 }
 /// void seabedSeed(int seed)
 /// Chooses the generated seabed. Each scenario start picks a random seed; set one to get the same seabed every run.
 /// Seed 0 gives a flat deep floor with only the channels and ridges the script adds.
+/// Within 60000 of 0,0 all water of a generated seabed is connected, until a script or the GM puts a ridge across it.
 /// Example: seabedSeed(42)
 REGISTER_SCRIPT_FUNCTION(seabedSeed);
+
+static int seabedImage(lua_State* L)
+{
+    float width = float(luaL_optnumber(L, 2, double(seabed_map_reach) * 2.0));
+    if (width < 1.0f)
+        return luaL_argerror(L, 2, "width must be above 0");
+    lua_pushboolean(L, gameGlobalInfo->loadSeabedImage(luaL_checkstring(L, 1), width));
+    return 1;
+}
+/// bool seabedImage(string filename, std::optional<float> width)
+/// Uses a greyscale PNG from the seabeds folder in resources as the seabed, instead of a generated one.
+/// Black is the deepest floor, white is rock; from grey 222 up it is a wall. The picture is centred on 0,0.
+/// Width is how many world units the picture spans from left to right, 120000 by default.
+/// Channels and ridges go on top, as on a generated seabed. Returns false if the file can't be read.
+/// Example: seabedImage("trench.png")
+REGISTER_SCRIPT_FUNCTION(seabedImage);
+
+static int seabedImages(lua_State* L)
+{
+    return convert<std::vector<string>>::returnType(L, GameGlobalInfo::findSeabedImages());
+}
+/// std::vector<string> seabedImages()
+/// Returns the file names that seabedImage() can read.
+/// Example: names = seabedImages()
+REGISTER_SCRIPT_FUNCTION(seabedImages);
+
+static int seabedSaveImage(lua_State* L)
+{
+    string path = gameGlobalInfo->saveSeabedImage();
+    if (path == "")
+        return 0;
+    lua_pushstring(L, path.c_str());
+    return 1;
+}
+/// string seabedSaveImage()
+/// Writes the whole seabed, with its channels and ridges, as a new PNG that seabedImage() can read.
+/// It spans 120000 world units around 0,0. Returns the file's full path, or nil if it can't be written.
+/// Example: path = seabedSaveImage()
+REGISTER_SCRIPT_FUNCTION(seabedSaveImage);
+
+static int seabedCheckpoint(lua_State* L)
+{
+    lua_pushinteger(L, gameGlobalInfo->checkpointSeabed());
+    return 1;
+}
+/// int seabedCheckpoint()
+/// Remembers the seabed as it is, for seabedRestore(). Returns the step's number.
+/// Example: seabedCheckpoint()
+REGISTER_SCRIPT_FUNCTION(seabedCheckpoint);
+
+static int seabedRestore(lua_State* L)
+{
+    int number = gameGlobalInfo->restoreSeabed();
+    if (number == 0)
+        return 0;
+    lua_pushinteger(L, number);
+    return 1;
+}
+/// int seabedRestore()
+/// Goes back to the last seabedCheckpoint(), and once more to the one before it. Returns the step's number, or nil
+/// when there is nothing left to undo.
+/// Example: seabedRestore()
+REGISTER_SCRIPT_FUNCTION(seabedRestore);
 
 // Arguments: one or more {x, y} waypoints, then the width in world units; a ridge may add its height (0..1).
 static int addSeabedFeature(lua_State* L, float kind, bool takes_height)
@@ -503,11 +714,11 @@ REGISTER_SCRIPT_FUNCTION(seabedRidge);
 
 static int seabedClear(lua_State* L)
 {
-    gameGlobalInfo->seabed_features.clear();
+    gameGlobalInfo->seabed_features.resize(gameGlobalInfo->seabed_connections);
     return 0;
 }
 /// void seabedClear()
-/// Removes every channel and ridge, leaving the generated seabed.
+/// Removes every channel and ridge the script and the GM added, leaving the generated seabed.
 /// Example: seabedClear()
 REGISTER_SCRIPT_FUNCTION(seabedClear);
 
@@ -515,7 +726,7 @@ static int seabedUndo(lua_State* L)
 {
     std::vector<float>& features = gameGlobalInfo->seabed_features;
     std::vector<size_t> starts;
-    for(size_t index = 0; index + 3 <= features.size(); index += 3 + size_t(features[index + 2]) * 2)
+    for(size_t index = gameGlobalInfo->seabed_connections; index + 3 <= features.size(); index += 3 + size_t(features[index + 2]) * 2)
         starts.push_back(index);
     size_t count = std::min(size_t(std::max<lua_Integer>(luaL_optinteger(L, 1, 1), 0)), starts.size());
     if (count > 0)

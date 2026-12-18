@@ -56,7 +56,7 @@ int main(int argument_count, char** arguments)
     };
     if (seed != 0)
     {
-        features.clear();
+        features = seabedConnections(seed);
         objects.clear();
     }
 

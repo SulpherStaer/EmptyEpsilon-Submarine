@@ -37,6 +37,20 @@ enum EHackingGames
 class GameGlobalInfo : public MultiplayerObject, public Updatable
 {
     P<GameStateLogger> state_logger;
+    class SeabedStep
+    {
+    public:
+        int number;
+        int32_t seed;
+        std::vector<float> features;
+        std::vector<uint32_t> image;
+        size_t connections;
+        string image_name;
+    };
+    std::vector<SeabedStep> seabed_steps;
+    int seabed_step_number = 0;
+    float next_rock_check = 0.0f;
+    void moveShipsOutOfRock();
 public:
     /*!
      * \brief Maximum number of player ships.
@@ -60,7 +74,24 @@ public:
     // Seabed definition (see seabed.h). Clients build the heightmap from these themselves.
     int32_t seabed_seed;
     std::vector<float> seabed_features;
+    std::vector<uint32_t> seabed_image;     // the picture seabed_seed stands for, if any (seabedPackImage)
+    // Server only. How many of seabed_features' floats, at the front, are the generated seabed's own connecting channels:
+    // the seed brings them back, so clearing, undoing and exporting leave them alone.
+    size_t seabed_connections = 0;
+    string seabed_image_name;               // server only
+    bool gm_dragging = false;               // server only: the GM is dragging objects, which may cross rock on the way
     bool isSeabedWall(glm::vec2 position);     // rock at the sub's depth; boulders don't count
+    // All of these are for the server only.
+    void setSeabedSeed(int32_t seed);
+    // Pictures live in the seabeds folder of any resources folder. Loading returns false if the file can't be read.
+    static std::vector<string> findSeabedImages();
+    bool loadSeabedImage(string name, float width);
+    string saveSeabedImage();               // returns where the new picture is, or "" if it can't be written
+    // Undo: checkpoint before a change, restore to take back the last one. Both return the step's number; restore
+    // returns 0 when there is nothing left to undo.
+    int checkpointSeabed();
+    int restoreSeabed();
+    string getSeabedExport();               // Lua lines that build this seabed again
     EScanningComplexity scanning_complexity;
     //Hacking difficulty ranges from 0 to 3
     int hacking_difficulty;
