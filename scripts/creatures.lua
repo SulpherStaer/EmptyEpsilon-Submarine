@@ -47,7 +47,7 @@ local CREATURE_KINDS = {
     ["Manta ray"] = {sound = "creature-manta", peaceful = true, visits = true},
     ["Whale"] = {sound = "creature-whale", peaceful = true, visits = true}
 }
-local OTHER_KIND = {silent = true}
+local OTHER_KIND = {}
 
 local FLEE_DISTANCE = 6000      -- a fleeing creature swims on until the nearest player sub is this far away
 local ARRIVAL_MARGIN = 150      -- how far a creature coasts on after it reached its goal
@@ -62,6 +62,8 @@ local LOSE_RANGE = 4000         -- and gives up once it is this far away
 local RAM_PERCENT = 1           -- damage per hit, in percent of the sub's full hull, until the GM changes it
 local RAM_STEPS = {0, 0.5, 1, 2, 3, 5, 10, 15, 20, 30, 50}  -- what the GM's "Ram damage" buttons step through
 local RAM_SOUND = SOUND_FOLDER .. "creature-ram.wav"
+-- What has a hull to ram: player subs, and what the GM orders a creature to attack.
+local RAMMABLE = {PlayerSpaceship = true, CpuShip = true, SpaceStation = true}
 local RAM_MARGIN = 20           -- a hit counts from this much water between creature and sub
 local RAM_PAUSE = 5             -- shortest time in seconds between two hits by one creature
 local RUN_UP_TIME = 5           -- it swims off for about this many seconds at its own speed, then turns to charge again
@@ -230,8 +232,8 @@ local function findPrey(creature)
     end
 end
 
---- Turn hostile and hunt: ram the player sub the GM picked (prey, may be left out), else the nearest within HUNT_RANGE,
--- else wait for one to come that close. Does nothing to a peaceful creature.
+--- Turn hostile and hunt: ram what the GM picked (prey: a ship or station, can be left out), else the nearest player
+-- sub within HUNT_RANGE, else wait for one to come that close. Does nothing to a peaceful creature.
 function creatureFight(creature, prey)
     if kindOf(creature).peaceful then
         return
@@ -424,11 +426,12 @@ local function noticeFaction(creature)
     end
 end
 
--- The GM gave an order: attack means ram that sub until it is gone, anything else ends the mode. Where the creature
+-- The GM gave an order: attack means ram that target until it is gone, anything else ends the mode. Where the creature
 -- ends up becomes its home.
 local function noticeOrder(creature)
     if creature:getOrder() == "Attack" then
-        creatureFight(creature, creature:getOrderTarget())
+        local target = creature:getOrderTarget()
+        creatureFight(creature, target and RAMMABLE[target.typeName] and target or nil)
     elseif creature.creature_mode and not keepsOrder(creature) then
         endMode(creature)
         creature.home_x = nil
@@ -490,7 +493,9 @@ local function ram(creature, prey)
     end
     local x, y = creature:getPosition()
     local damage = prey:getHullMax() * (creature.ram_percent or RAM_PERCENT) / 100
-    prey:playSoundOnMainScreen(RAM_SOUND, 100)
+    if prey.typeName == "PlayerSpaceship" then
+        prey:playSoundOnMainScreen(RAM_SOUND, 100)
+    end
     if damage > 0 then
         prey:takeDamage(damage, "kinetic", x, y)    -- last: it can destroy the sub
     end
@@ -559,8 +564,11 @@ local function startVisit(creature, sub)
     creature.visit_until = now + VISIT_LIMIT
     flyTo(creature, sub:getPosition())
     setMode(creature, "visit")
-    sub:playSoundOnMainScreen(SOUND_FOLDER .. kindOf(creature).sound .. "-passive.wav", 100)     -- hello
-    sub.creature_passive_sound_at = now + PASSIVE_SOUND_INTERVAL
+    local kind = kindOf(creature)
+    if kind.sound and not kind.silent then
+        sub:playSoundOnMainScreen(SOUND_FOLDER .. kind.sound .. "-passive.wav", 100)     -- hello
+        sub.creature_passive_sound_at = now + PASSIVE_SOUND_INTERVAL
+    end
 end
 
 local function keepVisiting(creature)
@@ -1047,6 +1055,11 @@ local function isAttacking(creature)
     return creature.ram_prey ~= nil
 end
 
+local function isAudible(creature)
+    local kind = kindOf(creature)
+    return kind.sound ~= nil and not kind.silent
+end
+
 -- The sound of the nearest creature within range that has one and passes the test, and how loud it is.
 local function nearestSound(ship, range, test)
     local x, y = ship:getPosition()
@@ -1055,7 +1068,7 @@ local function nearestSound(ship, range, test)
     local nearestDistance = math.huge
     for index = 1, #nearby do
         local object = nearby[index]
-        if isCreature(object) and not kindOf(object).silent and test(object)
+        if isCreature(object) and isAudible(object) and test(object)
             and distance(object, ship) < nearestDistance then
             sound = SOUND_FOLDER .. kindOf(object).sound
             nearestDistance = distance(object, ship)

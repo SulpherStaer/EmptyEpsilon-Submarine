@@ -62,7 +62,7 @@ The radius is half the creature's width, so the leviathan is 500 across, about 3
 | Whale | 80 | 4 | wanders, and visits with a call | never hostile |
 
 - **Neutral by default.** A creature never attacks by itself. To make one attack, select it and press "Creatures: fight", or give it the "Hostile" faction. To make it stop, give it the "Creatures" faction, or press flight or freeze.
-- **Hunting:** a hostile creature goes for the nearest player sub within 3000 (`HUNT_RANGE`) and gives up once the sub is 4000 away (`LOSE_RANGE`). With a right-click on a sub it goes for that one, at any distance.
+- **Hunting:** a hostile creature goes for the nearest player sub within 3000 (`HUNT_RANGE`) and gives up once the sub is 4000 away (`LOSE_RANGE`). With a right-click on a sub, another ship or a station it goes for that one, at any distance.
 - **Ramming** is the only attack: it charges, hits with a thud, swims off and charges again. A hit does 1% of the sub's full hull, and also damages one random system a little if the game has system damage on.
 - **Ram damage per creature:** select one or more creatures that can ram, and two buttons appear at the bottom of your button list: "Ram damage 1%: more" and "Ram damage 1%: less". The number is the current value ("1-5%" if the selected ones differ). Selecting a kraken's body changes its arms too. The value for new creatures is `RAM_PERCENT`.
 - **Shot while neutral:** it flees until no sub is within 6 km, stays neutral, and settles down where it ended up. A kraken flees as a whole, also when it loses an arm.
