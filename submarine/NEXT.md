@@ -17,7 +17,7 @@ Backlog for the next session, written 2026-12-17 at the end of the session that 
 ## Cleanup branch (2026-12-18)
 
 Branch `cleanup` strips upstream content the sub sim never uses: upstream scenarios, tutorials and their Lua libraries, space ship templates and stations, the Angryfly and msgamedev packs, music, non-English translations, Android/macOS builds, CI, docker, netboot, the Discord bot. Windows zip 276 MB -> 58 MB. Showboat, 90 and 91 run with no errors or warnings on 8 stations plus the main screen. Not merged into `submarine` yet.
-- **Next, needs a decision:** C++ removal (Discord Rich Presence, the unused station screens; Operations still embeds upstream's Science screen). Has to compile under MSVC for Carlo.
+- **C++ (done 2026-12-18):** Discord and Steam integration, the tutorial system, BlackHole, WormHole and Planet are gone. **All crew stations stay** until Carlo says which he uses (Sil); Operations still embeds upstream's Science screen. Hardware (DMX lights) and the HTTP server stay. Not compiled under MSVC.
 - **Left in on purpose:** `Asteroids.pack` (Showboat places an Asteroid), the supply-drop/warp-jammer/artifact models (the engine asks for them by name), `comms_ship.lua`, `science_db.lua` and the space factions (not reviewed yet).
 - **Not covered by the smoke test:** GM screen, firing torpedoes, explosions, hails. Probes have no 3D model any more (the Test Sub cannot launch them).
 
