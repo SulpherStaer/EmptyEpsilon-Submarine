@@ -33,7 +33,7 @@ HelmsScreen::HelmsScreen(GuiContainer* owner)
 
     // The sonar is the picture; EE's radar on top of it only adds the heading ring, waypoints and click-to-steer.
     // 8 px larger than the radar because the compact sonar keeps a 4 px rim, so both use the same scale.
-    GuiSonarView* sonar = (new GuiSonarView(this, "HELMS_SONAR"))->setPalette(ESonarPalette::SeaGreen)->compact();
+    GuiSonarView* sonar = (new GuiSonarView(this, "HELMS_SONAR"))->setPalette(ESonarPalette::SeaGreen)->compact()->enableMineRings();
     sonar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 808);
     radar = new GuiRadarView(this, "HELMS_RADAR", 20000.0f, nullptr);
 

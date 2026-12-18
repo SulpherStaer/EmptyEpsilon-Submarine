@@ -22,13 +22,9 @@
 #include "gui/gui2_overlay.h"
 #include "gui/gui2_keyvaluedisplay.h"
 #include "gui/gui2_label.h"
-#include "spaceObjects/missiles/missileWeapon.h"
 #include <cmath>
 
 #include <i18n.h>
-
-static constexpr int max_tube_rows = 4;
-static constexpr int max_torpedo_rows = 6;     // the sonar plots every torpedo; this many also get a countdown
 
 ScreenMainScreen::ScreenMainScreen(RenderLayer* render_layer)
 : GuiCanvas(render_layer)
@@ -45,32 +41,25 @@ ScreenMainScreen::ScreenMainScreen(RenderLayer* render_layer)
     tactical_radar = new GuiRadarView(this, "TACTICAL", nullptr);
     tactical_radar->setPosition(0, 0, sp::Alignment::TopLeft)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
     tactical_radar->setRangeIndicatorStepSize(1000.0f)->shortRange()->enableCallsigns()->hide();
-    // EE's long-range slot shows the instruments instead: active and passive sonar, and what each station would report.
+    // EE's long-range slot shows the instruments instead: the active sonar, the waypoints, and the sub's heading and speed.
     instruments = new GuiElement(this, "INSTRUMENTS");
     instruments->setPosition(0, 0, sp::Alignment::TopLeft)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
     instruments->hide();
-    sonar_view = new GuiSonarView(instruments, "MAIN_SONAR");
-    sonar_view->enablePassive()->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, GuiElement::GuiSizeMax);
+    sonar_view = (new GuiSonarView(instruments, "MAIN_SONAR"))->compact()->hideNumbers();
+    sonar_view->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 900);
+    // 8 px smaller than the sonar because the compact sonar keeps a 4 px rim, so both use the same scale.
+    waypoint_radar = new GuiRadarView(instruments, "MAIN_WAYPOINTS", 20000.0f, nullptr);
+    waypoint_radar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 892);
+    waypoint_radar->overlayOnly(sonar_view->headingColor())->setBackgroundAlpha(0)->shortRange()->enableWaypoints()->setStyle(GuiRadarView::Circular);
     auto addReadout = [](GuiElement* column, const string& id, const string& key) {
         GuiKeyValueDisplay* display = new GuiKeyValueDisplay(column, id, 0.45f, key, "");
         display->setTextSize(20)->setSize(GuiElement::GuiSizeMax, 40);
         return display;
     };
     GuiElement* sub_column = new GuiElement(instruments, "SUB_READOUTS");
-    sub_column->setPosition(20, 20, sp::Alignment::TopLeft)->setSize(250, 160)->setAttribute("layout", "vertical");
+    sub_column->setPosition(20, 20, sp::Alignment::TopLeft)->setSize(250, 80)->setAttribute("layout", "vertical");
     heading_display = addReadout(sub_column, "HEADING", tr("Heading"));
     speed_display = addReadout(sub_column, "SPEED", tr("Speed"));
-    hull_display = addReadout(sub_column, "HULL", tr("mainscreen", "Hull"));
-    hull_charge_display = addReadout(sub_column, "HULL_CHARGE", tr("mainscreen", "Hull charge"));
-    GuiElement* tube_column = new GuiElement(instruments, "TUBE_READOUTS");
-    tube_column->setPosition(-20, 20, sp::Alignment::TopRight)->setSize(250, 200)->setAttribute("layout", "vertical");
-    stock_display = addReadout(tube_column, "STOCK", tr("mainscreen", "Torpedoes"));
-    for(int n = 0; n < max_tube_rows; n++)
-        tube_displays.push_back(addReadout(tube_column, "TUBE_" + string(n), tr("mainscreen", "Tube {number}").format({{"number", string(n + 1)}})));
-    GuiElement* torpedo_column = new GuiElement(instruments, "TORPEDO_READOUTS");
-    torpedo_column->setPosition(-20, -20, sp::Alignment::BottomRight)->setSize(250, 240)->setAttribute("layout", "verticalbottom");
-    for(int n = 0; n < max_torpedo_rows; n++)
-        torpedo_displays.push_back(addReadout(torpedo_column, "TORPEDO_" + string(n), ""));
     wall_contact_label = new GuiLabel(instruments, "WALL_CONTACT", tr("helms", "HULL CONTACT"), 50);
     wall_contact_label->addBackground()->setPosition(0, 150, sp::Alignment::TopCenter)->setSize(450, 80)->hide();
     onscreen_comms = new GuiCommsOverlay(this);
@@ -110,40 +99,9 @@ void ScreenMainScreen::updateInstruments()
 {
     heading_display->setValue(string(int(std::lround(my_spaceship->getHeading())) % 360));
     speed_display->setValue(tr("{value} {unit}/min").format({{"value", string(glm::length(my_spaceship->getVelocity()) / 1000.0f * 60.0f, 1)}, {"unit", DISTANCE_UNIT_1K}}));
-    hull_display->setValue(string(int(100.0f * my_spaceship->getHull() / std::max(my_spaceship->getHullMax(), 1.0f))) + "%");
-    float charge = my_spaceship->getHullCharge();
-    hull_charge_display->setValue(charge >= 1.0f ? tr("mainscreen", "READY") : string(string(int(charge * 100.0f)) + "%"));
+    waypoint_radar->setDistance(my_spaceship->getSonarPingRange());
     wall_contact_label->setVisible(std::fmod(my_spaceship->wall_contact_timer, 0.5f) > 0.2f);
 
-    int stock = 0;
-    for(int type = 0; type < MW_Count; type++)
-        stock += my_spaceship->weapon_storage[type];
-    stock_display->setValue(string(stock));
-    for(int n = 0; n < max_tube_rows; n++)
-    {
-        tube_displays[n]->setVisible(n < my_spaceship->weapon_tube_count);
-        WeaponTube& tube = my_spaceship->weapon_tube[n];
-        if (tube.isLoaded())
-            tube_displays[n]->setValue(tr("mainscreen", "ready"));
-        else if (tube.isLoading())
-            tube_displays[n]->setValue(tr("mainscreen", "loading {progress}%").format({{"progress", string(int(tube.getLoadProgress() * 100.0f))}}));
-        else
-            tube_displays[n]->setValue(tr("mainscreen", "empty"));
-    }
-
-    size_t row = 0;
-    foreach(SpaceObject, obj, space_object_list)
-    {
-        P<MissileWeapon> torpedo = obj;
-        if (!torpedo || torpedo->owner_id != my_spaceship->getMultiplayerId() || row == torpedo_displays.size())
-            continue;
-        torpedo_displays[row]->setKey(torpedo->isHoming() ? tr("mainscreen", "Homing in") : tr("mainscreen", "Running"));
-        torpedo_displays[row]->setValue(tr("mainscreen", "{seconds} s left").format({{"seconds", string(int(torpedo->getLifetime() * torpedo->category_modifier))}}));
-        torpedo_displays[row]->show();
-        row++;
-    }
-    for(; row < torpedo_displays.size(); row++)
-        torpedo_displays[row]->hide();
 }
 
 void ScreenMainScreen::destroy()

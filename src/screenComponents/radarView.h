@@ -24,7 +24,8 @@ public:
     {
         NoFogOfWar,
         NebulaFogOfWar,
-        FriendlysShortRangeFogOfWar
+        FriendlysShortRangeFogOfWar,
+        OwnBasesOnly    // a chart: the own ship and the own side's stations, no fog
     };
 
     typedef std::function<void(sp::io::Pointer::Button button, glm::vec2 position)> bpfunc_t;

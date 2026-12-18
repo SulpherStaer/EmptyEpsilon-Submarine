@@ -7,9 +7,6 @@
 #include <tuple>
 #include <vector>
 
-// How far in front of its centre a kraken's arms grow, as a fraction of its radius (the head in creature_kraken.png).
-static constexpr float kraken_mouth = 0.75f;
-
 // The computer's plot for a sub one person runs (Single Pilot): every contact a ping found stays on the map where it was
 // last known, and one that is still heard is followed. Plus help with hiding: where rock
 // blocks the known enemy's sonar, and whether an enemy ping just saw the sub. It only uses what the sub could work out

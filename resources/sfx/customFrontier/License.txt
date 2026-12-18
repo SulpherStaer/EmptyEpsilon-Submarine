@@ -2,7 +2,7 @@ underwater_loop1.wav by cubicApocalypse -- https://freesound.org/s/195509/ -- Li
 
 Torpedo launch underwater.wav by jobro -- https://freesound.org/s/35530/ -- License: Attribution 3.0 (used as torpedo_launch.wav)
 
+sonar-ping.wav and passive-ping.wav: supplied for this project, same length and format as "Sonar ping" by nicorico_120 -- https://freesound.org/s/808185/ -- License: Creative Commons 0. That they are edited versions of that recording is not confirmed.
 
-Sonar ping by nicorico_120 -- https://freesound.org/s/808185/ -- License: Creative Commons 0 (sonar-ping.wav and passive-ping.wav, made louder)
-
-creature-*.wav, hull-collision.wav, sub-engine.wav and other-sub.wav: placeholders generated for this project, to be replaced -- License: Creative Commons 0
+creature-*.wav and hull-collision.wav: placeholders generated for this project, to be replaced -- License: Creative Commons 0
+hull-pulse.wav: generated for this project -- License: Creative Commons 0

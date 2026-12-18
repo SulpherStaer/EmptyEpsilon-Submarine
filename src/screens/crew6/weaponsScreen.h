@@ -3,7 +3,6 @@
 
 #include "gui/gui2_overlay.h"
 #include "screenComponents/radarView.h"
-#include "screenComponents/targetsContainer.h"
 #include "gui/joystickConfig.h"
 
 class GuiMissileTubeControls;
@@ -12,13 +11,14 @@ class GuiToggleButton;
 class GuiButton;
 class GuiProgressbar;
 class GuiRotationDial;
+class GuiSonarView;
 
 class WeaponsScreen : public GuiOverlay
 {
 private:
     GuiOverlay* background_crosses;
 
-    TargetsContainer targets;
+    GuiSonarView* sonar;
     GuiKeyValueDisplay* energy_display;
     GuiKeyValueDisplay* front_shield_display;
     GuiKeyValueDisplay* rear_shield_display;

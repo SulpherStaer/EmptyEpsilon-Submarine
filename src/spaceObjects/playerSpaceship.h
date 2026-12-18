@@ -5,6 +5,7 @@
 #include "scanProbe.h"
 #include "commsScriptInterface.h"
 #include "playerInfo.h"
+#include "sonarContact.h"
 #include <iostream>
 
 class ScanProbe;
@@ -102,6 +103,8 @@ public:
     bool hull_charging = false;
     // Every client and creatures.lua watch this counter, like the sonar ping count
     int32_t hull_discharge_count = 0;
+    // What the Sonar station labelled each contact: pairs of object id and EContactClass
+    std::vector<int32_t> sonar_labels;
     // Time in seconds it takes to recalibrate shields
     float shield_calibration_delay;
     // Ship automation features, mostly for single-person ships like fighters
@@ -116,6 +119,8 @@ private:
     void updateHullCharge(float delta);
     void dischargeHull();
     void stopAtWalls(float delta);
+    void setSonarLabel(int32_t object_id, int32_t label);
+    void dropOldSonarLabels();
 
     bool on_new_player_ship_called=false;
     // Comms variables
@@ -262,6 +267,7 @@ public:
     void commandTurnSpeed(float turnSpeed);
     void commandSonarPing();
     void commandSetSonarRange(float range);
+    void commandSetSonarLabel(P<SpaceObject> contact, EContactClass label);    // Unknown clears it
     void commandChargeHull(bool active);
     void commandDischargeHull();
     void commandImpulse(float target);
@@ -332,6 +338,7 @@ public:
     // Electrified hull: Engineering has the charger at hull_charger_min_power or more.
     bool isHullChargerPowered();
     float getHullCharge() { return hull_charge; }
+    EContactClass getSonarLabel(int32_t object_id);
     int getHullDischargeCount() { return hull_discharge_count; }
 
     // Ship update functions

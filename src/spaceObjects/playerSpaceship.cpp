@@ -231,7 +231,7 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     /// Example: player:commandSetShields(true) -- command raising shields
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandSetShields);
     /// Commands this PlayerSpaceship to start (true) or stop (false) charging its hull capacitor.
-    /// It only fills while the "hullcharger" system has at least 50% power and the reactor isn't overloaded.
+    /// It only fills while the "hullcharger" system has at least PlayerSpaceship::hull_charger_min_power (150%) power.
     /// Example: player:commandChargeHull(true)
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandChargeHull);
     /// Commands this PlayerSpaceship to electrify its hull. Does nothing unless the capacitor is full.
@@ -515,6 +515,7 @@ static const int16_t CMD_SONAR_PING = 0x002B;
 static const int16_t CMD_SET_SONAR_RANGE = 0x002C;
 static const int16_t CMD_CHARGE_HULL = 0x002D;
 static const int16_t CMD_DISCHARGE_HULL = 0x002E;
+static const int16_t CMD_SET_SONAR_LABEL = 0x002F;
 
 string alertLevelToString(EAlertLevel level)
 {
@@ -585,6 +586,7 @@ PlayerSpaceship::PlayerSpaceship()
     registerMemberReplication(&hull_charge, 0.1f);
     registerMemberReplication(&hull_charging);
     registerMemberReplication(&hull_discharge_count);
+    registerMemberReplication(&sonar_labels);
     registerMemberReplication(&energy_level, 0.1);
     registerMemberReplication(&energy_warp_per_second, .5f);
     registerMemberReplication(&energy_shield_use_per_second, .5f);
@@ -969,7 +971,10 @@ void PlayerSpaceship::update(float delta)
     // Perform all other ship update actions.
     SpaceShip::update(delta);
     if (game_server)
+    {
         updateHullCharge(delta);
+        dropOldSonarLabels();
+    }
     stopAtWalls(delta);
 
     // Cap energy at the max_energy_level.
@@ -992,6 +997,47 @@ void PlayerSpaceship::updateHullCharge(float delta)
     hull_charge = std::clamp(hull_charge, 0.0f, 1.0f);
 }
 
+EContactClass PlayerSpaceship::getSonarLabel(int32_t object_id)
+{
+    for(size_t index = 0; index + 1 < sonar_labels.size(); index += 2)
+    {
+        if (sonar_labels[index] == object_id)
+            return EContactClass(sonar_labels[index + 1]);
+    }
+    return EContactClass::Unknown;
+}
+
+// From a client command, so both values are checked.
+void PlayerSpaceship::setSonarLabel(int32_t object_id, int32_t label)
+{
+    P<SpaceObject> contact = game_server->getObjectById(object_id);
+    if (!contact || contact == this || label < int32_t(EContactClass::Unknown) || label > int32_t(EContactClass::Mine))
+        return;
+    for(size_t index = 0; index + 1 < sonar_labels.size(); index += 2)
+    {
+        if (sonar_labels[index] == object_id)
+        {
+            sonar_labels.erase(sonar_labels.begin() + int(index), sonar_labels.begin() + int(index) + 2);
+            break;
+        }
+    }
+    if (label != int32_t(EContactClass::Unknown))
+        sonar_labels.insert(sonar_labels.end(), {object_id, label});
+    else if (target_id == object_id)
+        target_id = -1;     // Weapons can only aim at what Sonar has labelled
+}
+
+void PlayerSpaceship::dropOldSonarLabels()
+{
+    for(size_t index = 0; index + 1 < sonar_labels.size();)
+    {
+        if (game_server->getObjectById(sonar_labels[index]))
+            index += 2;
+        else
+            sonar_labels.erase(sonar_labels.begin() + int(index), sonar_labels.begin() + int(index) + 2);
+    }
+}
+
 void PlayerSpaceship::dischargeHull()
 {
     if (hull_charge < 1.0f)
@@ -999,6 +1045,7 @@ void PlayerSpaceship::dischargeHull()
     hull_charge = 0.0f;
     hull_charging = false;
     hull_discharge_count++;
+    playSoundOnMainScreen("sfx/customFrontier/hull-pulse.wav");
 
     P<ElectricExplosionEffect> effect = new ElectricExplosionEffect();
     effect->setSize(hull_discharge_range);
@@ -1504,6 +1551,13 @@ void PlayerSpaceship::onReceiveClientCommand(int32_t client_id, sp::io::DataBuff
                 setSonarRange(range);
         }
         break;
+    case CMD_SET_SONAR_LABEL:
+        {
+            int32_t object_id, label;
+            packet >> object_id >> label;
+            setSonarLabel(object_id, label);
+        }
+        break;
     case CMD_CHARGE_HULL:
         packet >> hull_charging;
         break;
@@ -2005,6 +2059,15 @@ void PlayerSpaceship::commandSetSonarRange(float range)
 {
     sp::io::DataBuffer packet;
     packet << CMD_SET_SONAR_RANGE << range;
+    sendClientCommand(packet);
+}
+
+void PlayerSpaceship::commandSetSonarLabel(P<SpaceObject> contact, EContactClass label)
+{
+    if (!contact)
+        return;
+    sp::io::DataBuffer packet;
+    packet << CMD_SET_SONAR_LABEL << contact->getMultiplayerId() << int32_t(label);
     sendClientCommand(packet);
 }
 

@@ -6,8 +6,8 @@
 #include <cmath>
 #include <vector>
 
-// Passive sonar maths for the scope's bearing strobes (sonarPassive.cpp), GUI-free so submarine/tools/passive_sonar_check.cpp can test it.
-// Passive only listens: a source gives a bearing and a loudness, never a range.
+// Passive sonar maths for the Sonar station's text and Single Pilot, GUI-free so submarine/tools/passive_sonar_check.cpp can test it.
+// Passive only listens: a source gives a bearing and a loudness; the Sonar station estimates a rounded distance from it.
 static constexpr float passive_reference_speed = 60.0f;   // world units per second that count as loudness 1 (the Test Sub's full impulse)
 static constexpr float passive_half_distance = 8000.0f;   // a source sounds half as loud this far away
 static constexpr float passive_quiet_floor = 0.08f;       // sea noise with the own ship stopped
@@ -33,7 +33,7 @@ inline float passiveNoiseFloor(float own_speed)
     return passive_quiet_floor + passive_self_noise * std::min(own_speed / passive_reference_speed, 2.0f);
 }
 
-// Whether a listener picks a source out of the noise: the scope's rule for drawing a strobe.
+// Whether a listener picks a source out of the noise.
 static constexpr float passive_threshold = 0.03f;
 inline bool passiveHeard(float source_speed, float distance, float listener_speed)
 {

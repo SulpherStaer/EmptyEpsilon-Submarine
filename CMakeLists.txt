@@ -167,6 +167,8 @@ set(MAIN_SOURCES
     src/modelData.cpp
     src/gameGlobalInfo.cpp
     src/seabed.cpp
+    src/sonarContact.cpp
+    src/sonarTerrain.cpp
     src/GMActions.cpp
     src/script.cpp
     src/playerInfo.cpp
@@ -241,7 +243,6 @@ set(MAIN_SOURCES
     src/screenComponents/beamFrequencySelector.cpp
     src/screenComponents/radarView.cpp
     src/screenComponents/sonarView.cpp
-    src/screenComponents/sonarPassive.cpp
     src/screenComponents/sonarMemory.cpp
     src/screenComponents/rawScannerDataRadarOverlay.cpp
     src/screenComponents/scanTargetButton.cpp
@@ -320,6 +321,8 @@ set(MAIN_SOURCES
     src/featureDefs.h
     src/gameGlobalInfo.h
     src/seabed.h
+    src/sonarContact.h
+    src/sonarTerrain.h
     src/passiveSonar.h
     src/gameStateLogger.h
     src/glObjects.h
@@ -391,7 +394,6 @@ set(MAIN_SOURCES
     src/screenComponents/powerDamageIndicator.h
     src/screenComponents/radarView.h
     src/screenComponents/sonarView.h
-    src/screenComponents/sonarPassive.h
     src/screenComponents/sonarMemory.h
     src/screenComponents/rawScannerDataRadarOverlay.h
     src/screenComponents/rotatingModelView.h
@@ -496,6 +498,10 @@ target_link_libraries(seabed_check PRIVATE seriousproton)  # for its glm include
 add_executable(passive_sonar_check EXCLUDE_FROM_ALL submarine/tools/passive_sonar_check.cpp)
 target_include_directories(passive_sonar_check PRIVATE src)
 target_link_libraries(passive_sonar_check PRIVATE seriousproton)  # for its glm include path
+# Self-check for the sonar's terrain memory, no GUI: cmake --build <build> --target sonar_terrain_check, then run it.
+add_executable(sonar_terrain_check EXCLUDE_FROM_ALL src/seabed.cpp src/sonarTerrain.cpp submarine/tools/sonar_terrain_check.cpp)
+target_include_directories(sonar_terrain_check PRIVATE src)
+target_link_libraries(sonar_terrain_check PRIVATE seriousproton)  # for its glm include path
 # Offline sonar stills of the seabed test map: cmake --build <build> --target seabed_render (usage in the file).
 add_executable(seabed_render EXCLUDE_FROM_ALL src/seabed.cpp submarine/tools/seabed_render.cpp)
 target_include_directories(seabed_render PRIVATE src)

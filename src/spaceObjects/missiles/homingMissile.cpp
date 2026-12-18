@@ -2,7 +2,7 @@
 #include "particleEffect.h"
 #include "spaceObjects/explosionEffect.h"
 
-// Half of EE's 35 (Carlo, 2026-12-18): a large torpedo does 35, so one hit doesn't knock out a sub's critical systems.
+// Half of EE's 35: a large torpedo then does 35, so one hit doesn't knock out a sub's critical systems.
 // Creature hulls in customFrontier_Creatures.lua are tuned to this.
 static constexpr float homing_damage = 17.5f;
 

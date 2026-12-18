@@ -17,6 +17,7 @@
 #include "multiplayer_client.h"
 #include "gameGlobalInfo.h"
 #include "seabed.h"
+#include "sonarContact.h"
 
 #include "scriptInterface.h"
 
@@ -949,7 +950,7 @@ void SpaceShip::drawOnRadar(sp::RenderTarget& renderer, glm::vec2 position, floa
         if (factionInfo[getFactionId()])
             color = factionInfo[getFactionId()]->getGMColor();
     }
-    renderer.drawRotatedSprite(object_sprite, position, long_range ? 22.f : 32.f, getRotation() - rotation, color);
+    renderer.drawRotatedSprite(object_sprite, position, long_range ? 22.f : 32.f, contactHeading(this) - rotation, color);
 }
 
 void SpaceShip::drawOnGMRadar(sp::RenderTarget& renderer, glm::vec2 position, float scale, float rotation, bool long_range)

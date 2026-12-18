@@ -5,11 +5,9 @@
 #include "gameGlobalInfo.h"
 #include "passiveSonar.h"
 #include "seabed.h"
+#include "sonarContact.h"
 #include "vectorUtils.h"
 #include "spaceObjects/playerSpaceship.h"
-#include "spaceObjects/asteroid.h"
-#include "spaceObjects/mine.h"
-#include "spaceObjects/missiles/missileWeapon.h"
 #include <algorithm>
 #include <cmath>
 #include <iterator>
@@ -23,58 +21,29 @@ static const glm::u8vec4 floor_shades[] = {{9, 34, 27, 255}, {14, 52, 39, 255}, 
 static const glm::u8vec4 floor_dim_shades[] = {{5, 13, 12, 255}, {7, 19, 16, 255}, {10, 27, 22, 255}, {14, 35, 28, 255}, {19, 44, 35, 255}, {52, 70, 62, 255}};
 static constexpr int cover_cells = 46;              // cells across the scope
 static constexpr int cover_cells_per_frame = 40;    // a full map takes about a second
-static constexpr float sonar_clearance = 300.0f;    // plus the target's radius, as in GuiSonarView::updatePing
 
 static constexpr float kraken_reach = 1900.0f;       // ARM_LENGTH in scripts/creatures.lua, plus the echoes' position errors
 
 static constexpr float kraken_min_size = 30.0f;      // pixels; zoomed out, the body stays recognisable
 
+static constexpr float vehicle_size = 36.0f;        // pixels, a sub's whole silhouette
+
 static const glm::u8vec4 enemy_color{255, 90, 70, 255};
-static const glm::u8vec4 friendly_color{80, 220, 255, 255};
-static const glm::u8vec4 neutral_color{225, 230, 225, 255};
 static const glm::u8vec4 hidden_color{130, 255, 160, 255};
 static const glm::u8vec4 cover_color{70, 120, 255, 60};
 
-// Whether rock leaves the sound path between a sonar and something at target clear.
-static bool sonarSees(glm::vec2 sonar, glm::vec2 target, float target_radius)
+// The pilot has no Sonar station to label contacts, so the computer names them: the plot shows what each one really is.
+static string plotName(P<SpaceObject> obj)
 {
-    return !gameGlobalInfo || seabedLineOfSight(gameGlobalInfo->seabed_seed, gameGlobalInfo->seabed_features, sonar, target,
-        seabed_listener_height * seabed_relief, target_radius + sonar_clearance);
-}
-
-static bool isCreature(P<SpaceObject> obj)
-{
-    P<ShipTemplateBasedObject> ship = obj;
-    return ship && ship->radar_trace.find("radar/creature_") == 0;
-}
-
-static bool isArmTip(P<SpaceObject> obj)
-{
-    P<ShipTemplateBasedObject> ship = obj;
-    return ship && ship->radar_trace.find("radar/creature_tentacle") == 0;
-}
-
-static string contactName(P<SpaceObject> obj)
-{
-    if (isArmTip(obj))
+    if (isKrakenArm(obj))
         return tr("sonar", "Kraken arm");
     P<ShipTemplateBasedObject> ship = obj;
-    if (ship)
-        return ship->getTypeName();
-    if (P<MissileWeapon>(obj))
-        return tr("sonar", "Torpedo");
-    if (P<Mine>(obj))
-        return tr("sonar", "Mine");
-    if (P<Asteroid>(obj))
-        return tr("sonar", "Rock");
-    return tr("sonar", "Object");
+    return ship ? ship->getTypeName() : contactClassName(trueContactClass(obj));
 }
 
-static glm::u8vec4 contactColor(P<SpaceObject> obj)
+static glm::u8vec4 plotColor(P<SpaceObject> obj)
 {
-    if (my_spaceship->isEnemy(obj))
-        return enemy_color;
-    return my_spaceship->isFriendly(obj) ? friendly_color : neutral_color;
+    return contactColor(trueContactClass(obj));
 }
 
 static bool isHeard(P<SpaceObject> obj)
@@ -224,7 +193,7 @@ void SonarMemoryLayer::listenForPings(float now)
         if (known != ping_counts.end() && known->second != count)
         {
             ping_time = now;
-            ping_name = contactName(obj);
+            ping_name = plotName(obj);
             ping_direction = glm::normalize(obj->getPosition() - my_spaceship->getPosition());
             ping_seen = glm::length(obj->getPosition() - my_spaceship->getPosition()) <= ship->getSonarPingRange()
                 && sonarSees(obj->getPosition(), my_spaceship->getPosition(), my_spaceship->getRadius());
@@ -288,25 +257,11 @@ void SonarMemoryLayer::drawCover(sp::RenderTarget& renderer, glm::vec2 center, f
     }
 }
 
-// Dark copies behind the text keep it readable over pale rock.
-static void drawLabel(sp::RenderTarget& renderer, glm::vec2 position, string text, float size, sp::Font* font, glm::u8vec4 color)
-{
-    for(glm::vec2 offset : {glm::vec2(-1.5f, 0.0f), glm::vec2(1.5f, 0.0f), glm::vec2(0.0f, -1.5f), glm::vec2(0.0f, 1.5f)})
-        renderer.drawText(sp::Rect(position.x + offset.x, position.y + offset.y, 0, 0), text, sp::Alignment::Center, size, font, glm::u8vec4(0, 0, 0, 220));
-    renderer.drawText(sp::Rect(position.x, position.y, 0, 0), text, sp::Alignment::Center, size, font, color);
-}
-
 static string ageText(float age)
 {
     if (age < 60.0f)
         return tr("sonar", "{seconds} s ago").format({{"seconds", string(int(age))}});
     return tr("sonar", "{minutes} min ago").format({{"minutes", string(int(age / 60.0f))}});
-}
-
-static bool isKrakenBody(P<SpaceObject> obj)
-{
-    P<ShipTemplateBasedObject> ship = obj;
-    return ship && ship->radar_trace == "radar/creature_kraken.png";
 }
 
 static float krakenSize(P<SpaceObject> body, float scale)
@@ -316,7 +271,7 @@ static float krakenSize(P<SpaceObject> body, float scale)
 
 const SonarMemoryLayer::Contact* SonarMemoryLayer::bodyOf(const Contact& arm) const
 {
-    if (!isArmTip(arm.object))
+    if (!isKrakenArm(arm.object))
         return nullptr;
     const Contact* body = nullptr;
     float nearest = kraken_reach;
@@ -359,7 +314,7 @@ void SonarMemoryLayer::drawArms(sp::RenderTarget& renderer, glm::vec2 center, fl
             strip.push_back(middle + side * half_width);
             strip.push_back(middle - side * half_width);
         }
-        renderer.drawTriangleStrip(strip, contactColor(body->object));
+        renderer.drawTriangleStrip(strip, plotColor(body->object));
     }
 }
 
@@ -386,38 +341,45 @@ void SonarMemoryLayer::draw(sp::RenderTarget& renderer, glm::vec2 center, float 
         glm::vec2 position = center + (contact.position - own) * scale;
         if (!contact.object || bodyOf(contact) || glm::length(position - center) > radius - 8.0f)
             continue;
-        glm::u8vec4 color = contactColor(contact.object);
+        glm::u8vec4 color = plotColor(contact.object);
         float edge = 16.0f;
-        // Filled while the computer follows it, hollow when this is only where it was last known. A kraken shows its shape.
+        // Filled (a sub: bright) while the computer follows it, hollow (dim) when this is only where it was last known.
         if (isKrakenBody(contact.object))
         {
             edge = std::max(edge, krakenSize(contact.object, scale) * 0.5f);
             renderer.drawRotatedSprite("radar/creature_kraken.png", position, edge * 2.0f, contact.rotation, color);
         }
-        else if (contact.followed)
-            renderer.fillCircle(position, 6.0f, color);
-        else
-            renderer.drawCircleOutline(position, 7.0f, 2.0f, color);
+        else if (trueContactClass(contact.object) == EContactClass::Vehicle)
+        {
+            edge = vehicle_size * 0.5f;
+            P<ShipTemplateBasedObject> ship = contact.object;
+            renderer.drawRotatedSprite(ship ? ship->radar_trace : "radar/probe.png", position, vehicle_size, contact.rotation,
+                glm::u8vec4(color.r, color.g, color.b, contact.followed ? 255 : 130));
+        }else{
+            drawContactMarker(renderer, trueContactClass(contact.object), position, 8.0f);
+            if (contact.followed)
+                renderer.fillCircle(position, 5.0f, color);
+        }
         if (contact.object == target)
             renderer.drawCircleOutline(position, edge + 3.0f, 3.0f, glm::u8vec4(255, 255, 255, 255));
-        drawLabel(renderer, position + glm::vec2(0.0f, edge + 8.0f), contactName(contact.object), 20, bold_font, color);
+        drawContactLabel(renderer, position + glm::vec2(0.0f, edge + 8.0f), plotName(contact.object), 20, bold_font, color);
         if (!contact.followed)
-            drawLabel(renderer, position + glm::vec2(0.0f, edge + 26.0f), ageText(now - contact.time), 16, main_font, color);
+            drawContactLabel(renderer, position + glm::vec2(0.0f, edge + 26.0f), ageText(now - contact.time), 16, main_font, color);
     }
 
     // Noises no ping has found yet: which way and what it sounds like, not how far. Torpedoes have their own warning.
     foreach(SpaceObject, obj, space_object_list)
     {
         P<SpaceShip> ship = obj;
-        if (!ship || obj == my_spaceship || isArmTip(obj) || contacts.count(obj->getMultiplayerId()) || !isHeard(obj))
+        if (!ship || obj == my_spaceship || isKrakenArm(obj) || contacts.count(obj->getMultiplayerId()) || !isHeard(obj))
             continue;
         glm::vec2 direction = glm::normalize(obj->getPosition() - own);
         glm::vec2 side(-direction.y, direction.x);
         glm::vec2 tip = center + direction * (radius - 4.0f);
-        glm::u8vec4 color = contactColor(obj);
+        glm::u8vec4 color = plotColor(obj);
         renderer.drawTriangleStrip({tip, tip - direction * 18.0f + side * 10.0f, tip - direction * 18.0f - side * 10.0f}, color);
         glm::vec2 label = center + direction * (radius - 55.0f);
-        drawLabel(renderer, label, contactName(obj), 18, bold_font, color);
+        drawContactLabel(renderer, label, plotName(obj), 18, bold_font, color);
     }
 }
 
@@ -445,7 +407,7 @@ P<SpaceObject> SonarMemoryLayer::next(P<SpaceObject> current, bool enemies_only)
     for(const auto& entry : contacts)
     {
         P<SpaceObject> obj = entry.second.object;
-        if (!obj || isArmTip(obj) || !obj->canBeTargetedBy(my_spaceship) || (enemies_only && !my_spaceship->isEnemy(obj)))
+        if (!obj || isKrakenArm(obj) || !obj->canBeTargetedBy(my_spaceship) || (enemies_only && !my_spaceship->isEnemy(obj)))
             continue;
         if (passed_current)
             return obj;

@@ -27,16 +27,12 @@ private:
     string keyboard_general = "";
     GuiRadarView* main_screen_radar;
     GuiRadarView* tactical_radar;
-    GuiElement* instruments;    // the sonar with the sub's readouts around it
+    GuiElement* instruments;    // the sonar with the sub's heading and speed beside it
     GuiSonarView* sonar_view;
+    GuiRadarView* waypoint_radar;
     GuiLabel* wall_contact_label;
     GuiKeyValueDisplay* heading_display;
     GuiKeyValueDisplay* speed_display;
-    GuiKeyValueDisplay* hull_display;
-    GuiKeyValueDisplay* hull_charge_display;
-    GuiKeyValueDisplay* stock_display;
-    std::vector<GuiKeyValueDisplay*> tube_displays;
-    std::vector<GuiKeyValueDisplay*> torpedo_displays;
     GuiCommsOverlay* onscreen_comms;
     std::unique_ptr<ImpulseSound> impulse_sound;
 public:

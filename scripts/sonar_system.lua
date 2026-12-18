@@ -1,69 +1,25 @@
--- Sonar alerts for the submarine conversion: bearing lines for active-sonar contacts and passive
--- detection of enemy pings, shown as custom info on the sonar stations. The scope itself is drawn
--- in C++ (GuiSonarView), as are the ping sounds (ImpulseSound). A ping here or from the Sonar station's button
--- goes through ship:sonarPing().
+-- The "Active Sonar" toggle for the submarine conversion: while it is on, the ship pings by itself. The scope and what
+-- passive sonar hears are drawn in C++ (GuiSonarView, SonarScreen), as are the ping sounds (ImpulseSound).
 --
 -- Usage: require("sonar_system.lua"), then enableSonarSystem(ship)
 -- for each sub, and call updateSonar(delta) from the scenario's update(delta).
-require("utils.lua")
 
-local ACTIVE_SONAR_RANGE = 20000
 local SONAR_PING_INTERVAL = 12          -- seconds between automatic pings while active sonar is on
-local ACTIVE_ALERT_DURATION = 8
-local MAX_ACTIVE_CONTACTS = 6
-local PASSIVE_DETECT_RANGE = 9000       -- how far away an enemy ping is heard
-local PASSIVE_ALERT_DURATION = 8
-local SONAR_STATIONS = {"Science"}
+local SONAR_STATION = "Science"
 
 local sonarShips = {}
-local refreshSonarButtons
 
--- Only player ships have stations to show buttons and alerts on.
-local function isPlayerShip(ship)
-    return ship.typeName == "PlayerSpaceship"
-end
-
--- Custom element names are ship-wide: without the station suffix, each station would overwrite the last.
-local function stationName(name, station)
-    return name .. "_" .. station
-end
-
-local function addInfo(ship, name, caption, order)
-    for index = 1, #SONAR_STATIONS do
-        local station = SONAR_STATIONS[index]
-        ship:addCustomInfo(station, stationName(name, station), caption, order)
+local function refreshSonarButton(ship)
+    -- Only player ships have stations to show a button on.
+    if ship.typeName ~= "PlayerSpaceship" then
+        return
     end
-end
-
-local function removeInfo(ship, name)
-    for index = 1, #SONAR_STATIONS do
-        local station = SONAR_STATIONS[index]
-        ship:removeCustom(stationName(name, station))
-    end
-end
-
-local function bearingTo(fromShip, toShip)
-    return math.floor(angleHeading(fromShip, toShip) + 0.5) % 360
-end
-
-refreshSonarButtons = function(ship)
-    local activeCaption = ship.sonar_active and _("sonar", "Active Sonar: ON") or _("sonar", "Active Sonar: OFF")
-    local passiveCaption = ship.sonar_passive_active and _("sonar", "Passive Sonar: ON")
-        or _("sonar", "Passive Sonar: OFF")
-    for index = 1, #SONAR_STATIONS do
-        local station = SONAR_STATIONS[index]
-        ship:addCustomButton(station, stationName("sonar_active_toggle", station), activeCaption, function()
-            ship.sonar_active = not ship.sonar_active
-            if ship.sonar_active then
-                ship.sonar_timer = 0.1
-            end
-            refreshSonarButtons(ship)
-        end)
-        ship:addCustomButton(station, stationName("sonar_passive_toggle", station), passiveCaption, function()
-            ship.sonar_passive_active = not ship.sonar_passive_active
-            refreshSonarButtons(ship)
-        end, 10)
-    end
+    local caption = ship.sonar_active and _("sonar", "Active Sonar: ON") or _("sonar", "Active Sonar: OFF")
+    ship:addCustomButton(SONAR_STATION, "sonar_active_toggle", caption, function()
+        ship.sonar_active = not ship.sonar_active
+        ship.sonar_timer = 0
+        refreshSonarButton(ship)
+    end)
 end
 
 function enableSonarSystem(ship)
@@ -72,130 +28,22 @@ function enableSonarSystem(ship)
     end
     ship.sonar_enabled = true
     ship.sonar_active = false
-    ship.sonar_passive_active = true
-    ship.sonar_timer = SONAR_PING_INTERVAL
-    ship.sonar_last_ping_count = ship:getSonarPingCount()
-    ship.sonar_passive_alert_timer = 0
-    ship.sonar_contacts = {}
+    ship.sonar_timer = 0
     table.insert(sonarShips, ship)
-    if isPlayerShip(ship) then
-        refreshSonarButtons(ship)
-    end
-end
-
-local function refreshActiveContactDisplay(ship)
-    if not isPlayerShip(ship) then
-        return
-    end
-    for index = 1, MAX_ACTIVE_CONTACTS do
-        local contact = ship.sonar_contacts[index]
-        local name = "active_contact_" .. index
-        if contact then
-            addInfo(ship, name, _("sonar", "Active contact: bearing ") .. contact.bearing, 20)
-        else
-            removeInfo(ship, name)
-        end
-    end
-end
-
-local function revealContact(ship, other, contacts)
-    if distance(ship, other) > ACTIVE_SONAR_RANGE then
-        return
-    end
-    table.insert(contacts, {bearing = bearingTo(ship, other), timer = ACTIVE_ALERT_DURATION})
-end
-
--- A listener with passive sonar on hears an enemy ping and gets a bearing to the pinger.
-local function hearPing(listener, pinger)
-    if not listener.sonar_passive_active or listener:isFriendly(pinger) then
-        return
-    end
-    if distance(listener, pinger) > PASSIVE_DETECT_RANGE then
-        return
-    end
-    listener.sonar_passive_alert_timer = PASSIVE_ALERT_DURATION
-    if isPlayerShip(listener) then
-        addInfo(listener, "passive_contact", _("sonar", "Passive contact: bearing ") .. bearingTo(listener, pinger), 30)
-    end
-end
-
-local function applyPing(ship)
-    local contacts = {}
-    for index = 1, #sonarShips do
-        local other = sonarShips[index]
-        if other ~= ship and other:isValid() then
-            revealContact(ship, other, contacts)
-            hearPing(other, ship)
-        end
-    end
-    ship.sonar_contacts = contacts
-    refreshActiveContactDisplay(ship)
-end
-
--- Pings come from the timer below or from the Sonar station's button; both raise the ping count.
-local function processPings(ship)
-    local count = ship:getSonarPingCount()
-    if count ~= ship.sonar_last_ping_count then
-        ship.sonar_last_ping_count = count
-        applyPing(ship)
-    end
-end
-
-local function tickPingTimer(ship, delta)
-    if not ship.sonar_active then
-        return
-    end
-    ship.sonar_timer = ship.sonar_timer - delta
-    if ship.sonar_timer <= 0 then
-        ship.sonar_timer = SONAR_PING_INTERVAL
-        ship:sonarPing()
-    end
-end
-
-local function decayContacts(ship, delta)
-    local kept = {}
-    for index = 1, #ship.sonar_contacts do
-        local contact = ship.sonar_contacts[index]
-        contact.timer = contact.timer - delta
-        if contact.timer > 0 then
-            table.insert(kept, contact)
-        end
-    end
-    if #kept ~= #ship.sonar_contacts then
-        ship.sonar_contacts = kept
-        refreshActiveContactDisplay(ship)
-    end
-end
-
-local function decayPassiveAlert(ship, delta)
-    if ship.sonar_passive_alert_timer <= 0 then
-        return
-    end
-    ship.sonar_passive_alert_timer = ship.sonar_passive_alert_timer - delta
-    if ship.sonar_passive_alert_timer <= 0 and isPlayerShip(ship) then
-        removeInfo(ship, "passive_contact")
-    end
-end
-
-local function updateShip(ship, delta)
-    decayContacts(ship, delta)
-    decayPassiveAlert(ship, delta)
+    refreshSonarButton(ship)
 end
 
 function updateSonar(delta)
-    -- Ships the GM deleted drop out of the list.
     for index = #sonarShips, 1, -1 do
-        if not sonarShips[index]:isValid() then
+        local ship = sonarShips[index]
+        if not ship:isValid() then
             table.remove(sonarShips, index)
+        elseif ship.sonar_active then
+            ship.sonar_timer = ship.sonar_timer - delta
+            if ship.sonar_timer <= 0 then
+                ship.sonar_timer = SONAR_PING_INTERVAL
+                ship:sonarPing()
+            end
         end
-    end
-    for index = 1, #sonarShips do
-        local ship = sonarShips[index]
-        tickPingTimer(ship, delta)
-        processPings(ship)
-    end
-    for index = 1, #sonarShips do
-        local ship = sonarShips[index]
-        updateShip(ship, delta)
     end
 end

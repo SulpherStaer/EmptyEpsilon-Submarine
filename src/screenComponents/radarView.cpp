@@ -9,6 +9,7 @@
 #include "missileTubeControls.h"
 #include "targetsContainer.h"
 #include "seabed.h"
+#include "sonarContact.h"
 
 namespace
 {
@@ -145,7 +146,7 @@ void GuiRadarView::onDraw(sp::RenderTarget& renderer)
         clear_mask |= as_mask(RadarStencil::RadarBounds);
 
         // Without fog of war (ie GM), everything is deemed visible :)
-        if (fog_style == NoFogOfWar)
+        if (fog_style == NoFogOfWar || fog_style == OwnBasesOnly)
             clear_mask |= as_mask(RadarStencil::VisibleSpace);
     }
     glClearStencil(clear_mask);
@@ -601,7 +602,7 @@ void GuiRadarView::drawTargetProjections(sp::RenderTarget& renderer)
     {
         for(P<SpaceObject> obj : targets->getTargets())
         {
-            if (glm::length2(obj->getVelocity()) < 1.0f)
+            if (glm::length2(obj->getVelocity()) < 1.0f || isKrakenArm(obj))
                 continue;
 
             auto start = worldToScreen(obj->getPosition());
@@ -708,6 +709,13 @@ void GuiRadarView::drawObjects(sp::RenderTarget& renderer)
             }
         }
 
+        break;
+    case OwnBasesOnly:
+        foreach(SpaceObject, obj, space_object_list)
+        {
+            if (TargetsContainer::isOwnBase(obj))
+                visible_objects.emplace(*obj);
+        }
         break;
     case NebulaFogOfWar:
         foreach(SpaceObject, obj, space_object_list)

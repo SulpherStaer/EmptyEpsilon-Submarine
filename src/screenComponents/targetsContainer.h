@@ -14,12 +14,15 @@ public:
     enum ESelectionType
     {
         Targetable,
-        Selectable
+        Selectable,
+        OwnBase     // a station of the own side
     };
 
     TargetsContainer();
 
     void setAllowWaypointSelection() { allow_waypoint_selection = true; }
+
+    static bool isOwnBase(P<SpaceObject> obj);
 
     void clear();
     void add(P<SpaceObject> obj);

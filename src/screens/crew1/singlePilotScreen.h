@@ -7,14 +7,16 @@
 class GuiButton;
 class GuiKeyValueDisplay;
 class GuiLabel;
+class GuiMissileTubeControls;
 class GuiProgressbar;
 class GuiRadarView;
+class GuiRotationDial;
 class GuiSelector;
 class GuiSonarView;
 class GuiToggleButton;
 
 // One person runs a whole sub from here, such as the crew's enemy. The computer does the other stations' work: it plots
-// contacts and keeps them on the map, reloads the tubes, finds the power for the hull charger, and helps the sub hide.
+// contacts and keeps them on the map, names them, finds the power for the hull charger, and helps the sub hide.
 class SinglePilotScreen : public GuiOverlay
 {
 private:
@@ -27,16 +29,13 @@ private:
     GuiKeyValueDisplay* hull_display;
     GuiSelector* range_selector;
     GuiToggleButton* silent_button;
-    GuiButton* fire_button;
-    GuiLabel* torpedo_label;
+    GuiMissileTubeControls* tube_controls;
+    GuiRotationDial* aim_dial;
     GuiProgressbar* hull_charge_bar;
     GuiButton* hull_button;
     GuiLabel* alert_label;
-    float next_load_time = 0.0f;
 
     void selectTarget(bool enemies_only);
-    void loadTubes();
-    void fireTorpedo();
     void pressHullButton();
     void updateAlert();
 public:

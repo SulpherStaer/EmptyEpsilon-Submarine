@@ -36,21 +36,18 @@ WeaponsScreen::WeaponsScreen(GuiContainer* owner)
     // Render the alert level color overlay.
     (new AlertLevelOverlay(this));
 
-    // The sonar is the picture; EE's radar on top of it only adds the heading ring, aim arcs and targeting.
+    // The sonar is the picture; EE's radar on top of it only adds the heading ring and aim arcs.
     // 8 px larger than the radar because the compact sonar keeps a 4 px rim, so both use the same scale.
-    GuiSonarView* sonar = (new GuiSonarView(this, "WEAPONS_SONAR"))->setPalette(ESonarPalette::Red)->compact();
+    sonar = (new GuiSonarView(this, "WEAPONS_SONAR"))->setPalette(ESonarPalette::Red)->compact()->enableTargetRing();
     sonar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 808);
-    radar = new GuiRadarView(this, "HELMS_RADAR", 20000.0f, &targets);
+    radar = new GuiRadarView(this, "HELMS_RADAR", 20000.0f, nullptr);
     radar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 800);
     radar->overlayOnly(sonar->headingColor())->setBackgroundAlpha(0)->shortRange()->enableHeadingIndicators()->setStyle(GuiRadarView::Circular);
     radar->setCallbacks(
         [this](sp::io::Pointer::Button button, glm::vec2 position) {
-            // About 20 px around the click, whatever the sonar range.
-            targets.setToClosestTo(position, radar->getDistance() / 20.0f, TargetsContainer::Targetable);
-            if (my_spaceship && targets.get())
-                my_spaceship->commandSetTarget(targets.get());
-            else if (my_spaceship)
-                my_spaceship->commandSetTarget(NULL);
+            // About 20 px around the click, whatever the sonar range. Only what Sonar has identified can be aimed at.
+            if (my_spaceship)
+                my_spaceship->commandSetTarget(sonar->contactAt(position, radar->getDistance() / 20.0f, true));
         }, nullptr, nullptr
     );
 
@@ -145,8 +142,6 @@ void WeaponsScreen::onDraw(sp::RenderTarget& renderer)
         } else {
             rear_shield_display->hide();
         }
-        targets.set(my_spaceship->getTarget());
-
         missile_aim->setVisible(tube_controls->getManualAim());
 
         float charge = my_spaceship->getHullCharge();
@@ -166,69 +161,13 @@ void WeaponsScreen::onUpdate()
 {
     if (my_spaceship && isVisible())
     {
-        if (keys.weapons_enemy_next_target.getDown())
+        for(bool enemies_only : {true, false})
         {
-            bool current_found = false;
-            foreach(SpaceObject, obj, space_object_list)
-            {
-                if (obj == my_spaceship)
-                    continue;
-                if (obj == targets.get())
-                {
-                    current_found = true;
-                    continue;
-                }
-                if (current_found && glm::length(obj->getPosition() - my_spaceship->getPosition()) < my_spaceship->getShortRangeRadarRange() && my_spaceship->isEnemy(obj) && my_spaceship->getScannedStateFor(obj) >= SS_FriendOrFoeIdentified && obj->canBeTargetedBy(my_spaceship))
-                {
-                    targets.set(obj);
-                    my_spaceship->commandSetTarget(targets.get());
-                    return;
-                }
-            }
-            foreach(SpaceObject, obj, space_object_list)
-            {
-                if (obj == targets.get())
-                {
-                    continue;
-                }
-                if (my_spaceship->isEnemy(obj) && glm::length(obj->getPosition() - my_spaceship->getPosition()) < my_spaceship->getShortRangeRadarRange() && my_spaceship->getScannedStateFor(obj) >= SS_FriendOrFoeIdentified && obj->canBeTargetedBy(my_spaceship))
-                {
-                    targets.set(obj);
-                    my_spaceship->commandSetTarget(targets.get());
-                    return;
-                }
-            }
-        }
-        if (keys.weapons_next_target.getDown())
-        {
-            bool current_found = false;
-            foreach(SpaceObject, obj, space_object_list)
-            {
-                if (obj == targets.get())
-                {
-                    current_found = true;
-                    continue;
-                }
-                if (obj == my_spaceship)
-                    continue;
-                if (current_found && glm::length(obj->getPosition() - my_spaceship->getPosition()) < my_spaceship->getShortRangeRadarRange() && obj->canBeTargetedBy(my_spaceship))
-                {
-                    targets.set(obj);
-                    my_spaceship->commandSetTarget(targets.get());
-                    return;
-                }
-            }
-            foreach(SpaceObject, obj, space_object_list)
-            {
-                if (obj == targets.get() || obj == my_spaceship)
-                    continue;
-                if (glm::length(obj->getPosition() - my_spaceship->getPosition()) < my_spaceship->getShortRangeRadarRange() && obj->canBeTargetedBy(my_spaceship))
-                {
-                    targets.set(obj);
-                    my_spaceship->commandSetTarget(targets.get());
-                    return;
-                }
-            }
+            if (!(enemies_only ? keys.weapons_enemy_next_target : keys.weapons_next_target).getDown())
+                continue;
+            P<SpaceObject> target = sonar->nextContact(my_spaceship->getTarget(), enemies_only);
+            if (target)
+                my_spaceship->commandSetTarget(target);
         }
         auto aim_adjust = keys.weapons_aim_left.getValue() - keys.weapons_aim_right.getValue();
         if (aim_adjust != 0.0f)

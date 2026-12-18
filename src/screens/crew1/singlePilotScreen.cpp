@@ -6,10 +6,12 @@
 #include "spaceObjects/playerSpaceship.h"
 #include "singlePilotScreen.h"
 
+#include "screenComponents/aimLock.h"
 #include "screenComponents/alertOverlay.h"
 #include "screenComponents/commsOverlay.h"
 #include "screenComponents/customShipFunctions.h"
 #include "screenComponents/impulseControls.h"
+#include "screenComponents/missileTubeControls.h"
 #include "screenComponents/radarView.h"
 #include "screenComponents/sonarView.h"
 
@@ -21,10 +23,8 @@
 #include "gui/gui2_togglebutton.h"
 #include <algorithm>
 #include <cmath>
-#include <limits>
 
 static constexpr float silent_margin = 0.95f;       // silent running stays this far under the speed that can be heard
-static constexpr float load_retry_time = 1.0f;      // seconds between reload commands, so a slow connection isn't flooded
 
 // The impulse setting that nobody hears.
 static float silentImpulse()
@@ -81,13 +81,15 @@ SinglePilotScreen::SinglePilotScreen(GuiContainer* owner)
     });
     silent_button->setPosition(20, 20, sp::Alignment::TopLeft)->setSize(250, 50);
 
-    // Left, below: attacking.
-    GuiElement* weapons = new GuiElement(this, "WEAPONS");
-    weapons->setPosition(20, -20, sp::Alignment::BottomLeft)->setSize(250, 90)->setAttribute("layout", "vertical");
-    torpedo_label = new GuiLabel(weapons, "TORPEDOES", "", 25);
-    torpedo_label->addBackground()->setSize(GuiElement::GuiSizeMax, 40);
-    fire_button = new GuiButton(weapons, "FIRE", tr("singlepilot", "Fire torpedo"), [this]() { fireTorpedo(); });
-    fire_button->setSize(GuiElement::GuiSizeMax, 50);
+    // Left, below: the same torpedo controls as on Weapons.
+    aim_dial = new AimLock(this, "MISSILE_AIM", radar, -90, 360 - 90, 0, [this](float value) {
+        tube_controls->setMissileTargetAngle(value);
+    });
+    aim_dial->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 760);
+    tube_controls = new GuiMissileTubeControls(this, "MISSILE_TUBES");
+    tube_controls->setPosition(20, -20, sp::Alignment::BottomLeft);
+    radar->enableTargetProjections(tube_controls);
+    (new AimLockButton(this, "LOCK_AIM", tube_controls, aim_dial))->setPosition(290, 20, sp::Alignment::TopLeft)->setSize(130, 50);
 
     // Right: how well hidden, and looking around.
     GuiElement* status = new GuiElement(this, "STATUS");
@@ -158,15 +160,7 @@ void SinglePilotScreen::onDraw(sp::RenderTarget& renderer)
         hull_display->setValue(string(int(100.0f * my_spaceship->getHull() / std::max(my_spaceship->getHullMax(), 1.0f))) + "%");
         silent_button->setValue(my_spaceship->impulse_request != 0.0f && std::abs(my_spaceship->impulse_request) <= silentImpulse() + 0.001f);
 
-        int ready = 0;
-        for(int n = 0; n < my_spaceship->weapon_tube_count; n++)
-            ready += my_spaceship->weapon_tube[n].isLoaded() ? 1 : 0;
-        int stock = 0;
-        for(int type = 0; type < MW_Count; type++)
-            stock += my_spaceship->weapon_storage[type];
-        torpedo_label->setText(tr("singlepilot", "{ready} ready, {stock} left").format({{"ready", string(ready)}, {"stock", string(stock)}}));
-        fire_button->setText(my_spaceship->getTarget() ? tr("singlepilot", "Fire at target") : tr("singlepilot", "Fire ahead"));
-        fire_button->setEnable(ready > 0);
+        aim_dial->setVisible(tube_controls->getManualAim());
 
         float charge = my_spaceship->getHullCharge();
         hull_charge_bar->setValue(charge);
@@ -211,9 +205,12 @@ void SinglePilotScreen::onUpdate()
         selectTarget(true);
     if (keys.weapons_next_target.getDown())
         selectTarget(false);
-    if (keys.weapons_fire_tube[0].getDown())
-        fireTorpedo();
-    loadTubes();
+    auto aim_adjust = keys.weapons_aim_left.getValue() - keys.weapons_aim_right.getValue();
+    if (aim_adjust != 0.0f)
+    {
+        aim_dial->setValue(aim_dial->getValue() - 5.0f * aim_adjust);
+        tube_controls->setMissileTargetAngle(aim_dial->getValue());
+    }
 }
 
 void SinglePilotScreen::selectTarget(bool enemies_only)
@@ -221,43 +218,6 @@ void SinglePilotScreen::selectTarget(bool enemies_only)
     P<SpaceObject> target = sonar->getMemory().next(my_spaceship->getTarget(), enemies_only);
     if (target)
         my_spaceship->commandSetTarget(target);
-}
-
-void SinglePilotScreen::loadTubes()
-{
-    if (engine->getElapsedTime() < next_load_time)
-        return;
-    next_load_time = engine->getElapsedTime() + load_retry_time;
-    for(int n = 0; n < my_spaceship->weapon_tube_count; n++)
-    {
-        if (!my_spaceship->weapon_tube[n].isEmpty())
-            continue;
-        for(int type = 0; type < MW_Count; type++)
-        {
-            if (my_spaceship->weapon_storage[type] > 0 && my_spaceship->weapon_tube[n].canLoad(EMissileWeapons(type)))
-            {
-                my_spaceship->commandLoadTube(n, EMissileWeapons(type));
-                break;
-            }
-        }
-    }
-}
-
-void SinglePilotScreen::fireTorpedo()
-{
-    if (!my_spaceship)
-        return;
-    for(int n = 0; n < my_spaceship->weapon_tube_count; n++)
-    {
-        WeaponTube& tube = my_spaceship->weapon_tube[n];
-        if (!tube.isLoaded())
-            continue;
-        float angle = tube.calculateFiringSolution(my_spaceship->getTarget());
-        if (angle == std::numeric_limits<float>::infinity())
-            angle = my_spaceship->getRotation() + tube.getDirection();
-        my_spaceship->commandFireTube(n, angle);
-        return;
-    }
 }
 
 void SinglePilotScreen::pressHullButton()

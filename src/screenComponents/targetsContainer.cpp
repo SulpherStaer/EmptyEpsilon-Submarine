@@ -1,11 +1,17 @@
 #include "targetsContainer.h"
 #include "playerInfo.h"
 #include "spaceObjects/playerSpaceship.h"
+#include "spaceObjects/spaceStation.h"
 
 TargetsContainer::TargetsContainer()
 {
     waypoint_selection_index = -1;
     allow_waypoint_selection = false;
+}
+
+bool TargetsContainer::isOwnBase(P<SpaceObject> obj)
+{
+    return P<SpaceStation>(obj) && my_spaceship && obj->isFriendly(my_spaceship);
 }
 
 void TargetsContainer::clear()
@@ -59,6 +65,10 @@ void TargetsContainer::setToClosestTo(glm::vec2 position, float max_range, ESele
             {
             case Selectable:
                 if (!spaceObject->canBeSelectedBy(my_spaceship))
+                    continue;
+                break;
+            case OwnBase:
+                if (!isOwnBase(spaceObject))
                     continue;
                 break;
             case Targetable:
