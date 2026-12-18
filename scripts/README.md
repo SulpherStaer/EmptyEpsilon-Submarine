@@ -26,18 +26,10 @@ The following files only need to exist on the server.
 
 The submarine build dropped upstream's other scenarios, the tutorials and their helper libraries; they are in git history (tag EE-2024.12.08).
 
-## Scripts for scenarios
-
-- `supply_drop.lua`
-  - uses `comms_supply_drop.lua`
-
 ## Communication
 
-The default communication scripts for each created ship or station.
+- `comms_ship.lua`: hard-coded default comms script for ships.
 
-- `comms_ship.lua` (hard-coded default for ships)
-- `comms_station.lua` (hard-coded default for stations)
-  - uses `supply_drop.lua`
-- `comms_supply_drop.lua` (used by `supply_drop.lua`)
+The submarine build has no stations, so upstream's `comms_station.lua` and the supply drop scripts are gone.
 
 They can be replaced by `obj:setCommsScript(filename)` or `obj:setCommsFunction(callback)`.
