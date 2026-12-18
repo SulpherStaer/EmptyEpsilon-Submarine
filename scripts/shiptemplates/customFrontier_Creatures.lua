@@ -1,6 +1,6 @@
 -- Sea creatures: CpuShips of the "Creatures" faction (factionInfo_customFrontier.lua), behaviours in creatures.lua.
 -- The radar trace image is the creature's shape and shadow on the sonar, and its name picks the look: creature_fish
--- (sparks), creature_leviathan (soft, with ghosts) or any other creature_ name (the plain shape). How to draw one and
+-- (sparks), creature_leviathan (soft) or any other creature_ name (the plain shape). How to draw one and
 -- add a template: submarine/guides/creature-shapes.md.
 -- Hulls count in large torpedoes of 35 damage (homingMissile.cpp): a shark takes 1, a manta 2, a kraken 3, a whale 4,
 -- a leviathan 6. No creature has a weapon: hostile ones ram, steered by creatures.lua. The last number of setSpeed is

@@ -59,8 +59,8 @@ function init()
     seabedChannel({30000, 14000}, {33000, 18600}, {38000, 20000}, {44000, 26000}, 1500)
     seabedRidge({29000, 21500}, {34000, 22500}, {39000, 24000}, 1200)
 
-    -- Sea life around the player: a fish school close by, the predators further out. Scripted CpuShips start idle,
-    -- so the predators lurk silently until the GM turns them to the Hostile faction or uses the creature buttons.
+    -- Sea life around the player: a fish school close by, the predators further out. They are
+    -- neutral until the GM turns them to the Hostile faction or presses "Creatures: fight".
     CpuShip():setTemplate("Fish school"):setPosition(34500, 17600)
     CpuShip():setTemplate("Shark"):setPosition(36000, 15500)
     spawnKraken(29000, 15000)

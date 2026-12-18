@@ -266,6 +266,8 @@ void GuiSonarView::onDraw(sp::RenderTarget& renderer)
         last_ping_count = -1;
         ping_active = false;
         marked = nullptr;
+        memory = SonarMemoryLayer();
+        last_discharge_count = -1;
     }
     if (my_spaceship)
     {
@@ -454,7 +456,6 @@ void GuiSonarView::updatePing(float range, float radius)
                 continue;
             }
             ECreatureLook look = creatureLook(obj);
-            P<ShipTemplateBasedObject> traced = obj;
             auto wave = swim_waves.find(obj->getMultiplayerId());    // the bend its shadow was cast with
             glm::vec2 swim = wave != swim_waves.end() ? wave->second : glm::vec2(0.0f, 0.0f);
             // A contact that answers again has one mark: the newest.
@@ -661,7 +662,7 @@ P<SpaceObject> GuiSonarView::getMarked()
 {
     for(const Echo& echo : echoes)
     {
-        if (echo.object && echo.object == marked)
+        if (echo.object && contactOwner(echo.object) == marked)  // of a kraken, a ping may catch only an arm
             return marked;
     }
     return nullptr;

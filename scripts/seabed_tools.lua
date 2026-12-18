@@ -23,6 +23,7 @@ local function rememberPoints(step)
         points[index] = wallPoints[index]
     end
     wallSteps[step] = points
+    wallSteps[step - 100] = nil     -- seabedCheckpoint() keeps 100 steps (GameGlobalInfo::checkpointSeabed)
 end
 
 -- The wall grows as one ridge, so the GM can select, copy and delete it whole.

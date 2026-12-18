@@ -446,7 +446,7 @@ local function noticeDrag(creature)
     local forward, reverse = creature:getImpulseMaxSpeed()
     if creature.last_x and distance(x, y, creature.last_x, creature.last_y)
         > math.max(forward, reverse, TOP_DRIFT) * UPDATE_INTERVAL * 1.5 + 20 then
-        creature.home_x = nil
+        creature.home_x, creature.home_y, creature.spot_x = x, y, nil
     end
     creature.last_x = x
     creature.last_y = y
