@@ -34,19 +34,11 @@
 #include "httpScriptAccess.h"
 #include "preferenceManager.h"
 #include "networkRecorder.h"
-#include "tutorialGame.h"
 #include "windowManager.h"
 
 #include "graphics/opengl.h"
 
 #include "hardware/hardwareController.h"
-#if WITH_DISCORD
-#include "discord.h"
-#endif
-#if STEAMSDK
-#include "steam/steam_api.h"
-#include "steamrichpresence.h"
-#endif
 
 #ifdef __APPLE__
 #include <CoreFoundation/CoreFoundation.h>
@@ -136,13 +128,6 @@ int main(int argc, char** argv)
         configuration_path = string(getenv("EE_CONF_DIR"));
     else if (getenv("HOME"))
         configuration_path = string(getenv("HOME")) + "/.emptyepsilon";
-#ifdef STEAMSDK
-    {
-        char path_buffer[1024];
-        if (SteamUser()->GetUserDataFolder(path_buffer, sizeof(path_buffer)))
-            configuration_path = path_buffer;
-    }
-#endif
     LOG(Info, "Using ", configuration_path, " as configuration path");
     PreferencesManager::load(configuration_path + "/options.ini");
 
@@ -223,14 +208,10 @@ int main(int argc, char** argv)
 
     if (PreferencesManager::get("username", "") == "")
     {
-#ifdef STEAMSDK
-        PreferencesManager::setTemporary("username", SteamFriends()->GetPersonaName());
-#else
         if (getenv("USERNAME"))
             PreferencesManager::setTemporary("username", getenv("USERNAME"));
         else if (getenv("USER"))
             PreferencesManager::setTemporary("username", getenv("USER"));
-#endif
     }
 
     //For now there is only one named theme : default.
@@ -394,21 +375,6 @@ int main(int argc, char** argv)
     P<HardwareController> hardware_controller = new HardwareController();
     hardware_controller->loadConfiguration(configuration_path + "/hardware.ini");
 
-#if WITH_DISCORD
-    {
-        std::filesystem::path discord_sdk
-        {
-#ifdef RESOURCE_BASE_DIR
-        RESOURCE_BASE_DIR
-#endif
-        };
-        discord_sdk /= std::filesystem::path{ "plugins" } / DynamicLibrary::add_native_suffix("discord_game_sdk");
-        new DiscordRichPresence(discord_sdk);
-    }
-#endif // WITH_DISCORD
-#if STEAMSDK
-    new SteamRichPresence();
-#endif //STEAMSDK
 
     if (PreferencesManager::get("server_scenario") == "")
         returnToMainMenu(defaultRenderLayer);
@@ -492,10 +458,8 @@ void returnToMainMenu(RenderLayer* render_layer)
         if (crew_position > max_crew_positions) crew_position = max_crew_positions;
         new AutoConnectScreen(ECrewPosition(crew_position), PreferencesManager::get("autocontrolmainscreen").toInt(), PreferencesManager::get("autoconnectship", "solo"));
     }
-    else if (PreferencesManager::get("tutorial").toInt())
+    else
     {
-        new TutorialGame(true);
-    }else{
         new MainMenu();
     }
 }

@@ -80,20 +80,8 @@ GuiObjectCreationView::GuiObjectCreationView(GuiContainer* owner)
         setCreateScript("VisualAsteroid()");
     }))->setTextSize(20)->setPosition(-350, y, sp::Alignment::TopRight)->setSize(300, 30);
     y += 30;
-    (new GuiButton(box, "CREATE_PLANET", tr("create", "Planet"), [this]() {
-        setCreateScript("Planet()");
-    }))->setTextSize(20)->setPosition(-350, y, sp::Alignment::TopRight)->setSize(300, 30);
-    y += 30;
-    (new GuiButton(box, "CREATE_BLACKHOLE", tr("create", "BlackHole"), [this]() {
-        setCreateScript("BlackHole()");
-    }))->setTextSize(20)->setPosition(-350, y, sp::Alignment::TopRight)->setSize(300, 30);
-    y += 30;
     (new GuiButton(box, "CREATE_NEBULA", tr("create", "Nebula"), [this]() {
         setCreateScript("Nebula()");
-    }))->setTextSize(20)->setPosition(-350, y, sp::Alignment::TopRight)->setSize(300, 30);
-    y += 30;
-    (new GuiButton(box, "CREATE_WORMHOLE", tr("create", "Worm Hole"), [this]() {
-        setCreateScript("WormHole()");
     }))->setTextSize(20)->setPosition(-350, y, sp::Alignment::TopRight)->setSize(300, 30);
     y += 30;
     y = 20;

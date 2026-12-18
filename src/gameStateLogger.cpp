@@ -12,11 +12,9 @@
 #include "spaceObjects/spaceObject.h"
 #include "spaceObjects/asteroid.h"
 #include "spaceObjects/mine.h"
-#include "spaceObjects/blackHole.h"
 #include "spaceObjects/nebula.h"
 #include "spaceObjects/spaceship.h"
 #include "spaceObjects/missiles/missileWeapon.h"
-#include "spaceObjects/planet.h"
 
 class JSONGenerator
 {
@@ -264,13 +262,9 @@ bool GameStateLogger::isStatic(P<SpaceObject> obj)
         return true;
     if (P<VisualAsteroid>(obj))
         return true;
-    if (P<BlackHole>(obj))
-        return true;
     if (P<Nebula>(obj))
         return true;
     if (P<Mine>(obj))
-        return true;
-    if (P<Planet>(obj))
         return true;
     return false;
 }
@@ -305,15 +299,6 @@ void GameStateLogger::writeObjectEntry(JSONGenerator& json, P<SpaceObject> obj)
             if (missile)
             {
                 writeMissileEntry(json, missile);
-            }
-            else
-            {
-                P<Planet> planet = obj;
-
-                if (planet)
-                {
-                    writePlanetEntry(json, planet);
-                }
             }
         }
     }
@@ -569,8 +554,3 @@ void GameStateLogger::writeMissileEntry(JSONGenerator& json, P<MissileWeapon> mi
     }
 }
 
-void GameStateLogger::writePlanetEntry(JSONGenerator& json, P<Planet> planet)
-{
-    json.write("planet_radius", planet->getPlanetRadius());
-    json.write("collision_size", planet->getCollisionSize());
-}

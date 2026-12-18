@@ -9,7 +9,6 @@
 #include "spaceObjects/spaceship.h"
 #include "menus/serverCreationScreen.h"
 #include "menus/optionsMenu.h"
-#include "menus/tutorialMenu.h"
 #include "menus/serverBrowseMenu.h"
 #include "screens/gm/gameMasterScreen.h"
 #include "screenComponents/rotatingModelView.h"
@@ -94,11 +93,6 @@ MainMenu::MainMenu()
     (new GuiButton(this, "QUIT", tr("mainMenu", "Quit"), []() {
         engine->shutdown();
     }))->setPosition({50, -50}, sp::Alignment::BottomLeft)->setSize(300, 50);
-
-    (new GuiButton(this, "START_TUTORIAL", tr("mainMenu", "Tutorials"), [this]() {
-        new TutorialMenu();
-        destroy();
-    }))->setPosition({370, -50}, sp::Alignment::BottomLeft)->setSize(300, 50);
 
     float y = 100;
     (new GuiLabel(this, "CREDITS", tr("Credits", "Credits"), 25))->setAlignment(sp::Alignment::CenterRight)->setPosition(-50, y, sp::Alignment::TopRight)->setSize(0, 25); y += 25;

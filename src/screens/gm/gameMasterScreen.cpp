@@ -9,7 +9,6 @@
 #include "chatDialog.h"
 #include "spaceObjects/cpuShip.h"
 #include "spaceObjects/spaceStation.h"
-#include "spaceObjects/wormHole.h"
 #include "spaceObjects/zone.h"
 
 #include "screenComponents/radarView.h"
@@ -515,7 +514,6 @@ void GameMasterScreen::onMouseUp(glm::vec2 position)
             for(P<SpaceObject> obj : targets.getTargets())
             {
                 P<CpuShip> cpu_ship = obj;
-                P<WormHole> wormhole = obj;
                 if (cpu_ship)
                 {
                     if (target && target != obj && target->canBeTargetedBy(obj))
@@ -535,10 +533,6 @@ void GameMasterScreen::onMouseUp(glm::vec2 position)
                         else
                             cpu_ship->orderFlyTowards(position + (obj->getPosition() - objects_center));
                     }
-                }
-                else if (wormhole)
-                {
-                    wormhole->setTargetPosition(position);
                 }
 
 

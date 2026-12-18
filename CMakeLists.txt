@@ -27,14 +27,9 @@ project(EmptyEpsilon LANGUAGES CXX C  VERSION ${MAJOR}.${MINOR}.${PATCH})
 include(GNUInstallDirs)
 
 # Defaults
-set(WITH_DISCORD_DEFAULT OFF)
-if(WIN32)
-  set(WITH_DISCORD_DEFAULT ON)
-endif()
 
 # User-settings
 set(SERIOUS_PROTON_DIR "../SeriousProton" CACHE PATH "Path to SeriousProton")
-option(WITH_DISCORD "Build with Discord support" ${WITH_DISCORD_DEFAULT})
 
 message(STATUS "EmptyEpsilon Version = ${PROJECT_VERSION}")
 
@@ -50,45 +45,7 @@ add_subdirectory("${SERIOUS_PROTON_DIR}" "${PROJECT_BINARY_DIR}/SeriousProton" E
 
 set(EXTERNALS_DIR "${PROJECT_BINARY_DIR}/externals")
 set(DOWNLOADS_DIR "${PROJECT_BINARY_DIR}/downloads")
-file(MAKE_DIRECTORY "${EXTERNAL_DIR}" "${DOWNLOADS_DIR}")
-
-# Discord
-if(WITH_DISCORD)
-  set(DISCORD_ARCH "x86_64")
-  if(${CMAKE_SIZEOF_VOID_P} EQUAL 4)
-    set(DISCORD_ARCH "x86")
-  endif()
-  set(DISCORD_INCLUDE_PATH "${EXTERNALS_DIR}/discord/c")
-  set(DISCORD_LIB_PATH "${EXTERNALS_DIR}/discord/lib/${DISCORD_ARCH}")
-  file(MAKE_DIRECTORY "${DISCORD_INCLUDE_PATH}")
-  if(NOT EXISTS "${DISCORD_INCLUDE_PATH}/discord_game_sdk.h")
-    set(DISCORD_GAME_SDK "${DOWNLOADS_DIR}/discord_game_sdk.zip")
-    file(DOWNLOAD "https://dl-game-sdk.discordapp.net/latest/discord_game_sdk.zip" "${DISCORD_GAME_SDK}" TIMEOUT 60 TLS_VERIFY ON)
-    execute_process(COMMAND ${CMAKE_COMMAND} -E tar -xf "${DISCORD_GAME_SDK}" WORKING_DIRECTORY "${EXTERNALS_DIR}/discord")
-    if(WIN32 AND CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
-      # Discord uses Windows.h (capital W) and that does not play nice when cross-compiling.
-      # we want to patch with a lowercase windows.h
-      message(STATUS "Patching discord_game_sdk.h, using a lowercase Windows.h (cross-compilation compatibility)")
-      execute_process(COMMAND sed -i "s/<Windows.h>/<windows.h>/g" c/discord_game_sdk.h WORKING_DIRECTORY "${EXTERNALS_DIR}/discord")
-    endif()
-  endif()
-  add_library(discord_h INTERFACE IMPORTED)
-  set_target_properties(discord_h PROPERTIES
-    INTERFACE_INCLUDE_DIRECTORIES "${DISCORD_INCLUDE_PATH}"  
-  )
-  add_library(discord SHARED IMPORTED)
-  set_target_properties(discord PROPERTIES
-    IMPORTED_LOCATION "${DISCORD_LIB_PATH}/discord_game_sdk${CMAKE_SHARED_LIBRARY_SUFFIX}"
-  )
-  
-  if (WIN32)
-    set_target_properties(discord PROPERTIES
-      IMPORTED_IMPLIB "${DISCORD_LIB_PATH}/discord_game_sdk.dll.lib"
-    )
-  endif()
-
-  target_link_libraries(discord INTERFACE discord_h)
-endif()
+file(MAKE_DIRECTORY "${EXTERNALS_DIR}" "${DOWNLOADS_DIR}")
 
 # Meshoptimizer
 set(MESHOPTIMIZER_VERSION 0.16)
@@ -223,7 +180,6 @@ set(MAIN_SOURCES
     src/repairCrew.cpp
     src/GMScriptCallback.cpp
     src/GMMessage.cpp
-    src/tutorialGame.cpp
     src/scriptDataStorage.cpp
     src/shaderRegistry.cpp
     src/glObjects.cpp
@@ -231,7 +187,6 @@ set(MAIN_SOURCES
     src/menus/serverBrowseMenu.cpp
     src/menus/mainMenus.cpp
     src/menus/serverCreationScreen.cpp
-    src/menus/tutorialMenu.cpp
     src/menus/optionsMenu.cpp
     src/menus/shipSelectionScreen.cpp
     src/menus/autoConnectScreen.cpp
@@ -320,14 +275,12 @@ set(MAIN_SOURCES
     src/spaceObjects/missiles/nuke.cpp
     src/spaceObjects/spaceStation.cpp
     src/spaceObjects/spaceship.cpp
-    src/spaceObjects/wormHole.cpp
     src/spaceObjects/spaceObject.cpp
     src/spaceObjects/nebula.cpp
     src/spaceObjects/explosionEffect.cpp
     src/spaceObjects/cpuShip.cpp
     src/spaceObjects/asteroid.cpp
     src/spaceObjects/mine.cpp
-    src/spaceObjects/blackHole.cpp
     src/spaceObjects/playerSpaceship.cpp
     src/spaceObjects/beamEffect.cpp
     src/spaceObjects/electricExplosionEffect.cpp
@@ -336,7 +289,6 @@ set(MAIN_SOURCES
     src/spaceObjects/scanProbe.cpp
     src/spaceObjects/artifact.cpp
     src/spaceObjects/shipTemplateBasedObject.cpp
-    src/spaceObjects/planet.cpp
     src/spaceObjects/zone.cpp
     src/spaceObjects/spaceshipParts/beamWeapon.cpp
     src/spaceObjects/spaceshipParts/weaponTube.cpp
@@ -395,7 +347,6 @@ set(MAIN_SOURCES
     src/menus/serverBrowseMenu.h
     src/menus/serverCreationScreen.h
     src/menus/shipSelectionScreen.h
-    src/menus/tutorialMenu.h
     src/menus/luaConsole.h
     src/mesh.h
     src/missileWeaponData.h
@@ -491,7 +442,6 @@ set(MAIN_SOURCES
     src/spaceObjects/artifact.h
     src/spaceObjects/asteroid.h
     src/spaceObjects/beamEffect.h
-    src/spaceObjects/blackHole.h
     src/spaceObjects/cpuShip.h
     src/spaceObjects/electricExplosionEffect.h
     src/spaceObjects/explosionEffect.h
@@ -502,7 +452,6 @@ set(MAIN_SOURCES
     src/spaceObjects/missiles/missileWeapon.h
     src/spaceObjects/missiles/nuke.h
     src/spaceObjects/nebula.h
-    src/spaceObjects/planet.h
     src/spaceObjects/playerSpaceship.h
     src/spaceObjects/scanProbe.h
     src/spaceObjects/shipTemplateBasedObject.h
@@ -513,18 +462,10 @@ set(MAIN_SOURCES
     src/spaceObjects/spaceStation.h
     src/spaceObjects/supplyDrop.h
     src/spaceObjects/warpJammer.h
-    src/spaceObjects/wormHole.h
     src/spaceObjects/zone.h
     src/threatLevelEstimate.h
-    src/tutorialGame.h
 )
 
-if (WITH_DISCORD)
-  list(APPEND MAIN_SOURCES src/discord.cpp src/discord.h)
-endif()
-if (STEAMSDK)
-  list(APPEND MAIN_SOURCES src/steamrichpresence.cpp src/steamrichpresence.h)
-endif()
 
 if (WIN32)
   list(APPEND MAIN_SOURCES EmptyEpsilon.rc)
@@ -561,7 +502,7 @@ target_link_libraries(seabed_render PRIVATE seriousproton)  # for its glm includ
 target_compile_definitions(${PROJECT_NAME}
     PUBLIC
         # Set RESOURCE_BASE_DIR on Unix so the built binary is able to find resources
-        $<$<AND:$<BOOL:${UNIX}>,$<NOT:$<BOOL:${STEAMSDK}>>>:RESOURCE_BASE_DIR="${CMAKE_INSTALL_FULL_DATADIR}/emptyepsilon/">
+        $<$<BOOL:${UNIX}>:RESOURCE_BASE_DIR="${CMAKE_INSTALL_FULL_DATADIR}/emptyepsilon/">
 )
 
 target_include_directories(${PROJECT_NAME}
@@ -572,7 +513,6 @@ target_include_directories(${PROJECT_NAME}
 target_link_libraries(${PROJECT_NAME}
     PUBLIC
         seriousproton meshoptimizer EE_GuiLIB
-        "$<$<BOOL:${WITH_DISCORD}>:discord_h>"
 )
 if(WIN32)
     if (CMAKE_BUILD_TYPE STREQUAL "Debug")
@@ -584,7 +524,7 @@ include(InstallRequiredSystemLibraries)
 
 
 set(EE_RESOURCES resources scripts packs)
-if(WIN32 OR STEAMSDK)
+if(WIN32)
     install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION .)
     install(DIRECTORY ${EE_RESOURCES} DESTINATION .)
 
@@ -595,17 +535,6 @@ if(WIN32 OR STEAMSDK)
 else()
     install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
     install(DIRECTORY ${EE_RESOURCES} DESTINATION "${CMAKE_INSTALL_DATADIR}/emptyepsilon")
-endif()
-
-if(WITH_DISCORD)
-    set(discord_install_prefix)
-    if(WIN32)
-        set(discord_install_prefix ".")
-    else()
-        set(discord_install_prefix "${CMAKE_INSTALL_DATADIR}/emptyepsilon")
-    endif()
-
-    install(PROGRAMS "$<TARGET_PROPERTY:discord,IMPORTED_LOCATION>" DESTINATION "${discord_install_prefix}/plugins")
 endif()
 
 find_package(Python3 COMPONENTS Interpreter)
@@ -619,7 +548,7 @@ if(Python3_Interpreter_FOUND)
     add_custom_target(script_reference ALL DEPENDS "${SCRIPT_REFERENCE_HTML}")
   
   # Matches install logic above.
-  if(WIN32 OR STEAMSDK)
+  if(WIN32)
     install(FILES "${SCRIPT_REFERENCE_HTML}" DESTINATION . OPTIONAL)
   else()
     # DOCDIR already has PROJECT_NAME (EmptyEpsilon) appended (from CMake docs)
@@ -656,7 +585,7 @@ set(CPACK_WIX_PROPERTY_ARPURLUPDATEINFO "https://daid.github.io/EmptyEpsilon/#ta
 set(CPACK_WIX_PRODUCT_ICON "${CMAKE_CURRENT_SOURCE_DIR}/logo.ico")
 
 if(NOT DEFINED CPACK_GENERATOR)
-  if(WIN32 OR STEAMSDK)
+  if(WIN32)
     set(CPACK_GENERATOR "ZIP")
   elseif(UNIX)
     set(CPACK_GENERATOR "DEB")
@@ -711,7 +640,7 @@ include(CPack)
 
 configure_file(io.github.daid.EmptyEpsilon.metainfo.xml.in io.github.daid.EmptyEpsilon.metainfo.xml)
 
-if(UNIX AND NOT STEAMSDK)
+if(UNIX)
   install(FILES io.github.daid.EmptyEpsilon.desktop DESTINATION "share/applications")
   install(FILES logo512.png DESTINATION "share/icons/hicolor/512x512/apps" RENAME "io.github.daid.EmptyEpsilon.png")
   install(FILES ${CMAKE_CURRENT_BINARY_DIR}/io.github.daid.EmptyEpsilon.metainfo.xml DESTINATION "share/metainfo")

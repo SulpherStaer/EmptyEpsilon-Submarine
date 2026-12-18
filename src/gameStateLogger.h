@@ -7,7 +7,6 @@ class SpaceObject;
 class SpaceShip;
 class SpaceStation;
 class MissileWeapon;
-class Planet;
 class JSONGenerator;
 /*
  * The GameStateLogger logs the current state of the game to a log file.
@@ -42,7 +41,6 @@ private:
     void writeShipEntry(JSONGenerator& json, P<SpaceShip> obj);
     void writeStationEntry(JSONGenerator& json, P<SpaceStation> obj);
     void writeMissileEntry(JSONGenerator& json, P<MissileWeapon> missile);
-    void writePlanetEntry(JSONGenerator& json, P<Planet> obj);
 };
 
 #endif//GAME_STATE_LOGGER_H

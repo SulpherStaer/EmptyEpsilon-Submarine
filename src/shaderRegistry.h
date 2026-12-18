@@ -33,7 +33,6 @@ namespace ShaderRegistry
 		ObjectIllumination,
 		ObjectSpecular,
 		ObjectSpecularIllumination,
-		Planet,
 
 		Count
 	};
@@ -48,7 +47,6 @@ namespace ShaderRegistry
 		Model,
 		View,
 		CameraPosition,
-		AtmosphereColor,
 
 		TextureMap,
 		BaseMap,

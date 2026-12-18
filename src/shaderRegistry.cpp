@@ -29,8 +29,7 @@ namespace ShaderRegistry
             "shaders/objectShader",
             "shaders/objectShader:ILLUMINATION",
             "shaders/objectShader:SPECULAR",
-            "shaders/objectShader:ILLUMINATION:SPECULAR",
-            "shaders/planet"
+            "shaders/objectShader:ILLUMINATION:SPECULAR"
         };
 
         std::array<const char*, Uniforms_t(Uniforms::Count)> uniform_names{
@@ -40,7 +39,6 @@ namespace ShaderRegistry
             "model",
             "view",
             "camera_position",
-            "atmosphereColor",
             
             "textureMap",
             "baseMap",
