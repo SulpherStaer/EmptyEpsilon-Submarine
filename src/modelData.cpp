@@ -248,8 +248,11 @@ void ModelData::load()
 {
     if (!loaded)
     {
-        mesh = Mesh::getMesh(mesh_name);
-        texture = textureManager.getTexture(texture_name);
+        // Sea creatures have a ModelData without mesh or texture (model_data_customFrontier.lua); don't try to load "".
+        if (mesh_name != "")
+            mesh = Mesh::getMesh(mesh_name);
+        if (texture_name != "")
+            texture = textureManager.getTexture(texture_name);
         if (specular_texture_name != "")
             specular_texture = textureManager.getTexture(specular_texture_name);
         if (illumination_texture_name != "")

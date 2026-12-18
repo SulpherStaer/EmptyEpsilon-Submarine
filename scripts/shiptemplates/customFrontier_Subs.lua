@@ -4,6 +4,7 @@ template:setDescription(_([[]]))
 template:setRadarTrace("sub.png")
 template:setImpulseSoundFile("sfx/customFrontier/underwater_loop1.wav")
 template:setHull(100)
+template:setRepairCrewCount(0) -- no rooms yet, so no repair crew can walk anywhere
 template:setSpeed(60, 8, 40)
 template:setJumpDrive(false)
 template:setCanScan(false)
