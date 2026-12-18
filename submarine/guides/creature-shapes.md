@@ -27,6 +27,25 @@ The start of the file name picks how the sonar draws the body on top of the shar
 
 Any other name (a ship's trace) is drawn as a normal sonar contact with the same shape and shadow. Whatever the look, a creature's picture is fixed when the ping ring passes it and only fades until the next ping.
 
+## Changing a creature's size
+
+A creature's size is its **radius** in `scripts/model_data_customFrontier.lua`, in the `CREATURE_RADII` list. It sets both the size on sonar and the size in collisions. The picture doesn't matter: it is stretched to fit.
+
+| Creature | Name in the list | Radius |
+|---|---|---|
+| Player sub, to compare | (`testsub`, higher up in the file) | 70 |
+| Kraken's arm tip | `creature_tentacle` | 80 |
+| Fish school | `creature_fish` | 150 |
+| Shark | `creature_shark` | 150 |
+| Kraken's body | `creature_kraken` | 450 |
+| Leviathan | `creature_leviathan` | 500 |
+
+The radius is half the creature's width, so the leviathan is 1000 across, about 7 times the sub. To make it half as big, change `creature_leviathan = 500` to `creature_leviathan = 250`.
+
+- **Restart** the game after saving. Make the same change on every computer that plays.
+- **Bite range:** it is measured from the creature's centre, so it must be larger than the radius. It is the fourth number of `setBeamWeapon` in `scripts/shiptemplates/customFrontier_Creatures.lua` (750 for the leviathan). Lower it along with the radius, or a smaller creature still bites from far away.
+- **The kraken is harder:** its arms use distances in `scripts/creatures.lua` (`GUARD_DISTANCE`, `TUCK_DISTANCE`) that were chosen for a body of 450. Change those too.
+
 ## A new creature template
 
 Add it to `scripts/shiptemplates/customFrontier_Creatures.lua` with the `creatureTemplate` helper there. For example, a manta ray:
