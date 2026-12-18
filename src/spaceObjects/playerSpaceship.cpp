@@ -1045,7 +1045,6 @@ void PlayerSpaceship::dischargeHull()
     hull_charge = 0.0f;
     hull_charging = false;
     hull_discharge_count++;
-    playSoundOnMainScreen("sfx/customFrontier/hull-pulse.wav");
 
     P<ElectricExplosionEffect> effect = new ElectricExplosionEffect();
     effect->setSize(hull_discharge_range);

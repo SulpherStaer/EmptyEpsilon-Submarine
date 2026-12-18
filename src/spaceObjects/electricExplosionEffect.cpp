@@ -149,7 +149,7 @@ void ElectricExplosionEffect::drawOnRadar(sp::RenderTarget& renderer, glm::vec2 
 void ElectricExplosionEffect::update(float delta)
 {
     if (delta > 0 && lifetime == maxLifetime)
-        soundManager->playSound("sfx/emp_explosion.wav", getPosition(), size * 2, 0.6);
+        soundManager->playSound("sfx/customFrontier/hull-pulse.wav", getPosition(), size * 2, 0.6);
     lifetime -= delta;
     if (lifetime < 0)
         destroy();

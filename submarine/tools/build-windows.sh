@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cross-compiles a Windows build on Linux and zips it for Carlo: build-win/ next to this repo, zip in dist/.
+# Cross-compiles a Windows build on Linux and zips it: build-win/ next to this repo, zip in dist/.
 # Needs: mingw-w64 (sudo apt install mingw-w64), cmake, ninja, zip. Test the result with wine (see README).
 # Uses EE's own cmake/mingw.toolchain (32-bit). MinSizeRel because SeriousProton forces -flto for Release and
 # RelWithDebInfo, and gcc 13's mingw LTO link fails with duplicate destructor thunks; the -O2 flags keep it fast.

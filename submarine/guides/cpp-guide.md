@@ -20,7 +20,7 @@ For Lua people (WoW addons) who have never written C++. Every rule below comes f
 | 6 | References | `const string& s` is an alias that is never null and is not a copy. The house uses it for string parameters (`src/gui/gui2_element.h:42`). |
 | 7 | `const` | `const` means "I won't modify it". A `const` method (`glm::vec2 getSize() const;`, `src/gui/gui2_element.h:58`) promises not to change the object. |
 | 8 | Null checks | `my_spaceship` is **null** on the main menu, on GM and spectator screens, and while connecting. Every screen guards it (`if (!my_spaceship) return;`, `src/screens/crew6/scienceScreen.cpp:228`). Forgetting it crashes the game (C++ has no `nil` error message). |
-| 9 | Initialise everything | Class fields and local variables start out as **garbage** unless you set them. Carlo's patch adds `beam_info_box = nullptr;` before an `if` for exactly this reason (`ee-sub-ui-1.patch`, weaponsScreen hunk). Give defaults in the header: `float previous_long_range_radar=0;` (`src/screens/crew6/scienceScreen.h:69`). |
+| 9 | Initialise everything | Class fields and local variables start out as **garbage** unless you set them. Give defaults in the header: `float previous_long_range_radar=0;` (`src/screens/crew6/scienceScreen.h:69`). |
 | 10 | Arrays have no bounds check | `info_system[SYS_COUNT]` (`src/screens/crew6/scienceScreen.h:57`): indexing past the end corrupts memory silently. C++ arrays start at **0**, not 1. |
 | 11 | `=` vs `==` | `if (x = 5)` assigns and is always true. The compiler warns about it, so read the warnings. |
 | 12 | Semicolons and braces | Every statement ends in `;`. A class declaration ends with `};`. A missing `;` after a class gives errors **in the next file** that includes it. |
@@ -260,13 +260,13 @@ cd /mnt/data/Projects/EmptyEpsilon
 cmake -S src-EmptyEpsilon -B build -G Ninja \
       -DSERIOUS_PROTON_DIR=$PWD/src-SeriousProton \
       -DCMAKE_BUILD_TYPE=RelWithDebInfo \
-      -DCMAKE_PROJECT_EmptyEpsilon_INCLUDE=$PWD/src-EmptyEpsilon/submarine/version.cmake   # pins version 2024.12.08, Carlo's release
+      -DCMAKE_PROJECT_EmptyEpsilon_INCLUDE=$PWD/src-EmptyEpsilon/submarine/version.cmake   # pins the network version
 cmake --build build -j8          # first build: ~485 steps, several minutes; after that only changed files
 
 cd src-EmptyEpsilon && ../build/EmptyEpsilon    # run from the source dir: resources/ is a relative path (src/main.cpp:192)
 ```
 - `SERIOUS_PROTON_DIR` defaults to `../SeriousProton` (`CMakeLists.txt:47`). Our folder is named `src-SeriousProton`, so the flag is **required**. Use an absolute path.
-- **Pin the version, or builds will not connect.** By default `VERSION_NUMBER` is the **build date** (`CMakeLists.txt:31-33`, `cmake/config.h.in`). Server and client refuse each other on a mismatch (`SP src/multiplayer_client.cpp:113-117`, `SP src/multiplayer_server.cpp:250-263`). We pin to **2024.12.08**, Carlo's release, through `submarine/version.cmake`. **Risk:** replicated fields are sent by index (`SP src/multiplayer_server.cpp:183`). Once we add a replicated field (for example sonar data), a stock 2024.12.08 client still connects but mis-reads the data. From then on, every machine must run our build, never the stock release.
+- **Pin the version, or builds will not connect.** By default `VERSION_NUMBER` is the **build date** (`CMakeLists.txt:31-33`, `cmake/config.h.in`). Server and client refuse each other on a mismatch (`SP src/multiplayer_client.cpp:113-117`, `SP src/multiplayer_server.cpp:250-263`). `submarine/version.cmake` pins it. **Raise it when a replicated field changes:** those fields are sent by index (`SP src/multiplayer_server.cpp:183`), so a client with the same number but other fields connects and misreads the data. Every machine must run the same build, never the stock release.
 - Fast iteration: `cmake --build build` recompiles only what changed. Editing a widely included header (`spaceObject.h`, `playerSpaceship.h`) recompiles most of the game.
 - Lua scenario files (`scripts/`) are **not** compiled. Edit them and restart the scenario.
 - Upstream build docs: README.md "Build from source" points to the wiki (https://github.com/daid/EmptyEpsilon/wiki/Build). The wiki was not checked for this guide, and pages written after the ECS switch may list different steps.

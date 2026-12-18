@@ -21,11 +21,12 @@ The start of the file name picks how the sonar draws the body on top of the shar
 | Name starts with | Look |
 |---|---|
 | `creature_fish` | a few bright sparks per fish in the picture; no shadow |
-| `creature_leviathan` | the shape blurred past its outline, with fading ghosts of earlier pings |
+| `creature_leviathan` | the shape blurred past its outline |
 | `creature_tentacle` | a kraken's arm tip: the plain shape, plus the arm reaching back to the nearest kraken body |
+| `creature_whale` | exactly like a submarine: the picture `sub.png` (see "The whale" below) |
 | any other `creature_` name | the plain shape |
 
-Any other name (a ship's trace) is drawn as a normal sonar contact with the same shape and shadow. Whatever the look, a creature's picture is fixed when the ping ring passes it and only fades until the next ping.
+Any other name (a ship's trace) is drawn as a normal sonar contact with the same shape and shadow. Whatever the look, a creature's picture is fixed when the ping ring passes it and stays as it is until the next ping reaches it.
 
 ## Changing a creature's size
 
@@ -36,11 +37,11 @@ A creature's size is its **radius** in `scripts/model_data_customFrontier.lua`, 
 | Player sub, to compare | (`testsub`, higher up in the file) | 70 |
 | Kraken's arm tip | `creature_tentacle` | 80 |
 | Jellyfish | `creature_jellyfish` | 80 |
+| Whale | `creature_whale` | 80 |
 | Fish school | `creature_fish` | 150 |
 | Shark | `creature_shark` | 150 |
 | Manta ray | `creature_manta` | 150 |
 | Leviathan | `creature_leviathan` | 250 |
-| Whale | `creature_whale` | 250 |
 | Kraken's body | `creature_kraken` | 450 |
 
 The radius is half the creature's width, so the leviathan is 500 across, about 3.5 times the sub. To make it half as big, change `creature_leviathan = 250` to `creature_leviathan = 125`.
@@ -74,6 +75,13 @@ The radius is half the creature's width, so the leviathan is 500 across, about 3
 
 Where a name is in `CAPITALS`, it is a number at the top of `scripts/creatures.lua`.
 
+## The whale
+
+On the sonar a whale can't be told from a submarine: the same picture, the same size, the same "?". Only the way it moves gives it away. It comes to the sub, swims beside it, sings once it is close, and leaves again. The GM's map shows its own picture.
+
+- **Keep the sizes alike:** a whale that is much larger than the sub (`testsub`) is easy to recognise.
+- **Single Pilot** names every contact by itself, so the whale fools nobody there.
+
 ## Sounds
 
 All of them are placeholders in `resources/sfx/customFrontier/`. To replace one, put your own file there under the same name.
@@ -81,7 +89,7 @@ All of them are placeholders in `resources/sfx/customFrontier/`. To replace one,
 | File | When |
 |---|---|
 | `creature-ram.wav` | a creature hits the sub |
-| `creature-<name>-passive.wav` | now and then while one is within 2500; for the manta and whale also when a visit starts |
+| `creature-<name>-passive.wav` | now and then while one is within 2500; for the manta also when a visit starts. The whale only sings beside the sub it visits |
 | `creature-<name>-attack.wav` | while a hostile one is hunting within 1200 |
 | `creature-<name>-death.wav` | one that is not hostile is killed |
 
@@ -114,7 +122,7 @@ Spawn it from a scenario with `CpuShip():setTemplate("Eel"):setPosition(x, y)`, 
 
 One monster, nine ships: a body (template "Kraken", trace `creature_kraken`) and 8 arms (template "Kraken tentacle", trace `creature_tentacle`, hidden from the GM's Create list). Each arm has its own AI and hull, rams by itself, and can be torpedoed on its own; losing arms doesn't hurt the body, but when the body dies its arms die with it.
 
-- **Big body:** radius 450 (900 m across, the size in `model_data_customFrontier.lua`), so it reads as a giant squid and is easy to hit. The arms grow from the front of the head (`kraken_mouth` in `sonarMemory.h`; change it with the image) and, when idle, fan out ahead of it (`ARM_FAN`). So the back is its weak side, and head-on its arms catch about half of the torpedoes.
+- **Big body:** radius 450 (900 m across, the size in `model_data_customFrontier.lua`), so it reads as a giant squid and is easy to hit. The arms grow from the front of the head (`kraken_mouth` in `sonarContact.h`; change it with the image) and, when idle, fan out ahead of it (`ARM_FAN`). So the back is its weak side, and head-on its arms catch about half of the torpedoes.
 - **Weak and imperfect:** an arm swims at 60 (the body 40, a homing torpedo 100 to 400), so it doesn't always get in front of a torpedo. Its hull is `TENTACLE_TORPEDO_HITS` (top of `creatures.lua`, default 1) times a large homing torpedo's 35 damage, with no shields. While its body is in flight mode, an arm speeds up to `TENTACLE_FLIGHT_SPEED` (120) to keep up, and drops back when the flight ends.
 - **Spawning:** `spawnKraken(x, y)` from `creatures.lua` makes the body and its arms. A body made any other way (the GM's Create list, `CpuShip():setTemplate("Kraken")`) grows its arms within a second, once only: a kraken that lost all its arms doesn't grow new ones.
 - **Orders:** a mode lasts until the GM gives the creature another order. For an arm, Idle is the exception: its guard and leash swims turn idle when they arrive.
@@ -125,4 +133,4 @@ One monster, nine ships: a body (template "Kraken", trace `creature_kraken`) and
 - **Modes per arm:** fight and freeze as for any creature, flight as above, plus guard ("Kraken: guard" button). A GM button pressed with a body selected acts on the body and all its arms; with arms selected, only on those. Turning the body to the "Hostile" faction turns its arms too. An arm without a mode drifts about near the body and, when hostile, now and then (3% a second) lashes at a sub within reach: one charge of at most 8 s, one hit. That is the milder attack; with the fight button all arms keep charging at once.
 - **Torpedoes:** every 0.25 s each kraken looks for homing torpedoes within 4 km that are aimed at the body or flying straight at it. For every other one, the nearest free arm (no fight, flight or freeze) swims to a point on the torpedo's line, 650 from the body's centre. A torpedo hits the first enemy it touches, so the arm takes the hit. A neutral kraken that loses an arm this way flees, and its arms stop blocking until it is calm again. Arms on guard keep blocking.
 - **Guard:** an arm in guard mode with no torpedo to block lines up with the other guards, 200 apart, across the line from the body to the nearest sub, 650 out: a wall the sub must shoot through.
-- **Sonar:** each arm is drawn as a chain of tapering discs from the front of the head to its tip, bowed a little and bent by the tip's swim wave. Like the rest of a creature it is decided when the ping ring passes and then only fades. The client links a tip to the nearest kraken body within 2500, so two krakens touching can swap arms on the sonar.
+- **Sonar:** each arm is drawn as a chain of tapering discs from the front of the head to its tip, bowed a little and bent by the tip's swim wave. Like the rest of a creature it is decided when the ping ring passes. The client links a tip to the nearest kraken body within 2500, so two krakens touching can swap arms on the sonar.

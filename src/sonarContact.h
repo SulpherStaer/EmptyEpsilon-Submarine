@@ -26,6 +26,8 @@ P<SpaceObject> krakenBodyFor(P<SpaceObject> arm);
 P<SpaceObject> contactOwner(P<SpaceObject> obj);    // a kraken arm's body; any other object is its own contact
 float contactHeading(P<SpaceObject> obj);           // degrees; a kraken's arm points away from its body, whatever way its tip turns
 
+string sonarTrace(P<SpaceObject> obj);              // the picture a ping shows of it, or "" for what has none
+
 EContactClass trueContactClass(P<SpaceObject> obj); // what it really is
 EContactClass contactClass(P<SpaceObject> obj);     // what the crew takes it for
 bool isIdentified(P<SpaceObject> obj);

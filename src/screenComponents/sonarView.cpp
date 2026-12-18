@@ -104,7 +104,7 @@ static ECreatureLook creatureLook(P<SpaceObject> obj)
     P<SpaceShip> ship = obj;
     if (!ship)
         return ECreatureLook::None;
-    const string& trace = ship->radar_trace;
+    string trace = sonarTrace(obj);
     if (trace.find("radar/creature_fish") == 0)
         return ECreatureLook::Fish;
     if (trace.find("radar/creature_leviathan") == 0)
@@ -460,7 +460,7 @@ void GuiSonarView::updatePing(float range, float radius)
             // A contact that answers again has one mark: the newest.
             echoes.erase(std::remove_if(echoes.begin(), echoes.end(), [&obj](const Echo& echo) { return echo.object == obj; }), echoes.end());
             echoes.push_back(Echo{obj, obj->getPosition() + error, obj->getRadius(), now, seed, EContactClass::Unknown, look,
-                contactHeading(obj), traced ? traced->radar_trace : string(), swim, {}});
+                contactHeading(obj), sonarTrace(obj), swim, {}});
             // The arm runs from where the body's own echo lands (its error, too) to this tip, so it stays attached.
             P<SpaceObject> body;
             if (look == ECreatureLook::Tentacle)
@@ -515,7 +515,7 @@ void GuiSonarView::sampleTerrain(glm::vec2 origin, float range, float now, float
             armDiscs(krakenMouth(body, body->getPosition()), body->getRadius(), obj->getPosition(), obj->getRadius(),
                 echoSeed(obj, my_spaceship->getSonarPingCount()), swim_waves[obj->getMultiplayerId()], objects);
         P<ShipTemplateBasedObject> traced = obj;
-        const std::vector<ShapeCell>* shape = traced ? &traceShape(traced->radar_trace) : nullptr;
+        const std::vector<ShapeCell>* shape = traced ? &traceShape(sonarTrace(obj)) : nullptr;
         if (shape && !shape->empty())
         {
             bool creature = look != ECreatureLook::None;

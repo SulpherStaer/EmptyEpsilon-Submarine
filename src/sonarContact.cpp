@@ -35,6 +35,15 @@ bool isKrakenBody(P<SpaceObject> obj)
     return hasTrace(obj, "radar/creature_kraken");
 }
 
+// A whale returns a sub's echo, so only the way it moves gives it away. The GM's map shows its own radar trace.
+string sonarTrace(P<SpaceObject> obj)
+{
+    P<ShipTemplateBasedObject> ship = obj;
+    if (!ship)
+        return "";
+    return hasTrace(obj, "radar/creature_whale") ? string("radar/sub.png") : ship->radar_trace;
+}
+
 // shortcut: nearest body heuristic, two krakens touching can cross-link; upgrade with a replicated owner id if that happens
 P<SpaceObject> krakenBodyFor(P<SpaceObject> arm)
 {

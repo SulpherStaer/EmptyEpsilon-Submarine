@@ -35,6 +35,8 @@ local SOUND_FOLDER = "sfx/customFrontier/"
 --   silent:   it only has the dying sound
 --   peaceful: never turns hostile, so it never attacks (and needs no attack sound)
 --   visits:   comes to swim beside a sub that gets close, then goes home
+--   coy:      sings only beside the sub it visits: farther off the sonar shows it as a submarine (sonarTrace in
+--             src/sonarContact.cpp), and its song would give it away
 --   drifts:   goes where the water pushes it instead of wandering
 --   lurks:    stays where it is while its order is Idle, instead of wandering
 local CREATURE_KINDS = {
@@ -45,7 +47,7 @@ local CREATURE_KINDS = {
     ["Leviathan"] = {sound = "creature-leviathan"},
     ["Jellyfish"] = {sound = "creature-jellyfish", silent = true, peaceful = true, drifts = true},
     ["Manta ray"] = {sound = "creature-manta", peaceful = true, visits = true},
-    ["Whale"] = {sound = "creature-whale", peaceful = true, visits = true}
+    ["Whale"] = {sound = "creature-whale", peaceful = true, visits = true, coy = true}
 }
 local OTHER_KIND = {}
 
@@ -565,7 +567,7 @@ local function startVisit(creature, sub)
     flyTo(creature, sub:getPosition())
     setMode(creature, "visit")
     local kind = kindOf(creature)
-    if kind.sound and not kind.silent then
+    if kind.sound and not kind.silent and not kind.coy then
         sub:playSoundOnMainScreen(SOUND_FOLDER .. kind.sound .. "-passive.wav", 100)     -- hello
         sub.creature_passive_sound_at = now + PASSIVE_SOUND_INTERVAL
     end
@@ -1090,7 +1092,8 @@ local function playCreatureSounds(ship)
     end
     if now >= (ship.creature_passive_sound_at or 0) then
         local sound, volume = nearestSound(ship, PASSIVE_SOUND_RANGE, function(creature)
-            return creature.creature_mode ~= "freeze"
+            return creature.creature_mode ~= "freeze" and (not kindOf(creature).coy
+                or (creature.creature_mode == "visit" and creature.visit_met))
         end)
         if sound then
             ship:playSoundOnMainScreen(sound .. "-passive.wav", volume)

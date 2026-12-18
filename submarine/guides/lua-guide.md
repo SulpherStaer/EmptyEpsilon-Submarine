@@ -50,13 +50,11 @@ The `.luacheckrc` sits at the repo root. The engine names are extracted from eve
 
 Run `submarine/tools/check.sh <file>` to apply it, plus the other checks.
 
-**Names:** full English words, except `i`/`j`/`k` loop counters and the coordinate names `x`, `y`, `dx`, `dy` (Sil, 2026-12-17).
+**Names:** full English words, except `i`/`j`/`k` loop counters and the coordinate names `x`, `y`, `dx`, `dy`.
 
 **Loops:** never `for _, item in ipairs(list)`, because `_` is the translate function. Use `for index = 1, #list do local item = list[index]`. No luacheck `ignore` rules: a loop whose counter is unused is a bug, so fix it or comment it out with a TODO.
 
-**Translation:** wrap every player-visible string in `_("context", "text")` in our files (Sil, 2026-12-17). That's how text gets renamed or translated through `resources/locale/*.po` without touching code. The C++ equivalent is `tr()`.
-
-Current result on Carlo's two files: 7 warnings in `sonar_system.lua` (complexity 13 and 14, a global helper, an unused loop variable) and 15 in `scenario_10_empty.lua` (globals, whitespace, line length, unused loop variables). See section 5.
+**Translation:** wrap every player-visible string in `_("context", "text")` in our files. That's how text gets renamed or translated through `resources/locale/*.po` without touching code. The C++ equivalent is `tr()`.
 
 ---
 
@@ -226,42 +224,3 @@ So: the sonar *display* (sweep, blips, hostile colouring, monster blips) is C++.
   - Use `string.format` or `:format` placeholders, not concatenation, for translatable sentences.
   - For a single-language LARP this is optional; if you skip it, skip it consistently.
 - **Globals are per-script, but `require` merges.** Required modules share the scenario's environment, so a global helper name in one module can silently replace another's. Keep helpers `local`, and forward-declare with `local refreshButtons` before use when they recurse.
-
----
-
-## 5. Review: `sonar_system.lua` and `scenario_10_empty.lua`
-
-**Status 2026-12-17:** all findings below are fixed. `sonar_system.lua` was rewritten, and the test scenario moved to `scenario_90_submarine.lua`, with upstream's `scenario_10_empty.lua` restored. Kept for the reasoning.
-
-luacheck output with the config above: `sonar_system.lua` 7 warnings, `scenario_10_empty.lua` 15. Not run under luac 5.3 (not installed).
-
-### Bugs and design limits
-
-1. **Header usage is wrong.** It says `require("sonar_system")` (`sonar_system.lua:45`), but EE needs `"sonar_system.lua"` (2.2). The scenario does it right.
-2. **The icon fade is never visible on hostile subs.** Unscanned contacts always draw `radar/ship.png` (`spaceship.cpp:901-906`). With `setCanScan(false)`, as the header recommends, nobody ever scans, so `setRadarTrace` frames only show to factions that already have the ship scanned. Fix in Lua: `setScannedByFaction(observerFaction, true)` at enrol time. Fix properly in C++ sonar. (Since retired: `GuiSonarView` draws echoes, and the icon frames are deleted.)
-3. **Multi-station alerts collide.** `addCustomInfo(station, "active_contact_" .. i, ...)` (`:179`) and `"passive_contact"` (`:220`) reuse one name per station. `addCustom*` removes the same name first (3.6), so with `SONAR_STATIONS = {"Science", "Helms", "Weapons"}` only the last station keeps the info lines. The two toggle buttons (`:141-157`) have the same bug. Use `name .. "_" .. station` and remove per station.
-4. **Sound was server-only** (fixed 2026-12-18: `impulseSound.cpp` plays each crew its own and others' pings). `playSoundFile` (`:190`, `:217`) played on the server PC whichever ship pinged.
-5. **`PlayerSpaceship` only.** `enableSonarSystem(cpuShip)` errors at `addCustomButton`. Also, a non-player ship being pinged with `passive_active` would error at `other:addCustomInfo` (`:221`) inside `update`, repeated every ping. Guard with `ship.typeName == "PlayerSpaceship"`, or split listener and UI.
-6. **Double enrolment.** Calling `enableSonarSystem` twice inserts the ship twice (`:135`), so it pings twice and its timers decay twice as fast. This becomes likely as soon as you also enrol from `onNewPlayerShip` (2.6). Guard with `if ship.sonar_enabled then return end`.
-7. **`sonarShips` is never pruned.** Destroyed ships stay forever. They are skipped by the `isValid` checks, so this isn't a crash, but GM "Delete unselected" or `cleanup()` leaves dead entries. Remove them when `not ship:isValid()`.
-8. **Ships from the crew ship-selection screen are never enrolled.** The scenario's `onNewPlayerShip` only prints (`scenario_10_empty.lua:75-82`).
-9. **`require` re-runs the file on every call** (2.2). A second `require` from another module resets `sonarShips` and orphans every enrolled ship.
-
-### Standard violations
-
-10. **Cyclomatic complexity:** `pingSonar` is 13 and `updateSonar` is 14 (limit 10). Split them into `collectActiveContacts`, `notifyPassiveListeners`, `decayContacts` and `decayPassiveAlert`.
-11. **Globals:** `refreshSonarButtons` is global (`:139`) but should be `local` and forward-declared. In the scenario, `PlayerSub`, `NPCSub` and `cleanup` are globals and should be locals. Export only `enableSonarSystem` and `updateSonar`, or `return` a module table.
-12. **Non-word identifiers:** `c` (`:176`, `:268`), `t` (`:238`), `a`/`b`/`ax`/`ay`/`bx`/`by` (`:168-171`), `fx`/`fy`/`tx`/`ty` (`:161-163`).
-13. **Unused loop variable:** `station` (`:291`). The loop calls `removeCustom` N times for nothing. It becomes correct once names carry the station suffix (#3).
-14. **Mixed indentation:** tabs at `:189-191` and `:216-218`, and `scenario_10_empty.lua:71`; whitespace-only line at `scenario_10_empty.lua:9`; `init` body not indented (`:10-15`).
-15. **Re-implemented utils:** `bearingBetween` and `distanceBetween` (`:160-172`) duplicate `utils.lua`'s `angleHeading` and `distance`, and the maths agrees. Note that `math.atan(dy, dx)` gives wrong bearings if anyone tests it under a 5.1 interpreter.
-16. **Comments:** the 70-line header block narrates and includes chat notes and per-ship usage. Trim it to a 1-4 line WHY plus usage. Several inline comments restate the code (`-- 5`, `-- Active ping timers.`).
-17. **Undocumented coupling:** `ship.playSonarSound` is set by the scenario (`scenario_10_empty.lua:14`) and read by the module (`:189`, `:216`) but documented nowhere. Make it an `enableSonarSystem` option, with a `sonar_` prefix.
-18. **Upstream file edited:** `scenario_10_empty.lua` is upstream's "Empty space". Copy it to a new `scenario_9x_submarine.lua` with its own header. That keeps upstream's file clean and lets upstream lines keep their style (`idx`, `n` loop variables there are not ours to fix).
-
-### Fine as is
-
-- `ship.sonar_*` fields: safe per 2.7, and the names are prefixed.
-- `isValid()` checks: present wherever stored ships are used.
-- Two-argument `math.atan`: correct on 5.3.
-- Strings: integers from `math.floor` print without ".0".

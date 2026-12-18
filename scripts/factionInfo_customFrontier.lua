@@ -1,7 +1,7 @@
 -- Factions for the submarine conversion. Loaded at the end of factionInfo.lua, so the upstream factions keep
 -- their numbers.
 
--- Sea creatures (fish, sharks, monsters): nobody's enemy, so they leave subs alone (Carlo, 2026-12-18). The GM picks
+-- Sea creatures (fish, sharks, monsters): nobody's enemy, so they leave subs alone. The GM picks
 -- "Hostile" in the faction selector to make the selected ones attack; an electrified hull turns them back.
 -- Creature templates are in shiptemplates/customFrontier_Creatures.lua, their behaviours in creatures.lua.
 local creatures = FactionInfo():setName("Creatures"):setLocaleName(_("faction", "Creatures"))
