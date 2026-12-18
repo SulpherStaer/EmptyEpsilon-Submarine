@@ -233,6 +233,9 @@ public:
     virtual void drawOnGMRadar(sp::RenderTarget& renderer, glm::vec2 position, float scale, float rotation, bool long_range) override;
 
     virtual void update(float delta) override;
+    // Whether moving at this velocity takes the ship up into a seabed wall. A ship that starts inside rock can always
+    // get out, because only rock higher than where it is now counts.
+    bool isWallAhead(glm::vec2 velocity, float delta);
     virtual float getShieldRechargeRate(int shield_index) override;
     virtual float getShieldDamageFactor(DamageInfo& info, int shield_index) override;
     float getJumpDriveRechargeRate() { return Tween<float>::linear(getSystemEffectiveness(SYS_JumpDrive), 0.0, 1.0, -0.25, 1.0); }

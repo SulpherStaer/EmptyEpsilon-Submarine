@@ -131,9 +131,29 @@ CpuShip::~CpuShip()
         delete ai;
 }
 
+// Seabed walls block CPU ships. EE's path planner doesn't know the seabed, so instead of planning a way around, a
+// blocked ship feels its way along the rock: it moves in the open direction closest to where it wants to go.
+// shortcut: it can't find its way out of a dead end; upgrade by teaching PathPlanner the seabed.
+void CpuShip::slideAlongWalls(float delta)
+{
+    if (!isWallAhead(getVelocity(), delta))
+        return;
+    for(float turn : {30.0f, -30.0f, 60.0f, -60.0f, 90.0f, -90.0f})
+    {
+        glm::vec2 along = rotateVec2(getVelocity(), turn) * 0.5f;
+        if (!isWallAhead(along, delta))
+        {
+            setVelocity(along);
+            return;
+        }
+    }
+    setVelocity(glm::vec2(0.0f, 0.0f));
+}
+
 void CpuShip::update(float delta)
 {
     SpaceShip::update(delta);
+    slideAlongWalls(delta);
 
     if (!game_server)
         return;

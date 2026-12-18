@@ -263,7 +263,7 @@ void SonarMemoryLayer::updateCover(float range)
     {
         size_t index = pending.hidden.size();
         glm::vec2 position = pending.corner + (glm::vec2(index % cover_cells, index / cover_cells) + 0.5f) * pending.cell;
-        bool wall = seabedHeight(gameGlobalInfo->seabed_seed, gameGlobalInfo->seabed_features, position, false) >= seabed_listener_height;
+        bool wall = gameGlobalInfo->isSeabedWall(position);
         pending.hidden.push_back(!wall && !sonarSees(pending.threat, position, my_spaceship->getRadius()));
         if (pending.hidden.size() == size_t(cover_cells * cover_cells))
         {

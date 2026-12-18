@@ -16,6 +16,7 @@
 #include "textureManager.h"
 #include "multiplayer_client.h"
 #include "gameGlobalInfo.h"
+#include "seabed.h"
 
 #include "scriptInterface.h"
 
@@ -959,6 +960,17 @@ void SpaceShip::drawOnGMRadar(sp::RenderTarget& renderer, glm::vec2 position, fl
     {
         renderer.fillRect(sp::Rect(position.x - 30, position.y - 30, 60 * hull_strength / hull_max, 5), glm::u8vec4(128, 255, 128, 128));
     }
+}
+
+bool SpaceShip::isWallAhead(glm::vec2 velocity, float delta)
+{
+    float speed = glm::length(velocity);
+    if (!gameGlobalInfo || delta <= 0.0f || speed < 0.1f)
+        return false;
+    glm::vec2 ahead = getPosition() + velocity / speed * std::max(getRadius(), speed * delta);
+    float rock = seabedHeight(gameGlobalInfo->seabed_seed, gameGlobalInfo->seabed_features, ahead, false);
+    return rock >= seabed_listener_height
+        && rock > seabedHeight(gameGlobalInfo->seabed_seed, gameGlobalInfo->seabed_features, getPosition(), false);
 }
 
 void SpaceShip::update(float delta)

@@ -10,6 +10,7 @@
 -- with a right-click order or the Creatures buttons, and the scripted behaviour then lets go of it.
 require("sonar_system.lua")
 require("creatures.lua")
+require("seabed_tools.lua")
 require("utils.lua")
 
 local CANYON = {{0, 0}, {800, -4000}, {-600, -8000}, {0, -12000}, {1500, -16000}}
@@ -163,6 +164,7 @@ function init()
         enableSonarSystem(ship)
     end)
     addCreatureGMFunctions()
+    addSeabedGMFunctions()
 
     fish = CpuShip():setTemplate("Fish school"):setFaction("Creatures"):setPosition(FISH_HOME[1], FISH_HOME[2])
     swimHome(fish)

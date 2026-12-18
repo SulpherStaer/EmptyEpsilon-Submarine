@@ -2,6 +2,7 @@
 #include <glm/geometric.hpp>
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <unordered_map>
 
 static float latticeValue(uint32_t seed, int32_t x, int32_t y)
@@ -218,6 +219,31 @@ bool seabedLineOfSight(int32_t seed, const std::vector<float>& features, glm::ve
     return true;
 }
 
+// The features a ray could touch, in the same order; the rest wouldn't change any height along it. Keeps a ping on a
+// map with many rocks cheap.
+static std::vector<float> featuresNearRay(const std::vector<float>& features, glm::vec2 origin, glm::vec2 direction, float range)
+{
+    std::vector<float> near_ray;
+    for(size_t index = 0; index + 3 <= features.size();)
+    {
+        size_t end = index + 3 + size_t(features[index + 2]) * 2;
+        if (end == index + 3 || end > features.size())
+            break;
+        // A circle around the first waypoint that holds the whole feature.
+        glm::vec2 first(features[index + 3], features[index + 4]);
+        float reach = 0.0f;
+        for(size_t point = index + 5; point < end; point += 2)
+            reach = std::max(reach, glm::length(glm::vec2(features[point], features[point + 1]) - first));
+        reach += features[index + 1];
+        glm::vec2 offset = first - origin;
+        float along = glm::dot(offset, direction);
+        if (along > -reach && along < range + reach && std::abs(offset.x * direction.y - offset.y * direction.x) < reach)
+            near_ray.insert(near_ray.end(), features.begin() + std::ptrdiff_t(index), features.begin() + std::ptrdiff_t(end));
+        index = end;
+    }
+    return near_ray;
+}
+
 std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& features, glm::vec2 origin, float range,
     int bearing_count, int bin_count, uint32_t speckle_seed, const std::vector<SeabedObject>& objects)
 {
@@ -256,13 +282,14 @@ std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& fe
             }
         }
 
+        const std::vector<float> near_ray = featuresNearRay(features, origin, direction, range);
         float horizon = -1.0e9f;
         // Exact heights per sample, not the 500 m cache: small shapes like a wreck would smear away.
-        float previous_height = seabedHeight(seed, features, origin);
+        float previous_height = seabedHeight(seed, near_ray, origin);
         for(int bin = 0; bin < bin_count; bin++)
         {
             float distance = float(bin + 1) * bin_size;
-            float height = seabedHeight(seed, features, origin + direction * distance);
+            float height = seabedHeight(seed, near_ray, origin + direction * distance);
             float rise = (height - previous_height) * seabed_relief / bin_size;
             previous_height = height;
             uint32_t sample = uint32_t(bearing) * 4099u + uint32_t(bin);

@@ -31,6 +31,7 @@ local CREATURE_TEMPLATES = {
 local WANDERING_TEMPLATES = {["Fish school"] = true}
 local FLEE_DISTANCE = 6000      -- a fleeing creature swims on until the nearest player sub is this far away
 local WANDER_DISTANCE = 1500    -- how far a wandering creature swims before it picks a new spot
+local WANDER_TIME = 60          -- seconds after which it gives up on a spot: rock may be in the way
 local UPDATE_INTERVAL = 1       -- seconds between behaviour updates
 -- An electrified hull reaches a creature this far from the sub, or as far as the creature can bite if that is more.
 local SHOCK_RANGE = 300         -- as PlayerSpaceship::hull_discharge_range
@@ -51,8 +52,8 @@ local ATTACK_SOUND_INTERVAL = 8     -- seconds
 local FAINTEST_SOUND = 15           -- volume in percent at the edge of the range
 
 -- The kraken (balance is a first guess; the arm's speed and bite are in customFrontier_Creatures.lua).
--- Homing torpedoes it takes to kill an arm. One medium homing torpedo does 35 damage
--- (src/spaceObjects/missiles/homingMissile.cpp:24, category_modifier * 35); large ones do 70, small 17.5.
+-- Large homing torpedoes it takes to kill an arm. Each does 35 damage (homing_damage in
+-- src/spaceObjects/missiles/homingMissile.cpp, times 2 for large).
 local TENTACLE_TORPEDO_HITS = 1
 local TENTACLE_HULL = TENTACLE_TORPEDO_HITS * 35    -- arms have no shields; hull 0 destroys them
 local TENTACLE_FLIGHT_SPEED = 120   -- arms of a fleeing body speed up from the template's 60 to keep up
@@ -222,8 +223,19 @@ end
 
 local function wander(creature)
     local x, y = creature:getPosition()
-    creature:orderFlyTowardsBlind(x + random(-WANDER_DISTANCE, WANDER_DISTANCE),
-        y + random(-WANDER_DISTANCE, WANDER_DISTANCE))
+    creature.wander_x = x + random(-WANDER_DISTANCE, WANDER_DISTANCE)
+    creature.wander_y = y + random(-WANDER_DISTANCE, WANDER_DISTANCE)
+    creature.wander_until = getScenarioTime() + WANDER_TIME
+    creature:orderFlyTowardsBlind(creature.wander_x, creature.wander_y)
+end
+
+-- Still on its way to its own spot (not somewhere the GM sent it) after WANDER_TIME.
+local function cannotReachSpot(creature)
+    if not creature.wander_until or getScenarioTime() < creature.wander_until then
+        return false
+    end
+    local x, y = creature:getOrderTargetLocation()
+    return math.abs(x - creature.wander_x) < 1 and math.abs(y - creature.wander_y) < 1
 end
 
 -- Once per creature, also for ones the GM created from the template list.
@@ -559,7 +571,7 @@ local function keepBehaviour(creature, order)
     elseif creature.creature_mode == "fight" then
         keepFighting(creature)
     elseif not creature.creature_mode and WANDERING_TEMPLATES[creature:getTypeName()]
-        and (order == IDLE or order == "Roaming") then
+        and (order == IDLE or order == "Roaming" or cannotReachSpot(creature)) then
         wander(creature)
     end
 end

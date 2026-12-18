@@ -60,6 +60,7 @@ public:
     // Seabed definition (see seabed.h). Clients build the heightmap from these themselves.
     int32_t seabed_seed;
     std::vector<float> seabed_features;
+    bool isSeabedWall(glm::vec2 position);     // rock at the sub's depth; boulders don't count
     EScanningComplexity scanning_complexity;
     //Hacking difficulty ranges from 0 to 3
     int hacking_difficulty;

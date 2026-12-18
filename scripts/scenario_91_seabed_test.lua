@@ -6,6 +6,7 @@
 -- @script scenario_91_seabed_test
 require("sonar_system.lua")
 require("creatures.lua")
+require("seabed_tools.lua")
 
 function init()
     local playerSub = PlayerSpaceship():setTemplate("Test Sub"):setPosition(0, 0)
@@ -13,6 +14,7 @@ function init()
     onNewPlayerShip(function(ship)
         enableSonarSystem(ship)
     end)
+    addSeabedGMFunctions()
     addCreatureGMFunctions()     -- no creatures on this map; the GM can create some to test their sonar looks
 
     -- Flat floor: only the shapes below exist; submarine/seabed-test-map.png draws them.

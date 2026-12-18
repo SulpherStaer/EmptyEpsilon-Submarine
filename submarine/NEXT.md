@@ -11,7 +11,7 @@ Backlog for the next session, written 2026-12-17 at the end of the session that 
 - **Tools:** `submarine/tools/run-test.sh` (muted test game), `seabed_check`, `passive_sonar_check`, `seabed_render` (offline stills), `scenario_91_seabed_test.lua` (known test map, truth image `submarine/seabed-test-map.png`).
 
 - **Showboat (scenario 92):** the demo for Carlo: flat floor with clear canyon walls, a side cave with a hiding sub, skittish fish, a guard shark, a frozen kraken in a cliff basin.
-- **Rock blocks echoes:** a wall (rock above the sub's depth) between the sub and a contact hides it from active sonar (`seabedLineOfSight`); rock within the contact's radius + 300 m is ignored, since terrain does not stop CPU ships. On random seabeds this hides about 15% of contacts 3 km away.
+- **Rock blocks echoes:** a wall (rock above the sub's depth) between the sub and a contact hides it from active sonar (`seabedLineOfSight`); rock within the contact's radius + 300 m is ignored, since a contact may sit against it. On random seabeds this hides about 15% of contacts 3 km away.
 - **Windows build:** `submarine/tools/build-windows.sh` cross-compiles with mingw-w64 into a zip in `dist/`; tested under wine only.
 
 ## Cleanup branch (2026-12-18)
@@ -26,22 +26,23 @@ Branch `cleanup` strips upstream content the sub sim never uses: upstream scenar
 1. **Creature sounds:** placeholders are in (`resources/sfx/customFrontier/creature-*.wav`, table at the top of `creatures.lua`), played on the main screen. Sil listened on 2026-12-18 and found all sounds good; real ones can still come from Carlo.
 2. **Tagging instead of scanning:** Sonar tags contacts (ship, hostile, creature) and the tags show on the other stations.
 3. **Done, merged into `submarine` (2026-12-18):** dodge warning, electrified hull, neutral creatures, softer kraken, walls that stop the sub, height-line map for Relay and GM, own torpedo plotted. See DESIGN.md. Balance numbers are first guesses.
-4. **Leftover stations:** Single Pilot is rebuilt for the enemy sub (DESIGN.md), but Tactical and Operations still show the old radar, without sonar, hull charge, torpedo or wall warnings: upgrade or hide them? Also open: a Relay/Engineering noise mechanic. Ask Carlo.
+4. **Leftover stations:** Tactical and Operations still show the old radar. Carlo never uses them (2026-12-18), so they are left as they are. Open: a Relay/Engineering noise mechanic.
+5. **Second feedback round, built 2026-12-18** (branch `carlo-feedback-2`): hull charger at 150% power, half torpedo damage, instruments on the main screen, walls that block creatures and destroy torpedoes, GM wall drawing and rock scattering. Not done: AI subs still fire at targets behind rock, so they waste torpedoes on it; bites reach through a thin wall. Carlo supplies replacement sounds later, no music. He saw no slowdown on Engineering, so the freezes in the off-screen test were the test's.
 
 ## Sil's direction, for later (Sil said "later" on 2026-12-17)
 
-5. **Sonar classifies, other stations remember** (DESIGN.md "Memory model"):
+6. **Sonar classifies, other stations remember** (DESIGN.md "Memory model"):
    - Sonar tags contacts; how is an open design. Claude proposed a cyan "moving" ring on echoes that sit on a passive streak (`progress/review/mockup-passive-vs-active.png`); Sil has NOT approved it.
    - Weapons shows tagged contacts where they were last seen until the next ping. This also fixes a known leak: today Weapons can click-target a contact sonar hasn't found, and its marker tracks it live.
    - Helms gets a heading-up map that scrolls and turns with the sub, built up from each ping and fading very slowly or not at all.
-6. **Greyscale PNG heightmap import:** the third terrain layer agreed with Carlo. Solid walls are not wanted for now.
+7. **Greyscale PNG heightmap import:** the third terrain layer agreed with Carlo. Solid walls are not wanted for now.
 
 Floor brightness and the rim bars are fine as they are (Sil, 2026-12-17).
 
 ## Loose ends
 
 - **Creatures, not done yet:** no sounds; no 3D model (nothing shows them on a 3D view, only sonar and the GM map); a creature the GM creates under another faction only becomes a creature if its template is listed in `creatures.lua`; sizes, speeds and bite strength are first guesses; scripted creatures start idle (EE's default for `CpuShip()`) until the GM or the script gives an order; the fourth F (Sil: "too tropy") is left out; the eel, manta and jellyfish shapes have no templates yet (the guide `submarine/guides/creature-shapes.md` shows how to add one); a shape is cut into 12 x 12 discs, so features under about 3 pixels of a 32-pixel trace are lost. Show Carlo the looks (`progress/review/J-creatures-*.png`).
-- **Kraken, not done yet:** balance is a first guess (arm speed 60, 120 while the body flees; hull one medium homing torpedo; bite 3 every 3 s; body unchanged). The arms are meant to miss some torpedoes (Sil); the block rate at speed 60 is not measured yet. Two krakens touching can swap arms on the sonar (nearest-body link; a replicated owner id would fix it). Torpedoes from two subs at once were not tested. Show Carlo `progress/review/K-kraken-*.png` (taken with the earlier fast, tough arms).
+- **Kraken, not done yet:** balance is a first guess (arm speed 60, 120 while the body flees; hull one large homing torpedo; bite 3 every 3 s; body unchanged). The arms are meant to miss some torpedoes (Sil); the block rate at speed 60 is not measured yet. Two krakens touching can swap arms on the sonar (nearest-body link; a replicated owner id would fix it). Torpedoes from two subs at once were not tested. Show Carlo `progress/review/K-kraken-*.png` (taken with the earlier fast, tough arms).
 - **Carlo hasn't seen** the red/amber look, the passive streaks or the station colours; he approved the older green look. Refresh `progress/send-to-carlo/` with current screenshots and ask him.
 - **Push:** the session's commits are only local. Push `submarine` to GitHub when Sil agrees.
 - **MSVC:** nothing from this session was built under MSVC. Every machine needs our build: the seabed adds networked values a stock client misreads.

@@ -4,7 +4,6 @@
 #include "explosionEffect.h"
 #include "electricExplosionEffect.h"
 #include "missiles/missileWeapon.h"
-#include "seabed.h"
 #include "gameGlobalInfo.h"
 #include "main.h"
 #include "preferenceManager.h"
@@ -552,7 +551,7 @@ PlayerSpaceship::PlayerSpaceship()
 : SpaceShip("PlayerSpaceship", 5000)
 {
     // Initialize ship settings
-    main_screen_setting = MSS_Front;
+    main_screen_setting = MSS_LongRange;    // the sonar: the sub sim is played on instruments
     main_screen_overlay = MSO_HideComms;
     hull_damage_indicator = 0.0;
     jump_indicator = 0.0;
@@ -978,24 +977,10 @@ void PlayerSpaceship::update(float delta)
         energy_level = max_energy_level;
 }
 
-float PlayerSpaceship::getPowerOverload()
-{
-    float overload = 0.0f;
-    for(int n = 0; n < SYS_COUNT; n++)
-    {
-        if (n == SYS_Reactor || !hasSystem(ESystem(n)))
-            continue;
-        overload += systems[n].power_level;
-        if (n != SYS_HullCharger)
-            overload -= 1.0f;
-    }
-    return overload;
-}
-
 bool PlayerSpaceship::isHullChargerPowered()
 {
     const float rounding = 0.005f;     // the sliders show whole percents
-    return systems[SYS_HullCharger].power_level >= hull_charger_min_power - rounding && getPowerOverload() <= rounding;
+    return systems[SYS_HullCharger].power_level >= hull_charger_min_power - rounding;
 }
 
 void PlayerSpaceship::updateHullCharge(float delta)
@@ -1034,19 +1019,12 @@ void PlayerSpaceship::dischargeHull()
     }
 }
 
-// Seabed walls stop a player sub dead, without damage. CPU ships ignore them: EE's path planner doesn't know the seabed.
-// Only moving up into a wall counts, so a sub that starts inside rock can always get out.
+// Seabed walls stop a player sub dead, without damage. CPU ships slide along them (CpuShip::slideAlongWalls).
 void PlayerSpaceship::stopAtWalls(float delta)
 {
     if (wall_contact_timer > 0.0f)
         wall_contact_timer -= delta;
-    float speed = glm::length(getVelocity());
-    if (!gameGlobalInfo || delta <= 0.0f || speed < 0.1f)
-        return;
-    glm::vec2 ahead = getPosition() + getVelocity() / speed * std::max(getRadius(), speed * delta);
-    float rock = seabedHeight(gameGlobalInfo->seabed_seed, gameGlobalInfo->seabed_features, ahead, false);
-    if (rock < seabed_listener_height
-        || rock <= seabedHeight(gameGlobalInfo->seabed_seed, gameGlobalInfo->seabed_features, getPosition(), false))
+    if (!isWallAhead(getVelocity(), delta))
         return;
 
     setVelocity(glm::vec2(0.0f, 0.0f));

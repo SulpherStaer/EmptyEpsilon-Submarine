@@ -39,6 +39,7 @@ public:
     virtual ~CpuShip();
 
     virtual void update(float delta) override;
+    void slideAlongWalls(float delta);
     virtual void applyTemplateValues() override;
     void setAI(string new_ai);
 

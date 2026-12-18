@@ -345,9 +345,7 @@ void EngineeringScreen::onDraw(sp::RenderTarget& renderer)
             case SYS_HullCharger:
                 {
                     int minimum = int(std::lround(PlayerSpaceship::hull_charger_min_power * 100.0f));
-                    int overload = int(std::lround(my_spaceship->getPowerOverload() * 100.0f));
                     addSystemEffect(tr("hullcharger", "Power needed"), string(minimum) + "%");
-                    addSystemEffect(tr("hullcharger", "Lower others by"), string(std::max(overload, 0)) + "%");
                     addSystemEffect(tr("hullcharger", "Charger"), my_spaceship->isHullChargerPowered() ? tr("hullcharger", "Ready") : tr("hullcharger", "Off"));
                 }
                 break;

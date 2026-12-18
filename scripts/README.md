@@ -15,6 +15,7 @@ The following files only need to exist on the server.
 
 ## Useful to `require` in scenarios
 
+- `seabed_tools.lua`: GM buttons to draw walls, scatter rocks and undo; call `addSeabedGMFunctions()` in `init()`
 - `utils.lua`
   - `perlin_noise.lua`
 

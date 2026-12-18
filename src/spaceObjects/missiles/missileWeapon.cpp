@@ -6,6 +6,7 @@
 #include "multiplayer_server.h"
 #include "multiplayer_client.h"
 #include "soundManager.h"
+#include "gameGlobalInfo.h"
 
 #include "i18n.h"
 
@@ -89,6 +90,15 @@ void MissileWeapon::update(float delta)
         lifeEnded();
         destroy();
     }
+    else if (isServer() && gameGlobalInfo && gameGlobalInfo->isSeabedWall(getPosition()))
+    {
+        P<ExplosionEffect> explosion = new ExplosionEffect();
+        explosion->setSize(category_modifier * 30.0f);
+        explosion->setPosition(getPosition());
+        explosion->setOnRadar(true);
+        lifeEnded();    // a nuke or EMP goes off against the rock
+        destroy();
+    }
     setVelocity(vec2FromAngle(getRotation()) * data.speed * size_speed_modifier);
 
     if (delta > 0)
@@ -117,27 +127,8 @@ void MissileWeapon::updateMovement()
 {
     if (data.turnrate > 0.0f)
     {
-        if (data.homing_range > 0)
-        {
-            P<SpaceObject> target;
-            if (game_server)
-            {
-                target = game_server->getObjectById(target_id);
-            }
-            else
-            {
-                target = game_client->getObjectById(target_id);
-            }
-
-            if (target)
-            {
-                float r = data.homing_range + target->getRadius();
-                if (glm::length2(target->getPosition() - getPosition()) < r*r)
-                {
-                    target_angle = vec2ToAngle(target->getPosition() - getPosition());
-                }
-            }
-        }
+        if (isHoming())
+            target_angle = vec2ToAngle(getTarget()->getPosition() - getPosition());
         // Small missiles have a larger speed & rotational speed, large ones are slower and turn less fast
         float size_speed_modifier = 1 / category_modifier;
 
@@ -152,6 +143,15 @@ void MissileWeapon::updateMovement()
     }
 }
 
+bool MissileWeapon::isHoming()
+{
+    P<SpaceObject> target = getTarget();
+    if (!target || data.homing_range <= 0.0f)
+        return false;
+    float range = data.homing_range + target->getRadius();
+    return glm::length2(target->getPosition() - getPosition()) < range * range;
+}
+
 std::vector<glm::vec2> MissileWeapon::plotCourse()
 {
     std::vector<glm::vec2> course{getPosition()};
@@ -161,6 +161,8 @@ std::vector<glm::vec2> MissileWeapon::plotCourse()
     {
         heading += std::clamp(angleDifference(heading, target_angle), -turn, turn);
         course.push_back(course.back() + vec2FromAngle(heading) * (data.speed / category_modifier * std::min(seconds, 1.0f)));
+        if (gameGlobalInfo && gameGlobalInfo->isSeabedWall(course.back()))
+            break;      // it blows up against the rock
     }
     return course;
 }

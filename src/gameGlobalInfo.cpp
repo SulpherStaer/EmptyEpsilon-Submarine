@@ -426,6 +426,11 @@ static int getScenarioTime(lua_State* L)
 /// Example: getScenarioTime() -- after two minutes, returns 120.0
 REGISTER_SCRIPT_FUNCTION(getScenarioTime);
 
+bool GameGlobalInfo::isSeabedWall(glm::vec2 position)
+{
+    return seabedHeight(seabed_seed, seabed_features, position, false) >= seabed_listener_height;
+}
+
 static int seabedSeed(lua_State* L)
 {
     gameGlobalInfo->seabed_seed = int32_t(luaL_checkinteger(L, 1));
@@ -505,6 +510,22 @@ static int seabedClear(lua_State* L)
 /// Removes every channel and ridge, leaving the generated seabed.
 /// Example: seabedClear()
 REGISTER_SCRIPT_FUNCTION(seabedClear);
+
+static int seabedUndo(lua_State* L)
+{
+    std::vector<float>& features = gameGlobalInfo->seabed_features;
+    std::vector<size_t> starts;
+    for(size_t index = 0; index + 3 <= features.size(); index += 3 + size_t(features[index + 2]) * 2)
+        starts.push_back(index);
+    size_t count = std::min(size_t(std::max<lua_Integer>(luaL_optinteger(L, 1, 1), 0)), starts.size());
+    if (count > 0)
+        features.resize(starts[starts.size() - count]);
+    return 0;
+}
+/// void seabedUndo(std::optional<int> count)
+/// Removes the channels and ridges that were added last: one, or as many as count.
+/// Example: seabedUndo()
+REGISTER_SCRIPT_FUNCTION(seabedUndo);
 
 static int getPlayerShip(lua_State* L)
 {

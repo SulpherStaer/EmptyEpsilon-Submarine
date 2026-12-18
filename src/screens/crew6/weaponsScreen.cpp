@@ -154,7 +154,7 @@ void WeaponsScreen::onDraw(sp::RenderTarget& renderer)
         if (charge >= 1.0f)
             status = tr("weapons", "Hull charge: READY");
         else if (!my_spaceship->isHullChargerPowered())
-            status = tr("weapons", "Hull: no power");
+            status = tr("weapons", "Hull: needs {power}% power").format({{"power", string(int(std::lround(PlayerSpaceship::hull_charger_min_power * 100.0f)))}});
         hull_charge_bar->setValue(charge)->setText(status);
         hull_charge_button->setValue(my_spaceship->hull_charging)->setEnable(my_spaceship->isHullChargerPowered());
         hull_discharge_button->setEnable(charge >= 1.0f);

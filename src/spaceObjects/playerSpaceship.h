@@ -51,7 +51,7 @@ public:
     constexpr static int max_self_destruct_codes = 3;
 
     // Electrified hull: Engineering powers the charger, Weapons charges the capacitor and discharges it.
-    constexpr static float hull_charger_min_power = 0.5f;   // the line on Engineering's power bar
+    constexpr static float hull_charger_min_power = 1.5f;   // the line on Engineering's power bar
     constexpr static float hull_charge_time = 10.0f;        // seconds to a full charge at that power; more power is faster
     constexpr static float hull_discharge_range = 300.0f;   // kills enemy torpedoes this close; creatures.lua reacts for creatures
 
@@ -329,9 +329,7 @@ public:
     float getEnergyWarpPerSecond() const { return energy_warp_per_second; }
     void setEnergyWarpPerSecond(float rate) { energy_warp_per_second = rate; }
 
-    // Electrified hull. The reactor carries 100% power for every other system; the charger has to fit in that too, so
-    // Engineering must lower something else. Returns how much is drawn above it (0.5 = 50%), 0 or less when it fits.
-    float getPowerOverload();
+    // Electrified hull: Engineering has the charger at hull_charger_min_power or more.
     bool isHullChargerPowered();
     float getHullCharge() { return hull_charge; }
     int getHullDischargeCount() { return hull_discharge_count; }

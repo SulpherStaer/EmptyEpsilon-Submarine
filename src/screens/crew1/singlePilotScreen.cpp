@@ -32,11 +32,12 @@ static float silentImpulse()
     return std::min(1.0f, passive_silent_speed * silent_margin / std::max(my_spaceship->impulse_max_speed, 1.0f));
 }
 
-// The hull charger's share comes off the torpedo system, so charging slows the reload. Both go back to normal after.
+static constexpr float hull_coolant = 4.0f;         // keeps the overpowered hull charger from heating up while it waits
+
 static void setHullPower(bool on)
 {
     my_spaceship->commandSetSystemPowerRequest(SYS_HullCharger, on ? PlayerSpaceship::hull_charger_min_power : 0.0f);
-    my_spaceship->commandSetSystemPowerRequest(SYS_MissileSystem, on ? 1.0f - PlayerSpaceship::hull_charger_min_power : 1.0f);
+    my_spaceship->commandSetSystemCoolantRequest(SYS_HullCharger, on ? hull_coolant : 0.0f);
 }
 
 SinglePilotScreen::SinglePilotScreen(GuiContainer* owner)

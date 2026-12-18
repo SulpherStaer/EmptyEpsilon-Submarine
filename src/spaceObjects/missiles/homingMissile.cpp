@@ -2,7 +2,11 @@
 #include "particleEffect.h"
 #include "spaceObjects/explosionEffect.h"
 
-/// A HomingMissile is a nimble MissileWeapon that pursues a target and, upon explosion, deals a base of 35 kinetic damage to its target.
+// Half of EE's 35 (Carlo, 2026-12-18): a large torpedo does 35, so one hit doesn't knock out a sub's critical systems.
+// Creature hulls in customFrontier_Creatures.lua are tuned to this.
+static constexpr float homing_damage = 17.5f;
+
+/// A HomingMissile is a nimble MissileWeapon that pursues a target and, upon explosion, deals a base of 17.5 kinetic damage to its target.
 /// It inherits functions and behaviors from its parent MissileWeapon class.
 /// Missiles can be fired by SpaceShips or created by scripts, and their damage and blast radius can be modified by missile size.
 /// Example: homing_missile = HomingMissile:setPosition(1000,1000):setTarget(enemy):setLifetime(40):setMissileSize("large")
@@ -21,7 +25,7 @@ HomingMissile::HomingMissile()
 void HomingMissile::hitObject(P<SpaceObject> object)
 {
     DamageInfo info(owner, DT_Kinetic, getPosition());
-    object->takeDamage(category_modifier * 35, info);
+    object->takeDamage(category_modifier * homing_damage, info);
     P<ExplosionEffect> e = new ExplosionEffect();
     e->setSize(category_modifier * 30);
     e->setPosition(getPosition());

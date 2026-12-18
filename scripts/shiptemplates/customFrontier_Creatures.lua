@@ -2,6 +2,7 @@
 -- The radar trace image is the creature's shape and shadow on the sonar, and its name picks the look: creature_fish
 -- (sparks), creature_leviathan (soft, with ghosts) or any other creature_ name (the plain shape). How to draw one and
 -- add a template: submarine/guides/creature-shapes.md.
+-- Hulls count in large torpedoes of 35 damage (homingMissile.cpp): a shark takes 1, a kraken 3, a leviathan 6.
 -- The bite is a short beam; its range must reach past the creature's own radius (model_data_customFrontier.lua).
 
 local function creatureTemplate(name, localeName, subclass, model)
@@ -21,13 +22,13 @@ fish:setSpeed(50, 15, 30)
 
 local shark = creatureTemplate("Shark", _("creature", "Shark"), _("subclass", "Predator"), "creature_shark")
 shark:setDescription(_("creature", "A large shark. Fast, and it bites."))
-shark:setHull(60)
+shark:setHull(30)
 shark:setSpeed(80, 12, 40)
 shark:setBeamWeapon(0, 60, 0, 300, 3, 3)
 
 local kraken = creatureTemplate("Kraken", _("creature", "Kraken"), _("subclass", "Monster"), "creature_kraken")
 kraken:setDescription(_("creature", "A giant squid. Its arms reach far."))
-kraken:setHull(150)
+kraken:setHull(75)
 kraken:setSpeed(40, 8, 20)
 kraken:setBeamWeapon(0, 120, 0, 650, 4, 5)
 
@@ -46,6 +47,6 @@ tentacle:setBeamWeapon(0, 90, 0, 250, 3, 1)
 local leviathan = creatureTemplate("Leviathan", _("creature", "Leviathan"), _("subclass", "Monster"),
     "creature_leviathan")
 leviathan:setDescription(_("creature", "Something very large and very old. Slow, but its bite can crack a hull."))
-leviathan:setHull(400)
+leviathan:setHull(200)
 leviathan:setSpeed(30, 4, 10)
 leviathan:setBeamWeapon(0, 90, 0, 750, 6, 12)

@@ -75,7 +75,7 @@ public:
     GuiSonarView* compact() { show_bearing_labels = false; return this; }
     GuiSonarView* setPalette(ESonarPalette value) { palette = value; return this; }   // station colours, see seabedReturnColor
     glm::u8vec4 headingColor() const;   // opaque scope line colour, for the radar heading ring drawn over the scope
-    GuiSonarView* enablePassive() { show_passive = true; return this; }    // passive bearing strobes, Sonar station only
+    GuiSonarView* enablePassive() { show_passive = true; return this; }    // passive bearing strobes: the Sonar station and the main screen
     // For a sub one person runs: a plain map of the seabed that keeps what was pinged, named markers
     // instead of echoes, and a range selector that zooms without a ping (SonarMemoryLayer).
     GuiSonarView* enableMemory() { show_memory = true; return this; }

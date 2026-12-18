@@ -47,7 +47,7 @@ public:
 };
 // Whether a ping from origin reaches a contact at target: no rock between them rises above the straight sound path
 // from the listener's depth to top_height (world units above the deepest floor). Rock within clearance of the target
-// is ignored, because terrain does not stop movement and a contact may sit on or in it. Maps leave out boulders.
+// is ignored, because a contact may sit against it or start in it. Maps leave out boulders.
 bool seabedLineOfSight(int32_t seed, const std::vector<float>& features, glm::vec2 origin, glm::vec2 target, float top_height,
     float clearance, bool boulders = true);
 std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& features, glm::vec2 origin, float range,

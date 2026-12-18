@@ -41,6 +41,8 @@ public:
     // World positions from here to the end of its run on its current course, one per second of travel.
     std::vector<glm::vec2> plotCourse();
 
+    bool isHoming();    // close enough to its target to steer at it
+
     P<SpaceObject> getOwner();
     P<SpaceObject> getTarget();
     void setTarget(P<SpaceObject> target);

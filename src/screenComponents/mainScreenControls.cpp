@@ -88,8 +88,8 @@ GuiMainScreenControls::GuiMainScreenControls(GuiContainer* owner)
     }));
     tactical_button = buttons.back();
 
-    // Long-range radar button.
-    buttons.push_back(new GuiButton(this, "MAIN_SCREEN_LONG_RANGE_BUTTON", tr("mainscreen", "Long Range"), [this]()
+    // Sonar button, in EE's long-range radar slot.
+    buttons.push_back(new GuiButton(this, "MAIN_SCREEN_LONG_RANGE_BUTTON", tr("mainscreen", "Sonar"), [this]()
     {
         if (my_spaceship)
         {

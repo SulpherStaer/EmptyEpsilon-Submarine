@@ -7,6 +7,7 @@
 -- @script scenario_90_submarine
 require("sonar_system.lua")
 require("creatures.lua")
+require("seabed_tools.lua")
 
 -- TODO: the "Random asteroid field" and "Random nebula field" GM buttons were disabled because their
 -- placement loops repeated N times without using the counter. Rebuild them as an underwater
@@ -65,6 +66,7 @@ function init()
     spawnKraken(29000, 15000)
     CpuShip():setTemplate("Leviathan"):setPosition(38000, 26000)
     addCreatureGMFunctions()
+    addSeabedGMFunctions()
 
     addGMFunction(_("buttonGM", "Delete unselected"), function()
         local selection = getGMSelection()
