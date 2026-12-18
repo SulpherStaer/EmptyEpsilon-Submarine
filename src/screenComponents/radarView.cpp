@@ -363,9 +363,9 @@ void GuiRadarView::drawSectorGrid(sp::RenderTarget& renderer)
 GuiRadarView* GuiRadarView::enableSeabedChart(bool walls_only)
 {
     // The first is the wall line: the height that blocks sonar and stops the sub.
-    chart_levels = {seabed_listener_height};
-    if (!walls_only)
-        chart_levels.insert(chart_levels.end(), {0.7f, 0.55f, 0.4f, 0.25f});
+    chart_levels.assign(std::rbegin(seabed_map_levels), std::rend(seabed_map_levels));
+    if (walls_only)
+        chart_levels.resize(1);
     return this;
 }
 

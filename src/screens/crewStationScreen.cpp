@@ -91,7 +91,7 @@ CrewStationScreen::CrewStationScreen(RenderLayer* render_layer, bool with_main_s
     // Single Pilot has no main screen beside it, so it counts as one here.
     string impulse_enabled = PreferencesManager::get("impulse_sound_enabled", "2");
     bool is_main_screen = my_player_info && my_player_info->crew_position[singlePilot];
-    impulse_sound = std::unique_ptr<ImpulseSound>(new ImpulseSound(impulse_enabled == "1" || (impulse_enabled != "0" && is_main_screen)));
+    impulse_sound = std::unique_ptr<ImpulseSound>(new ImpulseSound(impulse_enabled == "1" || (impulse_enabled != "0" && is_main_screen), is_main_screen));
 }
 
 void CrewStationScreen::destroy()

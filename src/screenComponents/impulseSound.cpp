@@ -38,8 +38,8 @@ void ImpulseSound::Loop::stop()
     id = -1;
 }
 
-ImpulseSound::ImpulseSound(bool enabled)
-: enabled(enabled), volume(PreferencesManager::get("impulse_sound_volume", "50").toInt() / 50.0f)
+ImpulseSound::ImpulseSound(bool enabled, bool main_screen)
+: enabled(enabled), main_screen(main_screen), volume(PreferencesManager::get("impulse_sound_volume", "50").toInt() / 50.0f)
 {
 }
 
@@ -104,13 +104,13 @@ void ImpulseSound::updateOtherSub()
 void ImpulseSound::update(float delta)
 {
 #ifndef __ANDROID__
-    if (!enabled || !my_spaceship)
+    if (!my_spaceship || !(enabled || main_screen))
         return;
 
     // Torpedo launches and explosions sound from where they happen. The 3D view sets this too, but not every screen has one.
     soundManager->setListenerPosition(my_spaceship->getPosition(), my_spaceship->getRotation());
     playPings();
-    if (volume <= 0.0f)
+    if (!enabled || volume <= 0.0f)
         return;
     sea.update("sfx/customFrontier/underwater_loop1.wav", sea_volume * volume, 1.0f);
     // A damaged or unpowered engine is quieter and slower, and a dead one silent.

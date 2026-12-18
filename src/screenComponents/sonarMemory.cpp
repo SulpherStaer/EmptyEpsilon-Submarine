@@ -18,8 +18,7 @@ static constexpr int floor_tile_cells = 16;
 static constexpr float floor_cell_pixels = 4.0f;    // smallest cell on screen
 static constexpr float floor_finest_cell = 12.5f;   // world units, doubled per zoom step
 static constexpr int floor_budget = 600;            // sight lines per frame: a ping is worked in before its ring arrives
-// Seabed heights where the next shade starts; the last is a wall.
-static constexpr float floor_levels[] = {0.25f, 0.4f, 0.55f, 0.7f, seabed_listener_height};
+// Colours per height step (seabed_map_levels).
 static const glm::u8vec4 floor_shades[] = {{9, 34, 27, 255}, {14, 52, 39, 255}, {22, 74, 53, 255}, {34, 98, 70, 255}, {50, 124, 88, 255}, {120, 178, 142, 255}};
 static const glm::u8vec4 floor_dim_shades[] = {{5, 13, 12, 255}, {7, 19, 16, 255}, {10, 27, 22, 255}, {14, 35, 28, 255}, {19, 44, 35, 255}, {52, 70, 62, 255}};
 static constexpr int cover_cells = 46;              // cells across the scope
@@ -105,7 +104,7 @@ void SonarMemoryLayer::fillTile(FloorTile& tile, glm::vec2 corner, float cell, i
         for(size_t index = 0; index < size_t(floor_tile_cells * floor_tile_cells); index++)
         {
             float height = seabedHeight(floor_seed, floor_features, cellCenter(index), false);
-            tile.band.push_back(uint8_t(std::upper_bound(std::begin(floor_levels), std::end(floor_levels), height) - std::begin(floor_levels)));
+            tile.band.push_back(uint8_t(std::upper_bound(std::begin(seabed_map_levels), std::end(seabed_map_levels), height) - std::begin(seabed_map_levels)));
         }
         tile.seen_by.assign(tile.band.size(), -1);
         budget -= floor_tile_cells;     // heights are cheap next to sight lines

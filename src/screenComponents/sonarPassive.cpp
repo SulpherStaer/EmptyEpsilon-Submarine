@@ -12,7 +12,6 @@ static constexpr float sweep_period = 5.0f;         // seconds per turn; the act
 static constexpr float trace_width = 2.0f;          // degrees, the angular fuzz of one noise source
 static constexpr float ping_flash_time = 1.5f;      // seconds a heard ping flashes its whole strobe
 static constexpr float inner_radius = 0.06f;        // strobes start just off the centre, as a fraction of the radius
-static constexpr float draw_threshold = 0.03f;
 
 // Cooler, dimmer amber than the active returns, so passive bearings read as a separate layer underneath.
 static const glm::u8vec4 strobe_color{255, 185, 90, 255};
@@ -62,7 +61,7 @@ void SonarPassiveLayer::draw(sp::RenderTarget& renderer, glm::vec2 center, float
     for(int bin = 0; bin < bearing_bins; bin++)
     {
         float level = signal[size_t(bin)];
-        if (level < draw_threshold)
+        if (level < passive_threshold)
             continue;
         // A wedge from near the centre to the edge, brighter towards the edge: bearing, but no range.
         glm::vec2 left = vec2FromAngle(float(bin) * bin_width - 90.0f);
@@ -145,7 +144,7 @@ void SonarPassiveLayer::drawRimBars(sp::RenderTarget& renderer, glm::vec2 center
     for(int bin = 0; bin < bearing_bins; bin++)
     {
         float level = std::min(row[size_t(bin)] - drowned, 1.0f);
-        if (level < draw_threshold)
+        if (level < passive_threshold)
             continue;
         glm::vec2 left = vec2FromAngle(float(bin) * bin_width - 90.0f);
         glm::vec2 right = vec2FromAngle(float(bin + 1) * bin_width - 90.0f);

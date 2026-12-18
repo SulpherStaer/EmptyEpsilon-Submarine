@@ -26,6 +26,8 @@ float seabedCellHeight(int32_t seed, const std::vector<float>& features, glm::iv
 
 static constexpr float seabed_relief = 1500.0f;         // world units from the deepest floor to the shallowest rock
 static constexpr float seabed_listener_height = 0.87f;  // the sub's depth as a seabed height; rock this high is a wall
+// The height steps on every map (Relay, the GM, Single Pilot), from low to high; the last is a wall.
+static constexpr float seabed_map_levels[] = {0.25f, 0.4f, 0.55f, 0.7f, seabed_listener_height};
 
 // One ping's echoes on a polar grid around origin: returns[bearing * bin_count + bin], 0 (none) to 1 (a wall at
 // the sub's depth). Bearing i points at angle i * 360 / bearing_count degrees (0 = +x, turning towards +y); bin n

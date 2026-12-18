@@ -19,6 +19,7 @@ private:
     };
 
     bool enabled;
+    bool main_screen;
     float volume;
     Loop sea;
     Loop engine;
@@ -28,7 +29,8 @@ private:
     void playPings();
     void updateOtherSub();
 public:
-    ImpulseSound(bool enabled);
+    // main_screen: plays the pings even when the engine sound is turned off.
+    ImpulseSound(bool enabled, bool main_screen);
     ~ImpulseSound();
 
     void stop();

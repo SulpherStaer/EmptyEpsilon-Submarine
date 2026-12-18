@@ -75,7 +75,7 @@ ScreenMainScreen::ScreenMainScreen(RenderLayer* render_layer)
     }
 
     // Initialize and play the impulse engine sound.
-    impulse_sound = std::unique_ptr<ImpulseSound>( new ImpulseSound(PreferencesManager::get("impulse_sound_enabled", "2") != "0") );
+    impulse_sound = std::unique_ptr<ImpulseSound>( new ImpulseSound(PreferencesManager::get("impulse_sound_enabled", "2") != "0", true) );
 }
 
 void ScreenMainScreen::destroy()

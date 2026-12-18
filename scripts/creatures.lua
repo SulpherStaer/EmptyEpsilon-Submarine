@@ -66,6 +66,7 @@ local GUARD_INTERVAL = 0.25     -- seconds between guard updates: torpedoes are 
 local TORPEDO_WATCH = 4000      -- how far from the body the arms look out for torpedoes
 local GUARD_DISTANCE = 650      -- guard point from the body's centre (its radius is 450, an arm's 80)
 local GUARD_SPACING = 200       -- metres between arms standing guard side by side (an arm is 160 across)
+local STUCK_SPEED = 10          -- an idle arm slower than this is jammed against another: it picks a new spot
 local LASH_CHANCE = 0.03        -- chance per second that an idle arm lashes at a sub within reach
 local LASH_TIME = 8             -- seconds a lash lasts
 local TORPEDO_TYPES = {HomingMissile = true, Nuke = true, EMPMissile = true}
@@ -356,7 +357,7 @@ local function incomingTorpedoes(body)
             local dy = y - torpedoY
             local ahead = dx * directionX + dy * directionY
             local miss = math.abs(dx * directionY - dy * directionX)
-            if willBlock(body, torpedo) and (torpedo:getTarget() == body or (ahead > 0 and miss < GUARD_DISTANCE)) then
+            if (torpedo:getTarget() == body or (ahead > 0 and miss < GUARD_DISTANCE)) and willBlock(body, torpedo) then
                 torpedoes[#torpedoes + 1] = {torpedo = torpedo, distance = math.sqrt(dx * dx + dy * dy)}
             end
         end
@@ -476,7 +477,9 @@ local function idleTentacle(tentacle, body)
         return
     end
     local order = tentacle:getOrder()
-    if tentacle.kraken_lash_until or order == IDLE or order == "Roaming" then
+    local velocityX, velocityY = tentacle:getVelocity()
+    local stuck = math.abs(velocityX) + math.abs(velocityY) < STUCK_SPEED
+    if tentacle.kraken_lash_until or order == IDLE or order == "Roaming" or stuck then
         tentacle.kraken_lash_until = nil
         local x, y = body:getPosition()
         local angle = math.rad(body:getRotation() + random(-ARM_FAN, ARM_FAN))
@@ -524,6 +527,9 @@ local function keepRecoiling(tentacle, body)
     if threat and range < FLEE_DISTANCE then
         recoil(tentacle)
     else
+        if body.creature_mode ~= "flight" then
+            tentacle.creature_mode = nil    -- the body is safe and calm: defend it again
+        end
         idleTentacle(tentacle, body)
     end
 end
@@ -618,7 +624,8 @@ local function nearestSound(ship, range, test)
     local nearestDistance = math.huge
     for index = 1, #nearby do
         local object = nearby[index]
-        if isCreature(object) and test(object) and distance(object, ship) < nearestDistance then
+        if isCreature(object) and CREATURE_SOUNDS[object:getTypeName()] and test(object)
+            and distance(object, ship) < nearestDistance then
             sound = CREATURE_SOUNDS[object:getTypeName()]
             nearestDistance = distance(object, ship)
         end
