@@ -7,6 +7,7 @@ What is still to do. Decisions are in `DESIGN.md`; how things work is in the gui
 - **Sounds:** all `creature-*.wav` and `hull-pulse.wav` are placeholders; a file with the same name replaces one.
 - **Sound licence:** confirm where `sonar-ping.wav` and `passive-ping.wav` come from (`resources/sfx/customFrontier/License.txt`).
 - **Balance:** ramming, hunting range, mines, visits and the kraken are first guesses. The constants are at the top of `scripts/creatures.lua` and in `src/spaceObjects/mine.h`.
+- **Enemy sub in the GM's Create list:** it only offers subs for a crew. A computer-steered one needs a scenario line (`CpuShip():setTemplate("Test Sub")`), as in scenario 92.
 - **Evil Aquila / Eos island:** dropped for now; placing a base is enough.
 
 ## Open
