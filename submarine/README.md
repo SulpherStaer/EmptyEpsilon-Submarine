@@ -5,7 +5,7 @@ Branch `submarine` = EE-2024.12.08 + our changes. Stay on this release: master u
 - `guides/cpp-guide.md`, `guides/lua-guide.md`: the rules we follow.
 - `documentation_standard.md`: the rules for comments, guides and in-game text.
 - `../.claude/settings.json`: after each edit by Claude Code, runs `tools/hook.sh` (`tools/check.sh` on that file) and `tools/comment_standard.py` (comments against the documentation standard). Start Claude Code in this repo, or the hooks do not load.
-- `CHANGELOG.md`: what changed per release. Add the new version before building; it goes into the zip.
+- `CHANGELOG.md`: what changed per release. Its headings are the release tags without `submarine-`, not the network version. Add the new one before building; it goes into the zip.
 - `tools/check.sh <file>`: checks one file against them (bash; on Windows use Git Bash). Needs luac5.3, luacheck, and a build in `../build` next to this repo.
 - `tools/build.sh`: builds the Linux game in `../build`, with the version pinned so builds can connect. Use it instead of a bare `cmake --build`: it refuses to start while another build uses the folder.
 - `tools/build-windows.sh`: cross-compiles a Windows build on Linux (mingw-w64) and zips it into `dist/` next to the repo. Test it with wine: `WINEPREFIX=<scratch dir> wine EmptyEpsilon.exe` from the unzipped folder.

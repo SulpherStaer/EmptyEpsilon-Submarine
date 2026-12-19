@@ -2,38 +2,47 @@
 
 What changed in each release of the submarine version, newest first. Every computer in a game needs the same release. It leaves out changes to EmptyEpsilon itself.
 
-## 2026.12.21
+## 2026.12.19.2
 
-Update every computer in the game. On each one, also delete `keybindings.json`, or the old key settings stay and clash with the new keys. It is in the game folder on Windows, and in `~/.emptyepsilon` on Linux. This resets keys you changed yourself.
+Update every computer in the game, and unzip it into a new, empty folder. Copy your own scenarios and the folder `resources/seabeds` over from the old one. If you use the old folder anyway, delete `keybindings.json`, or the old key settings stay and clash with the new keys. It is in the game folder on Windows, and in `~/.emptyepsilon` on Linux. This resets keys you changed yourself.
 
 ### Look
 
 - Changed: every station and menu has a steel hull behind it, in the station's colour, and every sonar scope sits in a bolted steel ring. Buttons and panels match. The picture is `resources/gui/background/hull.png`; it replaces `crosses.png`.
+- Changed: the 3D views show dark water instead of stars.
+- Removed: pictures, fonts and sounds that nothing in the game used.
+
+### Sonar
+
 - Changed: Sonar's scope is in the middle of the screen.
 - Changed: on Sonar, what passive sonar hears is a small gauge on the steel ring, with a pointer. The colour list is a steel plate with lamps, on every station that has one.
 - Changed: a ping on a longer range leaves the sharp picture of a shorter range as it is and fills in around it. Where the seabed looks clearly different now, the new ping replaces it.
 - Fixed: a ping no longer stops the one before it. Every ping sends its own ring, also when you click fast.
 - Changed: on the Medium and Long ranges your own submarine is a dot with a line that points ahead. On Short it keeps its shape.
-- Changed: the 3D views show dark water instead of stars.
-- Changed: "Lock" on Weapons is under the range selector. With it off, you aim with a slider on the steel ring.
-- Changed: the key settings and options use the names Sonar, Navigation and Propulsion, like the stations. The scan keys are under Operations, the only station that uses them.
-- Changed: the key settings and Tweak say "torpedo" instead of "missile".
-- Changed: "Silent running" on Single Pilot also switches Active Sonar off, if Sonar left it on. While it is on, Ping asks before it gives you away: press it again to ping.
-- Changed: "Lock" on Single Pilot is called "Auto aim" and is above the torpedo controls.
-- Removed: the option "Weapons Radar Lock". It did nothing.
-- Fixed: starting a server crashed when another one already runs on that computer. The menu now shows a message. A server without a window stops, with an error in the log.
-- Removed: pictures, fonts and sounds that nothing in the game used.
-- Removed: the space database. The Database station is empty unless a scenario adds pages.
 
 ### Weapons
 
-- Changed: keys 1, 2 and 3 select torpedo, mine and decoy.
 - Added: decoys, launched from a torpedo tube. A torpedo that comes near an enemy decoy goes for it. The submarine carries 6.
+- Changed: "Lock" on Weapons is under the range selector. With it off, you aim with a slider on the steel ring.
+- Changed: keys 1, 2 and 3 select torpedo, mine and decoy.
 - Changed: computer-steered subs no longer fire at a target behind rock.
+
+### Single Pilot
+
+- Changed: "Lock" on Single Pilot is called "Auto aim" and is above the torpedo controls.
+- Changed: "Silent running" on Single Pilot also switches Active Sonar off, if Sonar left it on. While it is on, Ping asks before it gives you away: press it again to ping.
 
 ### Engineering
 
 - Changed: keys 1 to 5 select the five systems, from top to bottom.
+
+### Menus and settings
+
+- Fixed: starting a server crashed when another one already runs on that computer. The menu now shows a message. A server without a window stops, with an error in the log.
+- Changed: the key settings and options use the names Sonar, Navigation and Propulsion, like the stations. The scan keys are under Operations, the only station that uses them.
+- Changed: the key settings and Tweak say "torpedo" instead of "missile".
+- Removed: the option "Weapons Radar Lock". It did nothing.
+- Removed: the space database. The Database station is empty unless a scenario adds pages.
 
 ### Game master
 

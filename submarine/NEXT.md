@@ -19,7 +19,6 @@ What is still to do. Decisions are in `DESIGN.md`; how things work is in the gui
 - **Creatures have no 3D model**, so a 3D view does not show them.
 - **Relay and Engineering noise mechanic:** an open idea.
 - **MSVC:** Not tested. The Windows build comes from mingw (`submarine/tools/build-windows.sh`).
-- **Translations:** new texts are not in the `.po` files; run the locale update.
 - **Themes:** a PC keeps one theme when switching stations.
 - **Stills tool:** `seabed_render` draws a fixed test map of its own, not a scenario.
 - **Kept upstream content, not reviewed:** `comms_ship.lua`.
