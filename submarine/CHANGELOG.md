@@ -12,6 +12,7 @@ Update every computer in the game. On each one, also delete `keybindings.json`, 
 - Changed: Sonar's scope is in the middle of the screen.
 - Changed: the 3D views show dark water instead of stars.
 - Changed: "Lock" on Weapons is under the range selector. With it off, you aim with a slider on the steel ring.
+- Changed: the key settings and options use the names Sonar, Navigation and Propulsion, like the stations. The scan keys are under Operations, the only station that uses them.
 - Removed: pictures, fonts and sounds that nothing in the game used.
 - Removed: the space database. The Database station is empty unless a scenario adds pages.
 

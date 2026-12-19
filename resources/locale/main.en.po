@@ -397,7 +397,7 @@ msgstr ""
 
 #: src/menus/optionsMenu.cpp:73
 msgid "Helms Radar Lock"
-msgstr ""
+msgstr "Tactical Radar Lock"
 
 #: src/menus/optionsMenu.cpp:79
 msgid "Weapons Radar Lock"
@@ -405,7 +405,7 @@ msgstr ""
 
 #: src/menus/optionsMenu.cpp:84
 msgid "Science Radar Lock"
-msgstr ""
+msgstr "Operations Radar Lock"
 
 #: src/menus/optionsMenu.cpp:90
 msgid "Control Options"
@@ -462,11 +462,11 @@ msgstr ""
 
 #: src/menus/optionsMenu.cpp:286
 msgid "Impulse Engine sound"
-msgstr ""
+msgstr "Propulsion sound"
 
 #: src/menus/optionsMenu.cpp:300 src/menus/optionsMenu.cpp:304
 msgid "Impulse Volume: {volume}%"
-msgstr ""
+msgstr "Propulsion Volume: {volume}%"
 
 #: src/menus/optionsMenu.cpp:312
 msgid "Preview Soundtracks"
@@ -766,7 +766,7 @@ msgstr ""
 
 #: src/screens/crew6/engineeringScreen.cpp:279
 msgid "Impulse speed"
-msgstr ""
+msgstr "Propulsion speed"
 
 #: src/screens/crew6/engineeringScreen.cpp:284
 msgctxt "hullcharger"
@@ -920,7 +920,7 @@ msgstr ""
 
 #: src/screens/crew6/relayScreen.cpp:94
 msgid "Link to Science"
-msgstr ""
+msgstr "Link to Sonar"
 
 #: src/screens/crew6/relayScreen.cpp:119 src/screens/crew6/relayScreen.cpp:183
 msgid "Launch Probe"
@@ -1476,19 +1476,19 @@ msgstr ""
 
 #: src/screens/gm/tweak.cpp:206
 msgid "Impulse max speed:"
-msgstr ""
+msgstr "Propulsion max speed:"
 
 #: src/screens/gm/tweak.cpp:212
 msgid "Impulse acceleration:"
-msgstr ""
+msgstr "Propulsion acceleration:"
 
 #: src/screens/gm/tweak.cpp:218
 msgid "Impulse max reverse speed:"
-msgstr ""
+msgstr "Propulsion max reverse speed:"
 
 #: src/screens/gm/tweak.cpp:224
 msgid "Impulse reverse acceleration:"
-msgstr ""
+msgstr "Propulsion reverse acceleration:"
 
 #: src/screens/gm/tweak.cpp:230
 msgid "Turn speed:"
@@ -1791,7 +1791,7 @@ msgstr ""
 #: src/screenComponents/impulseControls.cpp:18
 msgctxt "slider"
 msgid "Impulse"
-msgstr ""
+msgstr "Propulsion"
 
 #: src/screenComponents/powerDamageIndicator.cpp:25
 msgctxt "systems"
@@ -2475,12 +2475,12 @@ msgstr ""
 #: src/gui/hotkeyConfig.cpp:266
 msgctxt "hotkey_General"
 msgid "Switch to science station"
-msgstr ""
+msgstr "Switch to sonar station"
 
 #: src/gui/hotkeyConfig.cpp:267
 msgctxt "hotkey_General"
 msgid "Switch to relay station"
-msgstr ""
+msgstr "Switch to navigation station"
 
 #: src/gui/hotkeyConfig.cpp:270
 msgctxt "hotkey_MainScreen"
@@ -2537,52 +2537,52 @@ msgstr ""
 #: src/gui/hotkeyConfig.cpp:280
 msgctxt "hotkey_Helms"
 msgid "Increase impulse"
-msgstr ""
+msgstr "Increase propulsion"
 
 #: src/gui/hotkeyConfig.cpp:281
 msgctxt "hotkey_Helms"
 msgid "Increase impulse 1%"
-msgstr ""
+msgstr "Increase propulsion 1%"
 
 #: src/gui/hotkeyConfig.cpp:282
 msgctxt "hotkey_Helms"
 msgid "Increase impulse 10%"
-msgstr ""
+msgstr "Increase propulsion 10%"
 
 #: src/gui/hotkeyConfig.cpp:283
 msgctxt "hotkey_Helms"
 msgid "Decrease impulse"
-msgstr ""
+msgstr "Decrease propulsion"
 
 #: src/gui/hotkeyConfig.cpp:284
 msgctxt "hotkey_Helms"
 msgid "Decrease impulse 1%"
-msgstr ""
+msgstr "Decrease propulsion 1%"
 
 #: src/gui/hotkeyConfig.cpp:285
 msgctxt "hotkey_Helms"
 msgid "Decrease impulse 10%"
-msgstr ""
+msgstr "Decrease propulsion 10%"
 
 #: src/gui/hotkeyConfig.cpp:286
 msgctxt "hotkey_Helms"
 msgid "Set impulse (joystick)"
-msgstr ""
+msgstr "Set propulsion (joystick)"
 
 #: src/gui/hotkeyConfig.cpp:287
 msgctxt "hotkey_Helms"
 msgid "Zero impulse"
-msgstr ""
+msgstr "Zero propulsion"
 
 #: src/gui/hotkeyConfig.cpp:288
 msgctxt "hotkey_Helms"
 msgid "Max impulse"
-msgstr ""
+msgstr "Max propulsion"
 
 #: src/gui/hotkeyConfig.cpp:289
 msgctxt "hotkey_Helms"
 msgid "Max reverse impulse"
-msgstr ""
+msgstr "Max reverse propulsion"
 
 #: src/gui/hotkeyConfig.cpp:290
 msgctxt "hotkey_Helms"
@@ -2693,7 +2693,7 @@ msgstr ""
 #: src/gui/hotkeyConfig.cpp:316 src/gui/hotkeyConfig.cpp:317
 msgctxt "hotkey_menu"
 msgid "Science"
-msgstr ""
+msgstr "Operations"
 
 #: src/gui/hotkeyConfig.cpp:316
 msgctxt "hotkey_Science"
@@ -2746,7 +2746,7 @@ msgstr ""
 #: src/gui/hotkeyConfig.cpp:323
 msgctxt "hotkey_Engineering"
 msgid "Select impulse system"
-msgstr ""
+msgstr "Select propulsion system"
 
 #: src/gui/hotkeyConfig.cpp:324
 msgctxt "hotkey_Engineering"
@@ -2881,7 +2881,7 @@ msgstr ""
 #: src/gui/hotkeyConfig.cpp:351
 msgctxt "hotkey_Engineering"
 msgid "Set impulse power (joystick)"
-msgstr ""
+msgstr "Set propulsion power (joystick)"
 
 #: src/gui/hotkeyConfig.cpp:352
 msgctxt "hotkey_Engineering"
@@ -2906,7 +2906,7 @@ msgstr ""
 #: src/gui/hotkeyConfig.cpp:357
 msgctxt "hotkey_Engineering"
 msgid "Set impulse coolant (joystick)"
-msgstr ""
+msgstr "Set propulsion coolant (joystick)"
 
 #: src/gui/hotkeyConfig.cpp:358
 msgctxt "hotkey_Engineering"
@@ -2917,7 +2917,7 @@ msgstr ""
 #: src/gui/hotkeyConfig.cpp:362
 msgctxt "hotkey_menu"
 msgid "Relay"
-msgstr ""
+msgstr "Navigation"
 
 #: src/gui/hotkeyConfig.cpp:360
 msgctxt "hotkey_Relay"
