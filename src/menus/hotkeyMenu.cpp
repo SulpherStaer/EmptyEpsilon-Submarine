@@ -8,7 +8,6 @@
 #include "screenComponents/hullBackground.h"
 #include "gui/hotkeyBinder.h"
 #include "gui/gui2_selector.h"
-#include "gui/gui2_overlay.h"
 #include "gui/gui2_textentry.h"
 #include "gui/gui2_panel.h"
 #include "gui/gui2_label.h"

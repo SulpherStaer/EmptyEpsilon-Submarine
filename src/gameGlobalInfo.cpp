@@ -968,7 +968,7 @@ static int playSoundFile(lua_State* L)
 /// Paths are relative to the resources/ directory.
 /// Works with any file format supported by SDL, including .wav, .ogg, .flac.
 /// The sound is played only on the server, and not on any clients.
-/// Example: playSoundFile("sfx/laser_fire.wav")
+/// Example: playSoundFile("sfx/explosion.wav")
 REGISTER_SCRIPT_FUNCTION(playSoundFile);
 
 template<> int convert<EScanningComplexity>::returnType(lua_State* L, EScanningComplexity complexity)

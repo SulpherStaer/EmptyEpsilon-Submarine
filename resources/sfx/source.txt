@@ -3,11 +3,6 @@ Sounds (c) by Michel Baradari apollo-music.de
 Licensed under CC BY 3.0 http://creativecommons.org/licenses/by/3.0/
 explodemini.wav, hosted on opengameart.org
 
-==laser_fire.wav==
-Sounds (c) by Christian "Crystan" Hoffmann
-Creative Commons Attribution-Share Alike 3.0
-laser-medium from UFO: Alien Invasion
-
 ==nuke_explosion.wav==
 Sounds (c) by Christian "Crystan" Hoffmann
 Creative Commons Attribution-Share Alike 3.0

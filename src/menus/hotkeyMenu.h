@@ -10,7 +10,6 @@
 #include "Updatable.h"
 
 class GuiArrowButton;
-class GuiOverlay;
 class GuiSlider;
 class GuiLabel;
 class GuiCanvas;
@@ -32,7 +31,6 @@ private:
     const int KEY_COLUMN_HEIGHT = ROW_HEIGHT * KEY_ROW_COUNT + FRAME_MARGIN * 2;
     const int PAGER_BREAKPOINT = KEY_COLUMN_WIDTH * 2 + FRAME_MARGIN * 2;
 
-    GuiScrollText* help_text;
     GuiElement* container;
     GuiElement* top_row;
     GuiPanel* rebinding_ui;
@@ -46,7 +44,6 @@ private:
     std::vector<GuiLabel*> label_entries;
     GuiArrowButton* previous_page;
     GuiArrowButton* next_page;
-    GuiOverlay* error_window;
 
     string category = "";
     int category_index = 1;

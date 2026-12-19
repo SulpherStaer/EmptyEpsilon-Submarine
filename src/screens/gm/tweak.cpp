@@ -853,6 +853,46 @@ GuiShipTweakPlayer2::GuiShipTweakPlayer2(GuiContainer* owner)
     });
     scan_probes_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
 
+    // Right column
+    // Can scan bool
+    can_scan = new GuiToggleButton(right_col, "", tr("button", "Can scan"), [this](bool value) {
+        target->setCanScan(value);
+    });
+    can_scan->setSize(GuiElement::GuiSizeMax, 40);
+
+    // Can dock bool
+    can_dock = new GuiToggleButton(right_col, "", tr("button", "Can dock"), [this](bool value) {
+        target->setCanDock(value);
+    });
+    can_dock->setSize(GuiElement::GuiSizeMax, 40);
+
+    // Can combat maneuver bool
+    can_combat_maneuver = new GuiToggleButton(right_col, "", tr("button", "Can combat maneuver"), [this](bool value) {
+        target->setCanCombatManeuver(value);
+    });
+    can_combat_maneuver->setSize(GuiElement::GuiSizeMax, 40);
+
+    // Can self destruct bool
+    can_self_destruct = new GuiToggleButton(right_col, "", tr("button", "Can self destruct"), [this](bool value) {
+        target->setCanSelfDestruct(value);
+    });
+    can_self_destruct->setSize(GuiElement::GuiSizeMax, 40);
+
+    // Can launch probe bool
+    can_launch_probe = new GuiToggleButton(right_col, "", tr("button", "Can launch probes"), [this](bool value) {
+        target->setCanLaunchProbe(value);
+    });
+    can_launch_probe->setSize(GuiElement::GuiSizeMax, 40);
+
+    auto_coolant_enabled = new GuiToggleButton(right_col, "", tr("button", "Auto coolant"), [this](bool value) {
+        target->setAutoCoolant(value);
+    });
+    auto_coolant_enabled->setSize(GuiElement::GuiSizeMax, 40);
+
+    auto_repair_enabled = new GuiToggleButton(right_col, "", tr("button", "Auto repair"), [this](bool value) {
+        target->commandSetAutoRepair(value);
+    });
+    auto_repair_enabled->setSize(GuiElement::GuiSizeMax, 40);
 }
 
 void GuiShipTweakPlayer2::onDraw(sp::RenderTarget& renderer)

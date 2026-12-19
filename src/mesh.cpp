@@ -5,7 +5,6 @@
 #include <glm/gtx/norm.hpp>
 
 #include "resources.h"
-#include "random.h"
 #include "mesh.h"
 
 namespace
@@ -96,44 +95,6 @@ void Mesh::render(int32_t position_attrib, int32_t texcoords_attrib, int32_t nor
     }
     
     glBindBuffer(GL_ARRAY_BUFFER, GL_NONE);
-}
-
-glm::vec3 Mesh::randomPoint()
-{
-    if (vertices.empty())
-        return glm::vec3{};
-
-    // Pick a face
-    size_t v0_index{}, v1_index{}, v2_index{};
-    if (!indices.empty())
-    {
-        auto face_index = static_cast<size_t>(irandom(0, face_count - 1));
-        v0_index = indices[3 * face_index];
-        v1_index = indices[3 * face_index + 1];
-        v2_index = indices[3 * face_index + 2];
-    }
-    else
-    {
-        
-        v0_index = static_cast<size_t>(irandom(0, static_cast<int>(vertices.size()) / 3 - 1)) * 3;
-        v1_index = v0_index + 1;
-        v2_index = v0_index + 2;
-    }
-
-    glm::vec3 v0(vertices[v0_index].position[0], vertices[v0_index].position[1], vertices[v0_index].position[2]);
-    glm::vec3 v1(vertices[v1_index].position[0], vertices[v1_index].position[1], vertices[v1_index].position[2]);
-    glm::vec3 v2(vertices[v2_index].position[0], vertices[v2_index].position[1], vertices[v2_index].position[2]);
-
-    float f1 = random(0.f, 1.f);
-    float f2 = random(0.f, 1.f);
-    if (f1 + f2 > 1.0f)
-    {
-        f1 = 1.0f - f1;
-        f2 = 1.0f - f2;
-    }
-    glm::vec3 v01 = (v0 * f1) + (v1 * (1.0f - f1));
-    glm::vec3 ret = (v01 * f2) + (v2 * (1.0f - f2));
-    return ret;
 }
 
 struct IndexInfo
