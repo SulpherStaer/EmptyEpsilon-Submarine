@@ -13,7 +13,6 @@ class ExplosionEffect : public SpaceObject, public Updatable
     float size;
     glm::vec3 particleDirections[particleCount];
     bool on_radar;
-    // Fit elements in a uint8 - at 4 vertices per quad, that's (256 / 4 =) 64 quads.
     static constexpr size_t max_quad_count = particleCount * 4;
     gl::Buffers<2> particlesBuffers{ gl::Unitialized{} };
 public:

@@ -301,7 +301,6 @@ void GameMasterScreen::update(float delta)
     bool has_cpu_ship = false;
     bool has_player_ship = false;
 
-    // Add and remove entries from the player ship list.
     for(int n=0; n<GameGlobalInfo::max_player_ships; n++)
     {
         P<PlayerSpaceship> ship = gameGlobalInfo->getPlayerShip(n);
@@ -327,7 +326,6 @@ void GameMasterScreen::update(float delta)
         }
     }
 
-    // Record object type.
     for(P<SpaceObject> obj : targets.getTargets())
     {
         has_object = true;
@@ -337,21 +335,17 @@ void GameMasterScreen::update(float delta)
             has_player_ship = true;
     }
 
-    // Show player ship selector only if there are player ships.
     player_ship_selector->setVisible(player_ship_selector->entryCount() > 0);
 
-    // Show tweak button.
     tweak_button->setVisible(has_object);
 
     order_layout->setVisible(has_cpu_ship);
     player_comms_hail->setVisible(has_player_ship);
 
-    // Update mission clock
     info_clock->setValue(gameGlobalInfo->getMissionTime());
 
     std::unordered_map<string, string> selection_info;
 
-    // For each selected object, determine and report their type.
     for(P<SpaceObject> obj : targets.getTargets())
     {
         std::unordered_map<string, string> info = obj->getGMInfo();

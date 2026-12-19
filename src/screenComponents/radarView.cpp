@@ -86,7 +86,6 @@ GuiRadarView::GuiRadarView(GuiContainer* owner, string id, float distance, Targe
 
 void GuiRadarView::onDraw(sp::RenderTarget& renderer)
 {
-    //Hacky, when not relay and we have a ship, center on it.
     if (my_spaceship && auto_center_on_my_ship) {
         view_position = my_spaceship->getPosition();
     }
@@ -105,20 +104,16 @@ void GuiRadarView::onDraw(sp::RenderTarget& renderer)
         }
     }
 
-    // Make sure all the drawing up till now is no longer queued and passed to the GPU.
+    // Flush the drawing so far, so that the scissor box and stencil below do not affect it.
     renderer.finish();
 
-    //We must take some care to not overstep our bounds,
-    // quite literally.
-    // We use scissoring to define a 'box' in which all draw operations can happen.
-    // This allows the side main screen to work correctly even when falling back in the non-render texture path.
+    // Draw only inside this element. Works without a render texture too, as for the side main screen.
     auto origin = renderer.virtualToPixelPosition(rect.position);
     auto extents = renderer.virtualToPixelPosition(rect.position + rect.size);
 
     glEnable(GL_SCISSOR_TEST);
     glScissor(origin.x, renderer.getPhysicalSize().y - extents.y, extents.x - origin.x, extents.y - origin.y);
 
-    // Draw the initial background 'clear' color.
     if (style == Rectangular)
     {
         drawBackground(renderer);
@@ -126,25 +121,21 @@ void GuiRadarView::onDraw(sp::RenderTarget& renderer)
     
     if ((style == CircularMasked || style == Circular) && !overlay_only)
     {
-        // Draw the radar's outline. First, and before any stencil kicks in.
-        // this way, the outline is not even a part of the rendering area.
+        // Drawn before the stencil, so the outline is not part of the radar area.
         float r = std::min(rect.size.x, rect.size.y) * 0.5f;
         renderer.drawCircleOutline(getCenterPoint(), r, 2.0f, colorConfig.radar_outline);
     }
 
-    // Stencil setup.
     renderer.finish();
     glEnable(GL_STENCIL_TEST);
     glStencilMask(as_mask(RadarStencil::InBoundsAndVisible));
     
-    // By default, nothing's visible.
     auto clear_mask = as_mask(RadarStencil::None);
     if (style == Rectangular)
     {
-        // Rectangular shape, radar bounds is the entire texture target.
         clear_mask |= as_mask(RadarStencil::RadarBounds);
 
-        // Without fog of war (ie GM), everything is deemed visible :)
+        // Without fog of war (the GM), everything is visible.
         if (fog_style == NoFogOfWar || fog_style == OwnBasesOnly)
             clear_mask |= as_mask(RadarStencil::VisibleSpace);
     }
@@ -157,11 +148,9 @@ void GuiRadarView::onDraw(sp::RenderTarget& renderer)
     
     if ((style == CircularMasked || style == Circular))
     {
-        // When drawing the radar 'scope', mark the area as "in sight" and "visible".
         glStencilFunc(GL_ALWAYS, as_mask(RadarStencil::InBoundsAndVisible), 0);
 
-        // Draws the radar circle shape.
-        // Note that this draws both in the stencil and the color buffer!
+        // Draws in both the stencil and the color buffer.
         renderer.fillCircle(getCenterPoint(), std::min(rect.size.x, rect.size.y) / 2.0f - 2.0f, glm::u8vec4{ 20, 20, 20, background_alpha });
         renderer.finish();
     }
@@ -174,12 +163,11 @@ void GuiRadarView::onDraw(sp::RenderTarget& renderer)
         drawNoneFriendlyBlockedAreas(renderer);
     }
 
-    // Stencil is setup!
     renderer.finish();
     glStencilMask(as_mask(RadarStencil::None)); // disable writes.
     glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP); // Back to defaults.
 
-    // These always draw within the radar's confine.
+    // Not hidden by the fog of war
     glStencilFunc(GL_EQUAL, as_mask(RadarStencil::RadarBounds), as_mask(RadarStencil::RadarBounds));
     if (!overlay_only)
         drawSectorGrid(renderer);
@@ -191,9 +179,6 @@ void GuiRadarView::onDraw(sp::RenderTarget& renderer)
     if (show_missile_tubes)
         drawMissileTubes(renderer);
 
-    ///Start drawing of foreground
-    // Foreground is radar confine + not blocked out.
-    
     //Draw things that are masked out by fog-of-war
     if (show_ghost_dots)
     {
@@ -227,7 +212,6 @@ void GuiRadarView::onDraw(sp::RenderTarget& renderer)
             renderer.drawRotatedSprite("waypoint.png", position, 32, vec2ToAngle(ship_offset) - 90);
         }
     }
-    // Done with the stencil.
     renderer.finish();
     glDepthMask(GL_TRUE);
     glDisable(GL_STENCIL_TEST);
@@ -262,9 +246,7 @@ void GuiRadarView::updateGhostDots()
 void GuiRadarView::drawBackground(sp::RenderTarget& renderer)
 {
     uint8_t tint = fog_style == NoFogOfWar ? 20 : 0;
-    // When drawing a non-rectangular radar (ie circle),
-    // we need full transparency on the outer edge.
-    // We then use the stencil mask to allow the actual drawing.
+    // A round radar keeps its corners transparent; onDraw fills the circle.
     if (style == Rectangular)
         renderer.fillRect(rect, {tint, tint, tint, background_alpha});
     else
@@ -348,7 +330,7 @@ void GuiRadarView::drawSectorGrid(sp::RenderTarget& renderer)
             renderer.drawPoint(worldToScreen(glm::vec2(x,y)), color);
         }
     }
-    //We finish the rendering here, to make sure the sector grid lines are drawn below anything else.
+    //Flush, so that the grid lines end up below everything else.
     renderer.finish();
 }
 
@@ -595,13 +577,11 @@ void GuiRadarView::drawObjects(sp::RenderTarget& renderer)
         // Reveal objects if they are within short-range radar range (or 5U) of
         // a friendly ship, station, or scan probe.
 
-        // Continue only if the player's ship exists.
         if (!my_spaceship)
         {
             return;
         }
 
-        // For each SpaceObject on the map...
         foreach(SpaceObject, obj, space_object_list)
         {
             // Zones are always visible.
@@ -610,12 +590,7 @@ void GuiRadarView::drawObjects(sp::RenderTarget& renderer)
                 visible_objects.emplace(*obj);
             }
 
-            // Consider the object only if it is:
-            // - Any ShipTemplateBasedObject (ship or station)
-            // - A SpaceObject belonging to a friendly faction
-            // - The player's ship
-            // - A scan probe owned by the player's ship
-            // This check is duplicated in RelayScreen::onDraw.
+            // Only friendly ships and stations, the player's ship and its own scan probes reveal objects.
             P<ShipTemplateBasedObject> stb_obj = obj;
 
             if (!stb_obj
@@ -629,16 +604,11 @@ void GuiRadarView::drawObjects(sp::RenderTarget& renderer)
                 }
             }
 
-            // Set the radius to reveal as getShortRangeRadarRange() if the
-            // object's a ShipTemplateBasedObject. Otherwise, default to 5U.
             float r = stb_obj ? stb_obj->getShortRangeRadarRange() : 5000.0f;
 
-            // Query for objects within short-range radar/5U of this object.
             auto position = obj->getPosition();
             PVector<Collisionable> obj_list = CollisionManager::queryArea(position - glm::vec2(r, r), position + glm::vec2(r, r));
 
-            // For each of those objects, check if it is at least partially
-            // inside the revealed radius. If so, reveal the object on the map.
             foreach(Collisionable, c_obj, obj_list)
             {
                 P<SpaceObject> obj2 = c_obj;
@@ -745,9 +715,6 @@ void GuiRadarView::drawHeadingIndicators(sp::RenderTarget& renderer)
     auto radar_screen_center = rect.center();
     float scale = std::min(rect.size.x, rect.size.y) / 2.0f;
 
-    // If radar is 600-800px then tigs run every 20 degrees, small tigs every 5.
-    // So if radar is 400-600x then the tigs should run every 45 degrees and smalls every 5.
-    // If radar is <400px, tigs every 90, smalls every 10.
     unsigned int tig_interval = 20;
     unsigned int small_tig_interval = 5;
 
@@ -770,7 +737,6 @@ void GuiRadarView::drawHeadingIndicators(sp::RenderTarget& renderer)
     // Over the sonar, the heading ring takes the scope's colour.
     glm::u8vec4 tig_color = heading_color;
 
-    // Main radar tigs
     for(unsigned int n = 0; n < 360; n += tig_interval)
     {
         renderer.drawLine(

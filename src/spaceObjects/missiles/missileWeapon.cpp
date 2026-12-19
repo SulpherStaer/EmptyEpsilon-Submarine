@@ -13,7 +13,8 @@
 
 
 /// A MissileWeapon is a self-propelled weapon that can be fired from a WeaponTube at either a target SpaceObject or on a trajectory.
-/// MissileWeapons that can explode detonate with a blast radius at either the end of its lifetime or upon collision with another collisionable SpaceObject.
+/// MissileWeapons that can explode do so when they hit a SpaceObject that their owner can target, or a seabed wall.
+/// At the end of its lifetime a missile vanishes without a detonation.
 /// MissileWeapon-class objects can't be created directly. Use these functions with subclasses derived from MissileWeapon, such as HomingMissile.
 /// (While also launchable from WeaponTubes, Mines are not MissileWeapons. See the Mine class.)
 REGISTER_SCRIPT_SUBCLASS_NO_CREATE(MissileWeapon, SpaceObject)
@@ -33,15 +34,15 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(MissileWeapon, SpaceObject)
   /// Example: missile:getLifetime()
   REGISTER_SCRIPT_CLASS_FUNCTION(MissileWeapon, getLifetime);
   /// Sets this MissileWeapon's lifetime, in seconds.
-  /// A missile that can explode does so at the end of its lifetime if it don't hit another collisionable SpaceObject first.
+  /// At the end of its lifetime, the missile vanishes without a detonation.
   /// Example: missile:setLifetime(5.0)
   REGISTER_SCRIPT_CLASS_FUNCTION(MissileWeapon, setLifetime);
   /// Returns this MissileWeapon's size as an EMissileSizes string.
   /// Example: missile:getMissileSize()
   REGISTER_SCRIPT_CLASS_FUNCTION(MissileWeapon, getMissileSize);
   /// Sets this MissileWeapon's size.
-  /// Size modifies a missile's maneuverability, speed, blast radius, lifetime, and damage.
-  /// Smaller missiles are weaker, faster, and more nimble. Larger missiles are more powerful, slower, and have a longer lifetime.
+  /// Size modifies a missile's damage, speed, and turn rate. The range stays the same, so slower missiles live longer.
+  /// Small missiles are weaker, faster, and more nimble. Large missiles are more powerful, slower, and turn less fast.
   /// Example: missile:setMissileSize("large") -- sets this missile to be large
   REGISTER_SCRIPT_CLASS_FUNCTION(MissileWeapon, setMissileSize);
 }
@@ -77,7 +78,7 @@ void MissileWeapon::update(float delta)
     if (game_server && owner)
         owner_id = owner->getMultiplayerId();
 
-    // Small missiles have a larger speed & rotational speed, large ones are slower and turn less fast
+    // Small missiles fly and turn faster, large ones slower.
     float size_speed_modifier = 1 / category_modifier;
 
     if (!launch_sound_played)
@@ -86,7 +87,7 @@ void MissileWeapon::update(float delta)
         launch_sound_played = true;
     }
 
-    // Since we do want the range to remain the same, ensure that slow missiles don't die down as fast.
+    // Slower missiles live longer, so that the range stays the same.
     lifetime -= delta * size_speed_modifier;
     if (lifetime < 0 && isServer())
     {
@@ -151,7 +152,6 @@ void MissileWeapon::updateMovement()
     {
         if (isHoming())
             target_angle = vec2ToAngle(getTarget()->getPosition() - getPosition());
-        // Small missiles have a larger speed & rotational speed, large ones are slower and turn less fast
         float size_speed_modifier = 1 / category_modifier;
 
         float angle_diff = angleDifference(getRotation(), target_angle);
@@ -191,7 +191,6 @@ std::vector<glm::vec2> MissileWeapon::plotCourse()
 
 P<SpaceObject> MissileWeapon::getOwner()
 {
-    // Owner is assigned by the weapon tube upon firing.
     if (game_server)
     {
         return owner;

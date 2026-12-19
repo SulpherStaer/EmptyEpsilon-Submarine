@@ -4,7 +4,8 @@
 #include "stringImproved.h"
 #include <map>
 
-// What the crew hears inside the sub: the own engine and every sonar ping. Runs where the crew's speakers are: the main screen and Single Pilot.
+// What the crew hears inside the sub: the own engine and every sonar ping. Runs where the crew's speakers are:
+// the main screen and Single Pilot.
 class ImpulseSound
 {
 private:

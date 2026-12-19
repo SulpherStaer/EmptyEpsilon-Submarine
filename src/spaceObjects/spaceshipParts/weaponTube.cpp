@@ -291,15 +291,12 @@ float WeaponTube::calculateFiringSolution(P<SpaceObject> target)
         const int MAX_ITER = 10;
         const float tolerance = 0.1f * target->getRadius();
         bool converged = false;
-        glm::vec2 aim_position = target_position; // Set initial aim point
+        glm::vec2 aim_position = target_position;
         float turn_direction; // Left: -1, Right: +1, No turn: 0
         float turn_angle; // In radians. Value of 0 means no turn.
         for (int iterations=0; iterations<MAX_ITER && converged == false; iterations++)
         {
-            // Select turn direction and calculate turn angle
-            // Turn in the direction of the target on condition that the target
-            // is not inside the turning circle of that side. If it is inside
-            // the turning circle, turn in the opposite direction.
+            // Turn towards the target, or the other way round when it is inside the turning circle on that side.
             const float d_left = glm::length(aim_position + glm::vec2(0.0f, turn_radius)); // Distance from left turn center
             const float d_right = glm::length(aim_position - glm::vec2(0.0f, turn_radius)); // Distance from right turn center
             if (d_left >= turn_radius && (aim_position.y < 0.0f || d_right < turn_radius))
@@ -318,13 +315,11 @@ float WeaponTube::calculateFiringSolution(P<SpaceObject> target)
                 turn_angle = 0.0f;
             }
 
-            // Calculate missile and target parameters at turn exit
             const float exit_time = turn_angle / turn_rate;
             const glm::vec2 missile_position_exit = turn_radius * glm::vec2(glm::sin(turn_angle), turn_direction * (1.0f - glm::cos(turn_angle)));
             const glm::vec2 missile_velocity = missile.speed * glm::vec2(glm::cos(turn_angle), turn_direction * glm::sin(turn_angle));
             const glm::vec2 target_position_exit = glm::vec2(target_position + target_velocity*exit_time);
 
-            // Calculate nearest approach
             const glm::vec2 relative_position_exit = target_position_exit - missile_position_exit;
             const glm::vec2 relative_velocity = target_velocity - missile_velocity;
             const float relative_speed = glm::length(relative_velocity);
@@ -335,7 +330,6 @@ float WeaponTube::calculateFiringSolution(P<SpaceObject> target)
                 nearest_time = -glm::dot(relative_position_exit, relative_velocity) / relative_speed / relative_speed;
             const float nearest_distance = glm::length(relative_position_exit + relative_velocity*nearest_time);
 
-            // Check if solution has converged or if we must adjust aim
             if (nearest_distance < tolerance && nearest_time >= 0.0f)
                 converged = true;
             else

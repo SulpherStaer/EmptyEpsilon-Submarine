@@ -62,12 +62,10 @@ void GuiRotatingModelView::onDraw(sp::RenderTarget& renderer)
 #ifdef DEBUG
         ShaderRegistry::ScopedShader shader(ShaderRegistry::Shaders::BasicColor);
         {
-            // Common state - matrices.
             glUniformMatrix4fv(shader.get().uniform(ShaderRegistry::Uniforms::Projection), 1, GL_FALSE, glm::value_ptr(projection));
             glUniformMatrix4fv(shader.get().uniform(ShaderRegistry::Uniforms::View), 1, GL_FALSE, glm::value_ptr(view_matrix));
             glUniformMatrix4fv(shader.get().uniform(ShaderRegistry::Uniforms::Model), 1, GL_FALSE, glm::value_ptr(model_matrix));
 
-            // Vertex attrib
             gl::ScopedVertexAttribArray positions(shader.get().attribute(ShaderRegistry::Attributes::Position));
 
             for (const EngineEmitterData& ee : model->engine_emitters)

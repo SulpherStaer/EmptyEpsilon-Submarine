@@ -6,7 +6,6 @@
 Keys keys;
 extern sp::io::Keybinding fullscreen_key;
 
-// Cinematic Keys
 Keys::CinematicKeys::CinematicKeys() :
     toggle_ui("CINEMATIC_TOGGLE_UI", "H"),
     lock_camera("CINEMATIC_LOCK_CAMERA", "L"),

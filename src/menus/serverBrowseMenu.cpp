@@ -86,14 +86,12 @@ ServerBrowserMenu::ServerBrowserMenu(std::optional<GameClient::DisconnectReason>
         }
     });
     scanner->addCallbacks([this](const ServerScanner::ServerInfo& info) {
-        //New server found
         if (info.address.getHumanReadable().empty()) return;
         server_list.push_back(info);
         updateServerList();
         if (manual_ip->getText() == "")
             manual_ip->setText(info.address.getHumanReadable()[0]);
     }, [this](const ServerScanner::ServerInfo& info) {
-        //Server removed from list
         if (info.address.getHumanReadable().empty()) return;
         server_list.erase(std::remove_if(server_list.begin(), server_list.end(), [&info](const ServerScanner::ServerInfo& entry){
             return info.type == entry.type && info.address == entry.address && info.port == entry.port;
@@ -110,7 +108,7 @@ void ServerBrowserMenu::updateServerList()
         server_list_box->addEntry(tr("Last Session ({last})").format({{"last", PreferencesManager::get("last_server", "")}}), "last_server");
     }
     std::stable_sort(server_list.begin(), server_list.end(), [](const auto& a, const auto& b) {
-        //Sort by type, then by server name, and finally by IP address (prefering short addresses first)
+        //Sort by type, then by server name, and finally by IP address, short addresses first.
         if (a.type == b.type && a.name == b.name) {
             auto aa = a.address.getHumanReadable()[0];
             auto ba = b.address.getHumanReadable()[0];

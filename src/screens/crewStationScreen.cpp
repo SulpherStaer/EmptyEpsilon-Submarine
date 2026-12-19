@@ -26,7 +26,7 @@ CrewStationScreen::CrewStationScreen(RenderLayer* render_layer, bool with_main_s
 {
     if (with_main_screen)
     {
-        // Create a 3D viewport behind everything, to serve as the right-side panel
+        // The right-side panel
         viewport = new GuiViewportMainScreen(this, "3D_VIEW");
         viewport->showCallsigns()->showHeadings()->showSpacedust();
         viewport->setPosition(1200, 0, sp::Alignment::TopLeft)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
@@ -87,7 +87,6 @@ CrewStationScreen::CrewStationScreen(RenderLayer* render_layer, bool with_main_s
     }
 #endif
 
-    // Initialize and play the impulse engine sound.
     // Single Pilot has no main screen beside it, so it counts as one here.
     string impulse_enabled = PreferencesManager::get("impulse_sound_enabled", "2");
     bool is_main_screen = my_player_info && my_player_info->crew_position[singlePilot];
@@ -110,13 +109,11 @@ string CrewStationScreen::populateShortcutsList(ECrewPosition position)
 {
     string ret = "";
 
-    // Add shortcuts for this position.
     for (auto binding : sp::io::Keybinding::listAllByCategory(getCrewPositionName(position)))
     {
         ret += binding->getLabel() + ": " + binding->getHumanReadableKeyName(0) + "\n";
     }
 
-    // Check special positions that include multiple core positions' functions.
     if (position == tacticalOfficer)
     {
         for (auto binding : sp::io::Keybinding::listAllByCategory(getCrewPositionName(helmsOfficer)))
@@ -148,11 +145,6 @@ string CrewStationScreen::populateShortcutsList(ECrewPosition position)
             ret += binding->getLabel() + ": " + binding->getHumanReadableKeyName(0) + "\n";
         }
     }
-
-    //    -- not yet used --
-    //    else if (station == "Operations")
-    //        return ret;
-    //    ----
 
     return ret;
 }
@@ -223,7 +215,6 @@ void CrewStationScreen::update(float delta)
 
     if (keys.escape.getDown())
     {
-        //If we're using autoconnect do nothing on escape, otherwise go back to the ship selection. 
         if (!(PreferencesManager::get("autoconnect").toInt()))
         {
             destroy();
@@ -234,7 +225,6 @@ void CrewStationScreen::update(float delta)
     }
     if (keys.help.getDown())
     {
-        // Toggle keyboard help.
         keyboard_help->frame->setVisible(!keyboard_help->frame->isVisible());
     }
     if (keys.pause.getDown())
@@ -245,7 +235,7 @@ void CrewStationScreen::update(float delta)
 
     if (viewport)
     {
-        // Responsively show/hide the 3D viewport. Single Pilot has no use for it: the enemy sub hunts by sonar.
+        // Single Pilot has no use for the 3D view: the enemy sub hunts by sonar.
         if (getRect().size.x < 1250 || current_position == singlePilot)
         {
             viewport->hide();
@@ -264,7 +254,6 @@ void CrewStationScreen::update(float delta)
 
     if (my_spaceship)
     {
-        // Show custom ship function messages.
         message_frame->hide();
 
         for(PlayerSpaceship::CustomShipFunction& csf : my_spaceship->custom_functions)
@@ -277,11 +266,9 @@ void CrewStationScreen::update(float delta)
             }
         }
 
-        // Update the impulse engine sound.
         impulse_sound->update(delta);
     } else {
-        // If we're not the player ship (ie. we exploded), stop playing the
-        // impulse engine sound.
+        // The ship was destroyed.
         impulse_sound->stop();
     }
 

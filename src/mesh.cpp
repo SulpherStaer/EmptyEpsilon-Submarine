@@ -30,7 +30,7 @@ Mesh::Mesh(std::vector<MeshVertex>&& unindexed_vertices)
         auto index_count = 3 * face_count;
         std::vector<uint32_t> remap_indices;
         {
-            std::vector<uint32_t> remap(index_count); // allocate temporary memory for the remap table
+            std::vector<uint32_t> remap(index_count);
             vertices.resize(meshopt_generateVertexRemap(remap.data(), nullptr, index_count, unindexed_vertices.data(), index_count, sizeof(MeshVertex)));
 
             remap_indices.resize(index_count * sizeof(uint32_t));
@@ -39,9 +39,7 @@ Mesh::Mesh(std::vector<MeshVertex>&& unindexed_vertices)
 
             if (vertices.size() > size_t{ std::numeric_limits<uint16_t>::max() })
             {
-                // ES 2 only supports u16 for indices - u32 is only available through an extension
-                // (a lot of systems should have it, but SP doesn't have support for it yet).
-                // Forego the indices, and inform the user.
+                // ES 2 needs an extension for u32 indices, which SP doesn't support. So draw without indices.
                 vertices = std::move(unindexed_vertices);
                 LOG(WARNING) << "Loading mesh with a large number of vertices (" << vertices.size() << ").";
             }

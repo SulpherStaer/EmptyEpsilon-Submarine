@@ -218,8 +218,8 @@ static glm::vec2 krakenMouth(P<SpaceObject> body, glm::vec2 position)
     return position + vec2FromAngle(body->getRotation()) * body->getRadius() * kraken_mouth;
 }
 
-// A kraken arm as a chain of discs from the front of the head (krakenMouth) to the tip, bowed by a curl fixed by the seed, tapering, and
-// bent by the tip's swim wave like a body (see shapeDiscs). Shadow and picture both use it.
+// A kraken arm as a chain of discs from the front of the head (krakenMouth) to the tip. It tapers, bows by a curl fixed
+// by the seed, and bends in the tip's swim wave like a body (see shapeDiscs). Shadow and picture both use it.
 static void armDiscs(glm::vec2 start, float body_radius, glm::vec2 tip, float tip_radius, uint32_t seed, glm::vec2 wave,
     std::vector<SeabedObject>& discs)
 {

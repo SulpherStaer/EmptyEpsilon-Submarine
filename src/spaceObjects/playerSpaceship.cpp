@@ -21,7 +21,7 @@
 /// Such commands can be limited by the ship's capabilities, including systems damage, lack of power, or insufficient weapons stocks.
 REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
 {
-    /// Returns the coordinates of a waypoint with the given index that's been set by this PlayerSpaceship.
+    /// Returns the coordinates of the waypoint with the given index, or 0,0 if there is no such waypoint.
     /// Waypoints are 1-indexed.
     /// Example: x,y = player:getWaypoint(1)
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, getWaypoint);
@@ -219,12 +219,12 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     /// Example: player:commandScan(enemy)
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandScan);
     /// Commands this PlayerSpaceship to set the power level of the given system.
-    /// Valid values are 0 or greater, with 1.0 equivalent to 100 percent. Values greater than 1.0 are allowed.
+    /// Valid values are 0.0 to 3.0, with 1.0 equivalent to 100 percent. Other values are ignored.
     /// Example: player:commandSetSystemPowerRequest("impulse",1.0) -- command setting the impulse drive power to 100%
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandSetSystemPowerRequest);
     /// Commands this PlayerSpaceship to set the coolant level of the given system.
-    /// Valid values are from 0 to 10.0, with 10.0 equivalent to 100 percent.
-    /// Values greater than 10.0 are allowed if the ship's coolant max is greater than 10.0, but controls on crew position screens are limited to 10.0 (100%).
+    /// Valid values are 0.0 to 10.0, with 10.0 equivalent to 100 percent. Other values are ignored.
+    /// The value is also limited to the ship's coolant max.
     /// Example: player:commandSetSystemCoolantRequest("impulse",10.0) -- command setting the impulse drive coolant to 100%
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandSetSystemCoolantRequest);
     /// Commands this PlayerSpaceship to initiate docking with the given SpaceObject.
@@ -278,7 +278,7 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     /// Example: player:commandCancelSelfDestruct()
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandCancelSelfDestruct);
     /// Commands this PlayerSpaceship to submit the given self-destruct authorization code for the code request with the given index.
-    /// Codes are 0-indexed. Index 0 corresponds to code A, 1 to B, etc.
+    /// Codes are 0-indexed: 0 is code A, 1 is code B and 2 is code C.
     /// Example: player:commandConfirmDestructCode(0,46223) -- commands submitting 46223 as self-destruct confirmation code A
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandConfirmDestructCode);
     /// Commands this PlayerSpaceship to launch a ScanProbe to the given coordinates.
@@ -324,7 +324,7 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     /// end)
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, onProbeLaunch);
     /// Defines a function to call when this PlayerSpaceship links a probe to the science screen.
-    /// Passes the PlayerShip and linked ScanProbe.
+    /// Passes the PlayerSpaceship and linked ScanProbe.
     /// Example:
     /// -- Prints probe linking details to the console output or logging file
     /// player:onProbeLink(function (player, probe)
@@ -332,7 +332,7 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     /// end)
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, onProbeLink);
     /// Defines a function to call when this PlayerSpaceship unlinks a probe from the science screen.
-    /// Passes the PlayerShip and previously linked ScanProbe.
+    /// Passes the PlayerSpaceship and previously linked ScanProbe.
     /// This function is not called when the probe is destroyed or expires.
     /// See ScanProbe:onDestruction() and ScanProbe:onExpiration().
     /// Example:
@@ -354,7 +354,7 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     /// Sets this PlayerSpaceship's short-range radar range.
     /// PlayerSpaceships use this range on the helms, weapons, and single pilot screens' radar.
     /// This also defines the shared radar radius on the relay screen for friendly ships and stations.
-    /// Example: player:setShortRangeRadarRange(5000) -- sets the ship's long-range radar range to 5U
+    /// Example: player:setShortRangeRadarRange(5000) -- sets the ship's short-range radar range to 5U
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, setShortRangeRadarRange);
     /// Defines whether scanning features appear on related crew screens in this PlayerSpaceship.
     /// Example: player:setCanScan(true)
@@ -405,13 +405,13 @@ static const int16_t CMD_SET_TARGET = 0x0005;
 static const int16_t CMD_LOAD_TUBE = 0x0006;
 static const int16_t CMD_UNLOAD_TUBE = 0x0007;
 static const int16_t CMD_FIRE_TUBE = 0x0008;
-static const int16_t CMD_SET_MAIN_SCREEN_SETTING = 0x000A; // Overlay is 0x0027
+static const int16_t CMD_SET_MAIN_SCREEN_SETTING = 0x000A;
 static const int16_t CMD_SCAN_OBJECT = 0x000B;
 static const int16_t CMD_SET_SYSTEM_POWER_REQUEST = 0x000E;
 static const int16_t CMD_SET_SYSTEM_COOLANT_REQUEST = 0x000F;
 static const int16_t CMD_DOCK = 0x0010;
 static const int16_t CMD_UNDOCK = 0x0011;
-static const int16_t CMD_OPEN_TEXT_COMM = 0x0012; //TEXT communication
+static const int16_t CMD_OPEN_TEXT_COMM = 0x0012;
 static const int16_t CMD_CLOSE_TEXT_COMM = 0x0013;
 static const int16_t CMD_SEND_TEXT_COMM = 0x0014;
 static const int16_t CMD_SEND_TEXT_COMM_PLAYER = 0x0015;
@@ -438,7 +438,6 @@ static const int16_t CMD_SET_SONAR_NAME = 0x0030;
 
 string alertLevelToString(EAlertLevel level)
 {
-    // Convert an EAlertLevel to a string.
     switch(level)
     {
     case AL_RedAlert: return "RED ALERT";
@@ -451,7 +450,6 @@ string alertLevelToString(EAlertLevel level)
 
 string alertLevelToLocaleString(EAlertLevel level)
 {
-    // Convert an EAlertLevel to a translated string.
     switch(level)
     {
     case AL_RedAlert: return tr("alert","RED ALERT");
@@ -462,7 +460,6 @@ string alertLevelToLocaleString(EAlertLevel level)
     }
 }
 
-// Configure ship's log packets.
 static inline sp::io::DataBuffer& operator << (sp::io::DataBuffer& packet, const PlayerSpaceship::ShipLogEntry& e) { return packet << e.prefix << e.text << e.color.r << e.color.g << e.color.b << e.color.a << e.seq; }
 static inline sp::io::DataBuffer& operator >> (sp::io::DataBuffer& packet, PlayerSpaceship::ShipLogEntry& e) { packet >> e.prefix >> e.text >> e.color.r >> e.color.g >> e.color.b >> e.color.a >> e.seq; return packet; }
 
@@ -470,7 +467,6 @@ REGISTER_MULTIPLAYER_CLASS(PlayerSpaceship, "PlayerSpaceship");
 PlayerSpaceship::PlayerSpaceship()
 : SpaceShip("PlayerSpaceship", 5000)
 {
-    // Initialize ship settings
     main_screen_setting = MSS_LongRange;    // the sonar: the sub sim is played on instruments
     main_screen_overlay = MSO_HideComms;
     hull_damage_indicator = 0.0;
@@ -485,7 +481,6 @@ PlayerSpaceship::PlayerSpaceship()
 
     setFactionId(1);
 
-    // For now, set player ships to always be fully scanned to all other ships
     for(unsigned int faction_id = 0; faction_id < factionInfo.size(); faction_id++)
         setScannedStateForFaction(faction_id, SS_FullScan);
 
@@ -524,7 +519,6 @@ PlayerSpaceship::PlayerSpaceship()
     registerMemberReplication(&control_code);
     registerMemberReplication(&custom_functions);
 
-    // Determine which stations must provide self-destruct confirmation codes.
     for(int n = 0; n < max_self_destruct_codes; n++)
     {
         self_destruct_code[n] = 0;
@@ -537,7 +531,6 @@ PlayerSpaceship::PlayerSpaceship()
         registerMemberReplication(&self_destruct_code_show_position[n]);
     }
 
-    // Initialize each subsystem to be powered with no coolant or heat.
     for(unsigned int n = 0; n < SYS_COUNT; n++)
     {
         SDL_assert(n < default_system_power_factors.size());
@@ -574,11 +567,9 @@ PlayerSpaceship::PlayerSpaceship()
             destroy();
         }
 
-        // Initialize the ship's log.
         addToShipLog(tr("shiplog", "Start of log"), colorConfig.log_generic);
     }
 
-    // Initialize player ship callsigns with a "PL" designation.
     setCallSign("PL" + string(getMultiplayerId()));
 }
 
@@ -589,32 +580,23 @@ PlayerSpaceship::~PlayerSpaceship()
 
 void PlayerSpaceship::update(float delta)
 {
-    // If we're flashing the screen for hull damage, tick the fade-out.
     if (hull_damage_indicator > 0)
         hull_damage_indicator -= delta;
 
-    // Docking actions.
     if (docking_state == DS_Docked)
     {
         P<ShipTemplateBasedObject> docked_with_template_based = docking_target;
         P<SpaceShip> docked_with_ship = docking_target;
 
-        // Derive a base energy request rate from the player ship's maximum
-        // energy capacity.
         float energy_request = std::min(delta * 10.0f, max_energy_level - energy_level);
 
-        // If we're docked with a shipTemplateBasedObject, and that object is
-        // set to share its energy with docked ships, transfer energy from the
-        // mothership to docked ships until the mothership runs out of energy
-        // or the docked ship doesn't require any.
+        // A ship pays for the energy it gives a docked sub and stops when it runs out. A station gives it for free.
         if (docked_with_template_based && docked_with_template_based->shares_energy_with_docked)
         {
             if (!docked_with_ship || docked_with_ship->useEnergy(energy_request))
                 energy_level += energy_request;
         }
 
-        // If a shipTemplateBasedObject and is allowed to restock
-        // scan probes with docked ships.
         if (docked_with_template_based && docked_with_template_based->restocks_scan_probes)
         {
             if (scan_probe_stock < max_scan_probes)
@@ -632,8 +614,6 @@ void PlayerSpaceship::update(float delta)
         scan_probe_recharge = 0.0;
     }
 
-    // Automate cooling if auto_coolant_enabled is true. Distributes coolant to
-    // subsystems proportionally to their share of the total generated heat.
     if (auto_coolant_enabled)
     {
         float total_heat = 0.0;
@@ -653,10 +633,8 @@ void PlayerSpaceship::update(float delta)
         }
     }
 
-    // Actions performed on the server only.
     if (game_server)
     {
-        // Comms actions
         if (comms_state == CS_OpeningChannel)
         {
             if (comms_open_delay > 0)
@@ -700,11 +678,9 @@ void PlayerSpaceship::update(float delta)
                 comms_state = CS_ChannelBroken;
         }
 
-        // Consume power based on subsystem requests and state.
+        // Positive when the reactor makes more than the systems use
         energy_level += delta * getNetSystemEnergyUsage();
 
-        // Check how much coolant we have requested in total, and if that's beyond the
-        //  amount of coolant we have, see how much we need to adjust our request.
         float total_coolant_request = 0.0f;
         for(int n = 0; n < SYS_COUNT; n++)
         {
@@ -746,12 +722,10 @@ void PlayerSpaceship::update(float delta)
                     systems[n].coolant_level = coolant_request;
             }
 
-            // Add heat to overpowered subsystems.
             addHeat(ESystem(n), delta * systems[n].getHeatingDelta() * systems[n].heat_rate_per_second);
         }
 
-        // If reactor health is worse than -90% and overheating, it explodes,
-        // destroying the ship and damaging a 0.5U radius.
+        // A wrecked, overheated reactor explodes and destroys the sub.
         if (can_be_destroyed && systems[SYS_Reactor].health < -0.9f && systems[SYS_Reactor].heat_level == 1.0f)
         {
             ExplosionEffect* e = new ExplosionEffect();
@@ -783,27 +757,21 @@ void PlayerSpaceship::update(float delta)
 
         if (activate_self_destruct)
         {
-            // If self-destruct has been activated but not started ...
             if (self_destruct_countdown <= 0.0f)
             {
                 bool do_self_destruct = true;
-                // ... wait until the confirmation codes are entered.
                 for(int n = 0; n < max_self_destruct_codes; n++)
                     if (!self_destruct_code_confirmed[n])
                         do_self_destruct = false;
 
-                // Then start and announce the countdown.
                 if (do_self_destruct)
                 {
                     self_destruct_countdown = PreferencesManager::get("self_destruct_countdown", "10").toFloat();
                     playSoundOnMainScreen("sfx/vocal_self_destruction.wav");
                 }
             }else{
-                // If the countdown has started, tick the clock.
                 self_destruct_countdown -= delta;
 
-                // When time runs out, blow up the ship and damage a
-                // configurable radius.
                 if (self_destruct_countdown <= 0.0f)
                 {
                     for(int n = 0; n < 5; n++)
@@ -823,17 +791,13 @@ void PlayerSpaceship::update(float delta)
             }
         }
     }else{
-        // Actions performed on the client-side only.
-
         if (scanning_delay > 0.0f)
             scanning_delay -= delta;
 
-        // If opening comms, tick the comms open delay timer.
         if (comms_open_delay > 0)
             comms_open_delay -= delta;
     }
 
-    // Perform all other ship update actions.
     SpaceShip::update(delta);
     if (game_server)
     {
@@ -842,7 +806,6 @@ void PlayerSpaceship::update(float delta)
     }
     stopAtWalls(delta);
 
-    // Cap energy at the max_energy_level.
     if (energy_level > max_energy_level)
         energy_level = max_energy_level;
 }
@@ -1029,14 +992,10 @@ void PlayerSpaceship::stopAtWalls(float delta)
 
 void PlayerSpaceship::applyTemplateValues()
 {
-    // Apply default spaceship object values first.
     SpaceShip::applyTemplateValues();
 
-    // Set the ship's number of repair crews in Engineering from the ship's
-    // template.
     setRepairCrewCount(ship_template->repair_crew_count);
 
-    // Set the ship's capabilities.
     can_scan = ship_template->can_scan;
     can_dock = ship_template->can_dock;
     can_self_destruct = ship_template->can_self_destruct;
@@ -1052,7 +1011,6 @@ void PlayerSpaceship::takeHullDamage(float damage_amount, DamageInfo& info)
 {
     hull_damage_indicator = 1.5;
 
-    // Take hull damage like any other ship.
     SpaceShip::takeHullDamage(damage_amount, info);
 }
 
@@ -1069,8 +1027,6 @@ void PlayerSpaceship::setSystemCoolantRequest(ESystem system, float request)
 
 bool PlayerSpaceship::useEnergy(float amount)
 {
-    // Try to consume an amount of energy. If it works, return true.
-    // If it doesn't, return false.
     if (energy_level >= amount)
     {
         energy_level -= amount;
@@ -1081,7 +1037,6 @@ bool PlayerSpaceship::useEnergy(float amount)
 
 void PlayerSpaceship::addHeat(ESystem system, float amount)
 {
-    // Add heat to a subsystem if it's present.
     if (!hasSystem(system)) return;
 
     systems[system].heat_level += amount;
@@ -1093,9 +1048,7 @@ void PlayerSpaceship::addHeat(ESystem system, float amount)
 
         if (gameGlobalInfo->use_system_damage)
         {
-            // Heat damage is specified as damage per second while overheating.
-            // Calculate the amount of overheat back to a time, and use that to
-            // calculate the actual damage taken.
+            // The damage is per second, so turn the overshoot in heat back into the time spent overheating.
             systems[system].health -= overheat / systems[system].heat_rate_per_second * damage_per_second_on_overheat;
 
             if (systems[system].health < -1.0f)
@@ -1119,17 +1072,14 @@ void PlayerSpaceship::playSoundOnMainScreen(string sound_name, float volume)
 
 float PlayerSpaceship::getNetSystemEnergyUsage()
 {
-    // Get the net delta of energy draw for subsystems.
     float net_power = 0.0;
 
-    // Determine each subsystem's energy draw.
     for(int n = 0; n < SYS_COUNT; n++)
     {
         
         if (!hasSystem(ESystem(n))) continue;
 
         const auto& system = systems[n];
-        // Factor the subsystem's health into energy generation.
         auto power_user_factor = system.getPowerUserFactor();
         if (power_user_factor < 0)
         {
@@ -1144,30 +1094,23 @@ float PlayerSpaceship::getNetSystemEnergyUsage()
         }
     }
 
-    // Return the net subsystem energy draw.
     return net_power;
 }
 
 int PlayerSpaceship::getRepairCrewCount()
 {
-    // Count and return the number of repair crews on this ship.
     return getRepairCrewFor(this).size();
 }
 
 void PlayerSpaceship::setRepairCrewCount(int amount)
 {
-    // This is a server-only function, and we only care about repair crews when
-    // we care about subsystem damage.
     if (!game_server || !gameGlobalInfo->use_system_damage)
         return;
 
-    // Prevent negative values.
     amount = std::max(0, amount);
 
-    // Get the number of repair crews for this ship.
     PVector<RepairCrew> crew = getRepairCrewFor(this);
 
-    // Remove excess crews by shifting them out of the array.
     while(int(crew.size()) > amount)
     {
         crew[0]->destroy();
@@ -1180,7 +1123,6 @@ void PlayerSpaceship::setRepairCrewCount(int amount)
         return;
     }
 
-    // Add crews until we reach the provided amount.
     for(int create_amount = amount - crew.size(); create_amount > 0; create_amount--)
     {
         P<RepairCrew> rc = new RepairCrew();
@@ -1190,19 +1132,14 @@ void PlayerSpaceship::setRepairCrewCount(int amount)
 
 void PlayerSpaceship::addToShipLog(string message, glm::u8vec4 color)
 {
-    // Cap the ship's log size to 100 entries. If it exceeds that limit,
-    // start erasing entries from the beginning.
     if (ships_log.size() > 100)
         ships_log.erase(ships_log.begin());
 
-    // Timestamp a log entry, color it, and add it to the end of the log.
     ships_log.emplace_back(gameGlobalInfo->getMissionTime() + string(": "), message, color, last_log_seq++);
 }
 
 void PlayerSpaceship::addToShipLogBy(string message, P<SpaceObject> target)
 {
-    // Log messages received from other ships. Friend-or-foe colors are drawn
-    // from colorConfig (colors.ini).
     if (!target)
         addToShipLog(message, colorConfig.log_receive_neutral);
     else if (isFriendly(target))
@@ -1215,18 +1152,14 @@ void PlayerSpaceship::addToShipLogBy(string message, P<SpaceObject> target)
 
 const std::vector<PlayerSpaceship::ShipLogEntry>& PlayerSpaceship::getShipsLog() const
 {
-    // Return the ship's log.
     return ships_log;
 }
 
 void PlayerSpaceship::transferPlayersToShip(P<PlayerSpaceship> other_ship)
 {
-    // Don't do anything without a valid target. The target must be a
-    // PlayerSpaceship.
     if (!other_ship)
         return;
 
-    // For each player, move them to the same station on the target.
     foreach(PlayerInfo, i, player_info_list)
     {
         if (i->ship_id == getMultiplayerId())
@@ -1238,13 +1171,9 @@ void PlayerSpaceship::transferPlayersToShip(P<PlayerSpaceship> other_ship)
 
 void PlayerSpaceship::transferPlayersAtPositionToShip(ECrewPosition position, P<PlayerSpaceship> other_ship)
 {
-    // Don't do anything without a valid target. The target must be a
-    // PlayerSpaceship.
     if (!other_ship)
         return;
 
-    // For each player, check which position they fill. If the position matches
-    // the requested position, move that player. Otherwise, ignore them.
     foreach(PlayerInfo, i, player_info_list)
     {
         if (i->ship_id == getMultiplayerId() && i->crew_position[position])
@@ -1256,8 +1185,6 @@ void PlayerSpaceship::transferPlayersAtPositionToShip(ECrewPosition position, P<
 
 bool PlayerSpaceship::hasPlayerAtPosition(ECrewPosition position)
 {
-    // If a position is occupied by a player, return true.
-    // Otherwise, return false.
     foreach(PlayerInfo, i, player_info_list)
     {
         if (i->ship_id == getMultiplayerId() && i->crew_position[position])
@@ -1333,28 +1260,22 @@ void PlayerSpaceship::removeCustom(string name)
 
 void PlayerSpaceship::setCommsMessage(string message)
 {
-    // Record a new comms message to the ship's log.
     for(string line : message.split("\n"))
         addToShipLog(line, glm::u8vec4(192, 192, 255, 255));
-    // Display the message in the messaging window.
     comms_incomming_message = message;
 }
 
 void PlayerSpaceship::addCommsIncommingMessage(string message)
 {
-    // Record incoming comms messages to the ship's log.
     for(string line : message.split("\n"))
         addToShipLog(line, glm::u8vec4(192, 192, 255, 255));
-    // Add the message to the messaging window.
     comms_incomming_message = comms_incomming_message + "\n> " + message;
 }
 
 void PlayerSpaceship::addCommsOutgoingMessage(string message)
 {
-    // Record outgoing comms messages to the ship's log.
     for(string line : message.split("\n"))
         addToShipLog(line, colorConfig.log_send);
-    // Add the message to the messaging window.
     comms_incomming_message = comms_incomming_message + "\n< " + message;
 }
 
@@ -1368,15 +1289,11 @@ void PlayerSpaceship::addCommsReply(int32_t id, string message)
 
 bool PlayerSpaceship::hailCommsByGM(string target_name)
 {
-    // If a ship's comms aren't engaged, receive the GM's hail.
-    // Otherwise, return false.
     if (!isCommsInactive() && !isCommsFailed() && !isCommsBroken() && !isCommsClosed())
         return false;
 
-    // Log the hail.
     addToShipLog(tr("shiplog", "Hailed by {name}").format({{"name", target_name}}), colorConfig.log_generic);
 
-    // Set comms to the hail state and notify Relay/comms.
     comms_state = CS_BeingHailedByGM;
     comms_target_name = target_name;
     comms_target = nullptr;
@@ -1385,7 +1302,6 @@ bool PlayerSpaceship::hailCommsByGM(string target_name)
 
 bool PlayerSpaceship::hailByObject(P<SpaceObject> object, string opening_message)
 {
-    // If trying to open comms with a non-object, return false.
     if (isCommsOpening() || isCommsBeingHailed())
     {
         if (comms_target != object)
@@ -1394,7 +1310,6 @@ bool PlayerSpaceship::hailByObject(P<SpaceObject> object, string opening_message
         }
     }
 
-    // If comms are engaged, return false.
     if (isCommsBeingHailedByGM())
     {
         return false;
@@ -1404,7 +1319,6 @@ bool PlayerSpaceship::hailByObject(P<SpaceObject> object, string opening_message
         return false;
     }
 
-    // Receive a hail from the object.
     comms_target = object;
     comms_target_name = object->getCallSign();
     comms_state = CS_BeingHailed;
@@ -1421,7 +1335,6 @@ void PlayerSpaceship::switchCommsToGM()
 
 void PlayerSpaceship::closeComms()
 {
-    // If comms are closed, state it and log it to the ship's log.
     if (comms_state != CS_Inactive)
     {
         if (comms_state == CS_ChannelOpenPlayer && comms_target)
@@ -1452,8 +1365,7 @@ void PlayerSpaceship::closeComms()
 
 void PlayerSpaceship::onReceiveClientCommand(int32_t client_id, sp::io::DataBuffer& packet)
 {
-    // Receive a command from a client. Code in this function is executed on
-    // the server only.
+    // Runs on the server only.
     int16_t command;
     packet >> command;
 
@@ -1647,10 +1559,7 @@ void PlayerSpaceship::onReceiveClientCommand(int32_t client_id, sp::io::DataBuff
                             else
                                 comms_state = CS_ChannelFailed;
                         }else{
-                            // Set the comms message again, so it ends up in
-                            // the ship's log.
-                            // comms_incomming_message was set by
-                            // "hailByObject", without ending up in the log.
+                            // hailByObject set this message without writing it to the ship's log.
                             setCommsMessage(comms_incomming_message);
                             comms_state = CS_ChannelOpen;
                         }
@@ -1800,7 +1709,6 @@ void PlayerSpaceship::onReceiveClientCommand(int32_t client_id, sp::io::DataBuff
         break;
     case CMD_SET_SCIENCE_LINK:
         {
-            // Capture previously linked probe, if there is one.
             P<ScanProbe> old_linked_probe;
 
             if (linked_science_probe_id != -1)
@@ -2132,14 +2040,12 @@ void PlayerSpaceship::commandSetScienceLink(P<ScanProbe> probe)
 {
     sp::io::DataBuffer packet;
 
-    // Pass the probe's multiplayer ID if the probe isn't nullptr.
     if (probe)
     {
         packet << CMD_SET_SCIENCE_LINK;
         packet << probe->getMultiplayerId();
         sendClientCommand(packet);
     }
-    // Otherwise, it's invalid. Warn and do nothing.
     else
     {
         LOG(WARNING) << "commandSetScienceLink received a null or invalid ScanProbe, so no command was sent.";
@@ -2190,10 +2096,8 @@ void PlayerSpaceship::drawOnGMRadar(sp::RenderTarget& renderer, glm::vec2 positi
         float long_radar_indicator_radius = getLongRangeRadarRange() * scale;
         float short_radar_indicator_radius = getShortRangeRadarRange() * scale;
 
-        // Draw long-range radar radius indicator
         renderer.drawCircleOutline(position, long_radar_indicator_radius, 3.0, glm::u8vec4(255, 255, 255, 64));
 
-        // Draw short-range radar radius indicator
         renderer.drawCircleOutline(position, short_radar_indicator_radius, 3.0, glm::u8vec4(255, 255, 255, 64));
     }
 }
@@ -2218,7 +2122,6 @@ string PlayerSpaceship::getExportLine()
     if (auto_repair_enabled)
         result += ":commandSetAutoRepair(true)";
 
-    // Update power factors, only for the systems where it changed.
     for (unsigned int sys_index = 0; sys_index < SYS_COUNT; ++sys_index)
     {
         auto system = static_cast<ESystem>(sys_index);

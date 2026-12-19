@@ -52,8 +52,8 @@ public:
     static constexpr float default_heat_rate_per_second = 0.05f;
     static constexpr float default_power_rate_per_second = 0.3f;
     static constexpr float default_coolant_rate_per_second = 1.2f;
-    float health; //1.0-0.0, where 0.0 is fully broken.
-    float health_max; //1.0-0.0, where 0.0 is fully broken.
+    float health; //-1.0 to 1.0, where 0.0 or less is fully broken.
+    float health_max; //-1.0 to 1.0. The highest value health can have.
     float power_level; //0.0-3.0, default 1.0
     float power_request;
     float heat_level; //0.0-1.0, system will damage at 1.0
@@ -83,44 +83,26 @@ public:
     float max_energy_level;
     ShipSystem systems[SYS_COUNT];
     static std::array<float, SYS_COUNT> default_system_power_factors;
-    /*!
-     *[input] Ship will try to aim to this rotation. (degrees)
-     */
+    // Degrees. The ship turns towards this rotation.
     float target_rotation;
 
-    /*!
-     * [input] Amount of impulse requested from the user (-1.0 to 1.0)
-     */
+    // Impulse asked for by the crew or AI, -1.0 to 1.0.
     float impulse_request;
 
-    /*!
-     * [output] Amount of actual impulse from the engines (-1.0 to 1.0)
-     */
+    // Follows impulse_request at the impulse acceleration, -1.0 to 1.0.
     float current_impulse;
 
-    /*!
-     * [config] Speed of rotation, in deg/second
-     */
+    // Degrees per second
     float turn_speed;
 
-    /*!
-     * [config] Max speed of the impulse engines, in m/s
-     */
+    // Metres per second
     float impulse_max_speed;
 
-    /*!
-     * [config] Max speed of the reverse impulse engines, in m/s
-     */
     float impulse_max_reverse_speed;
 
-    /*!
-     * [config] Impulse engine acceleration, in (m/s)/s
-     */
+    // (m/s)/s
     float impulse_acceleration;
 
-    /*!
-     * [config] Impulse engine acceleration in reverse, in (m/s)/s
-     */
     float impulse_reverse_acceleration;
 
 
@@ -142,18 +124,12 @@ public:
     virtual ~SpaceShip();
 
     virtual void draw3D() override;
-    /*!
-     * Get this ship's radar signature dynamically modified by the state of its
-     * systems and current activity.
-     */
+    // The baseline signature, changed by the heat, coolant and power of each system.
     virtual RawRadarSignatureInfo getDynamicRadarSignatureInfo();
     float getDynamicRadarSignatureGravity() { return getDynamicRadarSignatureInfo().gravity; }
     float getDynamicRadarSignatureElectrical() { return getDynamicRadarSignatureInfo().electrical; }
     float getDynamicRadarSignatureBiological() { return getDynamicRadarSignatureInfo().biological; }
 
-    /*!
-     * Draw this ship on the radar.
-     */
     virtual void drawOnRadar(sp::RenderTarget& renderer, glm::vec2 position, float scale, float rotation, bool long_range) override;
     virtual void drawOnGMRadar(sp::RenderTarget& renderer, glm::vec2 position, float scale, float rotation, bool long_range) override;
 
@@ -162,82 +138,45 @@ public:
     // get out, because only rock higher than where it is now counts.
     bool isWallAhead(glm::vec2 velocity, float delta);
 
-    /*!
-     * Check if the ship can be targeted.
-     */
     virtual bool canBeTargetedBy(P<SpaceObject> other) override { return true; }
 
-    /*!
-     * didAnOffensiveAction is called whenever this ship does something offesive towards an other object
-     * this can identify the ship as friend or foe.
-     */
+    // Every faction that has scanned this ship's target now also knows whether this ship is friend or foe.
     void didAnOffensiveAction();
 
-    /*!
-     * Spaceship takes damage directly on hull.
-     * \param damage_amount Damage to be delt.
-     * \param info Information about damage type (usefull for damage reduction, etc)
-     */
     virtual void takeHullDamage(float damage_amount, DamageInfo& info) override;
 
-    /*!
-     * Spaceship is destroyed by damage.
-     * \param info Information about damage type
-     */
     virtual void destroyedByDamage(DamageInfo& info) override;
 
-    /*!
-     * Check if object can dock with this ship.
-     * \param object Object that wants to dock.
-     */
     virtual DockStyle canBeDockedBy(P<SpaceObject> obj) override;
 
     virtual void collide(Collisionable* other, float force) override;
 
-    /*!
-     * Request to dock with target.
-     */
     void requestDock(P<SpaceObject> target);
 
-    /*!
-     * Request undock with current docked object
-     */
     void requestUndock();
 
-    /*!
-     * Abort the current dock request
-     */
     void abortDock();
 
-    /// Dummy virtual function to use energy. Only player ships currently model energy use.
+    /// Only PlayerSpaceship uses energy.
     virtual bool useEnergy(float amount) { return true; }
-
-    /// Dummy virtual function to add heat on a system. The player ship class has an actual implementation of this as only player ships model heat right now.
 
     virtual bool canBeScannedBy(P<SpaceObject> other) override { return getScannedStateFor(other) != SS_FullScan; }
     virtual void scannedBy(P<SpaceObject> other) override;
     void setScanState(EScannedState scanned);
     void setScanStateByFaction(string faction_name, EScannedState scanned);
 
-    bool isFriendOrFoeIdentified();//[DEPRICATED]
-    bool isFullyScanned();//[DEPRICATED]
+    bool isFriendOrFoeIdentified();//Deprecated: use isFriendOrFoeIdentifiedBy
+    bool isFullyScanned();//Deprecated: use isFullyScannedBy
     bool isFriendOrFoeIdentifiedBy(P<SpaceObject> other);
     bool isFullyScannedBy(P<SpaceObject> other);
     bool isFriendOrFoeIdentifiedByFaction(int faction_id);
     bool isFullyScannedByFaction(int faction_id);
 
 
-    /*!
-     * Check if ship has certain system
-     */
     bool hasSystem(ESystem system);
     bool has_hull_charger = false;   // player subs only; set by their constructor on every machine
 
-    /*!
-     * Check effectiveness of system.
-     * If system has more / less power or is damages, this can influence the effectiveness.
-     * \return float 0. to 1.
-     */
+    // 0.0 or more: the power level, lowered by damage and low energy, or by heat when system damage is off.
     float getSystemEffectiveness(ESystem system);
 
     virtual void applyTemplateValues() override;
@@ -326,8 +265,7 @@ public:
 
     void addBroadcast(int threshold, string message);
 
-    // Return a string that can be appended to an object create function in the lua scripting.
-    // This function is used in getScriptExport calls to adjust for tweaks done in the GM screen.
+    // Lua calls that repeat the changes made to the template values, such as GM tweaks, for a script export.
     string getScriptExportModificationsOnTemplate();
     
 };

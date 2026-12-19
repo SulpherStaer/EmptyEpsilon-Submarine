@@ -7,11 +7,10 @@
 class ScanProbe : public SpaceObject, public Updatable
 {
 private:
-    // Probe flight speed; 1U/sec.
+    // World units per second
     float probe_speed;
-    // Remaining lifetime in seconds.
+    // Seconds left
     float lifetime;
-    // Probe target coordinates.
     glm::vec2 target_position{0, 0};
     // Whether the probe has arrived to the target_position.
     bool has_arrived;

@@ -4,7 +4,8 @@
 #include "scriptInterface.h"
 
 
-/// A ScienceDatabase entry stores information displayed to all players in the Science database tab or Database standalone screen.
+/// A ScienceDatabase entry stores information displayed to all players in the Database station
+/// and the database tab of the operations screen.
 /// Each ScienceDatabase entry can contain key/value pairs, an image, and a 3D ModelData.
 ///
 /// A ScienceDatabase entry can also be the parent of many ScienceDatabases or the child of one ScienceDatabase, creating a hierarchical structure.
@@ -93,7 +94,7 @@ REGISTER_SCRIPT_CLASS(ScienceDatabase)
     /// Returns a table containing all key/value pairs in this ScienceDatabase entry.
     /// Warning: Duplicate keys appear only once, with the last value found.
     /// Example:
-    /// entry:getKeyValues() -- returns the key/value table for this entry
+    /// kv = entry:getKeyValues() -- returns the key/value table for this entry
     /// for k,v in pairs(kv) do print(k,v) end -- Print each key/value pair for this entry to the console
     REGISTER_SCRIPT_CLASS_FUNCTION(ScienceDatabase, getKeyValues);
     /// Removes all key/value pairs matching the given case-insensitive key in this ScienceDatabase entry's key/value data.
@@ -119,7 +120,7 @@ REGISTER_SCRIPT_CLASS(ScienceDatabase)
     REGISTER_SCRIPT_CLASS_FUNCTION(ScienceDatabase, getImage);
     /// Sets the 3D appearance, by ModelData name, used for this ScienceDatabase entry.
     /// ModelData objects define a 3D mesh, textures, adjustments, and collision box, and are loaded from scripts/model_data.lua when EmptyEpsilon is launched.
-    /// Example: entry:setModelDataName("AtlasHeavyFighterYellow") -- uses the ModelData named "AtlasHeavyFighterYellow"
+    /// Example: entry:setModelDataName("testsub") -- uses the ModelData named "testsub"
     REGISTER_SCRIPT_CLASS_FUNCTION(ScienceDatabase, setModelDataName);
 }
 
@@ -142,7 +143,7 @@ ScienceDatabase::ScienceDatabase()
 
 void ScienceDatabase::destroy()
 {
-    // if this code is used in the client, the server could try to destroy an object that has already been destroyed
+    // On a client, the server may destroy an object that is already destroyed.
     if(this->isDestroyed()) return;
 
     auto my_id = this->getId();
@@ -151,7 +152,7 @@ void ScienceDatabase::destroy()
 
     while (true)
     {
-        // we don't save a iterator between each loop as when we call ScienceDatabase::destroy our iterator may be invalidated
+        // Destroying a child invalidates iterators, so search from the start each time.
         auto it=find_if(ScienceDatabase::science_databases.begin(),ScienceDatabase::science_databases.end(),[my_id](P<ScienceDatabase> db){return !db->isDestroyed() && db->getParentId() == my_id;});
         if (it == ScienceDatabase::science_databases.end())
         {
@@ -318,7 +319,6 @@ static int queryScienceDatabaseById(lua_State* L)
 
     if (!entry)
     {
-        // No entry with this multiplayer_id.
         return 0;
     }
 
@@ -342,7 +342,6 @@ static int queryScienceDatabase(lua_State* L)
 
         if (!entry)
         {
-            // no entry at that path
             return 0;
         }
     }

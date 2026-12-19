@@ -23,7 +23,6 @@ enum ESystem
     SYS_COUNT
 };
 
-/* Define script conversion function for the ESystem enum. */
 template<> void convert<ESystem>::param(lua_State* L, int& idx, ESystem& es);
 
 class ShipRoomTemplate
@@ -80,11 +79,9 @@ public:
     TemplateType getType();
 
     P<ModelData> model_data;
-    bool visible{true}; //Should be visible in science/gm/other player facing locations. Invisible templates exists for backwards compatibility.
+    bool visible{true}; //False hides the template from the ship selection and the GM's Create list.
 
-    /*!
-     * List of ship classes that can dock with this ship. (only used for ship2ship docking)
-     */
+    // Classes and subclasses of ships that can dock with this ship. Stations ignore them.
     std::unordered_set<string> external_dock_classes;
     std::unordered_set<string> internal_dock_classes;
     bool shares_energy_with_docked;
@@ -172,6 +169,5 @@ string getSystemName(ESystem system);
 string getLocaleSystemName(ESystem system);
 REGISTER_MULTIPLAYER_ENUM(ESystem);
 
-/* Define script conversion function for the ShipTemplate::TemplateType enum. */
 template<> void convert<ShipTemplate::TemplateType>::param(lua_State* L, int& idx, ShipTemplate::TemplateType& tt);
 #endif//SHIP_TEMPLATE_H

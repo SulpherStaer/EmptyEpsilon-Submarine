@@ -19,10 +19,10 @@ class GuiToggleButton;
 enum ETweakType
 {
     TW_Object,  // TODO: Space object
-    TW_Ship,    // Ships
-    TW_Station, // Space stations
-    TW_Player,  // Player ships
-    TW_Asteroid // Asteroid
+    TW_Ship,
+    TW_Station,
+    TW_Player,
+    TW_Asteroid
 };
 
 class GuiTweakPage : public GuiElement

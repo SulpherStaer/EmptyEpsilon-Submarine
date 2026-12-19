@@ -3,9 +3,7 @@
     #include <windows.h>
 #endif
 #ifdef __gnu_linux__
-    //Including ioctl or termios conflicts with asm/termios.h which we need for TCGETS2. So locally define the ioctl and tcsendbreak functions. Yes, it's dirty, but it works.
-    //#include <sys/ioctl.h>
-    //#include <termios.h>
+    //ioctl.h and termios.h conflict with asm/termios.h, which TCGETS2 needs. So declare ioctl and tcsendbreak here.
 #ifndef ANDROID
     extern "C" {
     extern int ioctl (int __fd, unsigned long int __request, ...) __THROW;
@@ -139,13 +137,11 @@ void SerialPort::configure(int baudrate, int databits, EParity parity, EStopBits
         break;
     }
 
-    //Do not handle parity errors.
     dcb.fParity = false;
 
-    //Do not discard null chars.
     dcb.fNull = false;
 
-    //Abort on error. Need to call ClearCommError when an error is returned.
+    //With true, every error would need a call to ClearCommError.
     dcb.fAbortOnError = false;
 
     //Disable all flow control settings, so we can control the DTR and RTS lines manually.
@@ -175,13 +171,11 @@ void SerialPort::configure(int baudrate, int databits, EParity parity, EStopBits
     tio.c_oflag = 0;
     tio.c_lflag = 0;
 
-    // Set the baudrate
     tio.c_cflag &= ~CBAUD;
     tio.c_cflag |= BOTHER;
     tio.c_ispeed = baudrate;
     tio.c_ospeed = baudrate;
 
-    // Enable the receiver
     tio.c_cflag |= CREAD;
 
     switch (databits)
@@ -239,7 +233,6 @@ void SerialPort::configure(int baudrate, int databits, EParity parity, EStopBits
     tio.c_oflag = 0;
     tio.c_lflag = 0;
 
-    // Enable the receiver
     tio.c_cflag |= CREAD;
 
     switch (databits)
@@ -421,7 +414,7 @@ string SerialPort::getPseudoDriverName(string port)
         {
             if (string((char*)data) == port)
             {
-                //Replace numbers by underscores so matching drivers is easier. As these device names are numbered.
+                //Device names are numbered. Replace the digits by @, so that one name matches all of them.
                 for(unsigned int n=0; n<value_size; n++)
                     if(value[n] >= '0' && value[n] <= '9')
                         value[n] = '@';

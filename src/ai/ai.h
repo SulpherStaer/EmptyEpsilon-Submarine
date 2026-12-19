@@ -4,19 +4,13 @@
 #include "nonCopyable.h"
 #include "pathPlanner.h"
 
-///Forward declaration
 class CpuShip;
 
-/**!
- * Base for all ship AIs. This base class handles basic AI which just follows orders straight on and attacks head on.
- * ShipAI objects are only created on the server.
- */
+// Base of all ship AIs: follows orders and attacks head on. ShipAI objects only exist on the server.
 class ShipAI : sp::NonCopyable
 {
 protected:
-    /**!
-     * Artificial delay between missile fires. The AI missile fire is 'faked' with this value.
-     */
+    // Seconds until the AI may fire its next missile
     float missile_fire_delay;
     bool has_missiles;
     float short_range;
@@ -42,15 +36,9 @@ public:
     ShipAI(CpuShip* owner);
     virtual ~ShipAI() = default;
 
-    /**!
-     * Run is called every frame to update the AI state and let the AI take actions.
-     */
     virtual void run(float delta);
 
-    /**!
-     * Are we allowed to switch to a different AI right now?
-     * When true is returned, and the CpuShip wants to change their AI this AI object will be destroyed and a new one will be created.
-     */
+    // When true, the CpuShip may replace this AI object with another AI.
     virtual bool canSwitchAI();
 
 
@@ -66,17 +54,9 @@ protected:
     P<SpaceObject> findBestTarget(glm::vec2 position, float radius);
     float targetScore(P<SpaceObject> target);
 
-    /**!
-     * Check if new target is better than old target.
-     * \param new_target
-     * \param current_target
-     * \return bool True if the new target is 'better'
-     */
     bool betterTarget(P<SpaceObject> new_target, P<SpaceObject> current_target);
 
-    /**!
-     * Used for missiles, as they require some intelligence to fire.
-     */
+    // The angle to fire a missile at, or infinity to hold fire.
     float calculateFiringSolution(P<SpaceObject> target, int tube_index);
     P<SpaceObject> findBestMissileRestockTarget(glm::vec2 position, float radius);
 

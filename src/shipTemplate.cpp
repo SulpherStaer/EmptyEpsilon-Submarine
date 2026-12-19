@@ -10,15 +10,13 @@
 /// A ShipTemplate defines the base functionality, stats, models, and other details for the ShipTemplateBasedObjects created from it.
 /// ShipTemplateBasedObjects belong to either the SpaceStation or SpaceShip subclasses. SpaceShips in turn belong to the CpuShip or PlayerSpaceship classes.
 /// ShipTemplates appear in ship and space station creation lists, such as the ship selection screen on scenarios that allow player ship creation, or the GM console's object creation tool.
-/// They also appear as default entries in the science database.
 /// EmptyEpsilon loads scripts/shipTemplates.lua at launch, which requires files containing ShipTemplates located in scripts/shiptemplates/.
 /// New ShipTemplates can't be defined while a scenario is running.
 /// Use Lua variables to apply several ShipTemplate functions to the same template.
 /// Example:
-/// -- Create a ShipTemplate for a Cruiser Frigate-class CpuShip designated Phobos T3
-/// template = ShipTemplate():setName("Phobos T3"):setLocaleName(_("ship","Phobos T3")):setClass(_("class","Frigate"),_("subclass","Cruiser"))
-/// -- Set the Phobos T3's appearance to the ModelData named "AtlasHeavyFighterYellow"
-/// template:setModel("AtlasHeavyFighterYellow")
+/// -- Create a ShipTemplate for a submarine that looks like the ModelData named "testsub"
+/// template = ShipTemplate():setName("Hunter"):setLocaleName(_("ship","Hunter"))
+/// template:setClass(_("class","Submarine"),_("subclass","Hunter")):setModel("testsub")
 REGISTER_SCRIPT_CLASS(ShipTemplate)
 {
     /// Sets this ShipTemplate's unique reference name.
@@ -41,7 +39,7 @@ REGISTER_SCRIPT_CLASS(ShipTemplate)
     /// Examples:
     /// template:setClass(_("class","Frigate"),_("subclass","Cruiser"))
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setClass);
-    /// Sets the description shown in the science database for ShipTemplateBasedObjects created from this ShipTemplate.
+    /// Sets the description shown on the ship selection screen for this ShipTemplate.
     /// Example: template:setDescription(_("The Phobos T3 is most any navy's workhorse frigate."))
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setDescription);
     /// Sets the object-oriented subclass of ShipTemplateBasedObject to create from this ShipTemplate.
@@ -50,7 +48,7 @@ REGISTER_SCRIPT_CLASS(ShipTemplate)
     /// Using setType("station") is equivalent to also using ShipTemplate:setRepairDocked(true) and ShipTemplate:setRadarTrace("blip.png").
     /// Example: template:setType("playership")
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setType);
-    /// If declared, this function hides this ShipTemplate from creation features and the science database.
+    /// If declared, this function hides this ShipTemplate from creation features.
     /// Hidden templates provide backward compatibility to older scenario scripts.
     /// Example: template:hidden() -- hides this template
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, hidden);
@@ -62,17 +60,17 @@ REGISTER_SCRIPT_CLASS(ShipTemplate)
     /// - "evasion" maintains distance from enemy weapons and evades attacks
     /// - "fighter" prefers strafing maneuvers and attacks briefly at close range while passing
     /// - "missilevolley" prefers lining up missile attacks from long range
-    /// Example: template:setAI("fighter") -- default to the "fighter" combat AI state
+    /// Example: template:setDefaultAI("fighter") -- default to the "fighter" combat AI state
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setDefaultAI);
     /// Sets the 3D appearance, by ModelData name, of ShipTemplateBasedObjects created from this ShipTemplate.
     /// ModelData objects define a 3D mesh, textures, adjustments, and collision box, and are loaded from scripts/model_data.lua when EmptyEpsilon is launched.
-    /// Example: template:setModel("AtlasHeavyFighterYellow") -- uses the ModelData named "AtlasHeavyFighterYellow"
+    /// Example: template:setModel("testsub") -- uses the ModelData named "testsub"
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setModel);
     /// As ShipTemplate:setExternalDockClasses().
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setDockClasses);
     /// Defines a list of vessel classes that can be externally docked to ShipTemplateBasedObjects created from this ShipTemplate.
     /// External docking keeps the docked ship attached to the outside of the carrier.
-    /// By default, SpaceStations allow all classes of SpaceShips to dock externally.
+    /// SpaceStations ignore this: nothing can dock with them.
     /// For consistent class usage across translations, wrap class name strings in the _ function.
     /// Example: template:setExternalDockClasses(_("class","Frigate"),_("class","Corvette")) -- all Frigate and Corvette ships can dock to the outside of this ShipTemplateBasedObject
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setExternalDockClasses);
@@ -127,7 +125,7 @@ REGISTER_SCRIPT_CLASS(ShipTemplate)
     /// Example: template:setHull(100)
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setHull);
     /// Sets the impulse speed, rotational speed, and impulse acceleration for SpaceShips created from this ShipTemplate.
-    /// (unit?)
+    /// The units are world units per second, degrees per second, and world units per second, per second.
     /// The optional fourth and fifth arguments set the reverse speed and reverse acceleration.
     /// If the reverse speed and acceleration aren't explicitly set, the defaults are equal to the forward speed and acceleration.
     /// See also SpaceShip:setImpulseMaxSpeed(), SpaceShip:setRotationMaxSpeed(), SpaceShip:setAcceleration().
@@ -151,7 +149,7 @@ REGISTER_SCRIPT_CLASS(ShipTemplate)
     /// Defines whether ShipTemplateBasedObjects created from this ShipTemplate restock missiles on docked CpuShips.
     /// To restock docked PlayerSpaceships' weapons, use a comms script. See ShipTemplateBasedObject:setCommsScript() and :setCommsFunction().
     /// Defaults to false.
-    /// Example template:setRestocksMissilesDocked(true)
+    /// Example: template:setRestocksMissilesDocked(true)
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setRestocksMissilesDocked);
     /// Sets the storage capacity of the given weapon type for ShipTemplateBasedObjects created from this ShipTemplate.
     /// Example: template:setWeaponStorage("Decoy", 6):setWeaponStorage("Homing",4) -- sets decoy capacity to 6 and Homing capacity to 4
@@ -161,7 +159,7 @@ REGISTER_SCRIPT_CLASS(ShipTemplate)
     /// If a system room isn't accessible via other rooms connected by doors, repair crews on PlayerSpaceships might not be able to repair that system.
     /// Rooms are placed on a 0-indexed integer x/y grid, with the given values representing the room's upper-left corner, and are sized by damage crew capacity (minimum 1x1).
     /// To place multiple rooms, declare addRoom() multiple times.
-    /// Example: template::addRoom(0,0,3,2) -- adds a 3x2 room with its upper-left coordinate at position 0,0
+    /// Example: template:addRoom(0,0,3,2) -- adds a 3x2 room with its upper-left coordinate at position 0,0
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, addRoom);
     /// Adds a room containing a ship system to a ShipTemplate.
     /// Rooms are displayed on the engineering and damcon screens.
@@ -185,15 +183,14 @@ REGISTER_SCRIPT_CLASS(ShipTemplate)
     /// Example: template:setRadarTrace("sub.png")
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setRadarTrace);
     /// Sets the long-range radar range of SpaceShips created from this ShipTemplate.
-    /// PlayerSpaceships use this range on the science and operations screens' radar.
+    /// PlayerSpaceships use this range on the operations screen's radar.
     /// AI orders of CpuShips use this range to detect potential targets.
     /// Defaults to 30000.0 (30U).
     /// Example: template:setLongRangeRadarRange(20000) -- sets the long-range radar range to 20U
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setLongRangeRadarRange);
     /// Sets the short-range radar range of SpaceShips created from this ShipTemplate.
-    /// PlayerSpaceships use this range on the helms, weapons, and single pilot screens' radar.
+    /// PlayerSpaceships use this range on the tactical screen's radar.
     /// AI orders of CpuShips use this range to decide when to disengage pursuit of fleeing targets.
-    /// This also defines the shared radar radius on the relay screen for friendly ships and stations.
     /// Defaults to 5000.0 (5U).
     /// Example: template:setShortRangeRadarRange(4000) -- sets the short-range radar range to 4U
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setShortRangeRadarRange);

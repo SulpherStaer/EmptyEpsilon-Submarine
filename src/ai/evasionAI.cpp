@@ -27,7 +27,6 @@ void EvasionAI::run(float delta)
 
 void EvasionAI::runOrders()
 {
-    //When we are not attacking a target, follow orders
     switch(owner->getOrder())
     {
     case AI_FlyTowards:
@@ -77,8 +76,7 @@ bool EvasionAI::evadeIfNecessary()
 
     PVector<Collisionable> objectList = CollisionManager::queryArea(position - glm::vec2(scan_radius, scan_radius), position + glm::vec2(scan_radius, scan_radius));
 
-    // NOT AN OBJECT ON THE PLANE, but it represents an escape vector.
-    // It tracks which direction is the best to run to (angle) and the strength of the desire to go there (distance from origin)
+    // Not a position: the direction is the best one to flee in, the length is how badly the ship wants to go there.
     glm::vec2 evasion_vector = glm::vec2(0, 0);
     foreach(Collisionable, obj, objectList)
     {
@@ -94,10 +92,9 @@ bool EvasionAI::evadeIfNecessary()
         evasion_vector += vec;
     }
 
-    if (glm::length2(evasion_vector) > 0.0f) // if: evasion is necessary
+    if (glm::length2(evasion_vector) > 0.0f)
     {
-        // have a bias to your original target.
-        // this makes ships fly around enemies rather than straight running from them
+        // Lean towards the original target, so the ship flies around enemies instead of straight away from them.
         auto target_position = owner->getOrderTargetLocation();
         if (owner->getOrderTarget())
         {
@@ -120,7 +117,6 @@ bool EvasionAI::evadeIfNecessary()
     return is_evading;
 }
 
-// calculate how much of a threat an enemy ship is
 float EvasionAI::evasionDangerScore(P<SpaceShip> ship, float scan_radius)
 {
     float enemy_missile_strength = 0.0;
@@ -136,7 +132,6 @@ float EvasionAI::evasionDangerScore(P<SpaceShip> ship, float scan_radius)
 
     if (enemy_missile_strength <= 0.0f)
     {
-        // enemy is not a threat
         return 0.0;
     }
 
@@ -147,7 +142,7 @@ float EvasionAI::evasionDangerScore(P<SpaceShip> ship, float scan_radius)
 
     if (std::max(ship->getImpulseMaxSpeed().forward,ship->getImpulseMaxSpeed().reverse) 
             > std::max(owner->getImpulseMaxSpeed().forward, owner->getImpulseMaxSpeed().reverse))
-        danger *= 1.5f; //yes that sound stupid somebody had mounted its forward reactor on reverse but...
+        danger *= 1.5f; //The reverse speed can be the higher one.
     if (P<CpuShip>(ship->getTarget()) == P<CpuShip>(owner))
         danger = (danger + 1) * 2;
     return danger;

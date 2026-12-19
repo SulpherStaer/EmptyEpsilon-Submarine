@@ -24,13 +24,11 @@ OptionsMenu::OptionsMenu()
 {
     new GuiHullBackground(this);
 
-    // Initialize autolayout columns.
     auto main_panel = new GuiPanel(this, "");
     main_panel->setPosition(0, 0, sp::Alignment::Center)->setSize(800, 700);
     container = new GuiElement(main_panel, "CONTAINER");
     container->setMargins(20, 70, 20, 20)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
-    // Options pager
     auto button_row = new GuiElement(main_panel, "");
     button_row->setSize(GuiElement::GuiSizeMax, 50)->setAttribute("layout", "horizontal");
     graphics_button = new GuiToggleButton(button_row, "", tr("Graphics options"), [this](bool value) {
@@ -71,39 +69,32 @@ OptionsMenu::OptionsMenu()
     setupGraphicsOptions();
     setupAudioOptions();
 
-    // Interface options
     (new GuiLabel(interface_page, "CONTROL_OPTIONS_LABEL", tr("Radar Rotation"), 30))->addBackground()->setSize(GuiElement::GuiSizeMax, 50);
-    // Helms rotation lock.
     (new GuiToggleButton(interface_page, "HEMS_RADAR_LOCK", tr("Helms Radar Lock"), [](bool value)
     {
         PreferencesManager::set("helms_radar_lock", value ? "1" : "");
         PreferencesManager::set("tactical_radar_lock", value ? "1" : "");
     }))->setValue(PreferencesManager::get("helms_radar_lock", "0") == "1")->setSize(GuiElement::GuiSizeMax, 50);
 
-    // Weapons rotation lock.
     (new GuiToggleButton(interface_page, "WEAPONS_RADAR_LOCK", tr("Weapons Radar Lock"), [](bool value)
     {
         PreferencesManager::set("weapons_radar_lock", value ? "1" : "");
     }))->setValue(PreferencesManager::get("weapons_radar_lock", "0") == "1")->setSize(GuiElement::GuiSizeMax, 50);
 
-    // Science rotation lock.
     (new GuiToggleButton(interface_page, "SCIENCE_RADAR_LOCK", tr("Science Radar Lock"), [](bool value)
     {
         PreferencesManager::set("science_radar_lock", value ? "1" : "");
         PreferencesManager::set("operations_radar_lock", value ? "1" : "");
     }))->setValue(PreferencesManager::get("science_radar_lock", "0") == "1")->setSize(GuiElement::GuiSizeMax, 50);
 
-    // Control configuration
     (new GuiLabel(interface_page, "CONTROL_OPTIONS_LABEL", tr("Control Options"), 30))->addBackground()->setSize(GuiElement::GuiSizeMax, 50)->layout.margin.top = 20;
 
-    // Keyboard config (hotkeys/keybindings)
     (new GuiButton(interface_page, "CONFIGURE_KEYBOARD", tr("Configure Keyboard/Joystick"), [this]()
     {
         new HotkeyMenu();
         destroy();
     }))->setSize(GuiElement::GuiSizeMax, 50);
 
-    //Select the language
     {
         (new GuiLabel(interface_page, "LANGUAGE_OPTIONS_LABEL", tr("Language (applies on back)"), 30))->addBackground()->setSize(GuiElement::GuiSizeMax, 50)->layout.margin.top = 20;
         
@@ -111,7 +102,7 @@ OptionsMenu::OptionsMenu()
         
         for(string &language : languages) 
         {
-            //strip extension
+            //"locale/main.en.po" becomes "en"
             language = language.substr(language.find(".") + 1, language.rfind("."));
         }
         std::sort(languages.begin(), languages.end());
@@ -132,14 +123,13 @@ OptionsMenu::OptionsMenu()
         }))->setOptions(languages)->setSelectionIndex(default_index)->setSize(GuiElement::GuiSizeMax, 50);
     }
     
-    //Gui theme selection
     {
         std::vector<string> themes = findResources("gui/*.theme.txt");
         
         auto iter = themes.begin();
         while(iter != themes.end()) 
         {
-            //strip extension
+            //"gui/default.theme.txt" becomes "default"
             *iter = iter->substr(iter->find("/")+1, iter->find("."));
             if (!GuiTheme::loadTheme(*iter, "gui/" + *iter +".theme.txt"))
             {
@@ -180,24 +170,20 @@ OptionsMenu::OptionsMenu()
                 GuiTheme::setCurrentTheme(theme_name);
                 main_font = GuiTheme::getCurrentTheme()->getStyle("base")->states[0].font;
                 bold_font = GuiTheme::getCurrentTheme()->getStyle("bold")->states[0].font;
-                //Render default font is applied on back only
+                //The default font changes on the back button only
                 PreferencesManager::set("guitheme", theme_name);
             }))->setOptions(themes)->setSelectionIndex(default_index)->setSize(GuiElement::GuiSizeMax, 50);
         }
     }
     
-    // Bottom GUI.
-    // Back button.
     (new GuiButton(this, "BACK", tr("button", "Back"), [this]()
     {
-        //Apply potentially modified font now, in order not to have some half rendered panel with one font and another
+        //Not sooner, or a panel would be half in one font and half in another
         sp::RenderTarget::setDefaultFont(main_font);
-        // Close this menu, stop the music, and return to the main menu.
         destroy();
         soundManager->stopMusic();
         returnToMainMenu(getRenderLayer());
     }))->setPosition(50, -50, sp::Alignment::BottomLeft)->setSize(150, 50);
-    // Save options button.
     (new GuiButton(this, "SAVE_OPTIONS", tr("options", "Save"), []()
     {
         if (getenv("EE_CONF_DIR"))
@@ -221,18 +207,15 @@ void OptionsMenu::update(float delta)
 
 void OptionsMenu::setupGraphicsOptions()
 {
-    // Fullscreen toggle.
     (new GuiButton(graphics_page, "FULLSCREEN_TOGGLE", tr("Fullscreen toggle"), []() {
         foreach(Window, window, windows) {
             window->setMode(window->getMode() == Window::Mode::Window ? Window::Mode::Fullscreen : Window::Mode::Window);
         }
     }))->setSize(GuiElement::GuiSizeMax, 50);
 
-    // FSAA configuration.
     int fsaa = std::max(1, windows[0]->getFSAA());
     int fsaa_index = 0;
 
-    // Convert selector index to an FSAA amount.
     switch (fsaa)
     {
     case 8: fsaa_index = 3; break;
@@ -241,7 +224,6 @@ void OptionsMenu::setupGraphicsOptions()
     default: fsaa_index = 0; break;
     }
 
-    // FSAA selector.
     (new GuiSelector(graphics_page, "FSAA", [](int index, string value) {
         static const int fsaa[] = { 0, 2, 4, 8 };
         foreach(Window, window, windows) {
@@ -249,7 +231,6 @@ void OptionsMenu::setupGraphicsOptions()
         }
     }))->setOptions({ "FSAA: off", "FSAA: 2x", "FSAA: 4x", "FSAA: 8x" })->setSelectionIndex(fsaa_index)->setSize(GuiElement::GuiSizeMax, 50);
 
-    // FoV slider.
     auto initial_fov = PreferencesManager::get("main_screen_camera_fov", "60").toFloat();
     graphics_fov_slider = new GuiBasicSlider(graphics_page, "GRAPHICS_FOV_SLIDER", 30.f, 140.0f, initial_fov, [this](float fov) {
         fov = std::round(fov);
@@ -259,7 +240,6 @@ void OptionsMenu::setupGraphicsOptions()
     });
     graphics_fov_slider->setSize(GuiElement::GuiSizeMax, 50);
 
-    // Override overlay label.
     graphics_fov_overlay_label = new GuiLabel(graphics_fov_slider, "GRAPHICS_FOV_SLIDER_LABEL", tr("FoV: {fov}").format({ {"fov", string(initial_fov, 0)} }), 30);
     graphics_fov_overlay_label->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 }
@@ -272,7 +252,6 @@ void OptionsMenu::setupAudioOptions()
     auto right = new GuiElement(audio_page, "");
     right->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)->setMargins(20, 0, 0, 0)->setAttribute("layout", "vertical");
 
-    // Sound volume slider.
     sound_volume_slider = new GuiSlider(left, "SOUND_VOLUME_SLIDER", 0.0f, 100.0f, soundManager->getMasterSoundVolume(), [this](float volume)
     {
         soundManager->setMasterSoundVolume(volume);
@@ -280,14 +259,11 @@ void OptionsMenu::setupAudioOptions()
     });
     sound_volume_slider->setSize(GuiElement::GuiSizeMax, 50);
 
-    // Override overlay label.
     sound_volume_overlay_label = new GuiLabel(sound_volume_slider, "SOUND_VOLUME_SLIDER_LABEL", tr("Sound Volume: {volume}%").format({{"volume", string(int(soundManager->getMasterSoundVolume()))}}), 30);
     sound_volume_overlay_label->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
-    // Music playback state.
     (new GuiLabel(left, "MUSIC_PLAYBACK_LABEL", tr("Music Playback"), 30))->addBackground()->setSize(GuiElement::GuiSizeMax, 50)->layout.margin.top = 20;;
 
-    // Determine when music is enabled.
     int music_enabled_index = PreferencesManager::get("music_enabled", "2").toInt();
     (new GuiSelector(left, "MUSIC_ENABLED", [](int index, string value)
     {
@@ -297,7 +273,6 @@ void OptionsMenu::setupAudioOptions()
         PreferencesManager::set("music_enabled", string(index));
     }))->setOptions({tr("Disabled"), tr("Enabled"), tr("Main Screen only")})->setSelectionIndex(music_enabled_index)->setSize(GuiElement::GuiSizeMax, 50);
 
-    // Music volume slider.
     music_volume_slider = new GuiSlider(left, "MUSIC_VOLUME_SLIDER", 0.0f, 100.0f, soundManager->getMusicVolume(), [this](float volume)
     {
         soundManager->setMusicVolume(volume);
@@ -305,14 +280,11 @@ void OptionsMenu::setupAudioOptions()
     });
     music_volume_slider->setSize(GuiElement::GuiSizeMax, 50);
 
-    // Override overlay label.
     music_volume_overlay_label = new GuiLabel(music_volume_slider, "MUSIC_VOLUME_SLIDER_LABEL", tr("Music Volume: {volume}%").format({{"volume", string(int(soundManager->getMusicVolume()))}}), 30);
     music_volume_overlay_label->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
-    // Engine playback state.
     (new GuiLabel(left, "IMPULSE_SOUND_LABEL", tr("Impulse Engine sound"), 30))->addBackground()->setSize(GuiElement::GuiSizeMax, 50)->layout.margin.top = 20;;
 
-    // Determine when engine sound effects are enabled.
     int impulse_enabled_index = PreferencesManager::get("impulse_sound_enabled", "2").toInt();
     (new GuiSelector(left, "ENGINE_ENABLED", [](int index, string value)
     {
@@ -322,7 +294,6 @@ void OptionsMenu::setupAudioOptions()
         PreferencesManager::set("impulse_sound_enabled", string(index));
     }))->setOptions({tr("Disabled"), tr("Enabled"), tr("Main Screen only")})->setSelectionIndex(impulse_enabled_index)->setSize(GuiElement::GuiSizeMax, 50);
 
-    // Impulse engine volume slider.
     impulse_volume_slider = new GuiSlider(left, "IMPULSE_VOLUME_SLIDER", 0.0f, 100.0f, static_cast<float>(PreferencesManager::get("impulse_sound_volume", "50").toInt()), [this](float volume)
     {
         PreferencesManager::set("impulse_sound_volume", volume);
@@ -330,14 +301,9 @@ void OptionsMenu::setupAudioOptions()
     });
     impulse_volume_slider->setSize(GuiElement::GuiSizeMax, 50);
 
-    // Override overlay label.
     impulse_volume_overlay_label = new GuiLabel(impulse_volume_slider, "IMPULSE_VOLUME_SLIDER_LABEL", tr("Impulse Volume: {volume}%").format({{"volume", string(PreferencesManager::get("impulse_sound_volume", "50").toInt())}}), 30);
     impulse_volume_overlay_label->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
-    // Music preview jukebox.
-
-    // Draw list of available music. Grabs every ogg file in the
-    // resources/music folder and lists them by filename.
     std::vector<string> ambient_music_filenames = findResources("music/ambient/*.ogg");
     std::sort(ambient_music_filenames.begin(), ambient_music_filenames.end());
     std::vector<string> combat_music_filenames = findResources("music/combat/*.ogg");

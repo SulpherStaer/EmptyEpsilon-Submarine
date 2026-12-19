@@ -293,7 +293,6 @@ string getCrewPositionIcon(ECrewPosition position)
     }
 }
 
-/* Define script conversion function for the ECrewPosition enum. */
 template<> void convert<ECrewPosition>::param(lua_State* L, int& idx, ECrewPosition& cp)
 {
     string str = string(luaL_checkstring(L, idx++)).lower();

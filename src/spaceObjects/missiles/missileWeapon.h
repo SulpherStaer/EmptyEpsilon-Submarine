@@ -3,7 +3,7 @@
 
 #include "spaceObjects/spaceObject.h"
 
-/* Base class for all the missile weapons. Handles missile generic stuff like targeting, lifetime, etc... */
+/* Base class of all missiles: targeting, movement and lifetime */
 class MissileWeapon : public SpaceObject, public Updatable
 {
 protected:
@@ -18,8 +18,7 @@ public:
     int32_t owner_id = -1;  // the owner for clients, so a sub's scopes can plot its own torpedoes
     int32_t target_id;
     float target_angle;
-    // Damage modifier for this missile which indicates it's size. (eg; Missiles by fighters have a low modifier), missiles from
-    // capital ships have a high modifier.
+    // Set by the missile size. A larger missile does more damage, but flies and turns slower.
     float category_modifier;
 
     MissileWeapon(string multiplayer_name, const MissileWeaponData& data);
@@ -29,7 +28,6 @@ public:
 
     virtual void collide(Collisionable* target, float force) override;
     virtual void takeDamage(float damage_amount, DamageInfo info) override {
-        // Energy damage can destroy a missile.
         if (info.type != DT_Kinetic) destroy();
     }
 

@@ -32,13 +32,6 @@ RepairCrew::~RepairCrew()
 {
 }
 
-/* struct PathNode
-{
-    ERepairCrewDirection arrive_direction;
-    bool right, down;
-};
-*/
-
 class PathMap {
     class PathNode {
     public:

@@ -2,21 +2,16 @@ cmake_minimum_required(VERSION 3.8 FATAL_ERROR)
 
 set(CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake" ${CMAKE_MODULE_PATH})
 
-# Set a default version.
-# For historical reason, we first honor CPack variables if they are set.
+# Version. CPack variables win if they are set.
 if(DEFINED CPACK_PACKAGE_VERSION_MAJOR)
     message(DEPRECATION "Prefer setting the version through CMAKE_PROJECT_EmptyEpsilon_INCLUDE file override")
     set(MAJOR "${CPACK_PACKAGE_VERSION_MAJOR}")
     set(MINOR "${CPACK_PACKAGE_VERSION_MINOR}")
     set(PATCH "${CPACK_PACKAGE_VERSION_PATCH}")
 else()
-    # Following [CMake docs](https://cmake.org/cmake/help/v3.7/command/project.html) 
-    # You can override these by setting CMAKE_PROJECT_EmptyEpsilon_INCLUDE=<a_file>
-    # In which you'd define the following variables:
-    # - PROJECT_VERSION
-    # - PROJECT_VERSION_MAJOR
-    # - PROJECT_VERSION_MINOR
-    # - PROJECT_VERSION_PATCH
+    # To set the version yourself, point CMAKE_PROJECT_EmptyEpsilon_INCLUDE to a file that defines PROJECT_VERSION,
+    # PROJECT_VERSION_MAJOR, PROJECT_VERSION_MINOR and PROJECT_VERSION_PATCH
+    # (https://cmake.org/cmake/help/v3.7/command/project.html).
     string(TIMESTAMP MAJOR "%Y")
     string(TIMESTAMP MINOR "%m")
     string(TIMESTAMP PATCH "%d")
@@ -26,28 +21,20 @@ project(EmptyEpsilon LANGUAGES CXX C  VERSION ${MAJOR}.${MINOR}.${PATCH})
 
 include(GNUInstallDirs)
 
-# Defaults
-
-# User-settings
 set(SERIOUS_PROTON_DIR "../SeriousProton" CACHE PATH "Path to SeriousProton")
 
 message(STATUS "EmptyEpsilon Version = ${PROJECT_VERSION}")
 
-# Enable colored output with Ninja
 if((CMAKE_GENERATOR MATCHES "Ninja") AND (CMAKE_CXX_COMPILER_ID MATCHES "GNU"))
     add_compile_options (-fdiagnostics-color)
 endif()
 
-# Dependencies
-
-# SeriousProton
 add_subdirectory("${SERIOUS_PROTON_DIR}" "${PROJECT_BINARY_DIR}/SeriousProton" EXCLUDE_FROM_ALL)
 
 set(EXTERNALS_DIR "${PROJECT_BINARY_DIR}/externals")
 set(DOWNLOADS_DIR "${PROJECT_BINARY_DIR}/downloads")
 file(MAKE_DIRECTORY "${EXTERNALS_DIR}" "${DOWNLOADS_DIR}")
 
-# Meshoptimizer
 set(MESHOPTIMIZER_VERSION 0.16)
 if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.11)
   include(FetchContent)
@@ -58,7 +45,7 @@ if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.11)
   )
   FetchContent_GetProperties(meshoptimizer)
 else()
-  # Poor man's FetchContent.
+  # FetchContent needs CMake 3.11.
   set(MESHOPTIMIZER_BASE_PATH "${EXTERNALS_DIR}")
   set(meshoptimizer_POPULATED FALSE)
   if(NOT EXISTS "${MESHOPTIMIZER_BASE_PATH}/meshoptimizer/CMakeLists.txt")
@@ -437,7 +424,6 @@ if (WIN32)
   list(APPEND MAIN_SOURCES EmptyEpsilon.rc)
 endif()
 
-# Config header.
 configure_file(cmake/config.h.in include/config.h)
 
 if (SHARED_SP)
@@ -531,7 +517,6 @@ add_custom_target(update_locale
     COMMAND python3 update_locale.py
     WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
 
-# Generic settings
 set(CPACK_PACKAGE_EXECUTABLES "${PROJECT_NAME};Empty Epsilon (${CPACK_PACKAGE_VERSION_MAJOR}.${CPACK_PACKAGE_VERSION_MINOR}.${CPACK_PACKAGE_VERSION_PATCH})")
 set(CPACK_PACKAGE_FILE_NAME "${PROJECT_NAME}")
 set(CPACK_PACKAGE_CONTACT "https://github.com/daid/")
@@ -571,20 +556,16 @@ set(sp_runtime_root "/")
 
 if ("WIX" IN_LIST CPACK_GENERATOR)
     if (EmptyEpsilon_VERSION_MAJOR GREATER 100)
-	    # WIX does not like major version number > 256.
-	    # So if we're above 100, assume it's a year-like format and strip out century/millenium.
+	    # WIX does not accept a major version above 256, so strip the century from a year.
 	    math(EXPR wix_major "${EmptyEpsilon_VERSION_MAJOR} % 100")
 
         # WIX only care for the bundled PACKAGE_VERSION - fix only this one.
         set(CPACK_PACKAGE_VERSION "${wix_major}.${EmptyEpsilon_VERSION_MINOR}.${EmptyEpsilon_VERSION_PATCH}")
     endif()
     
-    # WIX is... weird.
-    # When packaging, it puts each 'component' into a subdirectory.
-    # Things without a specific component fall under an 'Unspecified' catch-all one[1]
-    # Now when using components, with install targets coming from different projects (via the CPACK_INSTALL_CMAKE_PROJECTS below)
-    # it seems it's just... lost: components ends up in the root directory of the packaging tree instead of the component's.
-    # So we shove everything that's coming from runtime straight under the 'runtime' tree, and voila, we pleased the CMake gods.
+    # WIX puts each component in its own subdirectory, and things without a component under 'Unspecified' [1].
+    # With components from several projects (CPACK_INSTALL_CMAKE_PROJECTS below), they end up in the root of the
+    # packaging tree instead. So put everything from runtime under the 'runtime' tree.
     #
     # [1]: https://cmake.org/cmake/help/v3.8/variable/CMAKE_INSTALL_DEFAULT_COMPONENT_NAME.html#variable:CMAKE_INSTALL_DEFAULT_COMPONENT_NAME
     set(sp_runtime_root "/runtime")

@@ -82,18 +82,15 @@ RelayScreen::RelayScreen(GuiContainer* owner, bool allow_comms)
     zoom_label = new GuiLabel(zoom_slider, "", "Zoom: 1.0x", 30);
     zoom_label->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
-    // Option buttons for comms, waypoints, and probes.
     option_buttons = new GuiElement(this, "BUTTONS");
     option_buttons->setPosition(20, 50, sp::Alignment::TopLeft)->setSize(250, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
 
-    // Open comms button.
     if (allow_comms == true)
         (new GuiOpenCommsButton(option_buttons, "OPEN_COMMS_BUTTON", tr("Open Comms"), &targets))->setSize(GuiElement::GuiSizeMax, 50);
     else
         (new GuiOpenCommsButton(option_buttons, "OPEN_COMMS_BUTTON", tr("Link to Comms"), &targets))->setSize(GuiElement::GuiSizeMax, 50);
 
 
-    // Link probe to science button.
     link_to_science_button = new GuiToggleButton(option_buttons, "LINK_TO_SCIENCE", tr("Link to Science"), [this](bool value){
         if (value)
         {
@@ -106,7 +103,6 @@ RelayScreen::RelayScreen(GuiContainer* owner, bool allow_comms)
     });
     link_to_science_button->setSize(GuiElement::GuiSizeMax, 50)->setVisible(my_spaceship && my_spaceship->getCanLaunchProbe());
 
-    // Manage waypoints.
     (new GuiButton(option_buttons, "WAYPOINT_PLACE_BUTTON", tr("Place Waypoint"), [this]() {
         mode = WaypointPlacement;
         option_buttons->hide();
@@ -120,14 +116,12 @@ RelayScreen::RelayScreen(GuiContainer* owner, bool allow_comms)
     });
     delete_waypoint_button->setSize(GuiElement::GuiSizeMax, 50);
 
-    // Launch probe button.
     launch_probe_button = new GuiButton(option_buttons, "LAUNCH_PROBE_BUTTON", tr("Launch Probe"), [this]() {
         mode = LaunchProbe;
         option_buttons->hide();
     });
     launch_probe_button->setSize(GuiElement::GuiSizeMax, 50)->setVisible(my_spaceship && my_spaceship->getCanLaunchProbe());
 
-    // Scenario clock display.
     info_clock = new GuiKeyValueDisplay(option_buttons, "INFO_CLOCK", 0.4f, tr("Clock") + ":", "");
     info_clock->setSize(GuiElement::GuiSizeMax, 40);
 
@@ -144,7 +138,6 @@ RelayScreen::RelayScreen(GuiContainer* owner, bool allow_comms)
 
 void RelayScreen::onDraw(sp::RenderTarget& renderer)
 {
-    ///Handle mouse wheel
     float mouse_wheel_delta = keys.zoom_in.getValue() - keys.zoom_out.getValue();
     if (mouse_wheel_delta != 0.0f)
     {
@@ -154,11 +147,9 @@ void RelayScreen::onDraw(sp::RenderTarget& renderer)
         if (view_distance < 6250.0f)
             view_distance = 6250.0f;
         radar->setDistance(view_distance);
-        // Keep the zoom slider in sync.
         zoom_slider->setValue(view_distance);
         zoom_label->setText("Zoom: " + string(50000.0f / view_distance, 1.0f) + "x");
     }
-    ///!
 
     GuiOverlay::onDraw(renderer);
 
@@ -183,12 +174,10 @@ void RelayScreen::onDraw(sp::RenderTarget& renderer)
     }
     if (my_spaceship)
     {
-        // Toggle ship capabilities.
         launch_probe_button->setVisible(my_spaceship->getCanLaunchProbe());
         launch_probe_button->setEnable(my_spaceship->scan_probe_stock > 0);
         link_to_science_button->setVisible(my_spaceship->getCanLaunchProbe());
 
-        // Update mission clock
         info_clock->setValue(gameGlobalInfo->getMissionTime());
 
         launch_probe_button->setText(tr("Launch Probe") + " (" + string(my_spaceship->scan_probe_stock) + ")");

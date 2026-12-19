@@ -62,7 +62,7 @@ void DatabaseViewComponent::fillListBox()
     item_list->setOptions({});
     item_list->setSelectionIndex(-1);
 
-    // indices of child or sibling pages in the science_databases vector
+    // indices in the science_databases vector
     std::vector<unsigned> children_idx;
     std::vector<unsigned> siblings_idx;
     P<ScienceDatabase> parent_entry;
@@ -108,7 +108,6 @@ void DatabaseViewComponent::fillListBox()
         }
     }
 
-    // the indices we actually want to display
     std::vector<unsigned> display_idx = children_idx.size() > 0 ? children_idx : siblings_idx;
 
     sort(display_idx.begin(), display_idx.end(), [](unsigned idxA, unsigned idxB) -> bool {

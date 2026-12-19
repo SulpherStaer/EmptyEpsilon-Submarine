@@ -2,7 +2,6 @@
 #include "colorConfig.h"
 #include "resources.h"
 
-//Lots of simple macros to reduce the amount of typing and place for error when defining extra colors.
 #define MAP_COLOR(color_name, color_variable) color_mapping[ string( color_name ).lower() ].push_back(&(color_variable));
 #define MAP_COLORSET(color_name, color_variable) do { \
         MAP_COLOR(color_name, color_variable.normal); \

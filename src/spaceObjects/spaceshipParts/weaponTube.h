@@ -28,16 +28,9 @@ public:
     void setDirection(float direction);
     float getDirection();
 
-    /*!
-     * Load a missile tube.
-     * \param type Weapon type that is loaded.
-     */
     void startLoad(EMissileWeapons type);
     void startUnload();
-    /*!
-     * Fire a missile tube.
-     * \param target_angle Angle in degrees to where the missile needs to be shot.
-     */
+    // target_angle: the world angle in degrees that the missile turns to
     void fire(float target_angle);
 
     bool canLoad(EMissileWeapons type);
@@ -62,11 +55,9 @@ public:
 
     EMissileWeapons getLoadType();
 
-    string getTubeName(); //Get the tube name based on the direction of the tube.
+    string getTubeName(); //Named after the direction it points in
 
-    //Calculate a possible firing solution towards the target for this missile tube.
-    //Will return the angle that the missile needs to turn to to possibly hit this target.
-    //Will return infinity when no solution is found.
+    //The world angle the missile has to turn to to hit the target, or infinity when there is no solution.
     float calculateFiringSolution(P<SpaceObject> target);
 private:
     void spawnProjectile(float target_angle);

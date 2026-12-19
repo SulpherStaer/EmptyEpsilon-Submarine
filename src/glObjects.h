@@ -7,9 +7,7 @@
 
 namespace gl
 {
-    // Because sfml and glew clashes, we cannot have any
-    // OpenGL functions here (or rather, any 'modern' ones).
-    // So add thin wrappers.
+    // SFML and GLEW clash, so this header can't use modern OpenGL functions. These wrappers stand in for them.
     namespace details
     {
         void createBuffers(size_t count, uint32_t* dst);
@@ -21,7 +19,7 @@ namespace gl
     {
     };
 
-    // RAII object to hold multiple buffers (vbo, ebo etc).
+    // RAII owner of OpenGL buffers, such as a vbo and an ebo.
     template<size_t Count>
     class Buffers final
     {

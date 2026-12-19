@@ -42,7 +42,7 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(SpaceShip, ShipTemplateBasedObject)
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, isFriendOrFoeIdentifiedByFaction);
     /// Returns whether this SpaceShip has been fully scanned by the given faction.
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, isFullyScannedByFaction);
-    /// Returns whether this SpaceShip is docked with a station or another ship.
+    /// Returns whether this SpaceShip is docked with the given SpaceObject.
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, isDocked);
     /// Returns the object with which this SpaceShip is docked.
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getDockedWith);
@@ -63,7 +63,7 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(SpaceShip, ShipTemplateBasedObject)
     /// Returns whether this SpaceShip is docked with the given SpaceObject.
     /// Example: ship:isDocked(base) -- returns true if `ship` is fully docked with `base`
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, isDocked);
-    /// Returns the SoaceObject with which this SpaceShip is docked.
+    /// Returns the SpaceObject with which this SpaceShip is docked.
     /// Example: base = ship:getDockedWith()
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getDockedWith);
     /// Returns the EDockingState value of this SpaceShip.
@@ -103,7 +103,7 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(SpaceShip, ShipTemplateBasedObject)
     /// Example: ship:getEnergy()
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getEnergy);
     /// Sets this SpaceShip's energy level.
-    /// Valid values are any greater than 0 and less than the energy capacity (getMaxEnergy()).
+    /// Valid values are greater than 0, up to the energy capacity (getMaxEnergy()).
     /// Invalid values are ignored.
     /// CpuShips don't consume energy. Setting this value has no effect on their behavior or functionality.
     /// For PlayerSpaceships, see PlayerSpaceship:setEnergyLevel().
@@ -113,19 +113,19 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(SpaceShip, ShipTemplateBasedObject)
     /// Example: ship:hasSystem("impulse") -- returns true if the ship has impulse drive
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, hasSystem);
     /// Returns the given system's health on this SpaceShip.
-    /// Returns a value between 0.0 (fully disabled) and 1.0 (undamaged).
+    /// Returns a value between -1.0 and 1.0 (undamaged). At 0.0 or less, the system is fully disabled.
     /// Example: ship:getSystemHealth("impulse")
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getSystemHealth);
     /// Sets the given system's health on this SpaceShip.
-    /// Valid range is 0.0 (fully disabled) and 1.0 (undamaged).
+    /// Valid range is -1.0 to 1.0 (undamaged). At 0.0 or less, the system is fully disabled.
     /// Example: ship:setSystemHealth("impulse",0.5) -- sets the ship's impulse drive to half damaged
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setSystemHealth);
     /// Returns the given system's maximum health on this SpaceShip.
-    /// Returns a value between 0.0 (fully disabled) and 1.0 (undamaged).
+    /// Returns a value between -1.0 and 1.0 (undamaged). At 0.0 or less, the system stays fully disabled.
     /// Example: ship:getSystemHealthMax("impulse")
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getSystemHealthMax);
     /// Sets the given system's maximum health on this SpaceShip.
-    /// Valid range is 0.0 (fully disabled) and 1.0 (undamaged).
+    /// Valid range is -1.0 to 1.0 (undamaged). At 0.0 or less, the system stays fully disabled.
     /// Example: ship:setSystemHealthMax("impulse", 0.5) -- limits the ship's impulse drive health to half
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setSystemHealthMax);
     /// Returns the given system's heat level on this SpaceShip.
@@ -134,52 +134,53 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(SpaceShip, ShipTemplateBasedObject)
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getSystemHeat);
     /// Sets the given system's heat level on this SpaceShip.
     /// CpuShips don't generate or manage heat. Setting this has no effect on them.
-    /// Valid range is 0.0 (fully disabled) to 1.0 (undamaged).
+    /// Valid range is 0.0 (no heat) to 1.0 (overheating).
     /// Example: ship:setSystemHeat("impulse", 0.5) -- sets the ship's impulse drive heat to half of capacity
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setSystemHeat);
-    /// Returns the given system's rate of heating or cooling, in percent (0.01 = 1%) per second?, on this SpaceShip.
+    /// Returns the rate at which the given system on this SpaceShip heats up and cools down. Defaults to 0.05.
     /// Example: ship:getSystemHeatRate("impulse")
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getSystemHeatRate);
-    /// Sets the given system's rate of heating or cooling, in percent (0.01 = 1%) per second?, on this SpaceShip.
+    /// Sets the rate at which the given system on this SpaceShip heats up and cools down. Defaults to 0.05.
+    /// A doubled rate doubles the change in heat that the same power and coolant levels cause.
     /// CpuShips don't generate or manage heat. Setting this has no effect on them.
     /// Example: ship:setSystemHeatRate("impulse", 0.05)
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setSystemHeatRate);
     /// Returns the given system's power level on this SpaceShip.
-    /// Returns a value between 0.0 (unpowered) and 1.0 (fully powered).
+    /// Returns a value between 0.0 (unpowered) and 3.0 (300%), where 1.0 is normal power.
     /// Example: ship:getSystemPower("impulse")
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getSystemPower);
     /// Sets the given system's power level.
-    /// Valid range is 0.0 (unpowered) to 1.0 (fully powered).
+    /// Valid range is 0.0 (unpowered) to 3.0 (300%), where 1.0 is normal power.
     /// Example: ship:setSystemPower("impulse", 0.5) -- sets the ship's impulse drive to half power
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setSystemPower);
-    /// Returns the given system's rate of consuming power, in points per second?, in this SpaceShip.
+    /// Returns how fast the given system's power level moves to the requested level. Defaults to 0.3 (30%) per second.
     /// Example: ship:getSystemPowerRate("impulse")
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getSystemPowerRate);
-    /// Sets the given system's rate of consuming power, in points per second?, in this SpaceShip.
+    /// Sets how fast the given system's power level moves to the requested level. Defaults to 0.3 (30%) per second.
     /// CpuShips don't consume energy. Setting this has no effect.
     /// Example: ship:setSystemPowerRate("impulse", 0.4)
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setSystemPowerRate);
     /// Returns the relative power drain factor for the given system.
     /// Example: ship:getSystemPowerFactor("impulse")
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getSystemPowerFactor);
-    /// Sets the relative power drain factor? for the given system in this SpaceShip.
+    /// Sets the relative power drain factor for the given system in this SpaceShip.
     /// "reactor" has a negative value because it generates power rather than draining it.
     /// CpuShips don't consume energy. Setting this has no effect.
     /// Example: ship:setSystemPowerFactor("impulse", 4)
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setSystemPowerFactor);
     /// Returns the coolant distribution for the given system in this SpaceShip.
-    /// Returns a value between 0.0 (none) and 1.0 (capacity).
+    /// Returns a value between 0.0 (none) and 10.0 (100%).
     /// Example: ship:getSystemCoolant("impulse")
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getSystemCoolant);
     /// Sets the coolant quantity for the given system in this SpaceShip.
     /// CpuShips don't generate or manage heat. Setting this has no effect on them.
-    /// Valid range is 0.0 (none) to 1.0 (capacity).
-    /// Example: ship:setSystemPowerFactor("impulse", 4)
+    /// Valid range is 0.0 (none) to 10.0 (100%).
+    /// Example: ship:setSystemCoolant("impulse", 4)
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setSystemCoolant);
-    /// Returns the rate at which the given system in this SpaceShip takes coolant, in points per second?
+    /// Returns how fast the given system's coolant moves to the requested level. Defaults to 1.2 (12%) per second.
     /// Example: ship:getSystemCoolantRate("impulse")
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getSystemCoolantRate);
-    /// Sets the rate at which the given system in this SpaceShip takes coolant, in points per second?
+    /// Sets how fast the given system's coolant moves to the requested level. Defaults to 1.2 (12%) per second.
     /// CpuShips don't generate or manage heat. Setting this has no effect on them.
     /// Example: ship:setSystemCoolantRate("impulse", 1.2)
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setSystemCoolantRate);
@@ -195,18 +196,18 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(SpaceShip, ShipTemplateBasedObject)
     /// ship:setImpulseMaxSpeed(30,20) -- sets the max forward speed to 30 and reverse to 20
     /// ship:setImpulseMaxSpeed(30) -- sets the max forward and reverse speed to 30
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setImpulseMaxSpeed);
-    /// Returns this SpaceShip's maximum rotational speed, in degrees per second?
+    /// Returns this SpaceShip's maximum rotational speed, in degrees per second.
     /// Example: ship:getRotationMaxSpeed()
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getRotationMaxSpeed);
-    /// Sets this SpaceShip's maximum rotational speed, in degrees per second?
+    /// Sets this SpaceShip's maximum rotational speed, in degrees per second.
     /// Example: ship:setRotationMaxSpeed(10)
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setRotationMaxSpeed);
-    /// Returns the SpaceShip's forward and reverse impulse acceleration values, in (unit?)
+    /// Returns the SpaceShip's forward and reverse impulse acceleration values, in world units per second, per second.
     /// Examples:
     /// forward,reverse = getAcceleration()
     /// forward = getAcceleration() -- forward acceleration only
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getAcceleration);
-    /// Sets the SpaceShip's forward and reverse impulse acceleration values, in (unit?)
+    /// Sets the SpaceShip's forward and reverse impulse acceleration values, in world units per second, per second.
     /// The reverse acceleration value is optional.
     /// Calling with a single argument sets both forward and reverse acceleration to the same value.
     /// Examples:
@@ -285,12 +286,12 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(SpaceShip, ShipTemplateBasedObject)
     /// Ship functions can dynamically modify this SpaceShip's radar signature values.
     /// Example: ship:getDynamicRadarSignatureBiological()
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getDynamicRadarSignatureBiological);
-    /// Broadcasts a message from this SpaceShip to the comms of all other SpaceShips matching the threshold.
+    /// Writes a message from this SpaceShip in the ship's log of every PlayerSpaceship that matches the threshold.
     /// The threshold value can be an integer equivalent of EFactionVsFactionState:
-    /// 0: Broadcast to all friendly SpaceShips
-    /// 1: Broadcast to all friendly and neutral SpaceShips
-    /// 2: Broadcast to all SpaceShips, including enemies
-    /// Providing an invalid threshold value defaults to broadcasting only to friendly SpaceShips.
+    /// 0: Broadcast to all friendly PlayerSpaceships
+    /// 1: Broadcast to all friendly and neutral PlayerSpaceships
+    /// 2: Broadcast to all PlayerSpaceships, including enemies
+    /// Providing an invalid threshold value defaults to broadcasting only to friendly PlayerSpaceships.
     /// Examples:
     /// ship:addBroadcast(1, "Help!")
     /// ship:addBroadcast(2, "We're taking over!")
@@ -385,8 +386,7 @@ SpaceShip::SpaceShip(string multiplayerClassName, float multiplayer_significant_
     registerMemberReplication(&sonar_ping_range);
 
 
-    // Ships can have dynamic signatures. Initialize a default baseline value
-    // from which clients derive the dynamic signature on update.
+    // The baseline that getDynamicRadarSignatureInfo adjusts
     setRadarSignatureInfo(0.05f, 0.2f, 0.2f);
 
     if (game_server)
@@ -437,17 +437,13 @@ void SpaceShip::draw3D()
 
 RawRadarSignatureInfo SpaceShip::getDynamicRadarSignatureInfo()
 {
-    // Adjust radar_signature dynamically based on current state and activity.
-    // radar_signature becomes the ship's baseline radar signature.
     RawRadarSignatureInfo signature_delta;
 
-    // For each ship system ...
     for(int n = 0; n < SYS_COUNT; n++)
     {
         ESystem ship_system = static_cast<ESystem>(n);
 
-        // ... increase the biological band based on system heat, offset by
-        // coolant.
+        // Heat that the coolant does not cover
         signature_delta.biological += std::max(
             0.0f,
             std::min(
@@ -456,11 +452,8 @@ RawRadarSignatureInfo SpaceShip::getDynamicRadarSignatureInfo()
             )
         );
 
-        // ... adjust the electrical band if system power allocation is not
-        // 100%.
         if (getSystemPower(ship_system) != 1.0f)
         {
-            // Underpowered systems reduce the total electrical signal output.
             signature_delta.electrical += std::max(
                 -1.0f,
                 std::min(
@@ -471,7 +464,6 @@ RawRadarSignatureInfo SpaceShip::getDynamicRadarSignatureInfo()
         }
     }
 
-    // Update the signature by adding the delta to its baseline.
     RawRadarSignatureInfo info = getRadarSignatureInfo();
     info += signature_delta;
     return info;
@@ -481,10 +473,7 @@ void SpaceShip::drawOnRadar(sp::RenderTarget& renderer, glm::vec2 position, floa
 {
     if (docked_style == DockStyle::Internal) return;
 
-    // Set up the radar sprite for objects.
     string object_sprite = radar_trace;
-    // If the object is a ship that hasn't been scanned, draw the default icon.
-    // Otherwise, draw the ship-specific icon.
     if (my_spaceship && (getScannedStateFor(my_spaceship) == SS_NotScanned || getScannedStateFor(my_spaceship) == SS_FriendOrFoeIdentified))
     {
         object_sprite = "radar/ship.png";
@@ -576,7 +565,7 @@ void SpaceShip::update(float delta)
                 target_rotation = vec2ToAngle(getPosition() - docking_target->getPosition());
 
                 P<ShipTemplateBasedObject> docked_with_template_based = docking_target;
-                if (docked_with_template_based && docked_with_template_based->repair_docked)  //Check if what we are docked to allows hull repairs, and if so, do it.
+                if (docked_with_template_based && docked_with_template_based->repair_docked)
                 {
                     if (hull_strength < hull_max)
                     {
@@ -599,19 +588,18 @@ void SpaceShip::update(float delta)
     else
         setAngularVelocity(rotationDiff * turn_speed * getSystemEffectiveness(SYS_Maneuver));
 
-    //Here we want to have max speed at 100% impulse, and max reverse speed at -100% impulse
     float cap_speed = impulse_max_speed;
     
     if(current_impulse < 0 && impulse_max_reverse_speed <= 0.01f)
     {
-        current_impulse = 0; //we could get stuck with a ship with no reverse speed, not being able to accelerate
+        current_impulse = 0; //without a reverse speed, the ship couldn't accelerate out of this
     }
     if(current_impulse < 0) 
     {
         cap_speed = impulse_max_reverse_speed;
     }
 
-    // Validate impulse request; this might not be necessary.
+    // A client command stores its request unchecked.
     setImpulseRequest(impulse_request);
 
     if (current_impulse < impulse_request)
@@ -628,7 +616,6 @@ void SpaceShip::update(float delta)
             current_impulse = impulse_request;
     }
 
-    // Determine forward direction and velocity.
     setVelocity(vec2FromAngle(getRotation()) * (current_impulse * cap_speed * getSystemEffectiveness(SYS_Impulse)));
 
     for(int n=0; n<max_weapon_tubes; n++)
@@ -833,8 +820,6 @@ bool SpaceShip::isFullyScannedByFaction(int faction_id)
 
 void SpaceShip::didAnOffensiveAction()
 {
-    //We did an offensive action towards our target.
-    // Check for each faction. If this faction knows if the target is an enemy or a friendly, it now knows if this object is an enemy or a friendly.
     for(unsigned int faction_id=0; faction_id<factionInfo.size(); faction_id++)
     {
         if (getScannedStateForFaction(faction_id) == SS_NotScanned)
@@ -853,7 +838,7 @@ void SpaceShip::takeHullDamage(float damage_amount, DamageInfo& info)
         int random_system = irandom(0, SYS_COUNT * 2 - 1);
         if (random_system < SYS_COUNT)
         {
-            //Damage the system compared to the amount of hull damage you would do. If we have less hull strength you get more system damage.
+            //The smaller the full hull, the more system damage the same hit does.
             float system_damage = (damage_amount / hull_max) * 3.0f;
             if (info.type == DT_Energy)
                 system_damage *= 2.5f;
@@ -906,7 +891,6 @@ float SpaceShip::getSystemEffectiveness(ESystem system)
 {
     float power = systems[system].power_level;
 
-    // Degrade all systems except the reactor once energy level drops below 10.
     if (system != SYS_Reactor)
     {
         if (energy_level < 10.0f && energy_level > 0.0f && power > 0.0f)
@@ -915,11 +899,10 @@ float SpaceShip::getSystemEffectiveness(ESystem system)
             power = 0.0f;
     }
 
-    // Degrade damaged systems.
     if (gameGlobalInfo && gameGlobalInfo->use_system_damage)
         return std::max(0.0f, power * systems[system].health);
 
-    // If a system cannot be damaged, excessive heat degrades it.
+    // Without system damage, heat weakens systems instead.
     return std::max(0.0f, power * (1.0f - systems[system].heat_level));
 }
 
@@ -1008,15 +991,15 @@ void SpaceShip::setTubeLoadTime(int index, float time)
 
 void SpaceShip::addBroadcast(int threshold, string message)
 {
-    if ((threshold < 0) || (threshold > 2))     //if an invalid threshold is defined, alert and default to ally only
+    if ((threshold < 0) || (threshold > 2))
     {
         LOG(ERROR) << "Invalid threshold: " << threshold;
         threshold = 0;
     }
 
-    message = this->getCallSign() + " : " + message; //append the callsign at the start of broadcast
+    message = this->getCallSign() + " : " + message;
 
-    glm::u8vec4 color = glm::u8vec4(255, 204, 51, 255); //default : yellow, should never be seen
+    glm::u8vec4 color = glm::u8vec4(255, 204, 51, 255); //never shown: every ship is an ally, neutral or an enemy
 
     for(int n=0; n<GameGlobalInfo::max_player_ships; n++)
     {
@@ -1050,12 +1033,9 @@ void SpaceShip::addBroadcast(int threshold, string message)
 
 string SpaceShip::getScriptExportModificationsOnTemplate()
 {
-    // Exports attributes common to ships as Lua script function calls.
-    // Initialize the exported string.
     string ret = "";
 
-    // If traits don't differ from the ship template, don't bother exporting
-    // them.
+    // Only what differs from the template
     if (getTypeName() != ship_template->getName())
         ret += ":setTypeName(\"" + getTypeName() + "\")";
     if (hull_max != ship_template->hull)
@@ -1069,7 +1049,6 @@ string SpaceShip::getScriptExportModificationsOnTemplate()
     if (turn_speed != ship_template->turn_speed)
         ret += ":setRotationMaxSpeed(" + string(turn_speed, 1) + ")";
 
-    // Missile weapon data
     if (weapon_tube_count != ship_template->weapon_tube_count)
         ret += ":setWeaponTubeCount(" + string(weapon_tube_count) + ")";
 
@@ -1081,8 +1060,7 @@ string SpaceShip::getScriptExportModificationsOnTemplate()
         {
             ret += ":setWeaponTubeDirection(" + string(n) + ", " + string(tube.getDirection(), 0) + ")";
         }
-        //TODO: Weapon tube "type_allowed_mask"
-        //TODO: Weapon tube "load_time"
+        //TODO: export type_allowed_mask and load_time too
         if (tube.getSize() != template_tube.size)
         {
             ret += ":setTubeSize(" + string(n) + ",\"" + getMissileSizeString(tube.getSize()) + "\")";

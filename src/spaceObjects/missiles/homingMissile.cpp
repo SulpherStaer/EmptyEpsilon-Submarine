@@ -2,14 +2,14 @@
 #include "particleEffect.h"
 #include "spaceObjects/explosionEffect.h"
 
-// Half of EE's 35: a large torpedo then does 35, so one hit doesn't knock out a sub's critical systems.
+// A large torpedo does twice this, so one hit doesn't knock out a sub's critical systems.
 // Creature hulls in customFrontier_Creatures.lua are tuned to this.
 static constexpr float homing_damage = 17.5f;
 
 /// A HomingMissile is a nimble MissileWeapon that pursues a target and, upon explosion, deals a base of 17.5 kinetic damage to its target.
 /// It inherits functions and behaviors from its parent MissileWeapon class.
-/// Missiles can be fired by SpaceShips or created by scripts, and their damage and blast radius can be modified by missile size.
-/// Example: homing_missile = HomingMissile:setPosition(1000,1000):setTarget(enemy):setLifetime(40):setMissileSize("large")
+/// Missiles can be fired by SpaceShips or created by scripts, and missile size multiplies their damage.
+/// Example: missile = HomingMissile():setPosition(1000,1000):setTarget(enemy):setLifetime(40):setMissileSize("large")
 REGISTER_SCRIPT_SUBCLASS(HomingMissile, MissileWeapon)
 {
   //registered for typeName and creation

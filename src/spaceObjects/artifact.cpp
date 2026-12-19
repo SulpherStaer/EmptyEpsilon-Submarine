@@ -33,7 +33,7 @@ REGISTER_SCRIPT_SUBCLASS(Artifact, SpaceObject)
     REGISTER_SCRIPT_CLASS_FUNCTION(Artifact, onCollision);
     /// Defines a function to call every tick when a PlayerSpaceship is colliding with the artifact.
     /// Passes the artifact and colliding PlayerSpaceship to the called function.
-    /// Example: artifact:onCollision(function(artifact, player) print("Collision occurred") end)
+    /// Example: artifact:onPlayerCollision(function(artifact, player) print("Collision occurred") end)
     REGISTER_SCRIPT_CLASS_FUNCTION(Artifact, onPlayerCollision);
     /// Defines a function to call once when a PlayerSpaceship collides with the artifact and allowPickup is enabled.
     /// Passes the artifact and colliding PlayerSpaceship to the called function.
@@ -41,8 +41,7 @@ REGISTER_SCRIPT_SUBCLASS(Artifact, SpaceObject)
     REGISTER_SCRIPT_CLASS_FUNCTION(Artifact, onPickUp);
     /// Alias of Artifact:onPickUp().
     REGISTER_SCRIPT_CLASS_FUNCTION(Artifact, onPickup);
-    /// Defines whether the artifact rotates, and if so at what rotational velocity. (unit?)
-    /// For reference, normal asteroids spin at a rate between 0.1 and 0.8.
+    /// Sets how fast the artifact rotates, in degrees per second. Defaults to 0.0, no rotation.
     /// Example: artifact:setSpin(0.5)
     REGISTER_SCRIPT_CLASS_FUNCTION(Artifact, setSpin);
     /// Sets the radar trace image for this artifact.
@@ -93,7 +92,6 @@ void Artifact::update(float delta)
 
 void Artifact::drawOnRadar(sp::RenderTarget& renderer, glm::vec2 position, float scale, float rotation, bool long_range)
 {
-    // radar trace scaling, via script or automatically
     float size;
     if (radar_trace_scale > 0)
     {
@@ -113,22 +111,18 @@ void Artifact::drawOnRadar(sp::RenderTarget& renderer, glm::vec2 position, float
 
 void Artifact::collide(Collisionable* target, float force)
 {
-    // Handle collisions on the server only.
     if (!isServer())
     {
         return;
     }
 
-    // Fire collision callbacks.
     P<SpaceObject> hit_object = P<Collisionable>(target);
     P<PlayerSpaceship> player = hit_object;
 
-    // Player-specific callback handling.
     if (player)
     {
         if (allow_pickup)
         {
-            // If the artifact is collectible, pick it up.
             if (on_pickup_callback.isSet())
             {
                 on_pickup_callback.call<void>(P<Artifact>(this), player);
@@ -138,7 +132,6 @@ void Artifact::collide(Collisionable* target, float force)
         }
         else
         {
-            // If the artifact isn't collectible, fire the collision callback.
             if (on_player_collision_callback.isSet())
             {
                 on_player_collision_callback.call<void>(P<Artifact>(this), player);
@@ -146,7 +139,6 @@ void Artifact::collide(Collisionable* target, float force)
         }
     }
 
-    // Fire the SpaceObject collision callback, if set.
     if (hit_object && on_collision_callback.isSet())
     {
         on_collision_callback.call<void>(P<Artifact>(this), hit_object);

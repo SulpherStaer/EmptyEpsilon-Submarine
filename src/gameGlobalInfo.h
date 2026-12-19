@@ -28,17 +28,11 @@ class GameGlobalInfo : public MultiplayerObject, public Updatable
     float next_rock_check = 0.0f;
     void moveShipsOutOfRock();
 public:
-    /*!
-     * \brief Maximum number of player ships.
-     */
     static const int max_player_ships = 32;
 private:
     int victory_faction;
     int32_t playerShipId[max_player_ships];
     int callsign_counter;
-    /*!
-     * \brief List of known scripts
-     */
     PVector<Script> script_list;
 public:
     string global_message;
@@ -74,13 +68,13 @@ public:
     string scenario;
     std::unordered_map<string, string> scenario_settings;
 
-    //List of script functions that can be called from the GM interface (Server only!)
+    //Buttons that scripts added to the GM screen (server only)
     std::list<GMScriptCallback> gm_callback_functions;
     std::list<GMMessage> gm_messages;
-    //When active, all comms request goto the GM as chat, and normal scripted converstations are disabled. This does not disallow player<->player ship comms.
+    //When true, hails go to the GM as chat instead of to the comms scripts. Player ships can still hail each other.
     bool intercept_all_comms_to_gm;
 
-    //Callback called when a new player ship is created on the ship selection screen.
+    //Called for every new player ship, also one that a script creates
     ScriptSimpleCallback on_new_player_ship;
     bool allow_new_player_ships = true;
 
@@ -94,19 +88,11 @@ public:
 
     int findPlayerShip(P<PlayerSpaceship> ship);
     int insertPlayerShip(P<PlayerSpaceship> ship);
-    /*!
-     * \brief Set a faction to victorious.
-     * \param string Name of the faction that won.
-     */
     void setVictory(string faction_name) { victory_faction = FactionInfo::findFactionId(faction_name); }
-    /*!
-     * \brief Get ID of faction that won.
-     * \param int
-     */
     int getVictoryFactionId() { return victory_faction; }
 
     void addScript(P<Script> script);
-    //Reset the global game state (called when we want to load a new scenario, and clear out this one)
+    //Clears the game state for a new scenario
     void reset();
     void setScenarioSettings(const string filename, std::unordered_map<string, string> new_settings);
     void startScenario(string filename, std::unordered_map<string, string> new_settings = {});

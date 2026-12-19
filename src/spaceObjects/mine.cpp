@@ -20,7 +20,7 @@
 /// When launched from a SpaceShip, the mine has an eject timeout, during which its trigger range is inactive.
 /// In 3D views, mines are represented by a particle effect at the center of its trigger range.
 /// To create objects with more complex collision mechanics, use an Artifact.
-/// Example: mine = Mine():setPosition(1000,1000):onDestruction(this_mine, instigator) print("Tripped a mine!") end)
+/// Example: mine = Mine():setPosition(1000,1000):onDestruction(function(this_mine, instigator) print("Boom!") end)
 REGISTER_SCRIPT_SUBCLASS(Mine, SpaceObject)
 {
   /// Returns this Mine owner's SpaceObject.

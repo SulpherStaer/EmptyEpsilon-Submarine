@@ -41,7 +41,6 @@ class GuiViewport3D : public GuiElement
         SpacedustCount
     };
 
-    // Spacedust
     static constexpr size_t spacedust_particle_count = 1024;
     std::array<uint32_t, static_cast<size_t>(Uniforms::SpacedustCount)> spacedust_uniforms;
     std::array<uint32_t, static_cast<size_t>(VertexAttributes::SpacedustCount)> spacedust_vertex_attributes;

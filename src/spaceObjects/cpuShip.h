@@ -8,15 +8,15 @@ enum EAIOrder
 {
     AI_Idle,            //Don't do anything, don't even attack.
     AI_Roaming,         //Fly around and engage at will, without a clear target
-    AI_Retreat,         //Dock on [order_target] that can restore our weapons. Find one if neccessary. Continue roaming after our missiles are restocked, or no target is found.
+    AI_Retreat,         //Dock with [order_target] or a place it finds, to restock weapons. Otherwise roam.
     AI_StandGround,     //Keep current position, do not fly away, but attack nearby targets.
     AI_DefendLocation,  //Defend against enemies getting close to [order_target_location]
     AI_DefendTarget,    //Defend against enemies getting close to [order_target] (falls back to AI_Roaming if the target is destroyed)
-    AI_FlyFormation,    //Fly [order_target_location] offset from [order_target]. Allows for nicely flying in formation.
+    AI_FlyFormation,    //Fly in formation: [order_target_location] offset from [order_target].
     AI_FlyTowards,      //Fly towards [order_target_location], attacking enemies that get too close, but disengage and continue when enemy is too far.
     AI_FlyTowardsBlind, //Fly towards [order_target_location], not attacking anything
     AI_Dock,            //Dock with target
-    AI_Attack,          //Attack [order_target] very specificly.
+    AI_Attack,          //Attack [order_target] and nothing else
 };
 
 

@@ -37,7 +37,7 @@ REGISTER_SCRIPT_CLASS_NO_CREATE(SpaceObject)
     /// Example: obj:setHeading(0)
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, setHeading);
     /// Returns this SpaceObject's heading, in degrees ranging from 0 to 360.
-    /// Example: heading = obj:getHeading(0)
+    /// Example: heading = obj:getHeading()
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, getHeading);
     /// Returns this SpaceObject's directional velocity within 2D space as an x/y vector.
     /// The values are relative x/y coordinates from the SpaceObject's current position (a 2D velocity vector).
@@ -60,27 +60,25 @@ REGISTER_SCRIPT_CLASS_NO_CREATE(SpaceObject)
     /// Returns the localized name of the faction to which this SpaceObject belongs.
     /// Example: obj:getLocaleFaction()
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, getLocaleFaction);
-    /// Returns the faction to which this SpaceObject belongs, by the faction's index in the faction list.
+    /// Sets the faction to which this SpaceObject belongs, by the faction's index in the faction list.
     /// Use with SpaceObject:getFactionId() to ensure that two objects belong to the same faction.
-    /// Example: local faction_id = obj:getFactionId()
+    /// Example: obj:setFactionId(target:getFactionId())
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, setFactionId);
     /// Returns the faction list index for the faction to which this SpaceObject belongs.
     /// Use with SpaceObject:setFactionId() to ensure that two objects belong to the same faction.
-    /// Example: obj:setFactionId(target:getFactionId())
+    /// Example: local faction_id = obj:getFactionId()
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, getFactionId);
-    /// Returns the friend-or-foe status of the given faction relative to this SpaceObject's faction.
-    /// Returns true if the given SpaceObject's faction is hostile to this object's.
+    /// Returns whether the given SpaceObject's faction is hostile to this object's.
     /// Example: obj:isEnemy(target)
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, isEnemy);
-    /// Returns the friend-or-foe status of the given faction relative to this SpaceObject's faction.
-    /// Returns true if the given SpaceObject's faction is friendly to this object's.
+    /// Returns whether the given SpaceObject's faction is friendly to this object's.
     /// If an object is neither friendly nor enemy, it is neutral.
     /// Example: obj:isFriendly(target)
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, isFriendly);
     /// Sets the communications script used when this SpaceObject is hailed.
     /// Accepts the filename of a Lua script relative to the scripts/ directory.
     /// If set to an empty string, comms with this object are disabled.
-    /// The globals comms_source (PlayerSpaceship) and comms_target (SpaceObject) are made available in the scenario script.
+    /// The globals comms_source (PlayerSpaceship) and comms_target (SpaceObject) are available in the comms script.
     /// Subclasses set their own default comms scripts.
     /// For object types without defaults, or when creating custom comms scripts, use setCommsMessage() to define the message and addCommsReply() to provide player response options.
     /// See also SpaceObject:setCommsFunction().
@@ -89,10 +87,9 @@ REGISTER_SCRIPT_CLASS_NO_CREATE(SpaceObject)
     /// obj:setCommsScript("") -- disables comms with this object
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, setCommsScript);
     /// Defines a function to call when this SpaceObject is hailed, in lieu of any current or default comms script.
-    /// For a detailed example, see scripts/scenario_53_escape.lua.
-    /// TODO: Confirm this: The globals comms_source (PlayerSpaceship) and comms_target (SpaceObject) are made available in the scenario script.
-    /// They remain as globals. As usual, such globals are not accessible in required files.
-    /// Instead of using the globals, the callback can optionally take two equivalent parameters.
+    /// The function receives the PlayerSpaceship and this SpaceObject as arguments.
+    /// They are also set as the globals comms_source and comms_target in the script that defines the function.
+    /// Such globals are not accessible in required files.
     /// See also SpaceObject:setCommsScript().
     /// Examples:
     /// obj:setCommsFunction(function(comms_source, comms_target) ... end)
@@ -105,13 +102,13 @@ REGISTER_SCRIPT_CLASS_NO_CREATE(SpaceObject)
     /// Hails a PlayerSpaceship from this SpaceObject.
     /// The PlayerSpaceship's comms position is notified and can accept or refuse the hail.
     /// If the PlayerSpaceship accepts the hail, this displays the given message.
-    /// Returns true when the hail is accepted.
-    /// Returns false if the hail is refused, or when the target player cannot be hailed right now, for example because it's already communicating with something else.
-    /// This logs a message in the target's comms log. To avoid logging, use SpaceObject:sendCommsMessageNoLog().
-    /// Requires a target PlayerShip and message, though the message can be an empty string.
+    /// Returns true when the hail reaches the PlayerSpaceship, before its crew accepts or refuses it.
+    /// Returns false when the PlayerSpaceship can't be hailed now, for example because it's already in a conversation.
+    /// In that case the message goes to the ship's log. To avoid that, use SpaceObject:sendCommsMessageNoLog().
+    /// Requires a target PlayerSpaceship and message, though the message can be an empty string.
     /// Example: obj:sendCommsMessage(player, "Prepare to die")
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, sendCommsMessage);
-    /// As SpaceObject:sendCommsMessage(), but does not log a failed hail to the target ship's comms log.
+    /// As SpaceObject:sendCommsMessage(), but does not write the message to the ship's log when the hail fails.
     /// Example: obj:sendCommsMessageNoLog(player, "Prepare to die")
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, sendCommsMessageNoLog);
     /// As SpaceObject:sendCommsMessage(), but sends an empty string as the message.
@@ -121,11 +118,10 @@ REGISTER_SCRIPT_CLASS_NO_CREATE(SpaceObject)
     /// Returns this SpaceObject's callsign.
     /// Example: obj:getCallSign()
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, getCallSign);
-    /// Returns whether any SpaceObject from a hostile faction are within a given radius of this SpaceObject, in (unit?).
+    /// Returns whether any SpaceObject of a hostile faction is within the given radius of this SpaceObject, in meters.
     /// Example: obj:areEnemiesInRange(5000) -- returns true if hostiles are within 5U of this object
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, areEnemiesInRange);
-    /// Returns any SpaceObject within a specific radius, in (unit?), of this SpaceObject.
-    /// Returns a list of all SpaceObjects within range.
+    /// Returns a list of all SpaceObjects within the given radius of this SpaceObject, in meters, including itself.
     /// Example: obj:getObjectsInRange(5000) -- returns all objects within 5U of this SpaceObject.
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, getObjectsInRange);
     /// Returns this SpaceObject's faction reputation points.
@@ -156,7 +152,7 @@ REGISTER_SCRIPT_CLASS_NO_CREATE(SpaceObject)
     /// obj:takeDamage(20) -- deals 20 energy damage
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, takeDamage);
     /// Sets this SpaceObject's description in unscanned and scanned states.
-    /// The science screen displays these descriptions when targeting a scanned object.
+    /// The operations screen displays these descriptions when targeting the object.
     /// Requires two string values, one for the descriptions when unscanned and another for when it has been scanned.
     /// Example:
     ///   obj:setDescriptions("A refitted Atlantis X23...", "It's a trap!")
@@ -179,7 +175,7 @@ REGISTER_SCRIPT_CLASS_NO_CREATE(SpaceObject)
     /// obj:getDescription() -- returns the "fullscan" description
     /// obj:getDescription("friendorfoeidentified") -- returns the "friendorfoeidentified" description
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, getDescription);
-    /// Sets this SpaceObject's radar signature, which creates noise on the science screen's raw radar signal ring.
+    /// Sets this SpaceObject's radar signature, which creates noise on the operations screen's raw radar signal ring.
     /// The raw signal ring contains red (electrical), green (biological), and blue (gravitational) bands of waveform noise.
     /// Certain SpaceObject subclasses might set their own defaults or dynamically modify their signatures using this value as a baseline.
     /// Requires numeric values ranging from 0.0 to 1.0 for the gravitational, electrical, and biological radar bands, in that order.
@@ -189,7 +185,7 @@ REGISTER_SCRIPT_CLASS_NO_CREATE(SpaceObject)
     /// Returns this SpaceObject's gravitational radar signature value.
     /// Example: obj:getRadarSignatureGravity()
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, getRadarSignatureGravity);
-    /// Returns this SpaceObject's electical radar signature value.
+    /// Returns this SpaceObject's electrical radar signature value.
     /// Example: obj:getRadarSignatureElectrical()
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, getRadarSignatureElectrical);
     /// Returns this SpaceObject's biological radar signature value.
@@ -621,7 +617,6 @@ template<> void convert<EDamageType>::param(lua_State* L, int& idx, EDamageType&
         dt = DT_Kinetic;
 }
 
-// Define a script conversion function for the DamageInfo structure.
 template<> void convert<DamageInfo>::param(lua_State* L, int& idx, DamageInfo& di)
 {
     if (!lua_isstring(L, idx))

@@ -21,36 +21,29 @@ ServerSetupScreen::ServerSetupScreen()
 {
     new GuiHullBackground(this);
 
-    // Create main layout
     GuiElement* main_panel = new GuiElement(this, "");
     main_panel->setPosition(0, 20, sp::Alignment::TopCenter)->setSize(750, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
 
-    // Left column contents.
-    // General section.
     (new GuiLabel(main_panel, "GENERAL_LABEL", tr("Server configuration"), 30))->addBackground()->setSize(GuiElement::GuiSizeMax, 50);
 
-    // Server name row.
     GuiElement* row = new GuiElement(main_panel, "");
     row->setSize(GuiElement::GuiSizeMax, 50)->setAttribute("layout", "horizontal");
     (new GuiLabel(row, "NAME_LABEL", tr("Server name: "), 30))->setAlignment(sp::Alignment::CenterRight)->setSize(250, GuiElement::GuiSizeMax);
     server_name = new GuiTextEntry(row, "SERVER_NAME", "server");
     server_name->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
-    // Server password row.
     row = new GuiElement(main_panel, "");
     row->setSize(GuiElement::GuiSizeMax, 50)->setAttribute("layout", "horizontal");
     (new GuiLabel(row, "PASSWORD_LABEL", tr("Server password: "), 30))->setAlignment(sp::Alignment::CenterRight)->setSize(250, GuiElement::GuiSizeMax);
     server_password = new GuiTextEntry(row, "SERVER_PASSWORD", "");
     server_password->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
-    // GM control code row.
     row = new GuiElement(main_panel, "");
     row->setSize(GuiElement::GuiSizeMax, 50)->setAttribute("layout", "horizontal");
     (new GuiLabel(row, "GM_CONTROL_CODE_LABEL", tr("GM control code: "), 30))->setAlignment(sp::Alignment::CenterRight)->setSize(250, GuiElement::GuiSizeMax);
     gm_password = new GuiTextEntry(row, "GM_CONTROL_CODE", "");
     gm_password->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
-    // LAN/Internet row.
     row = new GuiElement(main_panel, "");
     row->setSize(GuiElement::GuiSizeMax, 50)->setAttribute("layout", "horizontal");
     (new GuiLabel(row, "LAN_INTERNET_LABEL", tr("List on master server: "), 30))->setAlignment(sp::Alignment::CenterRight)->setSize(250, GuiElement::GuiSizeMax);
@@ -82,7 +75,6 @@ ServerSetupScreen::ServerSetupScreen()
         (new GuiLabel(panel, "SERVERPROXY_IPS", ips, 30))->setSize(GuiElement::GuiSizeMax, 50)->setPosition(0,30);
     }
 
-    // Server IP row.
     row = new GuiElement(main_panel, "");
     row->setSize(GuiElement::GuiSizeMax, 350)->setAttribute("layout", "horizontal");
     (new GuiLabel(row, "IP_LABEL", tr("Server IP: "), 30))->setAlignment(sp::Alignment::TopRight)->setSize(250, GuiElement::GuiSizeMax);
@@ -95,14 +87,11 @@ ServerSetupScreen::ServerSetupScreen()
         ips->addEntry(addr_str, addr_str);
     }
 
-    //======== Bottom buttons
-    // Close server button.
     (new GuiButton(this, "CLOSE_SERVER", tr("Close"), [this]() {
         destroy();
         returnToMainMenu(getRenderLayer());
     }))->setPosition(-250, -50, sp::Alignment::BottomCenter)->setSize(300, 50);
 
-    // Start server button.
     (new GuiButton(this, "START_SERVER", tr("Start server"), [this]() {
         int port = server_port->getText().toInt();
         if (port < 1)
@@ -137,7 +126,6 @@ ServerSetupMasterServerRegistrationScreen::ServerSetupMasterServerRegistrationSc
         destroy();
     }))->setPosition(-250, -50, sp::Alignment::BottomCenter)->setSize(300, 50);
 
-    // Start server button.
     continue_button = new GuiButton(this, "CONTINUE", tr("Continue"), [this]() {
         new ServerScenarioSelectionScreen();
         destroy();
@@ -207,15 +195,12 @@ ServerScenarioSelectionScreen::ServerScenarioSelectionScreen()
     for(const auto& category : ScenarioInfo::getCategories())
         category_list->addEntry(category, category);
 
-    //======== Bottom buttons
-    // Close server button.
     (new GuiButton(this, "CLOSE_SERVER", tr("Close"), [this]() {
         destroy();
         disconnectFromServer();
         new ServerSetupScreen();
     }))->setPosition(-250, -50, sp::Alignment::BottomCenter)->setSize(300, 50);
 
-    // Start server button.
     start_button = new GuiButton(this, "START_SCENARIO", tr("Start scenario"), [this]() {
         if (scenario_list->getSelectionIndex() == -1)
             return;
@@ -224,11 +209,9 @@ ServerScenarioSelectionScreen::ServerScenarioSelectionScreen()
 
         if (info.settings.empty())
         {
-            // Start the selected scenario.
             gameGlobalInfo->scenario = info.name;
             gameGlobalInfo->startScenario(filename);
 
-            // Destroy this screen and move on to ship selection.
             destroy();
             returnToShipSelection(getRenderLayer());
         }
@@ -240,7 +223,6 @@ ServerScenarioSelectionScreen::ServerScenarioSelectionScreen()
     });
     start_button->setPosition(250, -50, sp::Alignment::BottomCenter)->setSize(300, 50)->disable();
 
-    // Select the previously selected scenario.
     for(const auto& info : ScenarioInfo::getScenarios()) {
         if (info.name == gameGlobalInfo->scenario) {
             for(int n=0; n<category_list->entryCount(); n++) {
@@ -323,20 +305,15 @@ ServerScenarioOptionsScreen::ServerScenarioOptionsScreen(string filename)
         description_per_setting[setting.key] = description;
     }
 
-    //======== Bottom buttons
-    // Close server button.
     (new GuiButton(this, "BACK", tr("Back"), [this]() {
         new ServerScenarioSelectionScreen();
         destroy();
     }))->setPosition(-250, -50, sp::Alignment::BottomCenter)->setSize(300, 50);
 
-    // Start server button.
     start_button = new GuiButton(this, "START_SCENARIO", tr("Start scenario"), [this, info, filename]() {
-        // Start the selected scenario.
         gameGlobalInfo->scenario = info.name;
         gameGlobalInfo->startScenario(filename, this->scenario_settings);
 
-        // Destroy this screen and move on to ship selection.
         destroy();
         returnToShipSelection(getRenderLayer());
     });

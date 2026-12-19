@@ -6,8 +6,7 @@
 #endif
 #include "stringImproved.h"
 
-//Class to interact with serial ports. Abstracts the difference between UNIX and Windows API.
-//  And uses some tricks to help identify serial ports.
+//A serial port, with one interface for UNIX and Windows, and some tricks to help identify the port.
 class SerialPort
 {
 private:

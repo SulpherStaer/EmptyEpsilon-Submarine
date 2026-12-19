@@ -32,7 +32,7 @@ REGISTER_SCRIPT_CLASS(ModelData)
     /// Example: model:setName("space_station_1")
     REGISTER_SCRIPT_CLASS_FUNCTION(ModelData, setName);
     /// Sets this ModelData's mesh file.
-    /// Required; if omitted, this ModelData generates an error.
+    /// Optional; without a mesh, as for sea creatures, nothing is drawn in 3D.
     /// Valid values include OBJ-format (.obj extension) 3D models relative to the resources/ directory.
     /// You can also reference models from resource packs, which have ".model" extensions.
     /// Examples:
@@ -40,7 +40,7 @@ REGISTER_SCRIPT_CLASS(ModelData)
     /// setMesh("mesh/sphere.obj") -- loads this model from the resources/ directory
     REGISTER_SCRIPT_CLASS_FUNCTION(ModelData, setMesh);
     /// Sets this ModelData's albedo map, or base flat-light color texture.
-    /// Required; if omitted, this ModelData generates an error.
+    /// Required when the ModelData has a mesh.
     /// Valid values include PNG- or JPG-format images relative to the resources/ directory.
     /// You can also reference textures from resource packs.
     /// Examples:
@@ -270,10 +270,8 @@ void ModelData::render(const glm::mat4& model_matrix)
     glUniformMatrix4fv(shader.get().uniform(ShaderRegistry::Uniforms::Model), 1, GL_FALSE, glm::value_ptr(modeldata_matrix));
 
 
-    // Lights setup.
     ShaderRegistry::setupLights(shader.get(), model_matrix);
 
-    // Textures
     texture->bind();
 
     if (specular_texture)
@@ -288,7 +286,6 @@ void ModelData::render(const glm::mat4& model_matrix)
         illumination_texture->bind();
     }
 
-    // Draw
     gl::ScopedVertexAttribArray positions(shader.get().attribute(ShaderRegistry::Attributes::Position));
     gl::ScopedVertexAttribArray texcoords(shader.get().attribute(ShaderRegistry::Attributes::Texcoords));
     gl::ScopedVertexAttribArray normals(shader.get().attribute(ShaderRegistry::Attributes::Normal));

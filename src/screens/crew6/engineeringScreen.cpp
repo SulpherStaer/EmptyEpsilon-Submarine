@@ -24,7 +24,6 @@ EngineeringScreen::EngineeringScreen(GuiContainer* owner, ECrewPosition crew_pos
 {
     new GuiHullBackground(this);
 
-    // Render the alert level color overlay.
     (new AlertLevelOverlay(this));
 
 
@@ -110,10 +109,10 @@ EngineeringScreen::EngineeringScreen(GuiContainer* owner, ECrewPosition crew_pos
         float new_max_total = my_spaceship->max_coolant - requested_unused_coolant;
         for(int n=0; n<SYS_COUNT; n++)
             total_requested += my_spaceship->systems[n].coolant_request;
-        if (new_max_total < total_requested) { // Drain systems
+        if (new_max_total < total_requested) {
             for(int n=0; n<SYS_COUNT; n++)
                 my_spaceship->commandSetSystemCoolantRequest((ESystem)n, my_spaceship->systems[n].coolant_request * new_max_total / total_requested);
-        } else { // Put coolant into systems
+        } else {
             int system_count = 0;
             for(int n=0; n<SYS_COUNT; n++)
                 if (my_spaceship->hasSystem((ESystem)n))
@@ -172,7 +171,6 @@ void EngineeringScreen::onDraw(sp::RenderTarget& renderer)
 {
     if (my_spaceship)
     {
-        // Update the energy usage.
         if (previous_energy_measurement == 0.0f)
         {
             previous_energy_level = my_spaceship->energy_level;
@@ -308,13 +306,13 @@ void EngineeringScreen::onUpdate()
             if (set_value != my_spaceship->systems[n].power_request && (set_value != 0.0f || set_power_active[n]))
             {
                 my_spaceship->commandSetSystemPowerRequest(static_cast<ESystem>(n), set_value);
-                set_power_active[n] = set_value != 0.0f; //Make sure the next update is send, even if it is back to zero.
+                set_power_active[n] = set_value != 0.0f; //Going back to zero still has to be sent.
             }
             set_value = keys.engineering_set_coolant_for_system[n].getValue() * my_spaceship->max_coolant_per_system;
             if (set_value != my_spaceship->systems[n].coolant_request && (set_value != 0.0f || set_coolant_active[n]))
             {
                 my_spaceship->commandSetSystemCoolantRequest(static_cast<ESystem>(n), set_value);
-                set_coolant_active[n] = set_value != 0.0f; //Make sure the next update is send, even if it is back to zero.
+                set_coolant_active[n] = set_value != 0.0f; //Going back to zero still has to be sent.
             }
         }
 
@@ -379,13 +377,13 @@ void EngineeringScreen::onUpdate()
             if (set_value != my_spaceship->systems[selected_system].power_request && (set_value != 0.0f || set_power_active[selected_system]))
             {
                 my_spaceship->commandSetSystemPowerRequest(selected_system, set_value);
-                set_power_active[selected_system] = set_value != 0.0f; //Make sure the next update is send, even if it is back to zero.
+                set_power_active[selected_system] = set_value != 0.0f; //Going back to zero still has to be sent.
             }
             set_value = keys.engineering_set_coolant.getValue() * my_spaceship->max_coolant_per_system;
             if (set_value != my_spaceship->systems[selected_system].coolant_request && (set_value != 0.0f || set_coolant_active[selected_system]))
             {
                 my_spaceship->commandSetSystemCoolantRequest(selected_system, set_value);
-                set_coolant_active[selected_system] = set_value != 0.0f; //Make sure the next update is send, even if it is back to zero.
+                set_coolant_active[selected_system] = set_value != 0.0f; //Going back to zero still has to be sent.
             }
         }
     }

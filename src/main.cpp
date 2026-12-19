@@ -212,14 +212,13 @@ int main(int argc, char** argv)
             PreferencesManager::setTemporary("username", getenv("USER"));
     }
 
-    //For now there is only one named theme : default.
     string theme_name = PreferencesManager::get("guitheme", "default");
     if (!GuiTheme::loadTheme(theme_name, "gui/" + theme_name +".theme.txt"))
     {
         LOG(ERROR, "Failed to load "+ theme_name + " theme, trying default. Resources missing or contains errors ? Check gui/" + theme_name + ".theme.txt");
         if (!GuiTheme::loadTheme("default", "gui/default.theme.txt"))
         {
-            LOG(ERROR, "Failed to load default theme, exiting. Check gui/default.theme.txt"); //Yes, we may try to load twice default theme but this should be a rare error case which always finish in exit
+            LOG(ERROR, "Failed to load default theme, exiting. Check gui/default.theme.txt");
             SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error", "Failed to load gui theme, resources missing or contains errors ? Check gui/default.theme.txt", nullptr);
             return 1;
         }
@@ -237,7 +236,6 @@ int main(int argc, char** argv)
 
     if (PreferencesManager::get("headless") == "")
     {
-        //Setup the rendering layers.
         defaultRenderLayer = new RenderLayer();
         consoleRenderLayer = new RenderLayer(defaultRenderLayer);
         mouseLayer = new RenderLayer(consoleRenderLayer);
@@ -356,11 +354,8 @@ int main(int argc, char** argv)
         }
     }
 
-    // On Android, this requires the 'record audio' permissions,
-    // which is always a scary thing for users.
-    // Since there is no way to access it (yet) via a touchscreen, compile out.
+    // On Android this needs the 'record audio' permission, and a touchscreen has no way to use it.
 #if !defined(ANDROID)
-    // Set up voice chat and key bindings.
     NetworkAudioRecorder* nar = new NetworkAudioRecorder();
     nar->addKeyActivation(&keys.voice_all, 0);
     nar->addKeyActivation(&keys.voice_ship, 1);
@@ -378,32 +373,28 @@ int main(int argc, char** argv)
         // using its defined default settings, and launches directly into
         // the ship selection screen instead of the main menu.
 
-        // Create the server.
         new EpsilonServer(defaultServerPort);
 
         if(!gameGlobalInfo) // => failed to start server
             return 1;
 
-        // Load the scenario and open the ship selection screen.
         gameGlobalInfo->startScenario(PreferencesManager::get("server_scenario"), loadScenarioSettingsFromPrefs());
         new ShipSelectionScreen();
     }
 
     engine->runMainLoop();
 
-    // Set FSAA and fullscreen defaults from windowManager.
     if (windows.size() > 0)
     {
         PreferencesManager::set("fsaa", windows[0]->getFSAA());
         PreferencesManager::set("fullscreen", (int)windows[0]->getMode());
     }
 
-    // Set the default music_, sound_, and engine_volume to the current volume.
     PreferencesManager::set("music_volume", soundManager->getMusicVolume());
     PreferencesManager::set("sound_volume", soundManager->getMasterSoundVolume());
     PreferencesManager::set("engine_volume", PreferencesManager::get("engine_volume", "50"));
 
-    // Enable music and engine sounds on the main screen only by default.
+    // 2: on the main screen only
     if (PreferencesManager::get("music_enabled").empty())
         PreferencesManager::set("music_enabled", "2");
 
@@ -468,7 +459,7 @@ void returnToShipSelection(RenderLayer* render_layer)
     } else {
         if (PreferencesManager::get("autoconnect").toInt())
         {
-            //If we are auto connect, return to the auto connect screen instead of the ship selection. The returnToMainMenu will handle this.
+            //returnToMainMenu opens the auto connect screen
             returnToMainMenu(render_layer);
         }
         else

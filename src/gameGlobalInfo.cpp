@@ -115,7 +115,6 @@ void GameGlobalInfo::update(float delta)
     }
     if (my_player_info)
     {
-        //Set the my_spaceship variable based on the my_player_info->ship_id
         if ((my_spaceship && my_spaceship->getMultiplayerId() != my_player_info->ship_id) || (my_spaceship && my_player_info->ship_id == -1) || (!my_spaceship && my_player_info->ship_id != -1))
         {
             if (game_server)
@@ -191,7 +190,6 @@ void GameGlobalInfo::reset()
     global_message_timeout = 0.0f;
     banner_string = "";
 
-    //Pause the game
     engine->setGameSpeed(0.0);
 
     foreach(PlayerInfo, p, player_info_list)
@@ -202,35 +200,26 @@ void GameGlobalInfo::reset()
 
 void GameGlobalInfo::setScenarioSettings(const string filename, std::unordered_map<string, string> new_settings)
 {
-    // Use the parsed scenario metadata.
     ScenarioInfo info(filename);
 
-    // Set the scenario name.
     gameGlobalInfo->scenario = info.name;
     LOG(INFO) << "Configuring settings for scenario " << gameGlobalInfo->scenario;
 
-    // Set each scenario setting to either a matching passed new value, or the
-    // default if there's no match (or no new value).
     for(auto& setting : info.settings)
     {
-        // Initialize with defaults.
         gameGlobalInfo->scenario_settings[setting.key] = setting.default_option;
 
-        // If new settings were passed ...
         if (!new_settings.empty())
         {
-            // ... confirm that this setting key exists in the new settings.
             if (new_settings.find(setting.key) != new_settings.end())
             {
                 if (new_settings[setting.key] != "")
                 {
-                    // If so, override the default with the new value.
                     gameGlobalInfo->scenario_settings[setting.key] = new_settings[setting.key];
                 }
             }
         }
 
-        // Log scenario setting confirmation.
         LOG(INFO) << setting.key << " scenario setting set to " << gameGlobalInfo->scenario_settings[setting.key];
     }
 }
@@ -265,7 +254,6 @@ void GameGlobalInfo::startScenario(string filename, std::unordered_map<string, s
     seabed_steps.clear();
     setSeabedSeed(irandom(1, 0x7FFFFFFF));
 
-    // Initialize scenario settings.
     setScenarioSettings(filename, new_settings);
 
     script->run(filename);
@@ -336,9 +324,7 @@ glm::vec2 sectorToXY(string sector)
         return glm::vec2(0,0);
     }
 
-    // Y axis is complicated
     if(sector[0] >= char('A') && sector[1] >= char('A')){
-        // Case with two letters
         char a1 = sector[0];
         char a2 = sector[1];
         try{
@@ -364,7 +350,6 @@ glm::vec2 sectorToXY(string sector)
         }
         y = (alphaPart - char('F')) * sector_size;
     }
-    // X axis is simple
     x = (intpart - 5) * sector_size; // 5 is the numeric component of the F5 origin
     return glm::vec2(x, y);
 }
@@ -395,7 +380,7 @@ static int victory(lua_State* L)
 /// void victory(string faction_name)
 /// Sets the given faction as the scenario's victor and ends the scenario.
 /// (The GM can unpause the game, but the scenario with its update function is destroyed.)
-/// Example: victory("Exuari") -- ends the scenario, Exuari win
+/// Example: victory("Kraylor") -- ends the scenario, Kraylor win
 REGISTER_SCRIPT_FUNCTION(victory);
 
 static int globalMessage(lua_State* L)
@@ -406,7 +391,7 @@ static int globalMessage(lua_State* L)
 }
 /// void globalMessage(string message, std::optional<float> timeout)
 /// Displays a message on the main screens of all active player ships.
-/// The message appears for 5 seconds, but new messages immediately replace any displayed message.
+/// The message appears for the given number of seconds, 5 by default. A new message immediately replaces it.
 /// Example: globalMessage("You will soon die!")
 REGISTER_SCRIPT_FUNCTION(globalMessage);
 
@@ -827,7 +812,6 @@ static int getScenarioVariation(lua_State* L)
         lua_pushstring(L, "None");
     return 1;
 }
-// this returns the "variation" scenario setting for backwards compatibility
 /// string getScenarioVariation()
 /// [DEPRECATED]
 /// As getScenarioSetting("variation").
@@ -882,7 +866,6 @@ static int setScenario(lua_State* L)
     string script_name = luaL_checkstring(L, 1);
     string variation = luaL_optstring(L, 2, "");
 
-    // Script filename must not be an empty string.
     if (script_name == "")
     {
         LOG(ERROR) << "setScenario() requires a non-empty value.";
@@ -892,25 +875,21 @@ static int setScenario(lua_State* L)
     if (variation != "")
     {
         LOG(WARNING) << "LUA: DEPRECATED setScenario() called with scenario variation. Passing the value as the \"variation\" scenario setting instead.";
-        // Start the scenario, passing the "variation" scenario setting.
         new ScenarioChanger(script_name, {{"variation", variation}});
     }
     else
     {
-        // Start the scenario with defaults.
         new ScenarioChanger(script_name, {{}});
     }
 
-    // This could be called from a currently active scenario script.
-    // Calling GameGlobalInfo::startScenario is unsafe at this point,
-    // as this will destroy the lua state that this function is running in.
-    // So use the ScenarioChanger object which will do the change in the update loop. Which is safe.
+    // The running scenario may have called this, and startScenario destroys its Lua state.
+    // So ScenarioChanger starts the new scenario from the update loop.
     return 0;
 }
 /// void setScenario(string script_name, std::optional<string> variation_name)
 /// Launches the given scenario, even if another scenario is running.
 /// Paths are relative to the scripts/ directory.
-/// Example: setScenario("scenario_03_waves.lua") -- launches the scenario at scripts/scenario_03_waves.lua
+/// Example: setScenario("scenario_90_submarine.lua") -- launches the scenario at scripts/scenario_90_submarine.lua
 REGISTER_SCRIPT_FUNCTION(setScenario);
 
 static int shutdownGame(lua_State* L)
@@ -1026,15 +1005,15 @@ static int getEEVersion(lua_State* L)
     lua_pushinteger(L, VERSION_NUMBER);
     return 1;
 }
-/// string getEEVersion()
-/// Returns a string with the current EmptyEpsilon version number, such as "20221029".
+/// int getEEVersion()
+/// Returns the current EmptyEpsilon version number, such as 20221029.
 /// Example: getEEVersion() -- returns 20221029 on EE-2022.10.29
 REGISTER_SCRIPT_FUNCTION(getEEVersion);
 
 static int luaLogPrint(lua_State* L, bool print)
 {
     string message;
-    int n = lua_gettop(L);  /* number of arguments */
+    int n = lua_gettop(L);
     for (int i=1; i<=n; i++) {
         if (lua_istable(L, i)) {
             if (i > 1)
@@ -1093,7 +1072,6 @@ static nlohmann::json luaToJSONImpl(lua_State* L, int lua_index) {
     } else if (lua_isstring(L, lua_index)) {
         return lua_tostring(L, lua_index);
     } else if (lua_istable(L, lua_index)) {
-        // Figure out of the table is a list or not.
         bool is_array = true;
         int index_max = std::numeric_limits<int>::min();
         int index_min = std::numeric_limits<int>::max();

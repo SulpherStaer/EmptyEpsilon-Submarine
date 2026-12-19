@@ -5,16 +5,11 @@
 #include "shipTemplate.h"
 
 /*!
- * \brief An entry for the science database that is formed by a number of key value pairs.
- *  The database is build up in a tree structure, where every node can have key/value pairs and a long description.
- *  As well as a 3D model assigned to it.
+ * \brief A node in the tree of science database entries: key/value pairs, a long description and a 3D model.
  */
 class ScienceDatabase : public MultiplayerObject
 {
 public:
-    /*!
-     * \brief Simple key value pair for database.
-     */
     class KeyValue
     {
     public:

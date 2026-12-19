@@ -28,7 +28,6 @@ PowerManagementScreen::PowerManagementScreen(GuiContainer* owner)
     {
         if (n == 4)
         {
-            //Start the 2nd row after 4 elements.
             layout = new GuiElement(this, "");
             layout->setPosition(20, 450, sp::Alignment::TopLeft)->setSize(GuiElement::GuiSizeMax, 400)->setAttribute("layout", "horizontal");;
         }
@@ -78,7 +77,6 @@ void PowerManagementScreen::onDraw(sp::RenderTarget& renderer)
     GuiOverlay::onDraw(renderer);
     if (my_spaceship)
     {
-        //Update the energy usage.
         if (previous_energy_measurement == 0.0f)
         {
             previous_energy_level = my_spaceship->energy_level;
@@ -126,21 +124,19 @@ void PowerManagementScreen::onUpdate()
             if (set_value != my_spaceship->systems[n].power_request && (set_value != 0.0f || set_power_active[n]))
             {
                 my_spaceship->commandSetSystemPowerRequest(static_cast<ESystem>(n), set_value);
-                set_power_active[n] = set_value != 0.0f; //Make sure the next update is send, even if it is back to zero.
+                set_power_active[n] = set_value != 0.0f; //Going back to zero still has to be sent.
             }
             set_value = keys.engineering_set_coolant_for_system[n].getValue() * my_spaceship->max_coolant_per_system;
             if (set_value != my_spaceship->systems[n].coolant_request && (set_value != 0.0f || set_coolant_active[n]))
             {
                 my_spaceship->commandSetSystemCoolantRequest(static_cast<ESystem>(n), set_value);
-                set_coolant_active[n] = set_value != 0.0f; //Make sure the next update is send, even if it is back to zero.
+                set_coolant_active[n] = set_value != 0.0f; //Going back to zero still has to be sent.
             }
         }
 
-        // Don't act if the selected system doesn't exist.
         if (!my_spaceship->hasSystem(selected_system))
             return;
 
-        // If we selected a system, check for the power/coolant modifier.
         if (selected_system != SYS_None)
         {
             GuiSlider* power_slider = systems[selected_system].power_slider;

@@ -9,13 +9,7 @@ class SpaceStation;
 class MissileWeapon;
 class JSONGenerator;
 /*
- * The GameStateLogger logs the current state of the game to a log file.
- * It does this every X seconds.
- * This logged data can be used to analyze the game afterwards.
- *
- * The resulting log contains 2 types of records:
- * 1) Periodic game data, update of all the objects in the game with all states.
- * 2) Events fired by certain actions. Missile firing, damage, destruction of certain objects.
+ * Writes the state of all game objects to a log file, once per logging_interval, for analysis after the game.
  */
 class GameStateLogger : public Updatable
 {

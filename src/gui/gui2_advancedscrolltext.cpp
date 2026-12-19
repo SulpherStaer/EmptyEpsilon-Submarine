@@ -5,7 +5,7 @@ GuiAdvancedScrollText::GuiAdvancedScrollText(GuiContainer* owner, string id)
 {
     scrollbar = new GuiScrollbar(this, id + "_SCROLL", 0, 1, 0, nullptr);
     scrollbar->setPosition(0, 0, sp::Alignment::TopRight)->setSize(50, GuiElement::GuiSizeMax);
-    // Calculate scrolling a one-line entry by scrollbar arrow buttons.
+    // One click on an arrow button scrolls one line.
     scrollbar->setClickChange(sp::RenderTarget::getDefaultFont()->prepare("1", 32, text_size, rect.size, sp::Alignment::TopLeft).getUsedAreaSize().y);
 }
 
@@ -60,7 +60,7 @@ GuiAdvancedScrollText* GuiAdvancedScrollText::removeEntry(int index)
     if (index < 0 || index >= static_cast<int>(getEntryCount()))
         return this;
 
-    // Find new max prefix if entry was the last one with the current max
+    // Find the new widest prefix if this was the last entry with the current width.
     const float entry_prefix_width = entries[index].prepared_prefix.getUsedAreaSize().x;
     bool last_with_width = false;
     if(--prefix_widths[entry_prefix_width] == 0){
@@ -93,12 +93,10 @@ void GuiAdvancedScrollText::onDraw(sp::RenderTarget& renderer)
         max_prefix_width = 0;
     }
 
-    //Draw the visible entries
     float draw_offset = -scrollbar->getValue() + text_size + 12.0f;
 
     for(Entry& e : entries)
     {
-        // Window width has changed. Re-prep fonts.
         if (is_resized){ prepEntry(e); }
 
         const float height = e.prepared_text.getUsedAreaSize().y;
@@ -123,10 +121,9 @@ void GuiAdvancedScrollText::onDraw(sp::RenderTarget& renderer)
         draw_offset += height;
     }
 
-    //Calculate how many lines we have to display in total.
+    //Despite its name, this is the height of all entries, in pixels.
     const int line_count = (draw_offset - text_size - 12.0f) + scrollbar->getValue();
 
-    //Check if we need to update the scroll bar.
     if (scrollbar->getMax() != line_count)
     {
         const int diff = line_count - scrollbar->getMax();

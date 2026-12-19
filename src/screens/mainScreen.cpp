@@ -90,7 +90,6 @@ ScreenMainScreen::ScreenMainScreen(RenderLayer* render_layer)
         });
     }
 
-    // Initialize and play the impulse engine sound.
     impulse_sound = std::unique_ptr<ImpulseSound>( new ImpulseSound(PreferencesManager::get("impulse_sound_enabled", "2") != "0", true) );
 }
 
@@ -121,7 +120,6 @@ void ScreenMainScreen::update(float delta)
     }
     if (keys.help.getDown())
     {
-        // Toggle keyboard help.
         keyboard_help->frame->setVisible(!keyboard_help->frame->isVisible());
     }
     if (keys.pause.getDown())
@@ -178,11 +176,9 @@ void ScreenMainScreen::update(float delta)
             break;
         }
 
-        // Update impulse sound volume and pitch.
         impulse_sound->update(delta);
     } else {
-        // If we're not the player ship (ie. we exploded), don't play impulse
-        // engine sounds.
+        // The ship was destroyed.
         impulse_sound->stop();
     }
 
@@ -242,7 +238,7 @@ bool ScreenMainScreen::onPointerDown(sp::io::Pointer::Button button, glm::vec2 p
                 button = sp::io::Pointer::Button::Middle;
             else
             {
-                // Split screen in two - tapping left rotates left (as if left mouse), and right... right.
+                // Tapping the left half turns the view left, the right half right.
                 if (position.x < viewport->getCenterPoint().x)
                     button = sp::io::Pointer::Button::Left;
                 else

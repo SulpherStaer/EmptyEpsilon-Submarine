@@ -114,9 +114,7 @@ GuiTweakShipTemplateBasedObject::GuiTweakShipTemplateBasedObject(GuiContainer* o
     GuiElement* right_col = new GuiElement(this, "RIGHT_LAYOUT");
     right_col->setPosition(-25, 25, sp::Alignment::TopRight)->setSize(300, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
 
-    // Left column
-    // Set type name. Does not change ship type.
-    // Set type name. Does not change ship type.
+    // Only the name: the ship keeps its template.
     (new GuiLabel(left_col, "", tr("Type name:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
 
     type_name = new GuiTextEntry(left_col, "", "");
@@ -125,33 +123,27 @@ GuiTweakShipTemplateBasedObject::GuiTweakShipTemplateBasedObject(GuiContainer* o
         target->setTypeName(text);
     });
 
-    // Shares energy with docked bool
     (new GuiLabel(left_col, "", tr("Docked ship services:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
     shares_energy_with_docked_toggle = new GuiToggleButton(left_col, "", tr("Shares energy"), [this](bool value) {
         target->setSharesEnergyWithDocked(value);
     });
     shares_energy_with_docked_toggle->setSize(GuiElement::GuiSizeMax, 40);
 
-    // Repairs docked ships bool
     repairs_docked_toggle = new GuiToggleButton(left_col, "", tr("Repairs ships"), [this](bool value) {
         target->setRepairDocked(value);
     });
     repairs_docked_toggle->setSize(GuiElement::GuiSizeMax, 40);
 
-    // Restocks player scan probes bool
     restocks_scan_probes_toggle = new GuiToggleButton(left_col, "", tr("Restocks scan probes"), [this](bool value) {
         target->setRestocksScanProbes(value);
     });
     restocks_scan_probes_toggle->setSize(GuiElement::GuiSizeMax, 40);
 
-    // Restocks cpuship weapons bool
     restocks_cpuship_weapons_toggle = new GuiToggleButton(left_col, "", tr("Restocks cpuship missiles"), [this](bool value) {
         target->setRestocksMissilesDocked(value);
     });
     restocks_cpuship_weapons_toggle->setSize(GuiElement::GuiSizeMax, 40);
 
-    // Right column
-    // Hull max and state sliders
     (new GuiLabel(right_col, "", tr("Hull max:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
     hull_max_slider = new GuiSlider(right_col, "", 0.0, 1000, 0.0, [this](float value) {
         target->hull_max = round(value);
@@ -165,13 +157,11 @@ GuiTweakShipTemplateBasedObject::GuiTweakShipTemplateBasedObject(GuiContainer* o
     });
     hull_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
 
-    // Can be destroyed bool
     can_be_destroyed_toggle = new GuiToggleButton(right_col, "", tr("Could be destroyed"), [this](bool value) {
         target->setCanBeDestroyed(value);
     });
     can_be_destroyed_toggle->setSize(GuiElement::GuiSizeMax, 40);
 
-    // Radar ranges
     (new GuiLabel(right_col, "", tr("Short-range radar range:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
     short_range_radar_slider = new GuiSlider(right_col, "", 100.0, 20000.0, 0.0, [this](float value) {
         target->setShortRangeRadarRange(value);
@@ -302,7 +292,6 @@ GuiShipTweakMissileWeapons::GuiShipTweakMissileWeapons(GuiContainer* owner)
     auto right_col = new GuiElement(this, "RIGHT_LAYOUT");
     right_col->setPosition(-25, 25, sp::Alignment::TopRight)->setSize(300, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
 
-    // Left column
     (new GuiLabel(left_col, "", tr("missiles", "Storage space:"), 30))->setSize(GuiElement::GuiSizeMax, 40);
 
     for(int n=0; n<MW_Count; n++)
@@ -315,7 +304,6 @@ GuiShipTweakMissileWeapons::GuiShipTweakMissileWeapons(GuiContainer* owner)
         missile_storage_amount_slider[n]->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
     }
 
-    // Right column
     (new GuiLabel(right_col, "", tr("missiles", "Stored amount:"), 30))->setSize(GuiElement::GuiSizeMax, 40);
 
     for(int n=0; n<MW_Count; n++)
@@ -382,7 +370,6 @@ GuiShipTweakMissileTubes::GuiShipTweakMissileTubes(GuiContainer* owner)
     auto right_col = new GuiElement(this, "RIGHT_LAYOUT");
     right_col->setPosition(-25, 25, sp::Alignment::TopRight)->setSize(300, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
 
-    // Left column
     (new GuiLabel(left_col, "", tr("Tube count:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
     missile_tube_amount_selector = new GuiSelector(left_col, "", [this](int index, string value) {
         target->weapon_tube_count = index;
@@ -391,7 +378,6 @@ GuiShipTweakMissileTubes::GuiShipTweakMissileTubes(GuiContainer* owner)
         missile_tube_amount_selector->addEntry(string(n), "");
     missile_tube_amount_selector->setSize(GuiElement::GuiSizeMax, 40);
 
-    // Right column
     tube_index = 0;
     index_selector = new GuiSelector(right_col, "", [this](int index, string value)
     {
@@ -533,7 +519,6 @@ GuiShipTweakSystemPowerFactors::GuiShipTweakSystemPowerFactors(GuiContainer* own
     auto right_col = new GuiElement(this, "RIGHT_LAYOUT");
     right_col->setPosition(-25, 25, sp::Alignment::TopRight)->setSize(200, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
 
-    // Header
     (new GuiLabel(left_col, "", "", 20))->setSize(GuiElement::GuiSizeMax, 30);
     (new GuiLabel(center_col, "", tr("current factor"), 20))->setSize(GuiElement::GuiSizeMax, 30);
     (new GuiLabel(right_col, "", tr("desired factor"), 20))->setSize(GuiElement::GuiSizeMax, 30);
@@ -549,22 +534,18 @@ GuiShipTweakSystemPowerFactors::GuiShipTweakSystemPowerFactors(GuiContainer* own
         system_power_factor[n]->setSize(GuiElement::GuiSizeMax, 30);
         system_power_factor[n]->enterCallback([this, n](const string& text)
             {
-                // Perform safe conversion (typos can happen).
                 char* end = nullptr;
                 auto converted = strtof(text.c_str(), &end);
                 if (converted == 0.f && end == text.c_str())
                 {
-                    // failed - reset text to current value.
                     system_power_factor[n]->setText(string(target->systems[n].power_factor, 1));
                 }
                 else
                 {
-                    // apply!
                     target->systems[n].power_factor = converted;
                 }
             });
     }
-    // Footer
     (new GuiLabel(center_col, "", tr("Applies on [Enter]"), 20))->setSize(GuiElement::GuiSizeMax, 30);
 }
 
@@ -596,7 +577,6 @@ GuiShipTweakSystemRates::GuiShipTweakSystemRates(GuiContainer* owner, Type type)
     auto right_col = new GuiElement(this, "RIGHT_LAYOUT");
     right_col->setPosition(-25, 25, sp::Alignment::TopRight)->setSize(200, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
 
-    // Header
     (new GuiLabel(left_col, "", "", 20))->setSize(GuiElement::GuiSizeMax, 30);
     (new GuiLabel(center_col, "", tr("current rate"), 20))->setSize(GuiElement::GuiSizeMax, 30);
     (new GuiLabel(right_col, "", tr("desired rate"), 20))->setSize(GuiElement::GuiSizeMax, 30);
@@ -612,22 +592,18 @@ GuiShipTweakSystemRates::GuiShipTweakSystemRates(GuiContainer* owner, Type type)
         desired_rates[n]->setSize(GuiElement::GuiSizeMax, 30);
         desired_rates[n]->enterCallback([this, n](const string& text)
             {
-                // Perform safe conversion (typos can happen).
                 char* end = nullptr;
                 auto converted = strtof(text.c_str(), &end);
                 if (converted == 0.f && end == text.c_str())
                 {
-                    // failed - reset text to current value.
                     desired_rates[n]->setText(string(getRateValue(ESystem(n), this->type), 2));
                 }
                 else
                 {
-                    // apply!
                     setRateValue(ESystem(n), this->type, converted);
                 }
             });
     }
-    // Footer
     (new GuiLabel(center_col, "", tr("Applies on [Enter]"), 20))->setSize(GuiElement::GuiSizeMax, 30);
 }
 
@@ -687,19 +663,14 @@ void GuiShipTweakSystemRates::setRateValue(ESystem system, Type type, float valu
 GuiShipTweakPlayer::GuiShipTweakPlayer(GuiContainer* owner)
 : GuiTweakPage(owner)
 {
-    // TODO: Add more player ship tweaks here.
-    // -   Ship-to-ship player transfer
-    // -   Reputation
+    // TODO: add ship-to-ship player transfer
 
-    // Add two columns.
     auto left_col = new GuiElement(this, "LEFT_LAYOUT");
     left_col->setPosition(50, 25, sp::Alignment::TopLeft)->setSize(300, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
 
     auto right_col = new GuiElement(this, "RIGHT_LAYOUT");
     right_col->setPosition(-25, 25, sp::Alignment::TopRight)->setSize(300, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
 
-    // Left column
-    // Edit control code.
     (new GuiLabel(left_col, "", tr("Control code:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
 
     control_code = new GuiTextEntry(left_col, "", "");
@@ -708,7 +679,6 @@ GuiShipTweakPlayer::GuiShipTweakPlayer(GuiContainer* owner)
         target->control_code = text.upper();
     });
 
-    // Edit reputation.
     (new GuiLabel(left_col, "", tr("Reputation:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
 
     reputation_point_slider = new GuiSlider(left_col, "", 0.0, 9999.0, 0.0, [this](float value) {
@@ -716,7 +686,6 @@ GuiShipTweakPlayer::GuiShipTweakPlayer(GuiContainer* owner)
     });
     reputation_point_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
 
-    // Edit energy level.
     (new GuiLabel(left_col, "", tr("Max energy:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
 
     max_energy_level_slider = new GuiSlider(left_col, "", 0.0, 2000, 0.0, [this](float value) {
@@ -732,8 +701,6 @@ GuiShipTweakPlayer::GuiShipTweakPlayer(GuiContainer* owner)
     });
     energy_level_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
 
-    // Right column
-    // Count and list ship positions and whether they're occupied.
     position_count = new GuiLabel(right_col, "", tr("Positions occupied: "), 30);
     position_count->setSize(GuiElement::GuiSizeMax, 50);
 
@@ -748,10 +715,8 @@ GuiShipTweakPlayer::GuiShipTweakPlayer(GuiContainer* owner)
 
 void GuiShipTweakPlayer::onDraw(sp::RenderTarget& renderer)
 {
-    // Update position list.
     int position_counter = 0;
 
-    // Update the status of each crew position.
     for(int n = 0; n < max_crew_positions; n++)
     {
         string position_state = "-";
@@ -774,14 +739,11 @@ void GuiShipTweakPlayer::onDraw(sp::RenderTarget& renderer)
         position[n]->setValue(position_state);
     }
 
-    // Update the total occupied position count.
     position_count->setText(tr("Positions occupied: ") + string(position_counter));
 
-    // Update the ship's energy level.
     energy_level_slider->setValue(target->energy_level);
     max_energy_level_slider->setValue(target->max_energy_level);
 
-    // Update reputation points.
     reputation_point_slider->setValue(target->getReputationPoints());
 }
 
@@ -792,7 +754,6 @@ void GuiShipTweakPlayer::open(P<SpaceObject> target)
 
     if (player)
     {
-        // Read ship's control code.
         control_code->setText(player->control_code);
     }
 }
@@ -800,14 +761,12 @@ void GuiShipTweakPlayer::open(P<SpaceObject> target)
 GuiShipTweakPlayer2::GuiShipTweakPlayer2(GuiContainer* owner)
 : GuiTweakPage(owner)
 {
-    // Add two columns.
     auto left_col = new GuiElement(this, "LEFT_LAYOUT");
     left_col->setPosition(50, 25, sp::Alignment::TopLeft)->setSize(300, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
 
     auto right_col = new GuiElement(this, "RIGHT_LAYOUT");
     right_col->setPosition(-25, 25, sp::Alignment::TopRight)->setSize(300, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
 
-    // Left column
     (new GuiLabel(left_col, "", tr("Repair Crews:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
     repair_crew_count_slider = new GuiSlider(left_col, "", 0, 10.0, 0.0, [this](float value) {
         target->setRepairCrewCount(value);
@@ -832,26 +791,21 @@ GuiShipTweakPlayer2::GuiShipTweakPlayer2(GuiContainer* owner)
     });
     scan_probes_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
 
-    // Right column
-    // Can scan bool
     can_scan = new GuiToggleButton(right_col, "", tr("button", "Can scan"), [this](bool value) {
         target->setCanScan(value);
     });
     can_scan->setSize(GuiElement::GuiSizeMax, 40);
 
-    // Can dock bool
     can_dock = new GuiToggleButton(right_col, "", tr("button", "Can dock"), [this](bool value) {
         target->setCanDock(value);
     });
     can_dock->setSize(GuiElement::GuiSizeMax, 40);
 
-    // Can self destruct bool
     can_self_destruct = new GuiToggleButton(right_col, "", tr("button", "Can self destruct"), [this](bool value) {
         target->setCanSelfDestruct(value);
     });
     can_self_destruct->setSize(GuiElement::GuiSizeMax, 40);
 
-    // Can launch probe bool
     can_launch_probe = new GuiToggleButton(right_col, "", tr("button", "Can launch probes"), [this](bool value) {
         target->setCanLaunchProbe(value);
     });
@@ -896,8 +850,6 @@ GuiObjectTweakBase::GuiObjectTweakBase(GuiContainer* owner)
     auto right_col = new GuiElement(this, "RIGHT_LAYOUT");
     right_col->setPosition(-25, 25, sp::Alignment::TopRight)->setSize(300, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
 
-    // Left column
-    // Edit object's callsign.
     (new GuiLabel(left_col, "", tr("Callsign:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
 
     callsign = new GuiTextEntry(left_col, "", "");
@@ -906,9 +858,7 @@ GuiObjectTweakBase::GuiObjectTweakBase(GuiContainer* owner)
         target->callsign = text;
     });
 
-    // Edit object's description.
-    // TODO: Fix long strings in GuiTextEntry, or make a new GUI element for
-    // editing long strings.
+    // TODO: long descriptions do not fit in a GuiTextEntry; add an element that can show and edit them.
     (new GuiLabel(left_col, "", tr("Unscanned description:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
     unscanned_description = new GuiTextEntry(left_col, "", "");
     unscanned_description->setSize(GuiElement::GuiSizeMax, 50);
@@ -937,9 +887,6 @@ GuiObjectTweakBase::GuiObjectTweakBase(GuiContainer* owner)
         target->setDescriptionForScanState(SS_FullScan,text);
     });
 
-    // Right column
-
-    // Set object's heading.
     (new GuiLabel(right_col, "", tr("Heading:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
     heading_slider = new GuiSlider(right_col, "", 0.0, 359.9, 0.0, [this](float value) {
         target->setHeading(value);
@@ -952,8 +899,6 @@ void GuiObjectTweakBase::onDraw(sp::RenderTarget& renderer)
     heading_slider->setValue(target->getHeading());
 
     callsign->setText(target->callsign);
-    // TODO: Fix long strings in GuiTextEntry, or make a new GUI element for
-    // editing long strings.
     unscanned_description->setText(target->getDescription(SS_NotScanned));
     friend_or_foe_description->setText(target->getDescription(SS_FriendOrFoeIdentified));
     simple_scan_description->setText(target->getDescription(SS_SimpleScan));

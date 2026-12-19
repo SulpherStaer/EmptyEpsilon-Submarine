@@ -57,9 +57,7 @@ public:
             }
         });
         cancel = new GuiButton(entry_box, "PASSWORD_CANCEL_BUTTON", tr("button", "Cancel"), [this]() {
-            // Reset the dialog.
             entry->setText("");
-            // Hide the password overlay and show the ship selection screen.
             hide();
             on_cancel();
         });
@@ -71,9 +69,7 @@ public:
         });
         entry_ok->setPosition(420, 0, sp::Alignment::CenterLeft)->setSize(160, 50);
 
-        // Control code confirmation button
         confirmation = new GuiButton(entry_box, "PASSWORD_CONFIRMATION_BUTTON", tr("OK"), [this]() {
-            // Hide the dialog.
             hide();
             on_ready();
         });
@@ -103,14 +99,11 @@ private:
         string password = entry->getText().upper();
         if (this->on_password_check(password))
         {
-            // Notify the player.
             label->setText(tr("Control code accepted.\nGranting access."));
-            // Reset and hide the password field.
             entry->setText("");
             entry->hide();
             cancel->hide();
             entry_ok->hide();
-            // Show a confirmation button.
             confirmation->show();
         } else {
             label->setText(tr("Incorrect control code. Re-enter code:"));
@@ -135,7 +128,6 @@ ShipSelectionScreen::ShipSelectionScreen()
     // views. As soon as a 3D view is rendered, positional sound is re-enabled.
     soundManager->disablePositionalSound();
 
-    // Draw a container with two columns.
     container = new GuiElement(this, "");
     container->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)->setAttribute("layout", "horizontal");
     left_container = new GuiElement(container, "");
@@ -154,7 +146,6 @@ ShipSelectionScreen::ShipSelectionScreen()
     auto right_content = new GuiElement(right_panel, "");
     right_content->setMargins(50)->setPosition(0, 0)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
 
-    // Game master button
     if (game_server) {
         auto game_master_button = new GuiButton(right_content, "GAME_MASTER_BUTTON", tr("Game master"), [this]() {
             if (gameGlobalInfo->gm_control_code.length() > 0)
@@ -182,7 +173,6 @@ ShipSelectionScreen::ShipSelectionScreen()
         game_master_button->setSize(GuiElement::GuiSizeMax, 50);
     }
 
-    // Spectator view button
     auto spectator_button = new GuiButton(right_content, "SPECTATOR_BUTTON", tr("Spectate (view all)"), [this]() {
         if (gameGlobalInfo->gm_control_code.length() > 0)
         {
@@ -208,7 +198,6 @@ ShipSelectionScreen::ShipSelectionScreen()
     });
     spectator_button->setSize(GuiElement::GuiSizeMax, 50);
 
-    // Spectator view button
     auto cinematic_button = new GuiButton(right_content, "", tr("Cinematic"), [this]() {
         my_player_info->commandSetShipId(-1);
         destroy();
@@ -222,7 +211,6 @@ ShipSelectionScreen::ShipSelectionScreen()
         extra_settings_panel->setSize(600, 175)->setPosition(0, 0, sp::Alignment::Center)->hide();
         auto extra_settings = new GuiElement(extra_settings_panel, "");
         extra_settings->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)->setMargins(25)->setAttribute("layout", "vertical");
-        // System damage row.
         auto row = new GuiElement(extra_settings, "");
         row->setSize(GuiElement::GuiSizeMax, 50)->setAttribute("layout", "horizontal");
         (new GuiToggleButton(row, "GAME_SYS_DAMAGE_TOGGLE", tr("Per-system damage"), [](bool value) {
@@ -235,7 +223,6 @@ ShipSelectionScreen::ShipSelectionScreen()
         });
         close_button->setSize(200, 50)->setPosition(0, -25, sp::Alignment::BottomCenter);
 
-        //Additional options
         auto extra_settings_button = new GuiButton(right_content, "", tr("Extra settings"), [this, extra_settings_panel]() {
             extra_settings_panel->show();
             container->hide();
@@ -243,7 +230,6 @@ ShipSelectionScreen::ShipSelectionScreen()
         extra_settings_button->setSize(GuiElement::GuiSizeMax, 50);
     }
 
-    // If this is the server, add a panel to create player ships.
     if (game_server && gameGlobalInfo->allow_new_player_ships)
     {
         (new GuiPanel(left_container, "CREATE_SHIP_BOX"))->setPosition(0, 50, sp::Alignment::TopCenter)->setSize(550, 700);
@@ -253,27 +239,22 @@ ShipSelectionScreen::ShipSelectionScreen()
         playership_info->setPosition(0, 10, sp::Alignment::TopCenter)->setSize(520, 400);
     }
 
-    // Player ship selection panel
     (new GuiPanel(left_container, "SHIP_SELECTION_BOX"))->setPosition(0, 50, sp::Alignment::TopCenter)->setSize(550, 560);
     (new GuiLabel(left_container, "SHIP_SELECTION_LABEL", tr("Select ship"), 30))->addBackground()->setPosition(0, 50, sp::Alignment::TopCenter)->setSize(510, 50);
     no_ships_label = new GuiLabel(left_container, "SHIP_SELECTION_NO_SHIPS_LABEL", tr("Waiting for server to spawn a ship"), 30);
     no_ships_label->setPosition(0, 100, sp::Alignment::TopCenter)->setSize(460, 50);
 
-    // Player ship list
     player_ship_list = new GuiListbox(left_container, "PLAYER_SHIP_LIST", [this](int index, string value) {
         P<PlayerSpaceship> ship = gameGlobalInfo->getPlayerShip(value.toInt());
 
-        // If the selected item is a ship ...
         if (ship)
         {
-            // ... and it has a control code, ask the player for it.
             if (ship->control_code.length() > 0)
             {
                 LOG(INFO) << "Player selected " << ship->getCallSign() << ", which has a control code.";
-                // Hide the ship selection UI temporarily to deter sneaky ship thieves.
+                // Hidden until the code is entered or cancelled
                 left_container->hide();
                 right_container->hide();
-                // Show the control code entry dialog.
                 focus(password_dialog->entry);
                 password_dialog->open(tr("Enter this ship's control code:"), my_player_info->last_ship_password, [this, ship](string code) {
                     return ship && ship->control_code == code;
@@ -288,20 +269,17 @@ ShipSelectionScreen::ShipSelectionScreen()
                     right_container->show();
                 });
             }
-            // Otherwise, select and set this ship ID in the player info.
             else
             {
                 my_player_info->commandSetShipId(ship->getMultiplayerId());
                 crew_position_selection_overlay->show();
             }
-        // If the selected item isn't a ship, reset the ship ID in player info.
         }else{
             my_player_info->commandSetShipId(-1);
         }
     });
     player_ship_list->setPosition(0, 100, sp::Alignment::TopCenter)->setSize(490, 500);
 
-    // If this is the server, add buttons and a selector to create player ships.
     if (game_server && gameGlobalInfo->allow_new_player_ships)
     {
         GuiSelector* ship_template_selector = new GuiSelector(left_container, "CREATE_SHIP_SELECTOR", [this](int index, string value)
@@ -310,7 +288,6 @@ ShipSelectionScreen::ShipSelectionScreen()
             playership_info->setText(ship_template->getDescription());
         });
 
-        // List only ships with templates designated for player use.
         std::vector<string> template_names = ShipTemplate::getTemplateNameList(ShipTemplate::PlayerShip);
         std::sort(template_names.begin(), template_names.end());
         for(string& template_name : template_names)
@@ -325,8 +302,6 @@ ShipSelectionScreen::ShipSelectionScreen()
         P<ShipTemplate> ship_template = ShipTemplate::getTemplate(ship_template_selector->getSelectionValue());
         playership_info->setText(ship_template->getDescription());
 
-        // Spawn a ship of the selected template near 0,0 and give it a random
-        // heading.
         (new GuiButton(left_container, "CREATE_SHIP_BUTTON", tr("Spawn player ship"), [ship_template_selector]() {
             if (!gameGlobalInfo->allow_new_player_ships)
                 return;
@@ -346,15 +321,11 @@ ShipSelectionScreen::ShipSelectionScreen()
 
     if (game_server)
     {
-        // If this is the server, the "back" button goes to the scenario
-        // selection/server creation screen.
         (new GuiButton(left_container, "DISCONNECT", tr("Scenario selection"), [this]() {
             destroy();
             new ServerScenarioSelectionScreen();
         }))->setPosition(0, -50, sp::Alignment::BottomCenter)->setSize(300, 50);
     }else{
-        // If this is a client, the "back" button disconnects from the server
-        // and returns to the main menu.
         (new GuiButton(left_container, "DISCONNECT", tr("Disconnect"), [this]() {
             destroy();
             disconnectFromServer();
@@ -362,7 +333,6 @@ ShipSelectionScreen::ShipSelectionScreen()
         }))->setPosition(0, -50, sp::Alignment::BottomCenter)->setSize(300, 50);
     }
 
-    // Control code entry dialog.
     password_dialog = new PasswordDialog(this, "PASSWORD_DIALOG");
 
     crew_position_selection_overlay = new GuiOverlay(this, "", glm::u8vec4(0,0,0,64));
@@ -379,8 +349,6 @@ ShipSelectionScreen::ShipSelectionScreen()
 void ShipSelectionScreen::update(float delta)
 {
 
-    // If this is a client and is disconnected from the server, destroy the
-    // screen and return to the main menu.
     if (game_client && game_client->getStatus() == GameClient::Disconnected)
     {
         destroy();
@@ -389,7 +357,6 @@ void ShipSelectionScreen::update(float delta)
         return;
     }
 
-    // Update the player ship list with all player ships.
     for(int n = 0; n < GameGlobalInfo::max_player_ships; n++)
     {
         P<PlayerSpaceship> ship = gameGlobalInfo->getPlayerShip(n);
@@ -398,7 +365,6 @@ void ShipSelectionScreen::update(float delta)
             string ship_name = ship->getLocaleFaction() + " " + ship->getTypeName() + " " + ship->getCallSign();
 
             int index = player_ship_list->indexByValue(string(n));
-            // If a player ship isn't in already in the list, add it.
             if (index == -1)
             {
                 index = player_ship_list->addEntry(ship_name, string(n));
@@ -406,7 +372,6 @@ void ShipSelectionScreen::update(float delta)
                     player_ship_list->setSelectionIndex(index);
             }
 
-            // If the ship is crewed, count how many positions are filled.
             int ship_position_count = 0;
             for (int n = 0; n < max_crew_positions; n++)
             {
@@ -421,7 +386,6 @@ void ShipSelectionScreen::update(float delta)
     }
 
 
-    // If there aren't any player ships, show a label stating so.
     if (player_ship_list->entryCount() > 0)
     {
         no_ships_label->hide();
@@ -429,7 +393,6 @@ void ShipSelectionScreen::update(float delta)
         no_ships_label->show();
     }
 
-    //Sync our configured user name with the server
     if (my_player_info->name != PreferencesManager::get("username"))
         my_player_info->commandSetName(PreferencesManager::get("username"));
 }
@@ -456,7 +419,6 @@ CrewPositionSelection::CrewPositionSelection(GuiContainer* owner, string id, int
     right_container->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
     right_container->setMargins(25, 50, 25, 100);
 
-    // 5-6-crew panel
     auto standard_crew_panel = new GuiPanel(left_container, "");
     standard_crew_panel->setSize(GuiElement::GuiSizeMax, 335)->setPosition(0, 0, sp::Alignment::BottomCenter)->setMargins(0, 0, 0, 25);
     (new GuiLabel(standard_crew_panel, "CREW_POSITION_SELECT_LABEL", tr("6/5 player crew"), 30))->addBackground()->setSize(GuiElement::GuiSizeMax, 50)->setMargins(15, 0);
@@ -478,7 +440,6 @@ CrewPositionSelection::CrewPositionSelection(GuiContainer* owner, string id, int
         create_crew_position_button(layout, n);
 
 
-    // 3-4-crew panel
     auto limited_crew_panel = new GuiPanel(left_container, "");
     limited_crew_panel->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);;
     (new GuiLabel(limited_crew_panel, "CREW_POSITION_SELECT_LABEL", tr("4/3/1 player crew"), 30))->addBackground()->setSize(GuiElement::GuiSizeMax, 50)->setMargins(15, 0);
@@ -487,7 +448,6 @@ CrewPositionSelection::CrewPositionSelection(GuiContainer* owner, string id, int
     for(int n=int(tacticalOfficer); n<=int(singlePilot); n++)
         create_crew_position_button(layout, n);
 
-    // 3d views panel
     auto space_screens_panel= new GuiPanel(center_container,"");
     space_screens_panel->setSize(GuiElement::GuiSizeMax, 215)->setMargins(0, 0, 0, 25);
     (new GuiLabel(space_screens_panel, "CREW_POSITION_SELECT_LABEL", tr("3D screens"), 30))->addBackground()->setSize(GuiElement::GuiSizeMax, 50)->setMargins(15, 0);
@@ -500,7 +460,6 @@ CrewPositionSelection::CrewPositionSelection(GuiContainer* owner, string id, int
     main_screen_button->setValue(my_player_info->main_screen & (1 << window_index));
     main_screen_button->setSize(GuiElement::GuiSizeMax, 50);
 
-    // Window
     auto window_button_row = new GuiElement(layout, "");
     window_button_row->setSize(GuiElement::GuiSizeMax, 50)->setAttribute("layout", "horizontal");
     window_button = new GuiToggleButton(window_button_row, "WINDOW_BUTTON", tr("Ship window"), [this](bool value) {
@@ -511,7 +470,7 @@ CrewPositionSelection::CrewPositionSelection(GuiContainer* owner, string id, int
     window_angle = new GuiTextEntry(window_button_row, "WINDOW_ANGLE","0");
     window_angle->setSize(75, 50);
     window_angle->setSelectOnFocus();
-    window_angle->callback([this](string text) { // Check validity: Only allow numbers and no more than 3 digits. Angles above 360 are fine though.
+    window_angle->callback([this](string text) { // Up to 3 digits; above 360 is fine.
         if (text !="" && text !="-") window_angle->setText(text.toInt());
         if (text.length() >3 && text.toInt()>=0 ) window_angle->setText(text.substr(0,3));
         if (text.length() >4 && text.toInt()<0 ) window_angle->setText(text.substr(0,4));
@@ -521,7 +480,6 @@ CrewPositionSelection::CrewPositionSelection(GuiContainer* owner, string id, int
     window_angle_label = new GuiLabel(window_button_row, "WINDOW_ANGLE_LABEL", "°", 30);
     window_angle_label->setSize(12, GuiElement::GuiSizeMax);
 
-    // Top-down view button
     topdown_button = new GuiToggleButton(layout, "TOP_DOWN_3D_BUTTON", tr("Top-down 3D view"), [this](bool value) {
         disableAllExcept(topdown_button);
     });
@@ -536,13 +494,11 @@ CrewPositionSelection::CrewPositionSelection(GuiContainer* owner, string id, int
     ready_button->setSize(300, 50)->setPosition(-100, -25, sp::Alignment::BottomRight);
 
 
-    // Alternative options panel
     auto alternative_options_panel = new GuiPanel(center_container, "");
     alternative_options_panel->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);;
     (new GuiLabel(alternative_options_panel, "CREW_POSITION_SELECT_LABEL", tr("Alternative options"), 30))->addBackground()->setSize(GuiElement::GuiSizeMax, 50)->setMargins(15, 0);
     layout = new GuiElement(alternative_options_panel, "");
 
-    // Main screen controls button
     main_screen_controls_button = new GuiToggleButton(layout, "MAIN_SCREEN_CONTROLS_ENABLE", tr("Main screen controls"), [this](bool value) {
         my_player_info->commandSetMainScreenControl(window_index, value);
     });
@@ -551,7 +507,6 @@ CrewPositionSelection::CrewPositionSelection(GuiContainer* owner, string id, int
     layout->setMargins(25, 50, 25, 0)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
     for(int n=int(singlePilot) + 1; n<int(max_crew_positions); n++)
     create_crew_position_button(layout, n);
-    // Info text panel
     auto info_panel = new GuiPanel(right_container,"");
     station_info_text = tr("You can select multiple stations and switch between them during the game.\nIf mainscreen is selected alongside stations, it will be shown next to the current station (if the total screen size is wide enough).");
     info_panel->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
@@ -564,8 +519,6 @@ CrewPositionSelection::CrewPositionSelection(GuiContainer* owner, string id, int
 void CrewPositionSelection::onUpdate()
 {
     bool any_selected = main_screen_button->getValue() || window_button->getValue() || topdown_button->getValue();
-    // If a position already has a player on the currently selected player ship,
-    // indicate that on the button.
     string crew_text = "";
     for(int n = 0; n < max_crew_positions; n++)
     {
@@ -630,9 +583,6 @@ void CrewPositionSelection::unselectSingleOptions()
 
 void CrewPositionSelection::spawnUI(RenderLayer* render_layer)
 {
-    // When the Ready button is clicked, destroy the ship selection screen and
-    // create the position's screen. If selecting a non-player screen, set the
-    // ship ID to -1 (no ship).
     if (window_button->getValue())
     {
         destroy();

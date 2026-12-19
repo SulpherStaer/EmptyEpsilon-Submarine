@@ -1,10 +1,7 @@
 #include <memory>
 #include <time.h>
 
-// SeriousProton provides nlohmann/json.
-// nlohmann::detail::to_chars implements a Grisu2 double-to-char method for
-// fast float-to-string conversions designed for JSON output, with a
-// std::to_chars-like implementation.
+// Comes with SeriousProton. Its nlohmann::detail::to_chars is a fast float-to-string conversion.
 #include "nlohmann/json.hpp"
 
 #include "gameStateLogger.h"
@@ -94,8 +91,7 @@ private:
         while(*c)
             *ptr++ = *c++;
     }
-    // TODO: Replace int/float writers with std::to_chars, when/if Apple Clang
-    // ever reliably supports both.
+    // TODO: use std::to_chars once Apple Clang supports it for both int and float.
     void writeValue(int i) { ptr += sprintf(ptr, "%d", i); }
     void writeValue(float _f) {
         char buf[24] = {}; // arbitrary
@@ -110,7 +106,7 @@ private:
             *ptr++ = *b++;
     }
     void writeValue(const char* value)
-    { /*ptr += sprintf(ptr, "\"%s\"", value);*/
+    {
         *ptr++ = '"';
         while(*value)
             *ptr++ = *value++;
@@ -178,8 +174,7 @@ void GameStateLogger::update(float delta)
     logGameState();
 }
 
-/* Write the state log entry. All entries are in json format.
-   The state entry looke like:
+/* All log entries are in json format. The state entry looks like:
     {
         "type": "state",
         "time": game time passed since start of logging,
@@ -412,7 +407,6 @@ void GameStateLogger::writeShipEntry(JSONGenerator& json, P<SpaceShip> ship)
                 JSONGenerator tube = config.arrayCreateDict();
                 tube.write("direction", int(ship->weapon_tube[n].getDirection()));
                 tube.write("load_time", int(ship->weapon_tube[n].getLoadTimeConfig()));
-                //uint32_t type_allowed_mask;
             }
             config.endArray();
         }
@@ -441,7 +435,6 @@ void GameStateLogger::writeMissileEntry(JSONGenerator& json, P<MissileWeapon> mi
         json.write("owner_id", missile->owner->getMultiplayerId());
     }
 
-    // Don't bother writing a target ID if it's unguided or targetless.
     if (missile->target_id != -1)
     {
         json.write("target_id", missile->target_id);

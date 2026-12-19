@@ -21,7 +21,6 @@ HelmsScreen::HelmsScreen(GuiContainer* owner)
 {
     new GuiHullBackground(this);
 
-    // Render the alert level color overlay.
     (new AlertLevelOverlay(this));
 
     // The sonar is the picture; EE's radar on top of it only adds the heading ring, waypoints and click-to-steer.

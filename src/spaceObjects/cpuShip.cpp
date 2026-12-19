@@ -12,14 +12,15 @@
 #include "scriptInterface.h"
 
 /// A CpuShip is an AI-controlled SpaceShip.
-/// The AI can be assigned an order (be idle, roam freely, defend location, etc.) and a combat behavior state (attack at close or long range, be evasive).
+/// The AI can be assigned an order, such as idle, roam or defend a location, and a combat AI state, such as "evasion".
 /// AI behaviors are defined in ai.cpp and other files in src/ai/.
 /// CpuShip:order... functions also broadcast their orders over friendly comms.
 /// Autonomous combat AI orders use the CpuShip's short- and long-range radar ranges to acquire targets.
 /// They also rank prospective targets by their type, distance, and capabilities.
 /// Example:
-/// -- Place a Fighter-class Human Navy CpuShip, order it to roam, and if it engages in combat it will fight evasively
-/// ship = CpuShip():setTemplate("Fighter"):setPosition(10000,3000):setFaction("Human Navy"):orderRoaming():setAI("evasive"):setScanned(true)
+/// -- Place a Human Navy CpuShip and order it to roam. In combat it fights evasively.
+/// ship = CpuShip():setTemplate("Test Sub"):setPosition(10000,3000):setFaction("Human Navy")
+/// ship:orderRoaming():setAI("evasion"):setScanned(true)
 REGISTER_SCRIPT_SUBCLASS(CpuShip, SpaceShip)
 {
     /// Sets the default combat AI state for this CpuShip.
@@ -38,7 +39,8 @@ REGISTER_SCRIPT_SUBCLASS(CpuShip, SpaceShip)
     /// Example: ship:orderIdle()
     REGISTER_SCRIPT_CLASS_FUNCTION(CpuShip, orderIdle);
     /// Orders this CpuShip to roam and engage at will, without a specific target.
-    /// A Roaming ship can acquire hostile targets within its long-range radar range, and prefers the best hostile target within 2U of its short-range radar range.
+    /// A roaming ship looks for hostile targets within its long-range radar range, or twice that while it has missiles.
+    /// Once it has a target, it only switches to a better one within 2U of its short-range radar range.
     /// If this ship has weapon tubes and is out of weapons stock, it attempts to Retreat to a weapons restock target within long-range radar range.
     /// Example: ship:orderRoaming()
     REGISTER_SCRIPT_CLASS_FUNCTION(CpuShip, orderRoaming);
@@ -68,7 +70,8 @@ REGISTER_SCRIPT_SUBCLASS(CpuShip, SpaceShip)
     /// Give multiple CpuShips the same SpaceObject and different offsets to create a formation.
     /// Example: ship:orderFlyFormation(leader, 500, 250) -- fly 0.5U off the wing and 0.25U off the tail of the SpaceObject `leader`
     REGISTER_SCRIPT_CLASS_FUNCTION(CpuShip, orderFlyFormation);
-    /// Orders this CpuShip to move toward the given coordinates, and to attack hostiles that approach within its short-range radar range during transit.
+    /// Orders this CpuShip to move toward the given coordinates.
+    /// On the way it attacks hostiles that come within 2U of its short-range radar range.
     /// This ship disengages from combat and continues toward its destination if its target moves more than 3U out of its short-range radar range.
     /// Upon arrival, this ship reverts to the Defend Location orders with its destination as the target.
     /// Example: ship:orderFlyTowards(500, 1000) -- move to these coordinates, attacking nearby hostiles on the way
@@ -77,7 +80,7 @@ REGISTER_SCRIPT_SUBCLASS(CpuShip, SpaceShip)
     /// Upon arrival, this ship reverts to the Idle orders.
     /// Example: ship:orderFlyTowardsBlind(500, 1000) -- move to these coordinates, ignoring hostiles
     REGISTER_SCRIPT_CLASS_FUNCTION(CpuShip, orderFlyTowardsBlind);
-    /// Orders this CpuShip to attack the given SpaceObject.
+    /// Orders this CpuShip to attack the given SpaceObject. Does nothing if that object is not hostile to it.
     /// Example: ship:orderAttack(player)
     REGISTER_SCRIPT_CLASS_FUNCTION(CpuShip, orderAttack);
     /// Orders this CpuShip to Fly Toward and dock with the given SpaceObject, if possible.
@@ -177,7 +180,6 @@ void CpuShip::update(float delta)
     if (ai)
         ai->run(delta);
 
-    //recharge missiles of CPU ships docked to station. Can be disabled setting the restocks_missiles_docked flag to false.
     if (docking_state == DS_Docked)
     {
         P<ShipTemplateBasedObject> docked_with_template_based = docking_target;
@@ -317,8 +319,6 @@ void CpuShip::orderAttack(P<SpaceObject> object)
     if (!object)
         return;
     
-    // Attack only if the target is hostile.
-    // Otherwise we just chase the target without firing on it.
     if (this->isEnemy(object))
     {
         orders = AI_Attack;

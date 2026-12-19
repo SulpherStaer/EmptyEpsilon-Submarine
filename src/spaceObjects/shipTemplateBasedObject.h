@@ -6,10 +6,7 @@
 #include "shipTemplate.h"
 
 /**
-    An object which is based on a ship template. Contains generic behaviour for:
-    * Hull damage
-    * Rendering
-    Used as a base class for stations and ships.
+ Base class of stations and ships: an object made from a ship template, with its hull damage and rendering.
 */
 class ShipTemplateBasedObject : public SpaceObject, public Updatable
 {
@@ -26,8 +23,8 @@ public:
     float hull_strength, hull_max;
     bool can_be_destroyed;
 
-    bool shares_energy_with_docked = false;       //[config]
-    bool repair_docked = false;                   //[config]
+    bool shares_energy_with_docked = false;
+    bool repair_docked = false;
     bool restocks_scan_probes = false;
     bool restocks_missiles_docked = false;        //only restocks cpuships; playerships should use comms
 
@@ -61,7 +58,6 @@ public:
     void setHull(float amount) { if (amount < 0) return; hull_strength = std::min(amount, hull_max); }
     void setHullMax(float amount) { if (amount < 0) return; hull_max = amount; hull_strength = std::min(hull_strength, hull_max); }
 
-    // Radar range
     float getLongRangeRadarRange() { return long_range_radar_range; }
     float getShortRangeRadarRange() { return short_range_radar_range; }
     void setLongRangeRadarRange(float range) { range = std::max(range, 100.0f); long_range_radar_range = range; short_range_radar_range = std::min(short_range_radar_range, range); }

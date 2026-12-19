@@ -103,7 +103,6 @@ namespace ShaderRegistry
 	void setupLights(const Shader& shader, const glm::vec3& target_worldspace);
 	inline void setupLights(const Shader& shader, const glm::mat4& model)
 	{
-		// Target center of model.
 		setupLights(shader, model * glm::vec4{ glm::vec3{0.f}, 1.f });
 	}
 	

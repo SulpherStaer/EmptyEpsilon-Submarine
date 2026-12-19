@@ -28,7 +28,6 @@ GuiViewport3D::GuiViewport3D(GuiContainer* owner, string id)
     show_headings = false;
     show_spacedust = false;
 
-    // Setup spacedust
     spacedust_shader = ShaderManager::getShader("shaders/spacedust");
     spacedust_shader->bind();
     spacedust_uniforms[static_cast<size_t>(Uniforms::Projection)] = spacedust_shader->getUniformLocation("projection");
@@ -38,18 +37,11 @@ GuiViewport3D::GuiViewport3D(GuiContainer* owner, string id)
     spacedust_vertex_attributes[static_cast<size_t>(VertexAttributes::Position)] = spacedust_shader->getAttributeLocation("position");
     spacedust_vertex_attributes[static_cast<size_t>(VertexAttributes::Sign)] = spacedust_shader->getAttributeLocation("sign_value");
 
-    // Reserve our GPU buffer.
-    // Each dust particle consist of:
-    // - a worldpace position (Vector3f)
-    // - a sign value (single byte, passed as float).
-    // Both "arrays" are maintained separate:
-    // the signs are stable (they just tell us which "end" of the line we're on)
-    // The positions will get updated more frequently.
-    // It means each particle occupies 2*16B (assuming tight packing)
+    // Each dust particle is a line of two vertices. The buffer holds all positions (vec3) and after them all signs
+    // (float), which tell the two ends of a line apart. Only the positions change.
     glBindBuffer(GL_ARRAY_BUFFER, spacedust_buffer[0]);
     glBufferData(GL_ARRAY_BUFFER, 2 * spacedust_particle_count * (sizeof(glm::vec3) + sizeof(float)), nullptr, GL_DYNAMIC_DRAW);
 
-    // Generate and update the alternating vertices signs.
     std::array<float, 2 * spacedust_particle_count> signs;
     
     for (auto n = 0U; n < signs.size(); n += 2)
@@ -58,10 +50,8 @@ GuiViewport3D::GuiViewport3D(GuiContainer* owner, string id)
         signs[n + 1] = 1.f;
     }
 
-    // Update sign parts.
     glBufferSubData(GL_ARRAY_BUFFER, 2 * spacedust_particle_count * sizeof(glm::vec3), signs.size() * sizeof(float), signs.data());
     {
-        // zero out positions.
         const std::vector<glm::vec3> zeroed_positions(2 * spacedust_particle_count);
         glBufferSubData(GL_ARRAY_BUFFER, 0, 2 * spacedust_particle_count * sizeof(glm::vec3), zeroed_positions.data());
     }
@@ -72,12 +62,8 @@ void GuiViewport3D::onDraw(sp::RenderTarget& renderer)
 {
     if (rect.size.x == 0.f)
     {
-        // The GUI ticks before Updatables.
-        // When the 3D screen is on the side of a station,
-        // and the window is resized in a way that will hide the main screen,
-        // this leaves a *one frame* gap where the 3D gui element is 'visible' but will try to render
-        // with a computed 0-width rect.
-        // Since some gl calls don't really like an empty viewport, just ignore the draw.
+        // For one frame after a resize that hides the main screen beside a station, this still gets drawn, with a width
+        // of 0: the GUI ticks before Updatables. Some GL calls fail on an empty viewport.
         return;
     }
     renderer.fillRect(rect, deep_water);
@@ -116,7 +102,6 @@ void GuiViewport3D::onDraw(sp::RenderTarget& renderer)
     view_matrix = glm::rotate(view_matrix, glm::radians(-camera_pitch), {1.f, 0.f, 0.f});
     view_matrix = glm::rotate(view_matrix, glm::radians(-(camera_yaw + 90.f)), {0.f, 0.f, 1.f});
 
-    // Translate camera
     view_matrix = glm::translate(view_matrix, -camera_position);
 
     class RenderInfo
@@ -153,7 +138,6 @@ void GuiViewport3D::onDraw(sp::RenderTarget& renderer)
         render_lists[render_list_index].emplace_back(*obj, depth);
     }
 
-    // Update view matrix in shaders.
     ShaderRegistry::updateProjectionView({}, view_matrix);
 
 
@@ -163,7 +147,6 @@ void GuiViewport3D::onDraw(sp::RenderTarget& renderer)
         std::sort(render_list.begin(), render_list.end(), [](const RenderInfo& a, const RenderInfo& b) { return a.depth > b.depth; });
 
         auto projection = glm::perspective(glm::radians(camera_fov), rect.size.x / rect.size.y, 1.f, 25000.f * (n + 1));
-        // Update projection matrix in shaders.
         ShaderRegistry::updateProjectionView(projection, {});
 
         glDepthMask(true);
@@ -195,11 +178,10 @@ void GuiViewport3D::onDraw(sp::RenderTarget& renderer)
         constexpr float maxDustDist = 500.f;
         constexpr float minDustDist = 100.f;
         
-        bool update_required = false; // Do we need to update the GPU buffer?
+        bool update_required = false;
 
         for (auto n = 0U; n < space_dust.size(); n += 2)
         {
-            //
             auto delta = space_dust[n] - dust_center;
             if (glm::length2(delta) > maxDustDist*maxDustDist || glm::length2(delta) < minDustDist*minDustDist)
             {
@@ -215,7 +197,6 @@ void GuiViewport3D::onDraw(sp::RenderTarget& renderer)
         glUniformMatrix4fv(spacedust_uniforms[static_cast<size_t>(Uniforms::Projection)], 1, GL_FALSE, glm::value_ptr(projection_matrix));
         glUniformMatrix4fv(spacedust_uniforms[static_cast<size_t>(Uniforms::View)], 1, GL_FALSE, glm::value_ptr(view_matrix));
 
-        // Ship information for flying particles
         glUniform2f(spacedust_shader->getUniformLocation("velocity"), dust_vector.x, dust_vector.y);
         
         {
@@ -272,48 +253,6 @@ void GuiViewport3D::onDraw(sp::RenderTarget& renderer)
     glDepthMask(true);
     glDisable(GL_BLEND);
     glEnable(GL_CULL_FACE);
-/*
-#ifdef DEBUG
-    glDisable(GL_DEPTH_TEST);
-    
-    {
-        ShaderRegistry::ScopedShader debug_shader(ShaderRegistry::Shaders::BasicColor);
-        // Common state: color, projection matrix.
-        glUniform4f(debug_shader.get().uniform(ShaderRegistry::Uniforms::Color), 1.f, 1.f, 1.f, 1.f);
-
-        std::array<float, 16> matrix;
-        glUniformMatrix4fv(debug_shader.get().uniform(ShaderRegistry::Uniforms::Projection), 1, GL_FALSE, glm::value_ptr(projection_matrix));
-
-        std::vector<glm::vec3> points;
-        gl::ScopedVertexAttribArray positions(debug_shader.get().attribute(ShaderRegistry::Attributes::Position));
-
-        foreach(SpaceObject, obj, space_object_list)
-        {
-            glPushMatrix();
-            glTranslatef(-camera_position.x, -camera_position.y, -camera_position.z);
-            glTranslatef(obj->getPosition().x, obj->getPosition().y, 0);
-            glRotatef(obj->getRotation(), 0, 0, 1);
-
-            glGetFloatv(GL_MODELVIEW_MATRIX, matrix.data());
-            glUniformMatrix4fv(debug_shader.get().uniform(ShaderRegistry::Uniforms::ModelView), 1, GL_FALSE, matrix.data());
-
-            auto collisionShape = obj->getCollisionShape();
-
-            if (collisionShape.size() > points.size())
-            {
-                points.resize(collisionShape.size());
-                glVertexAttribPointer(positions.get(), 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), points.data());
-            }
-
-            for (unsigned int n = 0; n < collisionShape.size(); n++)
-                points[n] = glm::vec3(collisionShape[n].x, collisionShape[n].y, 0.f);
-            
-            glDrawArrays(GL_LINE_LOOP, 0, collisionShape.size());
-            glPopMatrix();
-        }
-    }
-#endif
-*/
     glDisable(GL_CULL_FACE);
     glDisable(GL_DEPTH_TEST);
     glEnable(GL_BLEND);
@@ -364,14 +303,10 @@ glm::vec3 GuiViewport3D::worldToScreen(sp::RenderTarget& renderer, glm::vec3 wor
     // Perspective division
     pos /= pos.w;
 
-    //Window coordinates
-    //Map x, y to range 0-1
     glm::vec3 ret;
     ret.x = pos.x * .5f + .5f;
     ret.y = pos.y * .5f + .5f;
-    //This is only correct when glDepthRange(0.0, 1.0)
-    //ret.z = (1.0+fTempo[6])*0.5;  //Between 0 and 1
-    //Set Z to distance into the screen (negative is behind the screen)
+    //Z is the distance into the screen (negative is behind it)
     ret.z = -view_pos.z;
 
     ret.x = rect.position.x + rect.size.x * ret.x;

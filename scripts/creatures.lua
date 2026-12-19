@@ -13,8 +13,8 @@
 -- The GM's buttons: fight, flight (swim away from the nearest sub) and freeze (stop dead, so passive sonar no longer
 -- hears it). A GM right-click order ends them; a hostile creature hunts again once it has carried that order out.
 --
--- The kraken is a fleet: a body (template "Kraken") and 8 arms (template "Kraken tentacle"), each its own CpuShip with
--- its own hull, and each rams. An arm can't get farther than ARM_LENGTH from its body, which drags it along; it
+-- The kraken is a fleet: a body (template "Kraken") and its arms (template "Kraken tentacle"), each its own CpuShip
+-- with its own hull, and each rams. An arm can't get farther than ARM_LENGTH from its body, which drags it along; it
 -- wanders, now and then lashes at a sub in reach, and throws itself in front of torpedoes heading for the body (see
 -- guardKraken). Its fourth mode, guard, also keeps it between the body and the nearest sub. The arms die with the body.
 -- spawnKraken(x, y) makes one; a body the GM creates grows its arms within a second.
@@ -569,7 +569,7 @@ local function startVisit(creature, sub)
     setMode(creature, "visit")
     local kind = kindOf(creature)
     if kind.sound and not kind.silent and not kind.coy then
-        sub:playSoundOnMainScreen(SOUND_FOLDER .. kind.sound .. "-passive.wav", 100)     -- hello
+        sub:playSoundOnMainScreen(SOUND_FOLDER .. kind.sound .. "-passive.wav", 100)     -- its greeting
         sub.creature_passive_sound_at = now + PASSIVE_SOUND_INTERVAL
     end
 end
@@ -650,7 +650,7 @@ local function growTentacles(body)
     body.kraken = kraken
 end
 
---- A kraken at x, y: its body and 8 arms around it. Returns the body.
+--- A kraken at x, y: its body with its arms around it. Returns the body.
 function spawnKraken(x, y)
     local body = CpuShip():setTemplate("Kraken"):setPosition(x, y)
     setUpCreature(body)

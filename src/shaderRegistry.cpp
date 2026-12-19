@@ -74,19 +74,16 @@ namespace ShaderRegistry
             {
                 entry.get()->bind();
 
-                // First update attribute locations.
                 for (auto attrib = 0U; attrib < attribute_names.size(); ++attrib)
                 {
                     entry.attributes[attrib] = entry.get()->getAttributeLocation(attribute_names[attrib]);
                 }
 
-                // Find out uniform locations
                 for (auto uniform = 0U; uniform < uniform_names.size(); ++uniform)
                 {
                     entry.uniforms[uniform] = entry.get()->getUniformLocation(uniform_names[uniform]);
                 }
 
-                // Lockdown texture locations.
                 for (const auto& unit : texture_units)
                 {
                     auto location = entry.uniform(std::get<0>(unit));

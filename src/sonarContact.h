@@ -7,7 +7,8 @@
 // What the crew takes a sonar contact for. Every scope uses these functions, so all stations show the same thing.
 // Torpedoes and the own side's vehicles, bases and mines are recognised by themselves. Anything else is Undiscovered,
 // an echo in the seabed's colours, until the Sonar station picks a type (PlayerSpaceship::commandSetSonarLabel), and
-// that counts even when it is wrong. The type only shows as the contact's colour. Text appears on a scope only where Sonar typed a name.
+// that counts even when it is wrong. The type only shows as the contact's colour. Text appears on a scope only where
+// Sonar typed a name.
 enum class EContactClass : int32_t
 {
     Undiscovered,

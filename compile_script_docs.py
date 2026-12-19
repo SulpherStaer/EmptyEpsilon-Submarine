@@ -1,21 +1,13 @@
-# Python script that generates the documentation for script functions.
+# Generates the HTML reference of the script functions from the `///` comments and script macros in the source files
+# under src/ and the files they include.
 #
-# This parses the codeblocks to find all the source files, then parses
-# all of the source files for script macros.
-#
-# It then outputs all the documentation (comments starting with `///`)
-# as HTML to stdout so it can be stored on disk.
-#
-# The optional command-line argument is used as target file,
-# e.g. `python compile_script_docs.py script_reference.html`.
-#
-# This script should run in both Python 2 and 3.
+# Usage: python compile_script_docs.py [output file]   (default: stdout)
+# Runs in Python 2 and 3.
 import re
 import os
 import sys
 
-# Use io.open instead of open to ignore text encoding errors in both
-# Python 2 and 3.
+# io.open, because the built-in open of Python 2 cannot ignore text encoding errors.
 import io
 
 try:
@@ -161,8 +153,8 @@ def translate_type(c_type, name):
 
     if c_type == "void": return None
 
-    # C++ doesn't really know functions with variadic return, lua does. So we use this to approximate
-    # This can only be used if an alternative parameter list is given via comments on the c++ side
+    # Stands for a Lua function with a variable number of return values, which C++ lacks.
+    # It only works with a parameter list in comments on the C++ side.
     if c_type.endswith("..."):
         return VariadicType(translate_type(c_type[:-3].strip(), name))
 
@@ -249,8 +241,7 @@ class DocumentationGenerator(object):
 
     def readFunctionInfo(self):
         for filename in sorted(self._files):
-            # scriptDataStorage.cpp has no header file. If we start needing this workaround for multiple files,
-            # we might want to look for a smarter solution for this
+            # scriptDataStorage.cpp has no header, so it is named here. If more files need this, find a general rule.
             if not filename.endswith(".h") and not filename.endswith("scriptDataStorage.cpp"):
                 continue
             description = ""
@@ -280,7 +271,6 @@ class DocumentationGenerator(object):
         for filename in sorted(self._files):
             description = ""
             current_class = None
-            # print("Processing: %s" % (filename))
             for line in io.open(filename, "r", errors="ignore"):
                 if line.startswith("#"):
                     continue

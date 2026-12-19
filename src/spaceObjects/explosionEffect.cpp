@@ -63,7 +63,6 @@ void ExplosionEffect::draw3DTransparent()
     std::vector<glm::vec3> vertices(4 * max_quad_count);
     auto explosion_matrix = glm::scale(getModelMatrix(), glm::vec3(scale * size));
     ShaderRegistry::ScopedShader shader(ShaderRegistry::Shaders::Basic);
-    // Explosion sphere
     {
         textureManager.getTexture("texture/fire_sphere_texture.png")->bind();
 
@@ -84,7 +83,6 @@ void ExplosionEffect::draw3DTransparent()
     gl::ScopedBufferBinding vbo(GL_ARRAY_BUFFER, particlesBuffers[0]);
     gl::ScopedBufferBinding ebo(GL_ELEMENT_ARRAY_BUFFER, particlesBuffers[1]);
 
-    // Fire ring
     {
         textureManager.getTexture("texture/fire_ring.png")->bind();
 
@@ -102,7 +100,6 @@ void ExplosionEffect::draw3DTransparent()
             glVertexAttribPointer(positions.get(), 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), (GLvoid*)0);
             glVertexAttribPointer(texcoords.get(), 2, GL_FLOAT, GL_FALSE, sizeof(glm::vec2), (GLvoid*)(vertices.size() * sizeof(glm::vec3)));
 
-            // upload single vertex
             glBufferSubData(GL_ARRAY_BUFFER, 0, 4 * sizeof(glm::vec3), vertices.data());
 
             glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr);
@@ -126,11 +123,9 @@ void ExplosionEffect::draw3DTransparent()
     glVertexAttribPointer(texcoords.get(), 2, GL_FLOAT, GL_FALSE, sizeof(glm::vec2), (GLvoid*)(vertices.size() * sizeof(glm::vec3)));
 
     const size_t quad_count = max_quad_count;
-    // We're drawing particles `quad_count` at a time.
     for(size_t n = 0; n<particleCount;)
     {
         auto active_quads = std::min(quad_count, particleCount - n);
-        // setup quads
         for (auto p = 0U; p < active_quads; ++p)
         {
             glm::vec3 v = particleDirections[n + p] * scale * size;
@@ -139,7 +134,6 @@ void ExplosionEffect::draw3DTransparent()
             vertices[4 * p + 2] = v;
             vertices[4 * p + 3] = v;
         }
-        // upload
         glBufferSubData(GL_ARRAY_BUFFER, 0, vertices.size() * sizeof(glm::vec3), vertices.data());
         
         glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(6 * active_quads), GL_UNSIGNED_SHORT, nullptr);
@@ -171,16 +165,13 @@ void ExplosionEffect::initializeParticles()
     particlesBuffers = gl::Buffers<2>();
 
 
-    // Each vertex is a position and a texcoords.
-    // The two arrays are maintained separately (texcoords are fixed, vertices position change).
+    // The buffer holds all positions, which change, and after them all texcoords, which are fixed.
     constexpr size_t vertex_size = sizeof(glm::vec3) + sizeof(glm::vec2);
     gl::ScopedBufferBinding vbo(GL_ARRAY_BUFFER, particlesBuffers[0]);
     gl::ScopedBufferBinding ebo(GL_ELEMENT_ARRAY_BUFFER, particlesBuffers[1]);
 
-    // VBO
     glBufferData(GL_ARRAY_BUFFER, max_quad_count * 4 * vertex_size, nullptr, GL_STREAM_DRAW);
 
-    // Create initial data.
     std::vector<uint16_t> indices(6 * max_quad_count);
     std::vector<glm::vec2> texcoords(4 * max_quad_count);
     for (auto i = 0U; i < max_quad_count; ++i)
@@ -199,9 +190,7 @@ void ExplosionEffect::initializeParticles()
         indices[6 * i + 5] = quad_offset + 2;
     }
 
-    // Update texcoords
     glBufferSubData(GL_ARRAY_BUFFER, max_quad_count * 4 * sizeof(glm::vec3), texcoords.size() * sizeof(glm::vec2), texcoords.data());
-    // Upload indices
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(uint16_t), indices.data(), GL_STATIC_DRAW);
 
 }

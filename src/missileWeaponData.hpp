@@ -1,7 +1,6 @@
 #ifndef _MISSILEWEAPONDATA_HPP_
 #define _MISSILEWEAPONDATA_HPP_
 
-/* Define script conversion function for the EMissileWeapons enum. */
 template<> void convert<EMissileWeapons>::param(lua_State* L, int& idx, EMissileWeapons& es)
 {
     string str = string(luaL_checkstring(L, idx++)).lower();
@@ -43,7 +42,7 @@ template <> void convert<EMissileSizes>::param(lua_State* L, int& idx, EMissileS
     else if (str == "large")
         es = MS_Large;
     else
-        es = MS_Medium; // Fault handling, if we don't recognise it, asume it's medium.
+        es = MS_Medium; //An unknown size counts as medium.
 }
 
 template<> int convert<EMissileSizes>::returnType(lua_State* L, EMissileSizes es)

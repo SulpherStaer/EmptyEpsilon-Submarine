@@ -94,8 +94,8 @@ public:
     GuiRadarView* showCallsigns(bool value) { show_callsigns = value; return this; }
     bool getCallsigns() { return show_callsigns; }
     GuiRadarView* enableHeadingIndicators() { show_heading_indicators = true; return this; }
-    // Skip the outline, sector grid and objects: only overlays, for use on top of another view such as the sonar.
-    GuiRadarView* overlayOnly(glm::u8vec4 color) { overlay_only = true; heading_color = color; return this; }   // over the sonar; color: its heading ring
+    // Only overlays, no outline, sector grid or objects: for use on top of the sonar. color: of the heading ring
+    GuiRadarView* overlayOnly(glm::u8vec4 color) { overlay_only = true; heading_color = color; return this; }
     // Draw the seabed as a topographical map: a bright line along the walls, fainter height lines below them
     // (not with walls_only).
     GuiRadarView* enableSeabedChart(bool walls_only = false);

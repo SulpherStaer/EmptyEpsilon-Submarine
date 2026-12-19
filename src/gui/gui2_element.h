@@ -78,7 +78,7 @@ public:
     GuiContainer* getOwner();
     GuiContainer* getTopLevelContainer();
 
-    //Have this GuiElement destroyed, but at a safe point&time in the code. (handled by the container)
+    //The container deletes this element later, when that is safe.
     void destroy();
 
     bool isDestroyed();

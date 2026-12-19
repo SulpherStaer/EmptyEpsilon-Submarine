@@ -50,7 +50,6 @@ void JoinServerScreen::update(float delta)
     {
     case GameClient::Connecting:
     case GameClient::Authenticating:
-        //If we are still trying to connect, do nothing.
         break;
     case GameClient::WaitingForPassword:
         status_label->setText(tr("Please enter the server password:"));

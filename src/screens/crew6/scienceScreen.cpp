@@ -28,14 +28,11 @@ ScienceScreen::ScienceScreen(GuiContainer* owner, ECrewPosition crew_position)
 
     new GuiHullBackground(this);
 
-    // Render the alert level color overlay.
     (new AlertLevelOverlay(this));
 
-    // Draw the radar.
     radar_view = new GuiElement(this, "RADAR_VIEW");
     radar_view->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
-    // Draw the science radar.
     science_radar = new GuiRadarView(radar_view, "SCIENCE_RADAR", my_spaceship ? my_spaceship->getLongRangeRadarRange() : 30000.0f, &targets);
     science_radar->setPosition(-270, 0, sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
     science_radar->setRangeIndicatorStepSize(5000.0)->longRange()->enableWaypoints()->enableCallsigns()->enableHeadingIndicators()->setStyle(GuiRadarView::Circular);
@@ -50,7 +47,6 @@ ScienceScreen::ScienceScreen(GuiContainer* owner, ECrewPosition crew_position)
     science_radar->setAutoRotating(PreferencesManager::get("science_radar_lock","0")=="1");
     new RawScannerDataRadarOverlay(science_radar, "", my_spaceship ? my_spaceship->getLongRangeRadarRange() : 30000.0f);
 
-    // Draw and hide the probe radar.
     probe_radar = new GuiRadarView(radar_view, "PROBE_RADAR", 5000, &targets);
     probe_radar->setPosition(-270, 0, sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)->hide();
     probe_radar->setAutoCentering(false)->longRange()->enableWaypoints()->enableCallsigns()->enableHeadingIndicators()->setStyle(GuiRadarView::Circular)->setFogOfWarStyle(GuiRadarView::NoFogOfWar);
@@ -73,18 +69,15 @@ ScienceScreen::ScienceScreen(GuiContainer* owner, ECrewPosition crew_position)
     sidebar_selector->setSelectionIndex(0);
     sidebar_selector->setPosition(-20, 120, sp::Alignment::TopRight)->setSize(250, 50);
 
-    // Target scan data sidebar.
     info_sidebar = new GuiElement(radar_view, "SIDEBAR");
     info_sidebar->setPosition(-20, 170, sp::Alignment::TopRight)->setSize(250, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
 
     custom_function_sidebar = new GuiCustomShipFunctions(radar_view, crew_position, "");
     custom_function_sidebar->setPosition(-20, 170, sp::Alignment::TopRight)->setSize(250, GuiElement::GuiSizeMax)->hide();
 
-    // Scan button.
     scan_button = new GuiScanTargetButton(info_sidebar, "SCAN_BUTTON", &targets);
     scan_button->setSize(GuiElement::GuiSizeMax, 50)->setVisible(my_spaceship && my_spaceship->getCanScan());
 
-    // Simple scan data.
     info_callsign = new GuiKeyValueDisplay(info_sidebar, "SCIENCE_CALLSIGN", 0.4, tr("science", "Callsign"), "");
     info_callsign->setSize(GuiElement::GuiSizeMax, 30);
     info_distance = new GuiKeyValueDisplay(info_sidebar, "SCIENCE_DISTANCE", 0.4, tr("science", "Distance"), "");
@@ -113,22 +106,15 @@ ScienceScreen::ScienceScreen(GuiContainer* owner, ECrewPosition crew_position)
     info_hull = new GuiKeyValueDisplay(info_sidebar, "SCIENCE_HULL", 0.4, tr("science", "Hull"), "");
     info_hull->setSize(GuiElement::GuiSizeMax, 30);
 
-    // Full scan data
-
-    // Draw and hide the sidebar pager.
     sidebar_pager = new GuiSelector(info_sidebar, "SIDEBAR_PAGER", [this](int index, string value) {});
     sidebar_pager->setSize(GuiElement::GuiSizeMax, 50)->hide();
 
-    // Add sidebar page for systems.
     sidebar_pager->addEntry(tr("scienceTab", "Systems"), "Systems");
 
-    // Add sidebar page for a description.
     sidebar_pager->addEntry(tr("scienceTab", "Description"), "Description");
 
-    // Default the pager to the first item.
     sidebar_pager->setSelectionIndex(0);
 
-    // List each system's status.
     for(int n = 0; n < SYS_COUNT; n++)
     {
         info_system[n] = new GuiKeyValueDisplay(info_sidebar, "SCIENCE_SYSTEM_" + string(n), 0.75, getLocaleSystemName(ESystem(n)), "-");
@@ -136,15 +122,12 @@ ScienceScreen::ScienceScreen(GuiContainer* owner, ECrewPosition crew_position)
         info_system[n]->hide();
     }
 
-    // Prep and hide the description text area.
     info_description = new GuiScrollText(info_sidebar, "SCIENCE_DESC", "");
     info_description->setTextSize(28)->setMargins(20, 20, 0, 0)->setSize(GuiElement::GuiSizeMax, 400)->hide();
 
-    // Prep and hide the database view.
     database_view = new DatabaseViewComponent(this);
     database_view->hide()->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
-    // Probe view button
     probe_view_button = new GuiToggleButton(radar_view, "PROBE_VIEW", tr("scienceButton", "Probe View"), [this](bool value){
         P<ScanProbe> probe;
 
@@ -167,7 +150,6 @@ ScienceScreen::ScienceScreen(GuiContainer* owner, ECrewPosition crew_position)
     });
     probe_view_button->setPosition(20, -120, sp::Alignment::BottomLeft)->setSize(200, 50)->disable();
 
-    // Draw the zoom slider.
     zoom_slider = new GuiSlider(radar_view, "", my_spaceship ? my_spaceship->getLongRangeRadarRange() : 30000.0f, my_spaceship ? my_spaceship->getShortRangeRadarRange() : 5000.0f, my_spaceship ? my_spaceship->getLongRangeRadarRange() : 30000.0f, [this](float value)
     {
         if (my_spaceship)
@@ -178,7 +160,6 @@ ScienceScreen::ScienceScreen(GuiContainer* owner, ECrewPosition crew_position)
     zoom_label = new GuiLabel(zoom_slider, "", "Zoom: 1.0x", 30);
     zoom_label->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
-    // Radar/database view toggle.
     view_mode_selection = new GuiListbox(this, "VIEW_SELECTION", [this](int index, string value) {
         radar_view->setVisible(index == 0);
         database_view->setVisible(index == 1);
@@ -207,7 +188,6 @@ void ScienceScreen::onDraw(sp::RenderTarget& renderer)
         previous_short_range_radar=my_spaceship->getShortRangeRadarRange();
         previous_long_range_radar=my_spaceship->getLongRangeRadarRange();
         science_radar->setDistance(view_distance);
-        // Keep the zoom slider in sync.
         zoom_slider->setValue(view_distance)->setRange(my_spaceship->getLongRangeRadarRange(),my_spaceship->getShortRangeRadarRange());
         zoom_label->setText(tr("scienceButton", "Zoom: {zoom}x").format({{"zoom", string(my_spaceship->getLongRangeRadarRange() / view_distance, 1)}}));
     }
@@ -294,12 +274,8 @@ void ScienceScreen::onDraw(sp::RenderTarget& renderer)
 
         string sidebar_pager_selection = sidebar_pager->getSelectionValue();
 
-        // If the target is a ship, show information about the ship based on how
-        // deeply we've scanned it.
         if (ship)
         {
-            // On a simple scan or deeper, show the faction, ship type,
-            // hull integrity, and database reference button.
             if (ship->getScannedStateFor(my_spaceship) >= SS_SimpleScan)
             {
                 info_faction->setValue(factionInfo[obj->getFactionId()]->getLocaleName());
@@ -308,13 +284,10 @@ void ScienceScreen::onDraw(sp::RenderTarget& renderer)
                 info_hull->setValue(string(int(ceil(ship->getHull()))) + "/" + string(int(ceil(ship->getHullMax()))));
             }
 
-            // On a full scan, show tactical and systems data (if any), and its
-            // description (if one is set).
             if (ship->getScannedStateFor(my_spaceship) >= SS_FullScan)
             {
                 sidebar_pager->setVisible(sidebar_pager->entryCount() > 1);
 
-                // Check sidebar pager state.
                 if (sidebar_pager_selection == "Systems")
                 {
                     for(int n = 0; n < SYS_COUNT; n++)
@@ -338,7 +311,6 @@ void ScienceScreen::onDraw(sp::RenderTarget& renderer)
                     LOG(WARNING) << "Invalid pager state: " << sidebar_pager_selection;
                 }
 
-                // Show the status of each subsystem.
                 for(int n = 0; n < SYS_COUNT; n++)
                 {
                     if (ship->hasSystem(ESystem(n))) {
@@ -351,13 +323,11 @@ void ScienceScreen::onDraw(sp::RenderTarget& renderer)
             }
         }
 
-        // If the target isn't a ship, show basic info.
         else
         {
             sidebar_pager->hide();
             info_faction->setValue(factionInfo[obj->getFactionId()]->getLocaleName());
 
-            // If the target is a station, show basic tactical info.
             if (station)
             {
                 info_type->setValue(station->template_name);
@@ -366,8 +336,6 @@ void ScienceScreen::onDraw(sp::RenderTarget& renderer)
         }
     }
 
-    // If the target is a waypoint, show its heading and distance, and our
-    // velocity toward it.
     else if (targets.getWaypointIndex() >= 0)
     {
         sidebar_pager->hide();
@@ -392,15 +360,12 @@ void ScienceScreen::onUpdate()
 {
     if (my_spaceship)
     {
-        // Initiate a scan on scannable objects.
         if (keys.science_scan_object.getDown() &&
             my_spaceship->getCanScan() &&
             my_spaceship->scanning_delay == 0.0f)
         {
             P<SpaceObject> obj = targets.get();
 
-            // Allow scanning only if the object is scannable, and if the player
-            // isn't already scanning something.
             if (obj &&
                 obj->canBeScannedBy(my_spaceship))
             {
@@ -409,14 +374,12 @@ void ScienceScreen::onUpdate()
             }
         }
 
-        // Cycle selection through scannable objects.
         if (keys.science_select_next_scannable.getDown() &&
             my_spaceship->scanning_delay == 0.0f)
         {
             bool current_found = false;
             for (P<SpaceObject> obj : space_object_list)
             {
-                // If this object is the current object, flag and skip it.
                 if (obj == targets.get())
                 {
                     current_found = true;
@@ -426,8 +389,6 @@ void ScienceScreen::onUpdate()
                 if (obj == my_spaceship)
                     continue;
 
-                // If this is a scannable object and the currently selected
-                // object, and it remains in radar range, continue to set it.
                 if (current_found &&
                     glm::length(obj->getPosition() - my_spaceship->getPosition()) < science_radar->getDistance() &&
                     obj->canBeScannedBy(my_spaceship))
@@ -437,7 +398,6 @@ void ScienceScreen::onUpdate()
                 }
             }
 
-            // Advance to the next object.
             for (P<SpaceObject> obj : space_object_list)
             {
                 if (obj == targets.get() || obj == my_spaceship)

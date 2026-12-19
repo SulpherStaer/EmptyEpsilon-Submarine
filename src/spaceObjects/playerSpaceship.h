@@ -12,38 +12,35 @@ class ScanProbe;
 
 enum ECommsState
 {
-    CS_Inactive,          // No active comms
-    CS_OpeningChannel,    // Opening a comms channel
-    CS_BeingHailed,       // Receiving a hail from an object
-    CS_BeingHailedByGM,   //                   ... the GM
-    CS_ChannelOpen,       // Comms open to an object
-    CS_ChannelOpenPlayer, //           ... another player
-    CS_ChannelOpenGM,     //           ... the GM
-    CS_ChannelFailed,     // Comms failed to connect
+    CS_Inactive,
+    CS_OpeningChannel,
+    CS_BeingHailed,
+    CS_BeingHailedByGM,
+    CS_ChannelOpen,       // Comms open to a scripted object
+    CS_ChannelOpenPlayer,
+    CS_ChannelOpenGM,
+    CS_ChannelFailed,
     CS_ChannelBroken,     // Comms broken by other side
-    CS_ChannelClosed      // Comms manually closed
+    CS_ChannelClosed
 };
 
 enum EAlertLevel
 {
-    AL_Normal,      // No alert state
-    AL_YellowAlert, // Yellow
-    AL_RedAlert,    // Red
-    AL_MAX          // ?
+    AL_Normal,
+    AL_YellowAlert,
+    AL_RedAlert,
+    AL_MAX
 };
 
 class PlayerSpaceship : public SpaceShip
 {
 public:
-    // Total coolant
     constexpr static float max_coolant_per_system = 10.0f;
     float max_coolant;
-    // Overheat subsystem damage rate
     constexpr static float damage_per_second_on_overheat = 0.08f;
     constexpr static float comms_channel_open_time = 2.0;
     constexpr static float scan_probe_charge_time = 10.0f;
     constexpr static float max_scanning_delay = 6.0;
-    // Maximum number of self-destruction confirmation codes
     constexpr static int max_self_destruct_codes = 3;
 
     // Electrified hull: Engineering powers the charger, Weapons charges the capacitor and discharges it.
@@ -53,7 +50,6 @@ public:
 
     constexpr static int16_t CMD_PLAY_CLIENT_SOUND = 0x0001;
 
-    // Content of a line in the ship's log
     class ShipLogEntry
     {
     public:
@@ -88,7 +84,7 @@ public:
         bool operator!=(const CustomShipFunction& csf) { return type != csf.type || name != csf.name || caption != csf.caption || crew_position != csf.crew_position; }
     };
 
-    // Visual indicator of hull damage
+    // Seconds left of the red flash on every station
     float hull_damage_indicator;
     // Seconds left of the "hull contact" alarm after hitting a seabed wall
     float wall_contact_timer = 0.0f;
@@ -105,7 +101,7 @@ public:
     // Ship automation features, mostly for single-person ships like fighters
     bool auto_repair_enabled;
     bool auto_coolant_enabled;
-    // Password to join a ship. Default is empty.
+    // Password to join this ship. Empty: none needed.
     string control_code;
 
 private:
@@ -118,7 +114,6 @@ private:
     void dropOldSonarLabels();
 
     bool on_new_player_ship_called=false;
-    // Comms variables
     ECommsState comms_state;
     float comms_open_delay;
     string comms_target_name;
@@ -127,7 +122,6 @@ private:
     std::vector<int> comms_reply_id;
     std::vector<string> comms_reply_message;
     CommsScriptInterface comms_script_interface; // Server only
-    // Ship's log container
     std::vector<ShipLogEntry> ships_log;
     unsigned int last_log_seq = 0;
 public:
@@ -135,18 +129,14 @@ public:
 
     std::vector<glm::vec2> waypoints;
 
-    // Ship functionality
-    // Capable of scanning a target
     bool can_scan = true;
-    // Target of a scan. Server-only value
+    // Server only
     P<SpaceObject> scanning_target;
     // Seconds until the scan is done
     float scanning_delay = 0.0;
 
-    // Capable of docking with a target
     bool can_dock = true;
 
-    // Capable of self-destruction
     bool can_self_destruct = true;
     bool activate_self_destruct = false;
     uint32_t self_destruct_code[max_self_destruct_codes];
@@ -157,7 +147,6 @@ public:
     float self_destruct_damage = 150.0;
     float self_destruct_size = 1500.0;
 
-    // Capable of probe launches
     bool can_launch_probe = true;
     int max_scan_probes = 8;
     int scan_probe_stock;
@@ -166,9 +155,7 @@ public:
     ScriptSimpleCallback on_probe_link;
     ScriptSimpleCallback on_probe_unlink;
 
-    // Main screen content
     EMainScreenSetting main_screen_setting;
-    // Content overlaid on the main screen, such as comms
     EMainScreenOverlay main_screen_overlay;
 
     EAlertLevel alert_level;
@@ -178,7 +165,6 @@ public:
     PlayerSpaceship();
     virtual ~PlayerSpaceship();
 
-    // Comms functions
     bool isCommsInactive() { return comms_state == CS_Inactive; }
     bool isCommsOpening() { return comms_state == CS_OpeningChannel; }
     bool isCommsBeingHailed() { return comms_state == CS_BeingHailed || comms_state == CS_BeingHailedByGM; }
@@ -239,7 +225,6 @@ public:
     void addCustomMessageWithCallback(ECrewPosition position, string name, string caption, ScriptSimpleCallback callback);
     void removeCustom(string name);
 
-    // Client command functions
     virtual void onReceiveClientCommand(int32_t client_id, sp::io::DataBuffer& packet) override;
     void commandTargetRotation(float target);
     void commandSonarPing();
@@ -282,10 +267,8 @@ public:
 
     virtual void onReceiveServerCommand(sp::io::DataBuffer& packet) override;
 
-    // Template function
     virtual void applyTemplateValues() override;
 
-    // Ship status functions
     virtual void takeHullDamage(float damage_amount, DamageInfo& info) override;
     void setSystemCoolantRequest(ESystem system, float request);
     void setMaxCoolant(float coolant);
@@ -302,7 +285,6 @@ public:
     string getSonarName(int32_t object_id);     // "" when Sonar typed none
     int getHullDischargeCount() { return hull_discharge_count; }
 
-    // Ship update functions
     virtual void update(float delta) override;
     // Whether this sub's engines, not the other's movement, carry it into the other.
     bool isRamming(P<SpaceObject> other);
@@ -315,27 +297,21 @@ public:
 
     float getNetSystemEnergyUsage();
 
-    // Ship's log functions
     void addToShipLog(string message, glm::u8vec4 color);
     void addToShipLogBy(string message, P<SpaceObject> target);
     const std::vector<ShipLogEntry>& getShipsLog() const;
 
-    // Ship's crew functions
     void transferPlayersToShip(P<PlayerSpaceship> other_ship);
     void transferPlayersAtPositionToShip(ECrewPosition position, P<PlayerSpaceship> other_ship);
     bool hasPlayerAtPosition(ECrewPosition position);
 
-    // Waypoint functions
     int getWaypointCount() { return waypoints.size(); }
     glm::vec2 getWaypoint(int index) { if (index > 0 && index <= int(waypoints.size())) return waypoints[index - 1]; return glm::vec2(0, 0); }
 
-    // Ship control code/password setter
     void setControlCode(string code) { control_code = code.upper(); }
 
-    // Radar function
     virtual void drawOnGMRadar(sp::RenderTarget& renderer, glm::vec2 position, float scale, float rotation, bool long_range) override;
 
-    // Script export function
     virtual string getExportLine() override;
 };
 REGISTER_MULTIPLAYER_ENUM(ECommsState);

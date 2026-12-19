@@ -1,11 +1,7 @@
---- Basic ship comms.
---
--- Simple ship comms that allows setting orders if friendly.
--- Default script for any `CpuShip`.
+--- Default comms script of every `CpuShip`. A friendly ship accepts orders.
 --
 -- @script comms_ship
 
--- NOTE this could be imported
 local MISSILE_TYPES = {"Homing", "Mine", "Decoy"}
 
 --- Main menu of communication.
@@ -13,7 +9,7 @@ local MISSILE_TYPES = {"Homing", "Mine", "Decoy"}
 -- Uses one of `commsShipFriendly`, `commsShipNeutral`, `commsShipEnemy`.
 --
 -- @tparam PlayerSpaceship comms_source
--- @tparam SpaceStation comms_target
+-- @tparam CpuShip comms_target
 function commsShipMainMenu(comms_source, comms_target)
     if comms_target.comms_data == nil then
         comms_target.comms_data = {friendlyness = random(0.0, 100.0)}
@@ -31,7 +27,7 @@ end
 --- Handle friendly communication.
 --
 -- @tparam PlayerSpaceship comms_source
--- @tparam SpaceStation comms_target
+-- @tparam CpuShip comms_target
 function commsShipFriendly(comms_source, comms_target)
     local comms_data = comms_target.comms_data
     if comms_data.friendlyness < 20 then
@@ -96,7 +92,7 @@ end
 --- Handle enemy communication.
 --
 -- @tparam PlayerSpaceship comms_source
--- @tparam SpaceStation comms_target
+-- @tparam CpuShip comms_target
 function commsShipEnemy(comms_source, comms_target)
     local comms_data = comms_target.comms_data
     if comms_data.friendlyness > 50 then
@@ -122,7 +118,7 @@ end
 --- Handle neutral communication.
 --
 -- @tparam PlayerSpaceship comms_source
--- @tparam SpaceStation comms_target
+-- @tparam CpuShip comms_target
 function commsShipNeutral(comms_source, comms_target)
     local message
     if comms_target.comms_data.friendlyness > 50 then
@@ -138,12 +134,10 @@ Good day.]])
     return true
 end
 
---- Return status report of ship.
+--- Return status report of ship: its hull and missiles.
 --
--- Hull, Missiles.
---
--- @tparam ShipTemplateBasedObject ship the ship
--- @treturn string the report
+-- @tparam ShipTemplateBasedObject ship
+-- @treturn string
 function getStatusReport(ship)
     local msg = string.format(_("shipAssist-comms", "Hull: %d%%\n"), math.floor(ship:getHull() / ship:getHullMax() * 100))
 

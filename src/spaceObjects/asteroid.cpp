@@ -6,7 +6,7 @@
 
 #include "scriptInterface.h"
 
-/// An Asteroid is an inert piece of space terrain.
+/// An Asteroid is an inert rock.
 /// Upon collision with another SpaceObject, it deals damage and is destroyed.
 /// It shows on sonar and on the GM map, but has no 3D model. AI behaviors attempt to avoid hitting it.
 /// To create a customizable object with more complex actions upon collisions, use an Artifact or SupplyDrop.

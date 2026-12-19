@@ -55,10 +55,6 @@ static constexpr float seabed_listener_height = 0.87f;  // the sub's depth as a 
 // The height steps on every map (Relay, the GM, Single Pilot), from low to high; the last is a wall.
 static constexpr float seabed_map_levels[] = {0.25f, 0.4f, 0.55f, 0.7f, seabed_listener_height};
 
-// One ping's echoes on a polar grid around origin: returns[bearing * bin_count + bin], 0 (none) to 1 (a wall at
-// the sub's depth). Bearing i points at angle i * 360 / bearing_count degrees (0 = +x, turning towards +y); bin n
-// sits at distance (n + 1) * range / bin_count. Rock hidden behind a nearer rise is in acoustic shadow and returns 0.
-// Return strength rises with height, plus some for slopes facing the sub; flat deep floor is a dark speckled field.
 // Something floating above the floor (a fish, a sub, a monster), as a sphere: it echoes, and the floor behind it
 // is in shadow where the sight line passes through it. Height is its centre above the floor in seabed heights (0..1).
 class SeabedObject
@@ -76,6 +72,10 @@ public:
 // is ignored, because a contact may sit against it or start in it. Maps leave out boulders.
 bool seabedLineOfSight(int32_t seed, const std::vector<float>& features, glm::vec2 origin, glm::vec2 target, float top_height,
     float clearance, bool boulders = true);
+// One ping's echoes on a polar grid around origin: returns[bearing * bin_count + bin], 0 (none) to 1 (a wall at
+// the sub's depth). Bearing i points at angle i * 360 / bearing_count degrees (0 = +x, turning towards +y); bin n
+// sits at distance (n + 1) * range / bin_count. Rock hidden behind a nearer rise is in acoustic shadow and returns 0.
+// Return strength rises with height, plus some for slopes facing the sub; flat deep floor is a dark speckled field.
 std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& features, glm::vec2 origin, float range,
     int bearing_count, int bin_count, uint32_t speckle_seed, const std::vector<SeabedObject>& objects = {});
 // Scope colour scheme per station: amber for Sonar and the main screen, red for Weapons, sea-green for Helms.

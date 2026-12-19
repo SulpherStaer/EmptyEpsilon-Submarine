@@ -19,8 +19,6 @@ public:
     string getLabel();
     bool isInside(P<SpaceObject> obj);
 
-    //virtual string getExportLine() override { return "Zone():setPosition(" + string(getPosition().x, 0) + ", " + string(getPosition().y, 0) + ")"; }
-
 private:
     glm::u8vec4 color{255,255,255,255};
     std::vector<glm::vec2> outline;

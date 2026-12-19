@@ -11,7 +11,6 @@ GuiMainScreenControls::GuiMainScreenControls(GuiContainer* owner)
     setPosition(-20, 70, sp::Alignment::TopRight);
     setAttribute("layout", "vertical");
 
-    // Set which buttons appear when opening the main screen controls.
     open_button = new GuiToggleButton(this, "MAIN_SCREEN_CONTROLS_SHOW", tr("controlbutton", "Main screen"), [this](bool value)
     {
         for(GuiButton* button : buttons)
@@ -28,7 +27,6 @@ GuiMainScreenControls::GuiMainScreenControls(GuiContainer* owner)
     open_button->setValue(false);
     open_button->setSize(GuiElement::GuiSizeMax, 50);
 
-    // Front, back, left, and right view buttons.
     buttons.push_back(new GuiButton(this, "MAIN_SCREEN_FRONT_BUTTON", tr("mainscreen", "Front"), [this]()
     {
         if (my_spaceship)
@@ -62,8 +60,6 @@ GuiMainScreenControls::GuiMainScreenControls(GuiContainer* owner)
         closePopup();
     }));
 
-    // If the player has control over weapons targeting, enable the target view
-    // option in the main screen controls.
     if (my_player_info->crew_position[weaponsOfficer] || my_player_info->crew_position[tacticalOfficer] || my_player_info->crew_position[singlePilot])
     {
         buttons.push_back(new GuiButton(this, "MAIN_SCREEN_TARGET_BUTTON", tr("mainscreen", "Target lock"), [this]()
@@ -77,7 +73,6 @@ GuiMainScreenControls::GuiMainScreenControls(GuiContainer* owner)
         target_lock_button = buttons.back();
     }
 
-    // Tactical radar button.
     buttons.push_back(new GuiButton(this, "MAIN_SCREEN_TACTICAL_BUTTON", tr("mainscreen", "Tactical"), [this]()
     {
         if (my_spaceship)
@@ -99,8 +94,6 @@ GuiMainScreenControls::GuiMainScreenControls(GuiContainer* owner)
     }));
     long_range_button = buttons.back();
 
-    // If the player has control over comms, they can toggle the comms overlay
-    // on the main screen.
     if (my_player_info->crew_position[relayOfficer] || my_player_info->crew_position[operationsOfficer] || my_player_info->crew_position[singlePilot])
     {
         buttons.push_back(new GuiButton(this, "MAIN_SCREEN_SHOW_COMMS_BUTTON", tr("mainscreen", "Show comms"), [this]()

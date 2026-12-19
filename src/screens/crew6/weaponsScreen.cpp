@@ -24,7 +24,6 @@ WeaponsScreen::WeaponsScreen(GuiContainer* owner)
 {
     new GuiHullBackground(this);
 
-    // Render the alert level color overlay.
     (new AlertLevelOverlay(this));
 
     // The sonar is the picture; EE's radar on top of it only adds the heading ring and aim arcs.

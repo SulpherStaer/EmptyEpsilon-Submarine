@@ -61,7 +61,6 @@ void ShipAI::run(float delta)
         updateTarget();
     }
 
-    //If we have a target and weapons, engage the target.
     if (owner->getTarget() && has_missiles)
     {
         runAttack(owner->getTarget());
@@ -93,14 +92,12 @@ void ShipAI::updateWeaponState(float delta)
 
     float tube_strength_per_direction[4] = {0, 0, 0, 0};
 
-    //If we have weapon tubes, load them with torpedoes
     for(int n=0; n<owner->weapon_tube_count; n++)
     {
         WeaponTube& tube = owner->weapon_tube[n];
         if (tube.isEmpty() && owner->weapon_storage[MW_Homing] > 0 && tube.canLoad(MW_Homing))
             tube.startLoad(MW_Homing);
 
-        //When the tube is loading or loaded, add the relative strenght of this tube to the direction of this tube.
         if (tube.isLoading() || tube.isLoaded())
         {
             int index = getDirectionIndex(tube.getDirection(), 90);
@@ -153,15 +150,12 @@ void ShipAI::updateTarget()
     EAIOrder orders = owner->getOrder();
     auto order_target_location = owner->getOrderTargetLocation();
     P<SpaceObject> order_target = owner->getOrderTarget();
-    // Update ranges before calculating
     short_range = owner->getShortRangeRadarRange();
     long_range = owner->getLongRangeRadarRange();
 
-    // If the target is no longer an enemy, clear the target.
     if (target && !owner->isEnemy(target))
         target = NULL;
 
-    // If we're roaming, select the best target within long-range radar range.
     if (orders == AI_Roaming)
     {
         if (target)
@@ -170,22 +164,16 @@ void ShipAI::updateTarget()
             new_target = findBestTarget(position, long_range);
     }
 
-    // If we're holding ground or flying toward a destination, select only
-    // targets within 2U of our short-range radar range.
     if (orders == AI_StandGround || orders == AI_FlyTowards)
     {
         new_target = findBestTarget(position, short_range + 2000.0f);
     }
 
-    // If we're defending a position, select only targets within 2U of our
-    // short-range radar range.
     if (orders == AI_DefendLocation)
     {
         new_target = findBestTarget(order_target_location, short_range + 2000.0f);
     }
 
-    // If we're flying in formation, select targets only within short-range
-    // radar range.
     if (orders == AI_FlyFormation && order_target)
     {
         P<SpaceShip> ship = order_target;
@@ -196,8 +184,6 @@ void ShipAI::updateTarget()
         }
     }
 
-    // If we're defending a target, select only targets within 2U of our
-    // short-range radar range.
     if (orders == AI_DefendTarget)
     {
         if (order_target)
@@ -211,13 +197,10 @@ void ShipAI::updateTarget()
         new_target = order_target;
     }
 
-    // Check if we need to drop the current target.
     if (target)
     {
         float target_distance = glm::length(target->getPosition() - position);
 
-        // Release the target if it moves more than short-range radar range +
-        // 3U away from us or our destination.
         if ((orders == AI_StandGround
             || orders == AI_DefendLocation
             || orders == AI_DefendTarget
@@ -226,14 +209,11 @@ void ShipAI::updateTarget()
             target = NULL;
         }
 
-        // If we're flying in formation, release the target if it moves more
-        // than short-range radar range + 1U away from us.
         if (orders == AI_FlyFormation && target_distance > short_range + 1000.0f)
         {
             target = NULL;
         }
 
-        // Don't target anything if we're idling, flying blind, or docking.
         if (orders == AI_Idle
             || orders == AI_FlyTowardsBlind
             || orders == AI_Dock)
@@ -242,7 +222,6 @@ void ShipAI::updateTarget()
         }
     }
 
-    // Check if we want to switch to a new target.
     if (new_target)
     {
         if (!target || betterTarget(new_target, target))
@@ -251,12 +230,10 @@ void ShipAI::updateTarget()
         }
     }
 
-    // If we still don't have a target, set that on the owner.
     if (!target)
     {
         owner->target_id = -1;
     }
-    // Otherwise, set the new target on the owner.
     else
     {
         owner->target_id = target->getMultiplayerId();
@@ -265,21 +242,15 @@ void ShipAI::updateTarget()
 
 void ShipAI::runOrders()
 {
-    // Update ranges before calculating
     long_range = owner->getLongRangeRadarRange();
     relay_range = long_range * 2.0f;
 
-    //When we are not attacking a target, follow orders
     switch(owner->getOrder())
     {
     case AI_Idle:            //Don't do anything, don't even attack.
         pathPlanner.clear();
         break;
     case AI_Roaming:         //Fly around and engage at will, without a clear target
-        //Could mean 3 things
-        // 1) we are looking for a target
-        // 2) we ran out of missiles
-        // 3) we have no weapons
         if (has_missiles)
         {
             P<SpaceObject> new_target = findBestTarget(owner->getPosition(), relay_range);
@@ -294,7 +265,6 @@ void ShipAI::runOrders()
             }
         }else if (owner->weapon_tube_count > 0)
         {
-            // Find a station which can re-stock our weapons.
             P<SpaceObject> new_target = findBestMissileRestockTarget(owner->getPosition(), long_range);
             if (new_target)
             {
@@ -338,7 +308,7 @@ void ShipAI::runOrders()
             target_position += vec2FromAngle(vec2ToAngle(target_position - owner->getPosition()) + 170.0f) * circle_distance;
             flyTowards(target_position);
         }else{
-            owner->orderRoaming();    //We pretty much lost our defending target, so just start roaming.
+            owner->orderRoaming();
         }
         break;
     case AI_FlyFormation:    //Fly [order_target_location] offset from [order_target]. Allows for nicely flying in formation.
@@ -349,7 +319,7 @@ void ShipAI::runOrders()
             owner->orderRoaming();
         }
         break;
-    case AI_Attack:          //Attack [order_target] very specificly.
+    case AI_Attack:          //Attack [order_target] and nothing else
         pathPlanner.clear();
         break;
     case AI_Retreat:
@@ -402,7 +372,7 @@ void ShipAI::runOrders()
                 }
             }
         }else{
-            owner->orderRoaming();  //Nothing to dock, just fall back to roaming.
+            owner->orderRoaming();
         }
         break;
     }
@@ -415,7 +385,6 @@ void ShipAI::runAttack(P<SpaceObject> target)
     auto position_diff = target->getPosition() - owner->getPosition();
     float distance = glm::length(position_diff);
 
-    // missile attack
     if (distance < 4500 && has_missiles)
     {
         for(int n=0; n<owner->weapon_tube_count; n++)
@@ -438,7 +407,7 @@ void ShipAI::runAttack(P<SpaceObject> target)
     }else{
         if (weapon_direction == EWeaponDirection::Side || weapon_direction == EWeaponDirection::Left || weapon_direction == EWeaponDirection::Right)
         {
-            //We have side tubes, find out where we want to attack from.
+            //Side tubes: fly around the target instead of straight at it.
             auto target_position = target->getPosition();
             auto diff = target_position - owner->getPosition();
             float angle = vec2ToAngle(diff);
@@ -466,14 +435,13 @@ void ShipAI::flyTowards(glm::vec2 target, float keep_distance)
         auto diff = pathPlanner.route[0] - owner->getPosition();
         float distance = glm::length(diff);
 
-        //Normal flying towards target code
         owner->target_rotation = vec2ToAngle(diff) + (owner->flies_backwards ? 180.0f : 0.0f);
         float rotation_diff = fabs(angleDifference(owner->target_rotation, owner->getRotation()));
 
         if (pathPlanner.route.size() > 1)
             keep_distance = 0.0;
 
-        // setImpulseRequest only if impulse_max_speed is greater than 0.0
+        // Without a maximum speed, the division below would fail.
         if (owner->impulse_max_speed > 0.0f)
         {
             if (distance > keep_distance + owner->impulse_max_speed * 5.0f)
@@ -505,7 +473,6 @@ void ShipAI::flyFormation(P<SpaceObject> target, glm::vec2 offset)
         auto diff = target_position - owner->getPosition();
         float distance = glm::length(diff);
 
-        //Formation flying code
         float r = owner->getRadius() * 5.0f;
         owner->target_rotation = vec2ToAngle(diff);
         if (distance > r * 3)
@@ -562,8 +529,6 @@ float ShipAI::targetScore(P<SpaceObject> target)
 {
     auto position_difference = target->getPosition() - owner->getPosition();
     float distance = glm::length(position_difference);
-    //auto position_difference_normal = position_difference / distance;
-    //float rel_velocity = dot(target->getVelocity(), position_difference_normal) - dot(getVelocity(), position_difference_normal);
     float angle_difference = angleDifference(owner->getRotation(), vec2ToAngle(position_difference));
     float score = -distance - std::abs(angle_difference / owner->turn_speed * owner->impulse_max_speed) * 1.5f;
     if (P<SpaceStation>(target))
@@ -587,7 +552,7 @@ bool ShipAI::betterTarget(P<SpaceObject> new_target, P<SpaceObject> current_targ
     float new_score = targetScore(new_target);
     float current_score = targetScore(current_target);
 
-    // Ignore targets if their score is the lowest possible value.
+    // targetScore returns min() for a target to ignore.
     if (new_score == std::numeric_limits<float>::min())
         return false;
     if (current_score == std::numeric_limits<float>::min())
@@ -601,10 +566,9 @@ bool ShipAI::betterTarget(P<SpaceObject> new_target, P<SpaceObject> current_targ
 
 float ShipAI::calculateFiringSolution(P<SpaceObject> target, int tube_index)
 {
-    // Update ranges before calculating
     short_range = owner->getShortRangeRadarRange();
 
-    // Never fire missiles at scan probes.
+    // Never fire missiles at scan probes. Infinity means: do not fire.
     if (P<ScanProbe>(target))
     {
         return std::numeric_limits<float>::infinity();
@@ -617,22 +581,19 @@ float ShipAI::calculateFiringSolution(P<SpaceObject> target, int tube_index)
         return std::numeric_limits<float>::infinity();
     }
 
-    // Search if a non-enemy ship might be damaged by a missile attack on a
-    // line of fire within our short-range radar range.
+    // Hold fire when a ship or station that is not an enemy is close to the line of fire.
     auto target_position = target->getPosition();
     const float target_distance = glm::length(owner->getPosition() - target_position);
     const float search_distance = std::min(short_range, target_distance + 500.0f);
     const float target_angle = vec2ToAngle(target_position - owner->getPosition());
     const float search_angle = 5.0;
 
-    // Verify if missle can be fired safely
     PVector<Collisionable> objectList = CollisionManager::queryArea(owner->getPosition() - glm::vec2(search_distance, search_distance), owner->getPosition() + glm::vec2(search_distance, search_distance));
     foreach(Collisionable, c, objectList)
     {
         P<SpaceObject> obj = c;
         if (obj && !obj->isEnemy(owner) && (P<SpaceShip>(obj) || P<SpaceStation>(obj)))
         {
-            // Ship in research triangle
             const auto owner_to_obj = obj->getPosition() - owner->getPosition();
             const float heading_to_obj = vec2ToAngle(owner_to_obj);
             const float angle_from_heading_to_target = std::abs(angleDifference(heading_to_obj, target_angle));
@@ -642,14 +603,11 @@ float ShipAI::calculateFiringSolution(P<SpaceObject> target, int tube_index)
         }
     }
 
-    //Use the general weapon tube targeting to get the final firing solution.
     return owner->weapon_tube[tube_index].calculateFiringSolution(target);
 }
 
 P<SpaceObject> ShipAI::findBestMissileRestockTarget(glm::vec2 position, float radius)
 {
-    // Check each object within the given radius. If it's friendly, we can dock
-    // to it, and it can restock our missiles, then select it.
     float target_score = 0.0;
     PVector<Collisionable> objectList = CollisionManager::queryArea(position - glm::vec2(radius, radius), position + glm::vec2(radius, radius));
     P<SpaceObject> target;
@@ -661,7 +619,6 @@ P<SpaceObject> ShipAI::findBestMissileRestockTarget(glm::vec2 position, float ra
             continue;
         if (space_object->canBeDockedBy(owner) == DockStyle::None || !space_object->canRestockMissiles())
             continue;
-        //calculate score
         auto position_difference = space_object->getPosition() - owner_position;
         float distance = glm::length(position_difference);
         float angle_difference = angleDifference(owner->getRotation(), vec2ToAngle(position_difference));

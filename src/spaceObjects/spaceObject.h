@@ -41,7 +41,7 @@ public:
     {}
 };
 
-// Radar signature data, used by rawScannerDataOverlay.
+// Radar signature data, used by RawScannerDataRadarOverlay.
 class RawRadarSignatureInfo
 {
 public:
@@ -82,9 +82,7 @@ enum EScannedState
     SS_FullScan
 };
 
-/*! Radar rendering layer.
-* Allow relative ordering of objects for drawing
-*/
+// Drawing order on the radar, the first at the bottom
 enum class ERadarLayer
 {
     BackgroundZone,
@@ -109,13 +107,7 @@ class SpaceObject : public Collisionable, public MultiplayerObject
     } object_description;
     RawRadarSignatureInfo radar_signature;
 
-    /*!
-     * Scan state per faction. Implementation wise, this vector is resized when
-     * a scan is done. The vector is indexed by faction ID, which means the
-     * vector can be smaller than the number of available factions.
-     * When the vector is smaller then the required faction ID, the scan state
-     * is SS_NotScanned
-     */
+    // Indexed by faction ID. It only grows when a scan is done, so a missing entry means SS_NotScanned.
     std::vector<EScannedState> scanned_by_faction;
 public:
     string comms_script_name;
@@ -133,7 +125,7 @@ public:
     glm::vec2 nearestHullPoint(glm::vec2 position);     // position itself when it is inside the collision shape
 
 
-    // Return the object's raw radar signature. The default signature is 0,0,0.
+    // The default signature is 0,0,0.
     virtual RawRadarSignatureInfo getRadarSignatureInfo() { return radar_signature; }
     void setRadarSignatureInfo(float grav, float elec, float bio) { radar_signature = RawRadarSignatureInfo(grav, elec, bio); }
     float getRadarSignatureGravity() { return radar_signature.gravity; }
@@ -251,9 +243,7 @@ protected:
 };
 
 template<> void convert<EDamageType>::param(lua_State* L, int& idx, EDamageType& dt);
-// Define a script conversion function for the DamageInfo structure.
 template<> void convert<DamageInfo>::param(lua_State* L, int& idx, DamageInfo& di);
-// Function to convert a lua parameter to a scan state.
 template<> void convert<EScannedState>::param(lua_State* L, int& idx, EScannedState& ss);
 
 #endif//SPACE_OBJECT_H

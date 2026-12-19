@@ -64,48 +64,23 @@ public:
     string getName();
     void setMesh(string mesh_name);
 
-    /*!
-     * Set the texture (by name)
-     */
     void setTexture(string texture_name);
 
-    /*!
-     * Set the specular texture (by name)
-     */
     void setSpecular(string specular_texture_name);
 
-    /*!
-     * Set the Illumination texture (by name)
-     */
     void setIllumination(string illumination_texture_name);
 
-    /*!
-     * \brief Set the offset by which this model data needs to be rendered.
-     *
-     * \param mesh_offset 3D offset of the model.
-     * Not all models have the same origin, so we can use this to compensate for that.
-     */
+    // Compensates for a model with its origin in the wrong place.
     void setRenderOffset(glm::vec3 mesh_offset);
 
-    /*!
-     * Set the scale of the model.
-     *
-     * Note that this sets the uniform scale. We've not had a reason to set non-uniform scale.
-     */
     void setScale(float scale);
     void setRadius(float radius);
     void setCollisionBox(glm::vec2 collision_box);
 
-    /*!
-     * Add a (missile) tube position (location from which a tube based weapon is fired
-     */
     void addTubePosition(glm::vec3 position);
 
-    /*!
-     * Add a particle emitter
-     */
     void addEngineEmitter(glm::vec3 position, glm::vec3 color, float scale);
-    //Depricated
+    //Deprecated: use addEngineEmitter
     void addEngineEmitor(glm::vec3 position, glm::vec3 color, float scale);
 
     glm::vec2 getTubePosition2D(int index);

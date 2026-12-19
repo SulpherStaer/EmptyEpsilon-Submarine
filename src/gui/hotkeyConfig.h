@@ -113,7 +113,6 @@ public:
     sp::io::Keybinding relay_alert_level_yellow;
     sp::io::Keybinding relay_alert_level_red;
 
-    // Cinematic View
     struct CinematicKeys {
         CinematicKeys();
         void init();
@@ -134,7 +133,6 @@ public:
         sp::io::Keybinding tilt_up;
     } cinematic;
 
-    // Top-down View
     struct TopDownKeys {
         TopDownKeys();
         void init();

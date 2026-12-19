@@ -1,7 +1,6 @@
 #ifndef _SHIPTEMPLATE_HPP_
 #define _SHIPTEMPLATE_HPP_
 
-/* Define script conversion function for the ESystem enum. */
 template<> void convert<ESystem>::param(lua_State* L, int& idx, ESystem& es)
 {
     string str = string(luaL_checkstring(L, idx++)).lower();
@@ -19,7 +18,6 @@ template<> void convert<ESystem>::param(lua_State* L, int& idx, ESystem& es)
         es = SYS_None;
 }
 
-/* Define script conversion function for the ShipTemplate::TemplateType enum. */
 template<> void convert<ShipTemplate::TemplateType>::param(lua_State* L, int& idx, ShipTemplate::TemplateType& tt)
 {
     string str = string(luaL_checkstring(L, idx++)).lower();

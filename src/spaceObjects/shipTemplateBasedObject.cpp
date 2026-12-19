@@ -10,15 +10,15 @@
 /// Objects of this class can't be created by scripts, but SpaceStation and child classes of SpaceShip can.
 REGISTER_SCRIPT_SUBCLASS_NO_CREATE(ShipTemplateBasedObject, SpaceObject)
 {
-    /// Sets this ShipTemplate that defines this STBO's traits, and then applies them to this STBO.
+    /// Sets the ShipTemplate that defines this STBO's traits, and then applies them to this STBO.
     /// ShipTemplates define the STBO's class, weapons, hull strength, 3D appearance, and more.
     /// See the ShipTemplate class for details, and files in scripts/shiptemplates/ for the default templates.
-    /// WARNING: Using a string that is not a valid ShipTemplate name crashes the game!
+    /// An invalid ShipTemplate name has no effect and logs an error.
     /// ShipTemplate string names are case-sensitive.
     /// Examples:
-    /// CpuShip():setTemplate("Phobos T3")
-    /// PlayerSpaceship():setTemplate("Phobos M3P")
-    /// SpaceStation():setTemplate("Large Station")
+    /// CpuShip():setTemplate("Test Sub")
+    /// PlayerSpaceship():setTemplate("Test Sub")
+    /// SpaceStation():setTemplate("Base")
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, setTemplate);
     /// [DEPRECATED]
     /// Use ShipTemplateBasedObject:setTemplate().
@@ -40,11 +40,12 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(ShipTemplateBasedObject, SpaceObject)
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, getHullMax);
     /// Sets this STBO's hull points.
     /// If set to a value larger than the maximum, this sets the value to the limit.
-    /// If set to a value less than 0, this sets the value to 0.
+    /// A negative value has no effect.
     /// Note that setting this value to 0 doesn't immediately destroy the STBO.
-    /// Example: stbo:setHull(100) -- sets the hull point limit to either 100, or the limit if less than 100
+    /// Example: stbo:setHull(100) -- sets the hull points to 100, or to the maximum if that is less than 100
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, setHull);
-    /// Sets this STBO's maximum limit of hull points.
+    /// Sets this STBO's maximum limit of hull points, and lowers the hull points to it if needed.
+    /// A negative value has no effect.
     /// Note that SpaceStations can't repair their own hull, so this only changes the percentage of remaining hull.
     /// Example: stbo:setHullMax(100) -- sets the hull point limit to 100
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, setHullMax);
@@ -69,7 +70,7 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(ShipTemplateBasedObject, SpaceObject)
     /// Example: stbo:getSharesEnergyWithDocked()
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, getSharesEnergyWithDocked);
     /// Defines whether this STBO supplies energy to docked PlayerSpaceships.
-    /// Example: stbo:getSharesEnergyWithDocked(false)
+    /// Example: stbo:setSharesEnergyWithDocked(false)
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, setSharesEnergyWithDocked);
     /// Returns whether this STBO repairs docked SpaceShips.
     /// Example: stbo:getRepairDocked()
@@ -94,16 +95,15 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(ShipTemplateBasedObject, SpaceObject)
     /// Example: stbo:getLongRangeRadarRange()
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, getLongRangeRadarRange);
     /// Sets this STBO's long-range radar range.
-    /// PlayerSpaceships use this range on the science and operations screens' radar.
+    /// PlayerSpaceships use this range on the operations screen's radar.
     /// AI orders of CpuShips use this range to detect potential targets.
     /// Example: stbo:setLongRangeRadarRange(20000) -- sets the long-range radar range to 20U
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, setLongRangeRadarRange);
     /// Returns this STBO's short-range radar range.
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, getShortRangeRadarRange);
     /// Sets this STBO's short-range radar range.
-    /// PlayerSpaceships use this range on the helms, weapons, and single pilot screens' radar.
+    /// PlayerSpaceships use this range on the tactical screen's radar.
     /// AI orders of CpuShips use this range to decide when to disengage pursuit of fleeing targets.
-    /// This also defines the shared radar radius on the relay screen for friendly ships and stations.
     /// Example: stbo:setShortRangeRadarRange(4000) -- sets the short-range radar range to 4U
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, setShortRangeRadarRange);
     /// Defines a function to call when this STBO takes damage.
@@ -111,8 +111,8 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(ShipTemplateBasedObject, SpaceObject)
     /// Example: stbo:onTakingDamage(function(this_stbo,instigator) print(this_stbo:getCallSign() .. " was damaged by " .. instigator:getCallSign()) end)
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, onTakingDamage);
     /// Defines a function to call when this STBO is destroyed by taking damage.
-    /// Passes the object taking damage and the instigator SpaceObject that delivered the destroying damage (or nil) to the function.
-    /// Example: stbo:onTakingDamage(function(this_stbo,instigator) print(this_stbo:getCallSign() .. " was destroyed by " .. instigator:getCallSign()) end)
+    /// Passes the destroyed object and the instigator SpaceObject, or nil when there is none, to the function.
+    /// Example: stbo:onDestruction(function(stbo,instigator) print(stbo:getCallSign() .. " was destroyed") end)
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, onDestruction);
 }
 
@@ -143,14 +143,10 @@ ShipTemplateBasedObject::ShipTemplateBasedObject(float collision_range, string m
 
 void ShipTemplateBasedObject::update(float delta)
 {
-    // All ShipTemplateBasedObjects should have a valid template.
-    // If this object lacks a template, or has an inconsistent template...
     if (!ship_template || ship_template->getName() != template_name)
     {
-        // Attempt to align the object's template to its reported template name.
         ship_template = ShipTemplate::getTemplate(template_name);
 
-        // If the template still doesn't exist, destroy the object.
         if (!ship_template)
         {
             LOG(ERROR) << "ShipTemplateBasedObject with ID " << string(getMultiplayerId()) << " lacked a template, so it was destroyed.";
@@ -158,7 +154,6 @@ void ShipTemplateBasedObject::update(float delta)
             return;
         }
 
-        // If it does exist, set up its collider and model.
         ship_template->setCollisionData(this);
         model_info.setData(ship_template->model_data);
     }
@@ -227,7 +222,6 @@ void ShipTemplateBasedObject::setTemplate(string template_name)
 
     hull_strength = hull_max = ship_template->hull;
 
-    // Set the ship's radar ranges.
     long_range_radar_range = ship_template->long_range_radar_range;
     short_range_radar_range = ship_template->short_range_radar_range;
 
@@ -240,7 +234,6 @@ void ShipTemplateBasedObject::setTemplate(string template_name)
     ship_template->setCollisionData(this);
     model_info.setData(ship_template->model_data);
 
-    //Call the virtual applyTemplateValues function so subclasses can get extra values from the ship templates.
     applyTemplateValues();
 }
 

@@ -29,7 +29,7 @@ EEHttpServer::EEHttpServer(int port, string static_file_path)
         Use _OBJECT_=someObjectGetter() to get the object of which to call functions
         Defaults to getPlayerShip(-1)
 
-        Syntax: /get.lua?dictionaryKey=functionName("arguments)
+        Syntax: /get.lua?dictionaryKey=functionName("arguments")
 
         Example Getter: /get.lua?hull=getHull()&decoys=getWeaponStorage("decoy")
         Creates the following LUA-code:
@@ -55,7 +55,6 @@ EEHttpServer::EEHttpServer(int port, string static_file_path)
         P<ScriptObject> script;
         string output;
 
-        // Look for _OBJECT_ in parameters. If not found, use default
         i = request.query.find(sOBJECT);
         if (i != request.query.end())
         {
@@ -66,25 +65,20 @@ EEHttpServer::EEHttpServer(int port, string static_file_path)
                   "if object == nil then return {error = \"No valid object\"} end\n" +
                   "return {";
 
-        // Loop through URL parameters
         for (i = request.query.begin(); i != request.query.end(); i++)
         {
             if (i->first == sOBJECT)
                 continue;
-            // Fail if trying to set stuff. We only do get.
             if (i->second.substr(0, 3) == "set")
             {
                 return "{\"ERROR\": \"Cannot set values through get.lua\", \"COMMAND\": \"" + i->second + "\"}";
             }
-            // Build LUA-code
             luaCode += i->first + " = object:" + i->second + ", ";
         }   luaCode += "}";
 
-        // Run script
         script = new ScriptObject();
         script->setMaxRunCycles(100000);
 
-        // Return dictionary with error, else output
         if (!script->runCode(luaCode, output))
         {
             output = "{\"ERROR\": \"Script error\"}";
