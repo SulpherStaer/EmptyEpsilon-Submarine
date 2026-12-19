@@ -9,7 +9,6 @@
 #include "gui/gui2_panel.h"
 
 #include "screenComponents/rotatingModelView.h"
-#include "screenComponents/sonarView.h"
 
 DatabaseViewComponent::DatabaseViewComponent(GuiContainer* owner)
 : GuiElement(owner, "DATABASE_VIEW")
@@ -164,10 +163,8 @@ void DatabaseViewComponent::display()
         }
         else if(selected_entry->getImage() != "")
         {
-            if (selected_entry->getImage().startswith("radar/"))
-                (new GuiEchoPicture(visual, "DATABASE_IMAGE", selected_entry->getImage()))->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
-            else
-                (new GuiImage(visual, "DATABASE_IMAGE", selected_entry->getImage()))->setPosition(0, 0, sp::Alignment::Center)->setSize(200, 200);
+            auto image = new GuiImage(visual, "DATABASE_IMAGE", selected_entry->image);
+            image->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
         }
     }
     if (has_text)

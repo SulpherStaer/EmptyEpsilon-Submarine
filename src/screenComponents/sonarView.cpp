@@ -108,8 +108,9 @@ static bool returnsEcho(P<SpaceObject> obj)
 }
 
 // The look comes from the template's radar trace, so a new template in Lua can reuse one.
-static EEchoLook echoLook(const string& trace)
+static EEchoLook echoLook(P<SpaceObject> obj)
 {
+    string trace = sonarTrace(obj);
     if (trace.find("radar/creature_fish") == 0)
         return EEchoLook::Fish;
     if (trace.find("radar/creature_leviathan") == 0)
@@ -500,7 +501,7 @@ void GuiSonarView::updatePing(float range, float radius)
                 memory.echo(obj, obj->getPosition() + error, now);
                 continue;
             }
-            EEchoLook look = echoLook(sonarTrace(obj));
+            EEchoLook look = echoLook(obj);
             auto wave = swim_waves.find(obj->getMultiplayerId());    // the bend its shadow was cast with
             glm::vec2 swim = wave != swim_waves.end() ? wave->second : glm::vec2(0.0f, 0.0f);
             // A contact that answers again has one mark: the newest.
@@ -549,7 +550,7 @@ void GuiSonarView::sampleTerrain(glm::vec2 origin, float range, float now, float
     {
         if (obj == my_spaceship || !returnsEcho(obj) || glm::length(obj->getPosition() - origin) > range + obj->getRadius())
             continue;
-        EEchoLook look = echoLook(sonarTrace(obj));
+        EEchoLook look = echoLook(obj);
         bool swims = sonarTrace(obj).find("radar/creature_") == 0
             && sonarTrace(obj).find("radar/creature_whale") != 0;   // a whale stays straight: it has to pass for a sub
         if (swims)
@@ -830,44 +831,6 @@ void GuiSonarView::drawShape(sp::RenderTarget& renderer, const Echo& echo, glm::
                 speckle(renderer, point, center, radius, strength, alpha, color, cell);
         }
     }
-}
-
-GuiEchoPicture::GuiEchoPicture(GuiContainer* owner, string id, string trace)
-: GuiSonarView(owner, id), trace(trace)
-{
-}
-
-void GuiEchoPicture::onDraw(sp::RenderTarget& renderer)
-{
-    const float heading = -40.0f;
-    const uint32_t seed = 1;
-    const glm::vec2 center = getCenterPoint();
-    const float radius = std::min(rect.size.x, rect.size.y) * 0.5f / bezel_width;
-    if (radius <= 0.0f)
-        return;
-    renderer.fillCircle(center, radius, scope_palettes[int(palette)].background);
-
-    Echo body{nullptr, glm::vec2(0.0f, 0.0f), 1.0f, 0.0f, seed, EContactClass::Undiscovered, echoLook(trace), heading, trace, glm::vec2(0.0f, 0.0f), {}};
-    float scale = radius * 0.8f;
-    glm::vec2 middle = center;
-    if (trace == "radar/creature_kraken.png")
-    {
-        // Arms like those of an idle kraken in scripts/creatures.lua, in body radii.
-        const int arms = 8;
-        const float fan = 70.0f;
-        const float reach = 1.6f;
-        const float tip = 0.25f;
-        const glm::vec2 forward = vec2FromAngle(heading);
-        for(int arm = 0; arm < arms; arm++)
-        {
-            float angle = heading + ((float(arm) + 0.5f) / float(arms) * 2.0f - 1.0f) * fan;
-            armDiscs(forward * kraken_mouth, 1.0f, forward * kraken_mouth + vec2FromAngle(angle) * reach, tip, seed + uint32_t(arm), glm::vec2(0.0f, 0.0f), body.arm);
-        }
-        scale = radius * 0.5f;
-        middle -= forward * (kraken_mouth * scale);
-    }
-    drawShape(renderer, body, middle, center, scale, radius, contactColor(body.contact_class), false);
-    drawBezel(renderer, center, radius, scope_palettes[int(palette)].phosphor);
 }
 
 // An arrow on the rim follows the bearing of everything passive sonar hears, with a rough distance beside it.

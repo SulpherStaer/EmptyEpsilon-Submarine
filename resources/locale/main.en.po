@@ -218,7 +218,7 @@ msgstr ""
 #: src/playerInfo.cpp:264
 msgctxt "station"
 msgid "Database"
-msgstr "Field guide"
+msgstr ""
 
 #: src/playerInfo.cpp:265
 msgctxt "station"

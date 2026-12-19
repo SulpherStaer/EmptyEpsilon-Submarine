@@ -24,10 +24,6 @@ A PC that switches stations keeps its theme; restart EE after changing it so the
 
 `python3 submarine/tools/make_hull_images.py` (needs numpy and Pillow) draws all of these and the buttons. It overwrites them, so it also overwrites your own picture.
 
-### Field guide
-
-Pages are in `scripts/science_db.lua`; the comment at the top says how to add one.
-
 ## Seabed
 
 Every scenario gets a random seabed for free; the sonar draws it as the ping ring passes (shallow rock brightest). It never blocks a sub: only walls you add do. To shape it, call these from `init()` or the GM Lua console:

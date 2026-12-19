@@ -30,7 +30,6 @@ private:
     GuiLabel* name_caption;
     GuiTextEntry* name_entry;
     GuiButton* trace_button;
-    GuiOverlay* guide;          // the field guide, over the whole station
     GuiContactTrace* trace;     // a contact has to be drawn around before it gets a type or a name
     P<SpaceObject> named;       // whose name is in name_entry
     GuiLabel* pulse_label;

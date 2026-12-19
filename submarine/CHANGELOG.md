@@ -8,10 +8,7 @@ What changed in each release of the submarine version, newest first. Every compu
 
 - Changed: every station and menu has a steel hull behind it, in the station's colour, and every sonar scope sits in a bolted steel ring. Buttons and panels match. The picture is `resources/gui/background/hull.png`; it replaces `crosses.png`.
 - Changed: Sonar's scope is in the middle of the screen.
-
-### Field guide
-
-- Added: a "Field guide" button on Sonar, with pages about the creatures, structures, weapons and how to read the sonar. Creatures and structures are drawn the way the scope shows them. It replaces the space database, also on that station.
+- Removed: the space database. The Database station is empty unless a scenario adds pages.
 
 ### Weapons
 

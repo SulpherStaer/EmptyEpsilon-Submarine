@@ -8,7 +8,6 @@
 #include "screenComponents/contactTrace.h"
 #include "screenComponents/alertOverlay.h"
 #include "screenComponents/customShipFunctions.h"
-#include "screenComponents/databaseView.h"
 #include "screenComponents/hullBackground.h"
 
 #include "gui/gui2_button.h"
@@ -89,21 +88,10 @@ SonarScreen::SonarScreen(GuiContainer* owner, ECrewPosition crew_position)
     pulse_label = new GuiLabel(passive, "PULSE", "", 24);
     pulse_label->setColor(glm::u8vec4(255, 90, 70, 255))->addBackground()->setSize(GuiElement::GuiSizeMax, 45)->hide();
 
-    (new GuiButton(this, "GUIDE_OPEN", tr("sonar", "Field guide"), [this]() {
-        guide->show();
-    }))->setPosition(-20, -75, sp::Alignment::BottomRight)->setSize(250, 50);
-
-    // Last, so these cover the station.
+    // Last, so it covers the station.
     trace = new GuiContactTrace(this, sonar, [this]() {
         labelMarked(EContactClass::Unknown);
     });
-    guide = new GuiOverlay(this, "GUIDE", colorConfig.background);
-    new GuiHullBackground(guide);
-    (new DatabaseViewComponent(guide))->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
-    (new GuiButton(guide, "GUIDE_CLOSE", tr("sonar", "Back to sonar"), [this]() {
-        guide->hide();
-    }))->setPosition(20, -20, sp::Alignment::BottomLeft)->setSize(250, 50);
-    guide->hide();
 }
 
 void SonarScreen::labelMarked(EContactClass contact_class)
