@@ -1,0 +1,109 @@
+# Change log
+
+What changed in each release of the submarine version, newest first. Every computer in a game needs the same release. It leaves out changes to EmptyEpsilon itself.
+
+## 2026.12.19.1
+
+### Sonar
+
+- Added: Sonar identifies a new contact by drawing a rough line around its shape ("Identify"). After that it can get a type and a name.
+- Added: a small list of the type colours on every sonar screen except Navigation.
+- Changed: a new contact has no colour or outline until it is identified, so it can blend in with the seabed.
+- Changed: everything is drawn at its true size on every range, and hulls match their pictures.
+- Changed: your own submarine is in the middle of every scope, at its true size and in that screen's colour.
+- Changed: each station picks its own range. The picture still only updates when Sonar pings.
+- Changed: passive sonar shows arrows with a distance on the edge of the scope, instead of text.
+- Changed: a contact can be tapped anywhere on its shape.
+
+### Ramming and creatures
+
+- Added: steering into something rams it, with damage and a thud. What you push moves along on the scope.
+- Changed: calm creatures no longer bump into subs, and fish never attack.
+- Changed: the submarine and the whale are bigger. Turning away from a torpedo late no longer always saves you.
+
+### Other stations
+
+- Changed: Weapons can aim at every contact, also one that is not identified.
+- Removed: reputation, callsign and faction on Navigation.
+
+### Game master
+
+- Added: "Edit map", with tools to draw, erase, move, bend, copy and delete walls, and undo. It replaces the "Seabed:" buttons.
+- Added: three kinds of wall: one that blocks, a low one and a gentle hill that subs can pass over.
+- Changed: scattering rocks shows where they will go before you click.
+- Changed: map icons stay big enough to click when zoomed out.
+- Changed: the random seabed never blocks a sub. Only walls that you add do.
+- Removed: the "Showboat" and seabed test scenarios.
+
+## 2026.12.18.6
+
+- Changed: the credits on the start screen. The rest is the same as 2026.12.18.5.
+
+## 2026.12.18.5
+
+### Sonar
+
+- Added: Sonar labels contacts as Creature, Vehicle, Structure or Mine, and every station sees the label.
+- Changed: marks no longer fade. They stay until a newer ping sweeps that spot.
+- Changed: only Sonar can ping or switch on active sonar. Single Pilot pings for itself.
+- Changed: passive sonar is shown as text.
+
+### Other stations
+
+- Added: a red ring around a mine on Helms, showing its trigger range.
+- Changed: Navigation shows your sub, the terrain, your own bases and the waypoints, and no other ships.
+- Changed: the main screen shows the sonar picture with heading, speed and waypoint numbers.
+- Changed: Single Pilot has the same torpedo controls as Weapons.
+
+### Creatures
+
+- Added: jellyfish, manta ray and whale. On sonar the whale looks like a submarine.
+- Changed: creatures stay neutral until the GM makes them fight, and ramming is their only attack. The GM can set the damage.
+- Changed: the leviathan is smaller.
+- Fixed: creatures swimming backwards. A fleeing kraken still does.
+
+### Game master
+
+- Added: wreck, container, base, base entrance and pipeline in the Create list.
+- Added: selecting, copying, pasting and deleting a wall.
+- Added: saving the seabed as a picture, and opening one.
+- Changed: "Copy scenario" copies the seabed too.
+- Changed: mines react to subs, not to creatures, and can be shot.
+- Fixed: a sub or creature placed inside rock moves to open water.
+
+## 2026.12.18.4
+
+- Added: the GM can draw walls, scatter rocks and undo.
+- Changed: the hull charger needs 150% power from Engineering.
+- Changed: torpedoes do 35 damage instead of 70, so a sub takes 3 hits.
+- Changed: the main screen opens on the instruments, with a countdown for each running torpedo.
+- Changed: walls also stop creatures and computer-controlled subs, and torpedoes blow up against them.
+
+## 2026.12.18.3
+
+- Added: the electrified hull ("Hull Charger"), which destroys torpedoes nearby and scares creatures off.
+- Added: a warning on the scopes for a torpedo that is homing on you.
+- Added: your own torpedoes and their path on every scope.
+- Added: a map with height lines for Relay and the GM.
+- Added: underwater sounds: the sea, engines, pings and creatures.
+- Changed: creatures leave subs alone until the GM makes them hostile.
+- Changed: the kraken is a giant squid, 900 m across, with weaker bites.
+- Changed: walls stop your sub, without damage.
+- Changed: Single Pilot can run a whole sub alone, for the enemy side.
+
+## 2026.12.18.2
+
+- Removed: the space scenarios, tutorials, ships, stations, planets, black holes, wormholes and music.
+- Removed: every language except English, and the Discord and Steam links.
+- The download went from 276 MB to 55 MB.
+
+## 2026.12.18
+
+First release, based on EmptyEpsilon 2024.12.08.
+
+- Added: a scanning sonar picture with seabed and shadows, in three ranges: 2, 6 and 18 km.
+- Added: passive sonar, which hears subs and creatures that move.
+- Added: rock blocks sonar, so subs can hide behind it.
+- Added: colour themes for the stations: amber, red and sea-green.
+- Added: fish school, shark, kraken and leviathan, with GM buttons for fight, flight and freeze.
+- Added: a guide for making your own creatures.
