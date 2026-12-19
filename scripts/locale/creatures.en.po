@@ -1,0 +1,31 @@
+#: scripts/creatures.lua:1159
+#, lua-format
+msgctxt "buttonGM"
+msgid "Ram %s: more"
+msgstr ""
+
+#: scripts/creatures.lua:1160
+#, lua-format
+msgctxt "buttonGM"
+msgid "Ram %s: less"
+msgstr ""
+
+#: scripts/creatures.lua:1232
+msgctxt "buttonGM"
+msgid "Creatures: fight"
+msgstr ""
+
+#: scripts/creatures.lua:1236
+msgctxt "buttonGM"
+msgid "Creatures: flight"
+msgstr ""
+
+#: scripts/creatures.lua:1240
+msgctxt "buttonGM"
+msgid "Creatures: freeze"
+msgstr ""
+
+#: scripts/creatures.lua:1244
+msgctxt "buttonGM"
+msgid "Kraken: guard"
+msgstr ""

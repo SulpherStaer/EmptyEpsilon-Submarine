@@ -1,0 +1,9 @@
+#: scripts/shiptemplates/customFrontier_Subs.lua:1
+msgctxt "class"
+msgid "Submarine"
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Subs.lua:1
+msgctxt "subclass"
+msgid "Scout"
+msgstr ""

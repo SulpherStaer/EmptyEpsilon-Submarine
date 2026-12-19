@@ -1,75 +1,49 @@
-![EmptyEpsilon logo](https://raw.githubusercontent.com/daid/EmptyEpsilon/master/resources/logo_full.png)
+![EmptyEpsilon logo](resources/logo_full.png)
 
-Started as a cross-platform, open-source "clone" of [Artemis Spaceship Bridge Simulator](https://www.artemisspaceshipbridge.com/), **EmptyEpsilon** has already deviated from Artemis with new features and gameplay, including a Game Master mode and multiple AI factions. We strive to get EmptyEpsilon working on several platforms, and Windows, Linux, and Android are fully supported.
+# EmptyEpsilon: submarine version
 
-The game is written in C++ with the [SeriousProton](https://github.com/daid/SeriousProton) engine and uses [SDL2](http://www.libsdl.org/) for most of the heavy lifting.
+A bridge simulator in which a crew runs a submarine together. Each player has their own station: one steers, one listens, one fires, and nobody sees everything. A game master (GM) runs the world around them, with enemy subs, sea creatures and walls of rock.
 
-## Download and install
+It is based on [EmptyEpsilon](https://github.com/daid/EmptyEpsilon) release EE-2024.12.08, with the spaceship parts taken out. It can't connect to the original game, and scenarios made for the original will often not run.
 
-Official releases for Windows, Linux (as a .deb package), and Android (beta quality) are available from the [EmptyEpsilon website](https://daid.github.io/EmptyEpsilon/#tabs=5) or [GitHub releases](https://github.com/daid/EmptyEpsilon/releases). Make sure the host and all players run the same version number of EmptyEpsilon; otherwise, players won't be able to connect.
+## Play
 
--   Windows releases are distributed as self-contained ZIP archives that don't need installation. You can expand the ZIP archive and launch EmptyEpsilon directly from the expanded folder.
--   The .deb package requires freetype and SDL2 packages to be installed on your Linux distribution.
--   The Android APK is built for the `armeabi-v7a` ABI and should launch on most Android phones and tablets with ARM processors. (For ARM v8, see [the wiki](https://github.com/daid/EmptyEpsilon/wiki/Build%5CAndroid#build-for-64-bit-arm-v8).) The official ARM APK won't install on Intel x86 or x86_64 devices running Android, but is compatible with [Android Emulator system images that support ARM ABIs](https://android-developers.googleblog.com/2020/03/run-arm-apps-on-android-emulator.html). To build a 32- or 64-bit x86 APK, see [the wiki](https://github.com/daid/EmptyEpsilon/wiki/Build%5CAndroid#build-for-x86).
+Every computer needs the same release of this version, or it can't connect.
 
-### Configuration files
+1. **Install:** unzip the Windows zip on every computer and start `EmptyEpsilon.exe`. When you update, read `CHANGELOG.md` in the zip first.
+2. **Host:** on one computer, choose "Start server" and then a scenario. The others need to reach it on port 35666 (TCP and UDP).
+3. **Join:** on the other computers, choose "Start client", pick the server, then your submarine and your station.
 
-EmptyEpsilon settings are stored in an `options.ini` file located in either the `.emptyepsilon` directory of your user home or the same directory as the EmptyEpsilon launcher. For details, see [this repository's wiki](https://github.com/daid/EmptyEpsilon/wiki/Preferences-file).
+| Station | What it does |
+|---|---|
+| Helms | steers |
+| Weapons | loads and fires torpedoes and decoys |
+| Engineering | divides power and coolant |
+| Sonar | pings, listens and works out what is out there |
+| Navigation | keeps the map and the waypoints, and talks to others |
 
-### Build from source
+There are also stations that combine these for a small crew, and a main screen for the whole bridge. The GM chooses "Game master" on the computer that hosts.
 
-See this repository's wiki for guidance on [building EmptyEpsilon from source](https://github.com/daid/EmptyEpsilon/wiki/Build). Several Build subpages on the wiki provide steps for building on specific operating systems, distributions, or hardware.
+Settings are in `options.ini` and keys in `keybindings.json`: next to `EmptyEpsilon.exe` on Windows, in `~/.emptyepsilon` on Linux. If something goes wrong on Windows, look in `EmptyEpsilon.log` next to the program.
 
-## Community
+## Make scenarios
 
-For information on EmptyEpsilon's Discord and forums communities, and regularly planned hosted game sessions, see the [EmptyEpsilon website](https://daid.github.io/EmptyEpsilon/#tabs=6). If you run public EmptyEpsilon games or use it in your gaming projects, [file an issue](https://github.com/daid/EmptyEpsilon/issues) to request to be added to that page.
+- [submarine/README.md](submarine/README.md): the seabed, the GM's map tools, and an example scenario to start from.
+- [submarine/guides/lua-guide.md](submarine/guides/lua-guide.md): how scripts work here, and the traps.
+- [submarine/guides/creature-shapes.md](submarine/guides/creature-shapes.md): make or change sea creatures.
+- `script_reference.html`: a page with every script function. It is in the zip, and building the game writes it to `../build`. EmptyEpsilon's own website also describes functions that this version doesn't have.
 
-## Contribute
+## Build
 
-If you want to contribute, we're mostly looking for awesome models, sound effects, and music. The game is tested regulary by some of our trusty colleagues.
+Put this repository in a folder named `src-EmptyEpsilon`, with [SeriousProton](https://github.com/daid/SeriousProton) (the engine, tag EE-2024.12.08) next to it as `src-SeriousProton`. On Linux:
 
-Some general contribution rules:
+- `submarine/tools/build.sh` builds the Linux game in `../build`.
+- `submarine/tools/build-windows.sh` builds the Windows zip in `../dist`.
 
-1.  This project is a dictatorship. Yes, it's open source, but we'd much rather spend time on building what we like than arguing with people.
+[submarine/guides/cpp-guide.md](submarine/guides/cpp-guide.md) lists what to install and the rules for the code. [submarine/README.md](submarine/README.md) lists the test tools.
 
-2.  Be precise when filing issues. Explain why you posted the issue, what you expect, what is happening, why is your feature worth the time to develop it, what operating system is affected, etc. Unclear issues are subject to rule 1 with extreme prejudice.
+## Licence and credits
 
-3.  Despite the above two, we very much value input, feedback, and suggestions from people playing EmptyEpsilon. If you have ideas or want to donate beer, drop us a line.
+The code is under the GNU General Public License, version 2: see [LICENSE](LICENSE). The fonts and some of the sounds have their own: see [resources/gui/fonts/LICENSE](resources/gui/fonts/LICENSE) and [resources/sfx/customFrontier/License.txt](resources/sfx/customFrontier/License.txt).
 
-### Donate
-
-If you don't have the skills to help code or create models but want to give something back, you can always donate a bit. All donations go directly toward buying better assets for the game (in this case, more and better 3D models). You can find the instructions on the [EmptyEpsilon website](http://daid.github.io/EmptyEpsilon/).
-
-### Write code
-
-If you are a coder and want to contribute, there are a few things to take into account.
-
-1.  The code is a undocumented mess at this point. We're working on fixing that.
-
-2.  We use the following conventions:
-
-    -   Member values use underscores to separate words (`zoom_level`).
-    -   Classes use HighCamelCase (`GuiSlider`).
-    -   Functions use lowCamelCase (`getZoomLevel`).
-
-3.  Use a single pull request to change a single thing. Want to change multiple things? File multiple requests.
-
-### Provide art
-
-There is no clear goal where this game is going. This means that there is no formal game, art, or asset design. If you have something that you would like to see in this game (or want to make something), drop us a line. We'd love to see what you can do and how you can help improve the game.
-
-For details on how EmptyEpsilon uses 3D models, see [this repository's wiki](https://github.com/daid/EmptyEpsilon/wiki/Adding-3D-models).
-
-### Translate and localize
-
-For a guide to translating EmptyEpsilon and its scenarios, see [this repository's wiki](https://github.com/daid/EmptyEpsilon/wiki/Translation-and-Localization).
-
-## Documentation
-
-Basic documentation for setting up and running games is available on the [EmptyEpsilon website](https://daid.github.io/EmptyEpsilon/#tabs=2).
-
-To learn EmptyEpsilon gameplay fundamentals, read the [website's stations profiles](https://daid.github.io/EmptyEpsilon/#tabs=3) and play through the game's built-in tutorial mode available from the main menu, which covers each crew member's interface and responsibilities.
-
-For guidance in scripting scenarios, see the [website's mission scripting guide](https://daid.github.io/EmptyEpsilon/#tabs=4). For a scripting API reference, open the `script_reference.html` file included in your version's downloaded archive, which is specific to that version of EmptyEpsilon.
-
-For documentation on the game's preferences file and command-line options, more complex internet play configurations like headless and proxy servers, enabling and using EmptyEpsilon's HTTP API server, or adding ship templates and models, see [this repository's wiki](https://github.com/daid/EmptyEpsilon/wiki).
+EmptyEpsilon is made by Daid and many others; the start screen names them. `CHANGELOG.md` in this folder is EmptyEpsilon's own. The changes in the submarine version are in [submarine/CHANGELOG.md](submarine/CHANGELOG.md).

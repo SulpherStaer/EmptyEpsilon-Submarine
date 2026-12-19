@@ -1,0 +1,14 @@
+# Scenario name
+msgid "Submarine"
+msgstr ""
+
+# Scenario description
+msgid ""
+"A random ocean with every sea creature within Long sonar range, and an enemy "
+"sub just outside it."
+msgstr ""
+
+#: scripts/scenario_90_submarine.lua:63
+msgctxt "buttonGM"
+msgid "Delete unselected"
+msgstr ""

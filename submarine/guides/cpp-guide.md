@@ -4,7 +4,7 @@ For Lua people (WoW addons) who have never written C++. Every rule below comes f
 
 - `src/...` means `src-EmptyEpsilon/src/...`. `SP src/...` means `src-SeriousProton/src/...`.
 - This is the **pre-ECS** codebase: `src/spaceObjects/`, `SpaceObject`, `registerMemberReplication`. Upstream master moved to ECS (`src/components`, `src/systems`), so most current online docs and wiki code samples do **not** apply here.
-- The only written style rules upstream are three lines in `README.md:51-53`. The repo has no `.clang-format`, no `.editorconfig` and no CONTRIBUTING file (`.github/` holds only workflows). Everything else in section 1 describes what the code actually does.
+- The only written style rules upstream are the three lines on naming in its README (tag EE-2024.12.08, "Write code"). The repo has no `.clang-format`, no `.editorconfig` and no CONTRIBUTING file (`.github/` holds only workflows). Everything else in section 1 describes what the code actually does.
 
 ---
 
@@ -32,7 +32,7 @@ For Lua people (WoW addons) who have never written C++. Every rule below comes f
 
 ## 1. House style
 
-### Naming (README.md:51-53, plus what the code does)
+### Naming (upstream's README, plus what the code does)
 | Thing | Rule | Example |
 |---|---|---|
 | Class | `HighCamelCase`. GUI widgets start with `Gui` | `GuiRadarView` (`src/screenComponents/radarView.h:11`), `ScienceScreen` |
@@ -115,7 +115,7 @@ All includes are written relative to `src/` (`"screenComponents/radarView.h"`). 
 ### Translation: `tr()`
 - Wrap every player-visible string: `tr("context", "Text")` or `tr("Text")` (`SP src/i18n.h:12-13`). The context groups strings, e.g. `tr("science", "Callsign")` (`src/screens/crew6/scienceScreen.cpp:96`).
 - Use `trMark(...)` for a string that is stored now and translated later (`SP src/i18n.h:18`).
-- Do not translate IDs or log text. Translations live in `resources/locale/main.*.po`. `cmake --build build --target update_locale` (`CMakeLists.txt:644`) regenerates them; it needs `xgettext`.
+- Do not translate IDs or log text. Translations live in `resources/locale/main.*.po`. `submarine/tools/build.sh --target update_locale` updates them and keeps the texts they hold; it needs `gettext`. The English file also renames things: "Science" is "Sonar" there.
 
 ### Logging
 `LOG(WARNING) << "text " << value;` (`src/spaceObjects/playerSpaceship.cpp:2196`). The levels are DEBUG, INFO, WARNING and ERROR.
@@ -265,4 +265,4 @@ cd src-EmptyEpsilon && ../build/EmptyEpsilon    # run from the source dir: resou
 - **Pin the version, or builds will not connect.** By default `VERSION_NUMBER` is the **build date** (`CMakeLists.txt:31-33`, `cmake/config.h.in`). Server and client refuse each other on a mismatch (`SP src/multiplayer_client.cpp:113-117`, `SP src/multiplayer_server.cpp:250-263`). `submarine/version.cmake` pins it, and `build.sh` passes it in. **Raise it when a replicated field changes:** those fields are sent by index (`SP src/multiplayer_server.cpp:183`), so a client with the same number but other fields connects and misreads the data. Every machine must run the same build, never the stock release.
 - Fast iteration: `build.sh` recompiles only what changed. Editing a widely included header (`spaceObject.h`, `playerSpaceship.h`) recompiles most of the game.
 - Lua scenario files (`scripts/`) are **not** compiled. Edit them and restart the scenario.
-- Upstream build docs: README.md "Build from source" points to the wiki (https://github.com/daid/EmptyEpsilon/wiki/Build). The wiki was not checked for this guide, and pages written after the ECS switch may list different steps.
+- Upstream build docs: the wiki (https://github.com/daid/EmptyEpsilon/wiki/Build). It was not checked for this guide, and pages written after the ECS switch may list different steps.

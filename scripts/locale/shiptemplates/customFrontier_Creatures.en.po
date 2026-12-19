@@ -1,0 +1,119 @@
+#: scripts/shiptemplates/customFrontier_Creatures.lua:11
+msgctxt "class"
+msgid "Creature"
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Creatures.lua:18
+msgctxt "creature"
+msgid "Fish school"
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Creatures.lua:18
+msgctxt "subclass"
+msgid "Fish"
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Creatures.lua:19
+msgctxt "creature"
+msgid ""
+"A school of small fish. Harmless; it drifts about and scatters when "
+"disturbed."
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Creatures.lua:23
+msgctxt "creature"
+msgid "Shark"
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Creatures.lua:23
+msgctxt "subclass"
+msgid "Predator"
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Creatures.lua:24
+msgctxt "creature"
+msgid "A large shark. Fast, and it rams when it is angry."
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Creatures.lua:28
+msgctxt "creature"
+msgid "Kraken"
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Creatures.lua:28
+#: scripts/shiptemplates/customFrontier_Creatures.lua:37
+#: scripts/shiptemplates/customFrontier_Creatures.lua:44
+msgctxt "subclass"
+msgid "Monster"
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Creatures.lua:29
+msgctxt "creature"
+msgid "A giant squid. Its arms reach far."
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Creatures.lua:37
+msgctxt "creature"
+msgid "Kraken tentacle"
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Creatures.lua:39
+msgctxt "creature"
+msgid "One of a kraken's arms. It grabs at anything near its body."
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Creatures.lua:44
+msgctxt "creature"
+msgid "Leviathan"
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Creatures.lua:46
+msgctxt "creature"
+msgid "Something very large and very old. Slow, but hard to stop."
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Creatures.lua:51
+msgctxt "creature"
+msgid "Jellyfish"
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Creatures.lua:51
+msgctxt "subclass"
+msgid "Jelly"
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Creatures.lua:53
+msgctxt "creature"
+msgid ""
+"A large jellyfish. It drifts wherever the water takes it, also in your wake."
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Creatures.lua:57
+msgctxt "creature"
+msgid "Manta ray"
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Creatures.lua:57
+msgctxt "subclass"
+msgid "Ray"
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Creatures.lua:58
+msgctxt "creature"
+msgid "A huge, curious ray. It likes to swim along with a sub for a while."
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Creatures.lua:62
+msgctxt "creature"
+msgid "Whale"
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Creatures.lua:62
+msgctxt "subclass"
+msgid "Whale"
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Creatures.lua:63
+msgctxt "creature"
+msgid "A gentle giant. It comes to look at a sub that passes by, singing."
+msgstr ""

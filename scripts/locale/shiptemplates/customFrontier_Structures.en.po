@@ -1,0 +1,56 @@
+#: scripts/shiptemplates/customFrontier_Structures.lua:8
+msgctxt "class"
+msgid "Structure"
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Structures.lua:13
+msgctxt "structure"
+msgid "Wreck"
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Structures.lua:14
+msgctxt "structure"
+msgid "A sunken ship, broken in two."
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Structures.lua:16
+msgctxt "structure"
+msgid "Container"
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Structures.lua:17
+msgctxt "structure"
+msgid "A cargo container. One torpedo destroys it."
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Structures.lua:20
+msgctxt "structure"
+msgid "Base"
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Structures.lua:21
+msgctxt "structure"
+msgid "An underwater base: domes joined by corridors."
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Structures.lua:23
+msgctxt "structure"
+msgid "Base entrance"
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Structures.lua:24
+msgctxt "structure"
+msgid ""
+"The way into a base inside the rock. Put it against a wall, doors to the "
+"water."
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Structures.lua:26
+msgctxt "structure"
+msgid "Pipeline"
+msgstr ""
+
+#: scripts/shiptemplates/customFrontier_Structures.lua:27
+msgctxt "structure"
+msgid "A stretch of pipeline. Put several in line for a longer one."
+msgstr ""

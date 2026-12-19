@@ -20,7 +20,7 @@ cmake -S "$REPO" -B "$BUILD" -G Ninja \
     -DSERIOUS_PROTON_DIR="$ROOT/src-SeriousProton" \
     -DCMAKE_PROJECT_EmptyEpsilon_INCLUDE="$REPO/submarine/version.cmake" \
     -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_CXX_FLAGS_MINSIZEREL="-O2 -DNDEBUG" -DCMAKE_C_FLAGS_MINSIZEREL="-O2 -DNDEBUG"
-cmake --build "$BUILD" --target EmptyEpsilon
+cmake --build "$BUILD" --target EmptyEpsilon script_reference
 rm -rf "$STAGE"
 cmake --install "$BUILD" --prefix "$STAGE"
 cp "$REPO/cmake/_win32/SDL2-2.0.16/i686-w64-mingw32/bin/SDL2.dll" \

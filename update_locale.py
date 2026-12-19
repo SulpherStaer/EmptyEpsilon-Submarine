@@ -1,9 +1,12 @@
-# python3 script to update localization files.
+# Updates the translation files from the code. Run it with: submarine/tools/build.sh --target update_locale
+# Usage: update_locale.py <main.en.po that xgettext made from src/>
 
 import glob
 import subprocess
 import json
 import os
+import sys
+import tempfile
 
 def update_other_languages(base):
     assert base.endswith(".en.po")
@@ -15,9 +18,16 @@ def update_other_languages(base):
         subprocess.run(cmd, check=True)
 
 
-os.makedirs("scripts/locale", exist_ok=True)
-for script in glob.glob("scripts/**/*.lua", recursive=True):
+def keep_texts(old, new, output):
+    """Writes the entries of new to output, with the texts that old has for them."""
+    merged = subprocess.run(["msgmerge", "--quiet", "--no-fuzzy-matching", "-o", "-", old, new], check=True, capture_output=True).stdout
+    subprocess.run(["msgattrib", "--no-obsolete", "-o", output, "-"], check=True, input=merged)
+
+
+for script in sorted(glob.glob("scripts/**/*.lua", recursive=True)):
     output = script.replace(".lua", ".en.po").replace("scripts/", "scripts/locale/")
+    os.makedirs(os.path.dirname(output), exist_ok=True)
+    old = open(output, "rb").read() if os.path.exists(output) else b""
     info = {}
     key = None
     for line in open(script):
@@ -78,7 +88,13 @@ for script in glob.glob("scripts/**/*.lua", recursive=True):
         os.unlink(output)
         print("Skipped %s" % (script))
     else:
+        with tempfile.NamedTemporaryFile(suffix=".po") as old_file:
+            old_file.write(old)
+            old_file.flush()
+            keep_texts(old_file.name, output, output)
         update_other_languages(output)
         print("Done %s" % (script))
 
-update_other_languages("resources/locale/main.en.po")
+main_po = "resources/locale/main.en.po"
+keep_texts(main_po, sys.argv[1], main_po)
+update_other_languages(main_po)

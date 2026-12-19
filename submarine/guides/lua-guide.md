@@ -103,7 +103,7 @@ This is EE's own function, not Lua's (`EE src/script.cpp:41-88`):
 - Set comms with `obj:setCommsScript("comms_x.lua")`, where `""` disables comms, or with `obj:setCommsFunction(fn)` (`EE src/spaceObjects/spaceObject.cpp:78-95`).
 - Comms scripts receive the globals `comms_source` (the player ship) and `comms_target` (`EE src/commsScriptInterface.cpp:99-105`).
 - Write the reply text with `setCommsMessage(text)`. Add player options with `addCommsReply(text, function(comms_source, comms_target) ... end)` (`:6-22`).
-- Defaults are `scripts/comms_ship.lua` and `scripts/comms_station.lua` (`scripts/README.md`).
+- Computer-steered ships use `scripts/comms_ship.lua` unless a scenario sets another. Structures have no comms.
 
 ### 2.5 Ship templates
 

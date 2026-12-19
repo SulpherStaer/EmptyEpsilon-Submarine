@@ -37,6 +37,7 @@ Update every computer in the game. On each one, also delete `keybindings.json`, 
 
 ### Scripts
 
+- Added: `script_reference.html` in the zip, a page with every script function.
 - Removed: every function for those. These stop a script with an error:
   - names with `Beam`, `Shield`, `Warp`, `Jump`, `Hack` or `Frequency` in them, for example `setBeamWeapon`, `setShields`, `getShieldLevel`, `setWarpDrive`, `setJumpDrive` and `setCanHack`
   - `setCloaking`, `setCombatManeuver`, `setCanCombatManeuver`, `getCanCombatManeuver` and `commandCombatManeuverBoost`
