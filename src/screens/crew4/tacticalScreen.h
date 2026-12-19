@@ -19,8 +19,6 @@ private:
     GuiKeyValueDisplay* heading_display;
     GuiKeyValueDisplay* velocity_display;
     GuiKeyValueDisplay* shields_display;
-    GuiElement* warp_controls;
-    GuiElement* jump_controls;
 
     TargetsContainer targets;
     GuiRadarView* radar;

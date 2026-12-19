@@ -235,7 +235,6 @@ set(MAIN_SOURCES
     src/screenComponents/shieldsEnableButton.cpp
     src/screenComponents/selfDestructButton.cpp
     src/screenComponents/shieldFreqencySelect.cpp
-    src/screenComponents/jumpControls.cpp
     src/screenComponents/impulseControls.cpp
     src/screenComponents/frequencyCurve.cpp
     src/screenComponents/noiseOverlay.cpp
@@ -255,11 +254,9 @@ set(MAIN_SOURCES
     src/screenComponents/combatManeuver.cpp
     src/screenComponents/rotatingModelView.cpp
     src/screenComponents/shipDestroyedPopup.cpp
-    src/screenComponents/warpControls.cpp
     src/screenComponents/targetsContainer.cpp
     src/screenComponents/globalMessage.cpp
     src/screenComponents/commsOverlay.cpp
-    src/screenComponents/jumpIndicator.cpp
     src/screenComponents/scanningDialog.cpp
     src/screenComponents/signalQualityIndicator.cpp
     src/screenComponents/mainScreenControls.cpp
@@ -378,8 +375,6 @@ set(MAIN_SOURCES
     src/screenComponents/impulseControls.h
     src/screenComponents/impulseSound.h
     src/screenComponents/indicatorOverlays.h
-    src/screenComponents/jumpControls.h
-    src/screenComponents/jumpIndicator.h
     src/screenComponents/mainScreenControls.h
     src/screenComponents/hullBackground.h
     src/screenComponents/missileTubeControls.h
@@ -409,7 +404,6 @@ set(MAIN_SOURCES
     src/screenComponents/targetsContainer.h
     src/screenComponents/viewport3d.h
     src/screenComponents/viewportMainScreen.h
-    src/screenComponents/warpControls.h
     src/screens/cinematicViewScreen.h
     src/screens/crew1/singlePilotScreen.h
     src/screens/crew4/engineeringAdvancedScreen.h

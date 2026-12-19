@@ -10,7 +10,6 @@
 #include "screenComponents/indicatorOverlays.h"
 #include "screenComponents/selfDestructIndicator.h"
 #include "screenComponents/globalMessage.h"
-#include "screenComponents/jumpIndicator.h"
 #include "screenComponents/commsOverlay.h"
 #include "screenComponents/viewportMainScreen.h"
 #include "screenComponents/radarView.h"
@@ -68,7 +67,6 @@ ScreenMainScreen::ScreenMainScreen(RenderLayer* render_layer)
 
     new GuiShipDestroyedPopup(this);
 
-    new GuiJumpIndicator(this);
     new GuiSelfDestructIndicator(this);
     new GuiGlobalMessage(this);
     (new GuiIndicatorOverlays(this))->hasGlobalMessage();

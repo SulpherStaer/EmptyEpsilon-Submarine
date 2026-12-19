@@ -56,8 +56,6 @@ sp::Font* main_font;
 sp::Font* bold_font;
 RenderLayer* consoleRenderLayer;
 RenderLayer* mouseLayer;
-PostProcessor* glitchPostProcessor;
-PostProcessor* warpPostProcessor;
 PVector<Window> windows;
 std::vector<RenderLayer*> window_render_layers;
 
@@ -243,10 +241,6 @@ int main(int argc, char** argv)
         defaultRenderLayer = new RenderLayer();
         consoleRenderLayer = new RenderLayer(defaultRenderLayer);
         mouseLayer = new RenderLayer(consoleRenderLayer);
-        glitchPostProcessor = new PostProcessor("shaders/glitch", mouseLayer);
-        glitchPostProcessor->enabled = false;
-        warpPostProcessor = new PostProcessor("shaders/warp", glitchPostProcessor);
-        warpPostProcessor->enabled = false;
 
         new LuaConsole();
 
@@ -269,7 +263,7 @@ int main(int argc, char** argv)
         }
 #endif
 
-        windows.push_back(new Window({width, height}, fullscreen, warpPostProcessor, fsaa));
+        windows.push_back(new Window({width, height}, fullscreen, mouseLayer, fsaa));
         window_render_layers.push_back(defaultRenderLayer);
 
         if (PreferencesManager::get("multimonitor", "0").toInt() != 0)

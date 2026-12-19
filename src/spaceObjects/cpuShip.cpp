@@ -69,7 +69,6 @@ REGISTER_SCRIPT_SUBCLASS(CpuShip, SpaceShip)
     /// Example: ship:orderFlyFormation(leader, 500, 250) -- fly 0.5U off the wing and 0.25U off the tail of the SpaceObject `leader`
     REGISTER_SCRIPT_CLASS_FUNCTION(CpuShip, orderFlyFormation);
     /// Orders this CpuShip to move toward the given coordinates, and to attack hostiles that approach within its short-range radar range during transit.
-    /// This ship uses any warp or jump drive capabilities to arrive near its destination.
     /// This ship disengages from combat and continues toward its destination if its target moves more than 3U out of its short-range radar range.
     /// Upon arrival, this ship reverts to the Defend Location orders with its destination as the target.
     /// Example: ship:orderFlyTowards(500, 1000) -- move to these coordinates, attacking nearby hostiles on the way

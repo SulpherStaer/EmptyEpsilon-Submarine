@@ -25,7 +25,6 @@ void EvasionAI::run(float delta)
     ShipAI::run(delta);
 }
 
-// @TODO: consider jump drives
 void EvasionAI::runOrders()
 {
     //When we are not attacking a target, follow orders
@@ -105,11 +104,10 @@ bool EvasionAI::evadeIfNecessary()
             target_position = owner->getOrderTarget()->getPosition();
         }
 
-        float distance = 12000.0f; // should be big enough for jump drive to be considered
+        float distance = 12000.0f;
         if (glm::length(target_position) > 0.0f)
         {
-            // ships with warp or jump drives have a tendency to fly past enemies quickly
-            evasion_vector += glm::normalize(target_position - position) * (owner->hasWarpDrive() || owner->hasJumpDrive() ? 15.0f : 5.0f);
+            evasion_vector += glm::normalize(target_position - position) * 5.0f;
             distance = std::min(distance, glm::length(target_position - position));
         }
 

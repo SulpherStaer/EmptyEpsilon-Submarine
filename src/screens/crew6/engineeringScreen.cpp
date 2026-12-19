@@ -320,13 +320,6 @@ void EngineeringScreen::onDraw(sp::RenderTarget& renderer)
                 if (my_spaceship->combat_maneuver_boost_speed > 0.0f || my_spaceship->combat_maneuver_strafe_speed)
                     addSystemEffect(tr("Combat recharge rate"), toNearbyIntString(((my_spaceship->getSystemEffectiveness(SYS_Maneuver) + my_spaceship->getSystemEffectiveness(SYS_Impulse)) / 2.0f) * 100) + "%");
                 break;
-            case SYS_Warp:
-                addSystemEffect(tr("Warp drive speed"), toNearbyIntString(effectiveness * 100) + "%");
-                break;
-            case SYS_JumpDrive:
-                addSystemEffect(tr("Jump drive recharge rate"), toNearbyIntString(my_spaceship->getJumpDriveRechargeRate() * 100) + "%");
-                addSystemEffect(tr("Jump drive jump speed"), toNearbyIntString(effectiveness * 100) + "%");
-                break;
             case SYS_FrontShield:
                 if (gameGlobalInfo->use_beam_shield_frequencies)
                     addSystemEffect(tr("shields","Calibration speed"), toNearbyIntString((my_spaceship->getSystemEffectiveness(SYS_FrontShield) + my_spaceship->getSystemEffectiveness(SYS_RearShield)) / 2.0f * 100) + "%");

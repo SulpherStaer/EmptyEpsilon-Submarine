@@ -65,7 +65,7 @@ void GuiDockingButton::onDraw(sp::RenderTarget& renderer)
         {
         case DS_NotDocking:
             setText(tr("Request Dock"));
-            if (my_spaceship->canStartDocking() && findDockingTarget())
+            if (findDockingTarget())
             {
                 enable();
             }else{

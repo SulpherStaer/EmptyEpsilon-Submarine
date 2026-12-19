@@ -222,10 +222,6 @@ GuiTweakShip::GuiTweakShip(GuiContainer* owner)
     GuiElement* left_col = new GuiElement(this, "LEFT_LAYOUT");
     left_col->setPosition(50, 25, sp::Alignment::TopLeft)->setSize(300, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
 
-    GuiElement* right_col = new GuiElement(this, "RIGHT_LAYOUT");
-    right_col->setPosition(-25, 25, sp::Alignment::TopRight)->setSize(300, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
-
-    // Left column
     (new GuiLabel(left_col, "", tr("Impulse max speed:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
     impulse_speed_slider = new GuiSlider(left_col, "", 0.0, 250, 0.0, [this](float value) {
         target->setImpulseMaxSpeed(value, target->getImpulseMaxSpeed().reverse);
@@ -269,43 +265,6 @@ GuiTweakShip::GuiTweakShip(GuiContainer* owner)
         }
     });
     docking_state_toggle->setSize(GuiElement::GuiSizeMax, 40);
-
-    // Right column
-    (new GuiLabel(right_col, "", tr("tweak_ship", "Special drives:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
-    // Warp and jump drive toggles
-    warp_toggle = new GuiToggleButton(right_col, "", tr("Warp Drive"), [this](bool value) {
-        target->setWarpDrive(value);
-    });
-    warp_toggle->setSize(GuiElement::GuiSizeMax, 40);
-
-    (new GuiLabel(right_col, "", tr("Warp speed:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
-    warp_speed_slider = new GuiSlider(right_col, "", 0.0, 10000, 0.0, [this](float value) {
-        target->setWarpSpeed(value);
-    });
-    warp_speed_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
-
-    jump_toggle = new GuiToggleButton(right_col, "", tr("Jump Drive"), [this](bool value) {
-        target->setJumpDrive(value);
-    });
-    jump_toggle->setSize(GuiElement::GuiSizeMax, 40);
-
-    (new GuiLabel(right_col, "", tr("Jump min distance:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
-    jump_min_distance_slider = new GuiSlider(right_col, "", 0.0, 100000, 0.0, [this](float value) {
-        target->setJumpDriveRange(value,target->jump_drive_max_distance);
-    });
-    jump_min_distance_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
-
-    (new GuiLabel(right_col, "", tr("Jump max distance:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
-    jump_max_distance_slider = new GuiSlider(right_col, "", 0.0, 100000, 0.0, [this](float value) {
-        target->setJumpDriveRange(target->jump_drive_min_distance,value);
-    });
-    jump_max_distance_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
-
-    (new GuiLabel(right_col, "", tr("Jump charge:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
-    jump_charge_slider = new GuiSlider(right_col, "", 0.0, 100000, 0.0, [this](float value) {
-        target->setJumpDriveCharge(value);
-    });
-    jump_charge_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
 }
 
 void GuiTweakShip::onDraw(sp::RenderTarget& renderer)
@@ -330,13 +289,6 @@ void GuiTweakShip::onDraw(sp::RenderTarget& renderer)
         docking_state_toggle->setText(tr("Docked"));
         break;
     }
-
-    warp_toggle->setValue(target->has_warp_drive);
-    warp_speed_slider->setValue(target->getWarpSpeed());
-    jump_toggle->setValue(target->hasJumpDrive());
-    jump_min_distance_slider->setValue(target->jump_drive_min_distance);
-    jump_max_distance_slider->setValue(target->jump_drive_max_distance);
-    jump_charge_slider->setValue(target->getJumpDriveCharge());
 }
 
 void GuiTweakShip::open(P<SpaceObject> target)
@@ -1089,27 +1041,6 @@ GuiShipTweakPlayer2::GuiShipTweakPlayer2(GuiContainer* owner)
     });
     scan_probes_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
 
-    energy_warp_per_second = new GuiLabel(left_col, "", "", 30);
-    energy_warp_per_second->setSize(GuiElement::GuiSizeMax, 50);
-    desired_energy_warp_per_second = new GuiTextEntry(left_col, "", "");
-    desired_energy_warp_per_second->setSize(GuiElement::GuiSizeMax, 30);
-    desired_energy_warp_per_second->enterCallback([this](const string& text)
-        {
-            // Perform safe conversion (typos can happen).
-            char* end = nullptr;
-            auto converted = strtof(text.c_str(), &end);
-            if (converted == 0.f && end == text.c_str())
-            {
-                // failed - reset text to current value.
-                desired_energy_warp_per_second->setText(string(this->target->getEnergyWarpPerSecond(), 2));
-            }
-            else
-            {
-                // apply!
-                this->target->setEnergyWarpPerSecond(converted);
-            }
-        });
-
     energy_shield_per_second = new GuiLabel(left_col, "", "", 30);
     energy_shield_per_second->setSize(GuiElement::GuiSizeMax, 50);
     desired_energy_shield_per_second = new GuiTextEntry(left_col, "", "");
@@ -1187,11 +1118,7 @@ void GuiShipTweakPlayer2::onDraw(sp::RenderTarget& renderer)
     auto_coolant_enabled->setValue(target->auto_coolant_enabled);
     auto_repair_enabled->setValue(target->auto_repair_enabled);
     
-    energy_warp_per_second->setText(tr("player_tweak", "Warp (E/s): {energy_per_second}").format({ {"energy_per_second", string(target->getEnergyWarpPerSecond())} }));
     energy_shield_per_second->setText(tr("player_tweak", "Shields (E/s): {energy_per_second}").format({ {"energy_per_second", string(target->getEnergyShieldUsePerSecond())} }));
-
-    energy_warp_per_second->setVisible(target->hasWarpDrive());
-    desired_energy_warp_per_second->setVisible(energy_warp_per_second->isVisible());
 
     energy_shield_per_second->setVisible(target->hasShield());
     desired_energy_shield_per_second->setVisible(energy_shield_per_second->isVisible());

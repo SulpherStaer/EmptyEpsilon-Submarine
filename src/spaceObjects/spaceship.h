@@ -83,14 +83,8 @@ public:
     constexpr static float combat_maneuver_charge_time = 20.0f; /*< Amount of time it takes to fully charge the combat maneuver system */
     constexpr static float combat_maneuver_boost_max_time = 3.0f; /*< Amount of time we can boost with a fully charged combat maneuver system */
     constexpr static float combat_maneuver_strafe_max_time = 3.0f; /*< Amount of time we can strafe with a fully charged combat maneuver system */
-    constexpr static float warp_charge_time = 4.0f;
-    constexpr static float warp_decharge_time = 2.0f;
-    constexpr static float jump_drive_charge_time = 90.0f;   /*<Total charge time for the jump drive after a max range jump */
-    constexpr static float jump_drive_energy_per_km_charge = 2.0f;
-    constexpr static float jump_drive_heat_per_jump = 0.35f;
     constexpr static float heat_per_combat_maneuver_boost = 0.2f;
     constexpr static float heat_per_combat_maneuver_strafe = 0.2f;
-    constexpr static float heat_per_warp = 0.02f;
 
     float energy_level;
     float max_energy_level;
@@ -137,26 +131,6 @@ public:
     float impulse_reverse_acceleration;
 
     /*!
-     * [config] True if we have a warpdrive.
-     */
-    bool has_warp_drive;
-
-    /*!
-     * [input] Level of warp requested, from 0 to 4
-     */
-    int8_t warp_request;
-
-    /*!
-     * [output] Current active warp amount, from 0.0 to 4.0
-     */
-    float current_warp;
-
-    /*!
-     * [config] Amount of speed per warp level, in m/s
-     */
-    float warp_speed_per_warp_level;
-
-    /*!
      * [output] How much charge there is in the combat maneuvering system (0.0-1.0)
      */
     float combat_maneuver_charge;
@@ -172,13 +146,6 @@ public:
     float combat_maneuver_boost_speed; /*< [config] Speed to indicate how fast we will fly forwards with a full boost */
     float combat_maneuver_strafe_speed; /*< [config] Speed to indicate how fast we will fly sideways with a full strafe */
 
-    bool has_jump_drive;      //[config]
-    float jump_drive_charge; //[output]
-    float jump_distance;     //[output]
-    float jump_delay;        //[output]
-    float jump_drive_min_distance; //[config]
-    float jump_drive_max_distance; //[config]
-    float wormhole_alpha;    //Used for displaying the Warp-postprocessor
 
     int weapon_storage[MW_Count];
     int weapon_storage_max[MW_Count];
@@ -231,7 +198,6 @@ public:
     bool isWallAhead(glm::vec2 velocity, float delta);
     virtual float getShieldRechargeRate(int shield_index) override;
     virtual float getShieldDamageFactor(DamageInfo& info, int shield_index) override;
-    float getJumpDriveRechargeRate() { return Tween<float>::linear(getSystemEffectiveness(SYS_JumpDrive), 0.0, 1.0, -0.25, 1.0); }
 
     /*!
      * Check if the ship can be targeted.
@@ -259,23 +225,12 @@ public:
     virtual void destroyedByDamage(DamageInfo& info) override;
 
     /*!
-     * Jump in current direction
-     * \param distance Distance to jump in meters)
-     */
-    virtual void executeJump(float distance);
-
-    /*!
      * Check if object can dock with this ship.
      * \param object Object that wants to dock.
      */
     virtual DockStyle canBeDockedBy(P<SpaceObject> obj) override;
 
     virtual void collide(Collisionable* other, float force) override;
-
-    /*!
-     * Start the jumping procedure.
-     */
-    void initializeJump(float distance);
 
     /*!
      * Request to dock with target.
@@ -333,7 +288,6 @@ public:
 
     bool isDocked(P<SpaceObject> target) { return docking_state == DS_Docked && docking_target == target; }
     P<SpaceObject> getDockedWith() { if (docking_state == DS_Docked) return docking_target; return NULL; }
-    bool canStartDocking() { return current_warp <= 0.0f && (!has_jump_drive || jump_delay <= 0.0f); }
     EDockingState getDockingState() { return docking_state; }
     virtual DockStyle getDockedStyle() override { return docked_style; }
     int getWeaponStorage(EMissileWeapons weapon) { if (weapon == MW_None) return 0; return weapon_storage[weapon]; }
@@ -380,31 +334,6 @@ public:
         impulse_reverse_acceleration = reverse_acceleration.value_or(acceleration);
     }
     void setCombatManeuver(float boost, float strafe) { combat_maneuver_boost_speed = boost; combat_maneuver_strafe_speed = strafe; }
-    bool hasJumpDrive() { return has_jump_drive; }
-    void setJumpDrive(bool has_jump) { has_jump_drive = has_jump; }
-    void setJumpDriveRange(float min, float max) { jump_drive_min_distance = min; jump_drive_max_distance = max; }
-    bool hasWarpDrive() { return has_warp_drive; }
-    void setWarpDrive(bool has_warp)
-    {
-        has_warp_drive = has_warp;
-        if (has_warp_drive)
-        {
-            if (warp_speed_per_warp_level < 100.0f)
-                warp_speed_per_warp_level = 1000.0f;
-        }else{
-            warp_request = 0;
-            warp_speed_per_warp_level = 0;
-        }
-    }
-    void setWarpSpeed(float speed) { warp_speed_per_warp_level = std::max(0.0f, speed); }
-    float getWarpSpeed() {
-        if (has_warp_drive) {
-            return warp_speed_per_warp_level;
-        } else {
-            return 0.0f;
-        }
-     }
-    float getJumpDriveCharge() { return jump_drive_charge; }
 
     // Only an attacking creature can bump into a vehicle. Any other one swims over or under it, unless a player sub rams it.
     bool isBeingRammed();
@@ -422,8 +351,6 @@ public:
     int getSonarPingCount() { return sonar_ping_count; }
     void setSonarRange(float range) { sonar_range = range; }
     float getSonarRange() { return sonar_range; }
-    void setJumpDriveCharge(float charge) { jump_drive_charge = charge; }
-    float getJumpDelay() { return jump_delay; }
 
     float getBeamWeaponArc(int index) { if (index < 0 || index >= max_beam_weapons) return 0.0; return beam_weapons[index].getArc(); }
     float getBeamWeaponDirection(int index) { if (index < 0 || index >= max_beam_weapons) return 0.0; return beam_weapons[index].getDirection(); }

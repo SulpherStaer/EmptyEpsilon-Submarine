@@ -37,7 +37,6 @@ class PlayerSpaceship : public SpaceShip
 public:
     // Power consumption and generation base rates
     constexpr static float default_energy_shield_use_per_second = 1.5f;
-    constexpr static float default_energy_warp_per_second = 1.7f;
     // Total coolant
     constexpr static float max_coolant_per_system = 10.0f;
     float max_coolant;
@@ -93,9 +92,8 @@ public:
         bool operator!=(const CustomShipFunction& csf) { return type != csf.type || name != csf.name || caption != csf.caption || crew_position != csf.crew_position; }
     };
 
-    // Visual indicators of hull damage and in-progress jumps
+    // Visual indicator of hull damage
     float hull_damage_indicator;
-    float jump_indicator;
     // Seconds left of the "hull contact" alarm after hitting a seabed wall
     float wall_contact_timer = 0.0f;
     float ram_contact_timer = 0.0f;     // seconds until touching something counts as a new hit
@@ -140,7 +138,6 @@ private:
     // Ship's log container
     std::vector<ShipLogEntry> ships_log;
     float energy_shield_use_per_second = default_energy_shield_use_per_second;
-    float energy_warp_per_second = default_energy_warp_per_second;
     unsigned int last_log_seq = 0;
 public:
     std::vector<CustomShipFunction> custom_functions;
@@ -272,8 +269,6 @@ public:
     void commandChargeHull(bool active);
     void commandDischargeHull();
     void commandImpulse(float target);
-    void commandWarp(int8_t target);
-    void commandJump(float distance);
     void commandSetTarget(P<SpaceObject> target);
     void commandSetScienceLink(P<ScanProbe> probe);
     void commandClearScienceLink();
@@ -319,7 +314,6 @@ public:
     virtual void applyTemplateValues() override;
 
     // Ship status functions
-    virtual void executeJump(float distance) override;
     virtual void takeHullDamage(float damage_amount, DamageInfo& info) override;
     void setSystemCoolantRequest(ESystem system, float request);
     void setMaxCoolant(float coolant);
@@ -332,8 +326,6 @@ public:
     // Flow rate controls.
     float getEnergyShieldUsePerSecond() const { return energy_shield_use_per_second; }
     void setEnergyShieldUsePerSecond(float rate) { energy_shield_use_per_second = rate; }
-    float getEnergyWarpPerSecond() const { return energy_warp_per_second; }
-    void setEnergyWarpPerSecond(float rate) { energy_warp_per_second = rate; }
 
     // Electrified hull: Engineering has the charger at hull_charger_min_power or more.
     bool isHullChargerPowered();

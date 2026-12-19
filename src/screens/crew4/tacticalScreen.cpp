@@ -7,8 +7,6 @@
 #include "screenComponents/combatManeuver.h"
 #include "screenComponents/radarView.h"
 #include "screenComponents/impulseControls.h"
-#include "screenComponents/warpControls.h"
-#include "screenComponents/jumpControls.h"
 #include "screenComponents/dockingButton.h"
 #include "screenComponents/alertOverlay.h"
 #include "screenComponents/customShipFunctions.h"
@@ -104,8 +102,6 @@ TacticalScreen::TacticalScreen(GuiContainer* owner)
     GuiElement* engine_layout = new GuiElement(this, "ENGINE_LAYOUT");
     engine_layout->setPosition(-20, -80, sp::Alignment::BottomRight)->setSize(GuiElement::GuiSizeMax, 300)->setAttribute("layout", "horizontalright");
     (new GuiImpulseControls(engine_layout, "IMPULSE"))->setSize(100, GuiElement::GuiSizeMax);
-    warp_controls = (new GuiWarpControls(engine_layout, "WARP"))->setSize(100, GuiElement::GuiSizeMax);
-    jump_controls = (new GuiJumpControls(engine_layout, "JUMP"))->setSize(100, GuiElement::GuiSizeMax);
     (new GuiDockingButton(this, "DOCKING"))->setPosition(-20, -20, sp::Alignment::BottomRight)->setSize(280, 50);
 
     (new GuiCustomShipFunctions(this, tacticalOfficer, ""))->setPosition(-20, 120, sp::Alignment::TopRight)->setSize(250, GuiElement::GuiSizeMax);
@@ -123,8 +119,6 @@ void TacticalScreen::onDraw(sp::RenderTarget& renderer)
         if (beam_info_box)
             beam_info_box->setVisible(my_spaceship->hasBeamWeapons());
 
-        warp_controls->setVisible(my_spaceship->has_warp_drive);
-        jump_controls->setVisible(my_spaceship->has_jump_drive);
 
         string shields_value = string(my_spaceship->getShieldPercentage(0)) + "%";
         if (my_spaceship->hasSystem(SYS_RearShield))

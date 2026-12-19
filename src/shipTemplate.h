@@ -114,13 +114,10 @@ public:
     float hull;
     int shield_count;
     float shield_level[max_shield_count];
-    float impulse_speed, impulse_reverse_speed, turn_speed, warp_speed;
+    float impulse_speed, impulse_reverse_speed, turn_speed;
     float impulse_acceleration, impulse_reverse_acceleration;
     float combat_maneuver_boost_speed;
     float combat_maneuver_strafe_speed;
-    bool has_jump_drive, has_cloaking;
-    float jump_drive_min_distance;
-    float jump_drive_max_distance;
     int weapon_storage[MW_Count];
 
     string radar_trace;
@@ -179,10 +176,6 @@ public:
     void setShields(const std::vector<float>& values);
     void setSpeed(float impulse, float turn, float acceleration, std::optional<float> reverse_speed, std::optional<float> reverse_acceleration);
     void setCombatManeuver(float boost, float strafe);
-    void setWarpSpeed(float warp);
-    void setJumpDrive(bool enabled);
-    void setJumpDriveRange(float min, float max) { jump_drive_min_distance = min; jump_drive_max_distance = max; }
-    void setCloaking(bool enabled);
     void setWeaponStorage(EMissileWeapons weapon, int amount);
     void addRoom(glm::ivec2 position, glm::ivec2 size);
     void addRoomSystem(glm::ivec2 position, glm::ivec2 size, ESystem system);

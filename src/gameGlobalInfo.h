@@ -11,15 +11,6 @@ class GameStateLogger;
 class GameGlobalInfo;
 extern P<GameGlobalInfo> gameGlobalInfo;
 
-enum EPlayerWarpJumpDrive
-{
-    PWJ_ShipDefault = 0,
-    PWJ_WarpDrive,
-    PWJ_JumpDrive,
-    PWJ_WarpAndJumpDrive,
-    PWJ_None,
-    PWJ_MAX,
-};
 enum EScanningComplexity
 {
     SC_None = 0,

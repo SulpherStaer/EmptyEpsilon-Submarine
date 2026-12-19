@@ -10,7 +10,6 @@ local function creatureTemplate(name, localeName, subclass, model)
     local template = ShipTemplate():setName(name):setLocaleName(localeName)
     template:setClass(_("class", "Creature"), subclass)
     template:setModel(model):setRadarTrace(model .. ".png")
-    template:setJumpDrive(false)
     template:setLongRangeRadarRange(5000)
     template:setShortRangeRadarRange(2500)
     return template

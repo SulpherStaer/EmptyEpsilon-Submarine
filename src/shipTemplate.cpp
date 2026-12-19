@@ -189,11 +189,6 @@ REGISTER_SCRIPT_CLASS(ShipTemplate)
     /// Defaults to (0,0).
     /// Example: template:setCombatManeuver(400,250)
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setCombatManeuver);
-    /// Sets the warp speed factor for SpaceShips created from this ShipTemplate.
-    /// Defaults to 0. The typical warp speed value for a warp-capable ship is 1000, which is equivalent to 60U/minute at warp 1.
-    /// Setting any value also enables the "warp" system and controls.
-    /// Example: template:setWarpSpeed(1000)
-    REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setWarpSpeed);
     /// Defines whether ShipTemplateBasedObjects created from this ShipTemplate supply energy to docked PlayerSpaceships.
     /// Defaults to true.
     /// Example: template:setSharesEnergyWithDocked(false)
@@ -211,17 +206,6 @@ REGISTER_SCRIPT_CLASS(ShipTemplate)
     /// Defaults to false.
     /// Example template:setRestocksMissilesDocked(true)
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setRestocksMissilesDocked);
-    /// Defines whether SpaceShips created from this ShipTemplate have a jump drive.
-    /// Defaults to false.
-    /// Example: template:setJumpDrive(true)
-    REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setJumpDrive);
-    /// Sets the minimum and maximum jump distances for SpaceShips created from this ShipTemplate.
-    /// Defaults to (5000,50000).
-    /// Example: template:setJumpDriveRange(2500,25000) -- sets the minimum jump distance to 2.5U and maximum to 25U
-    REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setJumpDriveRange);
-    /// Not implemented.
-    /// Defaults to false.
-    REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setCloaking);
     /// Sets the storage capacity of the given weapon type for ShipTemplateBasedObjects created from this ShipTemplate.
     /// Example: template:setWeaponStorage("HVLI", 6):setWeaponStorage("Homing",4) -- sets HVLI capacity to 6 and Homing capacity to 4
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setWeaponStorage);
@@ -337,11 +321,6 @@ ShipTemplate::ShipTemplate()
     turn_speed = 10.0;
     combat_maneuver_boost_speed = 0.0f;
     combat_maneuver_strafe_speed = 0.0f;
-    warp_speed = 0.0;
-    has_jump_drive = false;
-    jump_drive_min_distance = 5000.0;
-    jump_drive_max_distance = 50000.0;
-    has_cloaking = false;
     for(int n=0; n<MW_Count; n++)
         weapon_storage[n] = 0;
     long_range_radar_range = 30000.0f;
@@ -631,11 +610,6 @@ void ShipTemplate::setCombatManeuver(float boost, float strafe)
     combat_maneuver_strafe_speed = strafe;
 }
 
-void ShipTemplate::setWarpSpeed(float warp)
-{
-    warp_speed = warp;
-}
-
 void ShipTemplate::setSharesEnergyWithDocked(bool enabled)
 {
     shares_energy_with_docked = enabled;
@@ -654,16 +628,6 @@ void ShipTemplate::setRestocksScanProbes(bool enabled)
 void ShipTemplate::setRestocksMissilesDocked(bool enabled)
 {
     restocks_missiles_docked = enabled;
-}
-
-void ShipTemplate::setJumpDrive(bool enabled)
-{
-    has_jump_drive = enabled;
-}
-
-void ShipTemplate::setCloaking(bool enabled)
-{
-    has_cloaking = enabled;
 }
 
 void ShipTemplate::setWeaponStorage(EMissileWeapons weapon, int amount)
@@ -748,7 +712,6 @@ P<ShipTemplate> ShipTemplate::copy(string new_name)
     result->impulse_speed = impulse_speed;
     result->impulse_reverse_speed = impulse_reverse_speed;
     result->turn_speed = turn_speed;
-    result->warp_speed = warp_speed;
     result->impulse_acceleration = impulse_acceleration;
     result->impulse_reverse_acceleration = impulse_reverse_acceleration;
     result->combat_maneuver_boost_speed = combat_maneuver_boost_speed;
@@ -757,8 +720,6 @@ P<ShipTemplate> ShipTemplate::copy(string new_name)
     result->repair_docked = repair_docked;
     result->restocks_scan_probes = restocks_scan_probes;
     result->restocks_missiles_docked = restocks_missiles_docked;
-    result->has_jump_drive = has_jump_drive;
-    result->has_cloaking = has_cloaking;
     for(int n=0; n<MW_Count; n++)
         result->weapon_storage[n] = weapon_storage[n];
     result->radar_trace = radar_trace;

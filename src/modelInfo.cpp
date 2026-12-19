@@ -12,7 +12,7 @@
 #include "shaderRegistry.h"
 
 ModelInfo::ModelInfo()
-: last_engine_particle_time(0), last_warp_particle_time(0), engine_scale(0), warp_scale(0.0f)
+: last_engine_particle_time(0), engine_scale(0)
 {
 }
 
@@ -48,49 +48,6 @@ void ModelInfo::render(glm::vec2 position, float rotation, const glm::mat4& mode
             last_engine_particle_time = engine->getElapsedTime();
         }
     }
-
-    if (warp_scale > 0.0f)
-    {
-        if (engine->getElapsedTime() - last_warp_particle_time > 0.1f)
-        {
-            int count = warp_scale * 10.0f;
-            for(int n=0; n<count; n++)
-            {
-                glm::vec3 offset = (data->mesh->randomPoint() + data->mesh_offset) * data->scale;
-                glm::vec2 pos2d = position + rotateVec2(glm::vec2(offset.x, offset.y), rotation);
-                glm::vec3 color = glm::vec3(0.6, 0.6, 1);
-                glm::vec3 pos3d = glm::vec3(pos2d.x, pos2d.y, offset.z);
-                ParticleEngine::spawn(pos3d, pos3d, color, color, data->getRadius() / 15.0f, 0.0, 3.0);
-            }
-            last_warp_particle_time = engine->getElapsedTime();
-        }
-    }
-}
-
-void ModelInfo::renderOverlay(const glm::mat4& model_matrix, sp::Texture* texture, float alpha)
-{
-    if (!data)
-        return;
-
-    auto overlay_matrix = glm::scale(model_matrix, glm::vec3(data->scale));
-    overlay_matrix = glm::translate(overlay_matrix, glm::vec3(data->mesh_offset.x, data->mesh_offset.y, data->mesh_offset.z));
-
-    glDepthFunc(GL_EQUAL);
-    {
-        ShaderRegistry::ScopedShader basicShader(ShaderRegistry::Shaders::Basic);
-
-        glUniform4f(basicShader.get().uniform(ShaderRegistry::Uniforms::Color), alpha, alpha, alpha, 1.f);
-        glUniformMatrix4fv(basicShader.get().uniform(ShaderRegistry::Uniforms::Model), 1, GL_FALSE, glm::value_ptr(overlay_matrix));
-        texture->bind();
-
-        gl::ScopedVertexAttribArray positions(basicShader.get().attribute(ShaderRegistry::Attributes::Position));
-        gl::ScopedVertexAttribArray texcoords(basicShader.get().attribute(ShaderRegistry::Attributes::Texcoords));
-        gl::ScopedVertexAttribArray normals(basicShader.get().attribute(ShaderRegistry::Attributes::Normal));
-
-        data->mesh->render(positions.get(), texcoords.get(), normals.get());
-    }
-    
-    glDepthFunc(GL_LESS);
 }
 
 void ModelInfo::renderShield(const glm::mat4& model_matrix, float alpha)

@@ -110,12 +110,6 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     /// Sets how much energy is consumed per second by this PlayerSpaceship's shields while active.
     /// Example: player:setEnergyShieldUsePerSecond(1.5)
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, setEnergyShieldUsePerSecond);
-    /// Returns how much energy is consumed per second by this PlayerSpaceship's warp drive while in use.
-    /// Example: player:getEnergyWarpPerSecond()
-    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, getEnergyWarpPerSecond);
-    /// Sets how much energy is consumed per second by this PlayerSpaceship's warp drive while in use.
-    /// Example: player:setEnergyWarpPerSecond(1.7)
-    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, setEnergyWarpPerSecond);
 
     /// Sets the maximum amount of coolant available to engineering on this PlayerSpaceship.
     /// Defaults to 10, which by default allows engineering to set 100% coolant on one system.
@@ -197,16 +191,6 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     /// The ship's impulse value remains bound by its impulse acceleration rates.
     /// Example: player:commandImpulse(0.5) -- command this ship to engage forward half impulse
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandImpulse);
-    /// Commands this PlayerSpaceship to request a new warp level.
-    /// Valid values are any positive integer, or 0.
-    /// Warp controls on crew position screens are limited to 4.
-    /// Example: player:commandWarp(2) -- activate the warp drive at level 2
-    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandWarp);
-    /// Commands this PlayerSpaceship to request a jump of the given distance.
-    /// Valid values are any positive number, or 0, including values outside of the ship's minimum and maximum jump ranges.
-    /// A jump of a greater distance than the ship's maximum jump range results in a negative jump drive charge.
-    /// Example: player:commandJump(25000) -- initiate a 25U jump on the current heading
-    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandJump);
     /// Commands this PlayerSpaceship to set its weapons target to the given SpaceObject.
     /// Example: player:commandSetTarget(enemy)
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandSetTarget);
@@ -466,8 +450,6 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
 
 static const int16_t CMD_TARGET_ROTATION = 0x0001;
 static const int16_t CMD_IMPULSE = 0x0002;
-static const int16_t CMD_WARP = 0x0003;
-static const int16_t CMD_JUMP = 0x0004;
 static const int16_t CMD_SET_TARGET = 0x0005;
 static const int16_t CMD_LOAD_TUBE = 0x0006;
 static const int16_t CMD_UNLOAD_TUBE = 0x0007;
@@ -549,7 +531,6 @@ PlayerSpaceship::PlayerSpaceship()
     main_screen_setting = MSS_LongRange;    // the sonar: the sub sim is played on instruments
     main_screen_overlay = MSO_HideComms;
     hull_damage_indicator = 0.0;
-    jump_indicator = 0.0;
     comms_state = CS_Inactive;
     comms_open_delay = 0.0;
     shield_calibration_delay = 0.0;
@@ -574,7 +555,6 @@ PlayerSpaceship::PlayerSpaceship()
     registerMemberReplication(&can_self_destruct);
     registerMemberReplication(&can_launch_probe);
     registerMemberReplication(&hull_damage_indicator, 0.5);
-    registerMemberReplication(&jump_indicator, 0.5);
     registerMemberReplication(&wall_contact_timer, 0.5f);
     registerMemberReplication(&hull_charge, 0.1f);
     registerMemberReplication(&hull_charging);
@@ -582,7 +562,6 @@ PlayerSpaceship::PlayerSpaceship()
     registerMemberReplication(&sonar_labels);
     registerMemberReplication(&sonar_names);
     registerMemberReplication(&energy_level, 0.1);
-    registerMemberReplication(&energy_warp_per_second, .5f);
     registerMemberReplication(&energy_shield_use_per_second, .5f);
     registerMemberReplication(&max_energy_level);
     registerMemberReplication(&main_screen_setting);
@@ -679,10 +658,6 @@ void PlayerSpaceship::update(float delta)
     // If we're flashing the screen for hull damage, tick the fade-out.
     if (hull_damage_indicator > 0)
         hull_damage_indicator -= delta;
-
-    // If we're jumping, tick the countdown timer.
-    if (jump_indicator > 0)
-        jump_indicator -= delta;
 
     // If shields are calibrating, tick the calibration delay. Factor shield
     // subsystem effectiveness when determining the tick rate.
@@ -875,16 +850,6 @@ void PlayerSpaceship::update(float delta)
         if (energy_level < 10.0f)
         {
             shields_active = false;
-        }
-
-        // If a ship is jumping or warping, consume additional energy.
-        if (has_warp_drive && warp_request > 0 && !(has_jump_drive && jump_delay > 0))
-        {
-            // If warping, consume energy at a rate of 120% the warp request.
-            // If shields are up, that rate is increased by an additional 50%.
-            if (!useEnergy(getEnergyWarpPerSecond() * delta * getSystemEffectiveness(SYS_Warp) * powf(current_warp, 1.3f) * (shields_active ? 1.7f : 1.0f)))
-                // If there's not enough energy, fall out of warp.
-                warp_request = 0;
         }
 
         if (scanning_target)
@@ -1178,13 +1143,6 @@ void PlayerSpaceship::applyTemplateValues()
         on_new_player_ship_called = true;
         gameGlobalInfo->on_new_player_ship.call<void>(P<PlayerSpaceship>(this));
     }
-}
-
-void PlayerSpaceship::executeJump(float distance)
-{
-    // When jumping, reset the jump effect and move the ship.
-    jump_indicator = 2.0;
-    SpaceShip::executeJump(distance);
 }
 
 void PlayerSpaceship::takeHullDamage(float damage_amount, DamageInfo& info)
@@ -1639,17 +1597,6 @@ void PlayerSpaceship::onReceiveClientCommand(int32_t client_id, sp::io::DataBuff
         break;
     case CMD_IMPULSE:
         packet >> impulse_request;
-        break;
-    case CMD_WARP:
-        packet >> warp_request;
-        warp_request = std::clamp(int(warp_request), 0, 4);
-        break;
-    case CMD_JUMP:
-        {
-            float distance;
-            packet >> distance;
-            initializeJump(distance);
-        }
         break;
     case CMD_SET_TARGET:
         {
@@ -2157,20 +2104,6 @@ void PlayerSpaceship::commandImpulse(float target)
     sendClientCommand(packet);
 }
 
-void PlayerSpaceship::commandWarp(int8_t target)
-{
-    sp::io::DataBuffer packet;
-    packet << CMD_WARP << target;
-    sendClientCommand(packet);
-}
-
-void PlayerSpaceship::commandJump(float distance)
-{
-    sp::io::DataBuffer packet;
-    packet << CMD_JUMP << distance;
-    sendClientCommand(packet);
-}
-
 void PlayerSpaceship::commandSetTarget(P<SpaceObject> target)
 {
     sp::io::DataBuffer packet;
@@ -2571,10 +2504,6 @@ string PlayerSpaceship::getExportLine()
         result += ":setEnergyShieldUsePerSecond(" + string(getEnergyShieldUsePerSecond(), 2) + ")";
     }
 
-    if (std::fabs(getEnergyWarpPerSecond() - default_energy_warp_per_second) > std::numeric_limits<float>::epsilon())
-    {
-        result += ":setEnergyWarpPerSecond(" + string(getEnergyWarpPerSecond(), 2) + ")";
-    }
     return result;
 }
 

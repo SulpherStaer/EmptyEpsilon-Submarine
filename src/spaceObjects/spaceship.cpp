@@ -238,28 +238,6 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(SpaceShip, ShipTemplateBasedObject)
     /// The boost value sets the forward maneuver capacity, and the strafe value sets the lateral maneuver capacity.
     /// Example: ship:setCombatManeuver(400,250) -- sets boost capacity to 400 and lateral to 250
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setCombatManeuver);
-    /// Returns whether the SpaceShip has a jump drive.
-    /// Example: ship:hasJumpDrive()
-    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, hasJumpDrive);
-    /// Defines whether the SpaceShip has a jump drive.
-    /// If true, this ship gains jump drive controls and a "jumpdrive" ship system.
-    /// Example: ship:setJumpDrive(true) -- gives this ship a jump drive
-    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setJumpDrive);
-    /// Sets the minimum and maximum jump distances for this SpaceShip.
-    /// Defaults to (5000,50000) if not set by the ShipTemplate.
-    /// Example: ship:setJumpDriveRange(2500,25000) -- sets the minimum jump distance to 2.5U and maximum to 25U
-    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setJumpDriveRange);
-    /// Sets this SpaceShip's current jump drive charge.
-    /// Jumping depletes the ship's jump drive charge by a value equal to the distance jumped.
-    /// For example, a 5U jump depletes the charge by 5000.
-    /// A SpaceShip with a jump drive can jump only when this value is equal to or greater than the ship's maximum jump range.
-    /// Any numeric value is valid, including negative values (longer to recharge) and values larger than the ship's maximum jump range (can jump again with a shorter, or no, recharge required).
-    /// Jump drive charge regenerates at a rate modified by the "jumpdrive" system's effectiveness.
-    /// Example: ship:setJumpDriveCharge(50000)
-    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setJumpDriveCharge);
-    /// Returns this SpaceShip's current jump drive charge.
-    /// Example: jump_charge = ship:getJumpDriveCharge()
-    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getJumpDriveCharge);
     /// Sends out an active sonar ping. The ship's crew sees a ping ring expand on every sonar display.
     /// Example: ship:sonarPing()
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, sonarPing);
@@ -273,29 +251,6 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(SpaceShip, ShipTemplateBasedObject)
     /// Returns how far this ship's active sonar reaches, in world units.
     /// Example: range = ship:getSonarRange()
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getSonarRange);
-    /// Returns the time required by this SpaceShip to complete a jump once initiated.
-    /// A ship can't perform certain actions, such as docking, while its jump delay is not 0.
-    /// Returns a value between 0.0 (no delay, ready to jump) to 10.0.
-    /// With normal "jumpdrive" system effectiveness, this delay is 10 seconds.
-    /// System effectiveness can modify this delay.
-    /// Example: ship:getJumpDelay()
-    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getJumpDelay);
-    /// Returns whether this SpaceShip has a warp drive.
-    /// Example: ship:hasWarpDrive()
-    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, hasWarpDrive);
-    /// Defines whether this SpaceShip has a warp drive.
-    /// If true, this ship gains warp drive controls and a "warp" ship system.
-    /// Example: ship:setWarpDrive(true)
-    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setWarpDrive);
-    /// Sets this SpaceShip's warp speed factor.
-    /// Valid values are any greater than 0. Ships don't tend to go faster than 24000 (1400U/min) due to engine limitations.
-    /// Unlike ShipTemplate:setWarpSpeed(), setting this value does NOT also grant this ship a warp drive.
-    /// Example: ship:setWarpSpeed(1000);
-    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setWarpSpeed);
-    /// Returns this SpaceShip's warp speed factor.
-    /// Actual warp speed can be modified by "warp" system effectiveness.
-    /// Example: ship:getWarpSpeed();
-    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getWarpSpeed);
     /// Returns the arc, in degrees, for the BeamWeapon with the given index on this SpaceShip.
     /// Example: ship:getBeamWeaponArc(0); -- returns beam weapon 0's arc
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getBeamWeaponArc);
@@ -468,17 +423,6 @@ SpaceShip::SpaceShip(string multiplayerClassName, float multiplayer_significant_
     target_rotation = getRotation();
     impulse_request = 0.0f;
     current_impulse = 0;
-    has_warp_drive = true;
-    warp_request = 0;
-    current_warp = 0;
-    warp_speed_per_warp_level = 1000.f;
-    has_jump_drive = true;
-    jump_drive_min_distance = 5000.f;
-    jump_drive_max_distance = 50000.f;
-    jump_drive_charge = jump_drive_max_distance;
-    jump_distance = 0.f;
-    jump_delay = 0.f;
-    wormhole_alpha = 0.f;
     weapon_tube_count = 0;
     turn_speed = 10.f;
     impulse_max_speed = 600.f;
@@ -503,15 +447,6 @@ SpaceShip::SpaceShip(string multiplayerClassName, float multiplayer_significant_
     registerMemberReplication(&target_rotation, 1.5f);
     registerMemberReplication(&impulse_request, 0.1f);
     registerMemberReplication(&current_impulse, 0.5f);
-    registerMemberReplication(&has_warp_drive);
-    registerMemberReplication(&warp_request, 0.1f);
-    registerMemberReplication(&current_warp, 0.1f);
-    registerMemberReplication(&has_jump_drive);
-    registerMemberReplication(&jump_drive_charge, 0.5f);
-    registerMemberReplication(&jump_delay, 0.5f);
-    registerMemberReplication(&jump_drive_min_distance);
-    registerMemberReplication(&jump_drive_max_distance);
-    registerMemberReplication(&wormhole_alpha, 0.5f);
     registerMemberReplication(&weapon_tube_count);
     registerMemberReplication(&target_id);
     registerMemberReplication(&turn_speed);
@@ -519,7 +454,6 @@ SpaceShip::SpaceShip(string multiplayerClassName, float multiplayer_significant_
     registerMemberReplication(&impulse_max_reverse_speed);
     registerMemberReplication(&impulse_acceleration);
     registerMemberReplication(&impulse_reverse_acceleration);
-    registerMemberReplication(&warp_speed_per_warp_level);
     registerMemberReplication(&shield_frequency);
     registerMemberReplication(&docking_state);
     registerMemberReplication(&docked_style);
@@ -622,11 +556,6 @@ void SpaceShip::applyTemplateValues()
     turn_speed = ship_template->turn_speed;
     combat_maneuver_boost_speed = ship_template->combat_maneuver_boost_speed;
     combat_maneuver_strafe_speed = ship_template->combat_maneuver_strafe_speed;
-    has_warp_drive = ship_template->warp_speed > 0.0f;
-    warp_speed_per_warp_level = ship_template->warp_speed;
-    has_jump_drive = ship_template->has_jump_drive;
-    jump_drive_min_distance = ship_template->jump_drive_min_distance;
-    jump_drive_max_distance = ship_template->jump_drive_max_distance;
     for(int n=0; n<max_weapon_tubes; n++)
     {
         weapon_tube[n].setLoadTimeConfig(ship_template->weapon_tube[n].load_time);
@@ -640,7 +569,6 @@ void SpaceShip::applyTemplateValues()
                 weapon_tube[n].disallowLoadOf(EMissileWeapons(m));
         }
     }
-    //shipTemplate->has_cloaking;
     for(int n=0; n<MW_Count; n++)
         weapon_storage[n] = weapon_storage_max[n] = ship_template->weapon_storage[n];
 
@@ -659,16 +587,6 @@ void SpaceShip::draw3DTransparent()
     if (!ship_template) return;
     if (docked_style == DockStyle::Internal) return;
     ShipTemplateBasedObject::draw3DTransparent();
-
-    if ((has_jump_drive && jump_delay > 0.0f) ||
-        (wormhole_alpha > 0.0f))
-    {
-        float delay = jump_delay;
-        if (wormhole_alpha > 0.0f)
-            delay = wormhole_alpha;
-        float alpha = 1.0f - (delay / 10.0f);
-        model_info.renderOverlay(getModelMatrix(), textureManager.getTexture("texture/electric_sphere_texture.png"), alpha);
-    }
 }
 
 RawRadarSignatureInfo SpaceShip::getDynamicRadarSignatureInfo()
@@ -694,21 +612,9 @@ RawRadarSignatureInfo SpaceShip::getDynamicRadarSignatureInfo()
 
         // ... adjust the electrical band if system power allocation is not
         // 100%.
-        if (ship_system == SYS_JumpDrive && jump_drive_charge < jump_drive_max_distance)
+        if (getSystemPower(ship_system) != 1.0f)
         {
-            // ... elevate electrical after a jump, since recharging jump
-            // consumes energy.
-            signature_delta.electrical += std::max(
-                0.0f,
-                std::min(
-                    1.0f,
-                    getSystemPower(ship_system) * (jump_drive_charge + 0.01f / jump_drive_max_distance)
-                )
-            );
-        } else if (getSystemPower(ship_system) != 1.0f)
-        {
-            // For non-Jump systems, allow underpowered systems to reduce the
-            // total electrical signal output.
+            // Underpowered systems reduce the total electrical signal output.
             signature_delta.electrical += std::max(
                 -1.0f,
                 std::min(
@@ -717,22 +623,6 @@ RawRadarSignatureInfo SpaceShip::getDynamicRadarSignatureInfo()
                 )
             );
         }
-    }
-
-    // Increase the gravitational band if the ship is about to jump, or is
-    // actively warping.
-    if (jump_delay > 0.0f)
-    {
-        signature_delta.gravity += std::max(
-            0.0f,
-            std::min(
-                (1.0f / jump_delay + 0.01f) + 0.25f,
-                10.0f
-            )
-        );
-    } else if (current_warp > 0.0f)
-    {
-        signature_delta.gravity += current_warp;
     }
 
     // Update the signature by adding the delta to its baseline.
@@ -1012,8 +902,6 @@ void SpaceShip::update(float delta)
             }
             setImpulseRequest(0.f);
         }
-        if ((docking_state == DS_Docked) || (docking_state == DS_Docking))
-            warp_request = 0;
     }
 
     float rotationDiff = angleDifference(getRotation(), target_rotation);
@@ -1036,108 +924,27 @@ void SpaceShip::update(float delta)
     {
         cap_speed = impulse_max_reverse_speed;
     }
-    if (has_jump_drive && jump_delay > 0)
-    {
-        if (current_impulse > 0.0f)
-        {
-            if (cap_speed > 0)
-                current_impulse -= delta * (impulse_reverse_acceleration / cap_speed);
-            if (current_impulse < 0.0f)
-                current_impulse = 0.f;
-        }
-        if (current_impulse < 0.0f)
-        {
-            if (cap_speed > 0)
-                current_impulse += delta * (impulse_acceleration / cap_speed);
-            if (current_impulse > 0.0f)
-                current_impulse = 0.f;
-        }
-        if (current_warp > 0.0f)
-        {
-            current_warp -= delta;
-            if (current_warp < 0.0f)
-                current_warp = 0.f;
-        }
-        jump_delay -= delta * getSystemEffectiveness(SYS_JumpDrive);
-        if (jump_delay <= 0.0f)
-        {
-            executeJump(jump_distance);
-            jump_delay = 0.f;
-        }
-    }else if (has_warp_drive && (warp_request > 0 || current_warp > 0))
-    {
-        if (current_impulse > 0.0f)
-        {
-            if (cap_speed > 0)
-                current_impulse -= delta * (impulse_reverse_acceleration / cap_speed);
-            if (current_impulse < 0.0f)
-                current_impulse = 0.0f;
-        }else if (current_impulse < 0.0f)
-        {
-            if (cap_speed > 0)
-                current_impulse += delta * (impulse_acceleration / cap_speed);
-            if (current_impulse > 0.0f)
-                current_impulse = 0.0f;
-        }else{
-            if (current_warp < warp_request)
-            {
-                current_warp += delta / warp_charge_time;
-                if (current_warp > warp_request)
-                    current_warp = warp_request;
-            }else if (current_warp > warp_request)
-            {
-                current_warp -= delta / warp_decharge_time;
-                if (current_warp < warp_request)
-                    current_warp = warp_request;
-            }
-        }
-    }else{
-        if (has_jump_drive)
-        {
-            float f = getJumpDriveRechargeRate();
-            if (f > 0)
-            {
-                if (jump_drive_charge < jump_drive_max_distance)
-                {
-                    float extra_charge = (delta / jump_drive_charge_time * jump_drive_max_distance) * f;
-                    if (useEnergy(extra_charge * jump_drive_energy_per_km_charge / 1000.0f))
-                    {
-                        jump_drive_charge += extra_charge;
-                        if (jump_drive_charge >= jump_drive_max_distance)
-                            jump_drive_charge = jump_drive_max_distance;
-                    }
-                }
-            }else{
-                jump_drive_charge += (delta / jump_drive_charge_time * jump_drive_max_distance) * f;
-                if (jump_drive_charge < 0.0f)
-                    jump_drive_charge = 0.0f;
-            }
-        }
-        current_warp = 0.f;
-        // Validate impulse request; this might not be necessary.
-        setImpulseRequest(impulse_request);
 
+    // Validate impulse request; this might not be necessary.
+    setImpulseRequest(impulse_request);
+
+    if (current_impulse < impulse_request)
+    {
+        if (cap_speed > 0)
+            current_impulse += delta * (impulse_acceleration / cap_speed);
+        if (current_impulse > impulse_request)
+            current_impulse = impulse_request;
+    }else if (current_impulse > impulse_request)
+    {
+        if (cap_speed > 0)
+            current_impulse -= delta * (impulse_reverse_acceleration / cap_speed);
         if (current_impulse < impulse_request)
-        {
-            if (cap_speed > 0)
-                current_impulse += delta * (impulse_acceleration / cap_speed);
-            if (current_impulse > impulse_request)
-                current_impulse = impulse_request;
-        }else if (current_impulse > impulse_request)
-        {
-            if (cap_speed > 0)
-                current_impulse -= delta * (impulse_reverse_acceleration / cap_speed);
-            if (current_impulse < impulse_request)
-                current_impulse = impulse_request;
-        }
+            current_impulse = impulse_request;
     }
-
-    // Add heat based on warp factor.
-    addHeat(SYS_Warp, current_warp * delta * heat_per_warp * getSystemEffectiveness(SYS_Warp));
 
     // Determine forward direction and velocity.
     auto forward = vec2FromAngle(getRotation());
-    setVelocity(forward * (current_impulse * cap_speed * getSystemEffectiveness(SYS_Impulse) + current_warp * warp_speed_per_warp_level * getSystemEffectiveness(SYS_Warp)));
+    setVelocity(forward * (current_impulse * cap_speed * getSystemEffectiveness(SYS_Impulse)));
 
     if (combat_maneuver_boost_active > combat_maneuver_boost_request)
     {
@@ -1223,10 +1030,6 @@ void SpaceShip::update(float delta)
     }
 
     model_info.engine_scale = std::min(1.0f, (float) std::max(fabs(getAngularVelocity() / turn_speed), fabs(current_impulse)));
-    if (has_jump_drive && jump_delay > 0.0f)
-        model_info.warp_scale = (10.0f - jump_delay) / 10.0f;
-    else
-        model_info.warp_scale = 0.f;
 }
 
 float SpaceShip::getShieldRechargeRate(int shield_index)
@@ -1247,17 +1050,6 @@ P<SpaceObject> SpaceShip::getTarget()
     if (game_server)
         return game_server->getObjectById(target_id);
     return game_client->getObjectById(target_id);
-}
-
-void SpaceShip::executeJump(float distance)
-{
-    float f = systems[SYS_JumpDrive].health;
-    if (f <= 0.0f)
-        return;
-
-    distance = (distance * f) + (distance * (1.0f - f) * random(0.5, 1.5));
-    setPosition(getPosition() + vec2FromAngle(getRotation()) * distance);
-    addHeat(SYS_JumpDrive, jump_drive_heat_per_jump);
 }
 
 DockStyle SpaceShip::canBeDockedBy(P<SpaceObject> obj)
@@ -1334,21 +1126,6 @@ void SpaceShip::collide(Collisionable* other, float force)
     }
 }
 
-void SpaceShip::initializeJump(float distance)
-{
-    distance = std::clamp(distance, jump_drive_min_distance, jump_drive_max_distance);
-    if (docking_state != DS_NotDocking)
-        return;
-    if (jump_drive_charge < jump_drive_max_distance) // You can only jump when the drive is fully charged
-        return;
-    if (jump_delay <= 0.0f)
-    {
-        jump_distance = distance;
-        jump_delay = 10.f;
-        jump_drive_charge -= distance;
-    }
-}
-
 void SpaceShip::requestDock(P<SpaceObject> target)
 {
     if (!target
@@ -1360,12 +1137,8 @@ void SpaceShip::requestDock(P<SpaceObject> target)
     if (glm::length(getPosition() - target->getPosition()) > 1000 + target->getRadius())
         return;
 
-    if (!canStartDocking())
-        return;
-
     docking_state = DS_Docking;
     docking_target = target;
-    warp_request = 0;
 }
 
 void SpaceShip::requestUndock()
@@ -1384,7 +1157,6 @@ void SpaceShip::abortDock()
     {
         docking_state = DS_NotDocking;
         setImpulseRequest(0.f);
-        warp_request = 0;
         target_rotation = getRotation();
     }
 }
@@ -1609,12 +1381,10 @@ bool SpaceShip::hasSystem(ESystem system)
     switch(system)
     {
     case SYS_None:
+    case SYS_Warp:
+    case SYS_JumpDrive:
     case SYS_COUNT:
         return false;
-    case SYS_Warp:
-        return has_warp_drive;
-    case SYS_JumpDrive:
-        return has_jump_drive;
     case SYS_MissileSystem:
         return weapon_tube_count > 0;
     case SYS_FrontShield:
@@ -1801,15 +1571,6 @@ string SpaceShip::getScriptExportModificationsOnTemplate()
         ret += ":setImpulseMaxReverseSpeed(" + string(impulse_max_reverse_speed, 1) + ")";
     if (turn_speed != ship_template->turn_speed)
         ret += ":setRotationMaxSpeed(" + string(turn_speed, 1) + ")";
-    if (has_jump_drive != ship_template->has_jump_drive)
-        ret += ":setJumpDrive(" + string(has_jump_drive ? "true" : "false") + ")";
-    if (jump_drive_min_distance != ship_template->jump_drive_min_distance
-        || jump_drive_max_distance != ship_template->jump_drive_max_distance)
-        ret += ":setJumpDriveRange(" + string(jump_drive_min_distance) + ", " + string(jump_drive_max_distance) + ")";
-    if (has_warp_drive != (ship_template->warp_speed > 0))
-        ret += ":setWarpDrive(" + string(has_warp_drive ? "true" : "false") + ")";
-    if (warp_speed_per_warp_level != ship_template->warp_speed)
-        ret += ":setWarpSpeed(" + string(warp_speed_per_warp_level) + ")";
 
     // Shield data
     // Determine whether to export shield data.

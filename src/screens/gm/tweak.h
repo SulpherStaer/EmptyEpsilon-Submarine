@@ -80,12 +80,6 @@ private:
     GuiSlider* impulse_reverse_acceleration_slider;
     GuiSlider* turn_speed_slider;
     GuiToggleButton* docking_state_toggle;
-    GuiToggleButton* warp_toggle;
-    GuiSlider* warp_speed_slider;
-    GuiToggleButton* jump_toggle;
-    GuiSlider* jump_min_distance_slider;
-    GuiSlider* jump_max_distance_slider;
-    GuiSlider* jump_charge_slider;
 public:
     GuiTweakShip(GuiContainer* owner);
 
@@ -277,8 +271,6 @@ private:
     GuiToggleButton* auto_coolant_enabled;
     GuiToggleButton* auto_repair_enabled;
 
-    GuiLabel* energy_warp_per_second{};
-    GuiTextEntry* desired_energy_warp_per_second{};
 
     GuiLabel* energy_shield_per_second{};
     GuiTextEntry* desired_energy_shield_per_second{};

@@ -52,7 +52,6 @@ void ShipAI::drawOnGMRadar(sp::RenderTarget& renderer, glm::vec2 draw_position, 
 void ShipAI::run(float delta)
 {
     owner->target_rotation = owner->getRotation();
-    owner->warp_request = 0.0;
     owner->setImpulseRequest(0.0f);
 
     updateWeaponState(delta);
@@ -554,35 +553,6 @@ void ShipAI::flyTowards(glm::vec2 target, float keep_distance)
         owner->target_rotation = vec2ToAngle(diff) + (owner->flies_backwards ? 180.0f : 0.0f);
         float rotation_diff = fabs(angleDifference(owner->target_rotation, owner->getRotation()));
 
-        if (owner->has_warp_drive && rotation_diff < 30.0f && distance > 2000.0f)
-        {
-            owner->warp_request = 1.0;
-        }else{
-            owner->warp_request = 0.0;
-        }
-        if (distance > 10000 && owner->has_jump_drive && owner->jump_delay <= 0.0f && owner->jump_drive_charge >= owner->jump_drive_max_distance)
-        {
-            if (rotation_diff < 1.0f)
-            {
-                float jump = distance;
-                if (pathPlanner.route.size() < 2)
-                {
-                    jump -= 3000;
-                    if (has_missiles)
-                        jump -= 5000;
-                }
-                if (owner->jump_drive_max_distance == 50000)
-                {   //If the ship has the default max jump drive distance of 50k, then limit our jumps to 15k, else we limit ourselves to whatever the ship layout is with a bit margin.
-                    if (jump > 15000)
-                        jump = 15000;
-                }else{
-                    if (jump > owner->jump_drive_max_distance - 2000)
-                        jump = owner->jump_drive_max_distance - 2000;
-                }
-                jump += random(-1500, 1500);
-                owner->initializeJump(jump);
-            }
-        }
         if (pathPlanner.route.size() > 1)
             keep_distance = 0.0;
 

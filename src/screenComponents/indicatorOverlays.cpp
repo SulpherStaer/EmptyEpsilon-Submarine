@@ -2,9 +2,6 @@
 #include "indicatorOverlays.h"
 #include "playerInfo.h"
 #include "gameGlobalInfo.h"
-#include "main.h"
-#include "random.h"
-#include "preferenceManager.h"
 
 #include "gui/gui2_overlay.h"
 #include "gui/gui2_label.h"
@@ -34,12 +31,6 @@ GuiIndicatorOverlays::GuiIndicatorOverlays(GuiContainer* owner)
     victory_panel->setPosition(0, 0, sp::Alignment::Center)->setSize(500, 100);
     victory_label = new GuiLabel(victory_panel, "VICTORY_LABEL", "...", 70);
     victory_label->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiSizeMax, GuiSizeMax);
-}
-
-GuiIndicatorOverlays::~GuiIndicatorOverlays()
-{
-    warpPostProcessor->enabled = false;
-    glitchPostProcessor->enabled = false;
 }
 
 static float glow(float min, float max, float time)
@@ -78,37 +69,8 @@ void GuiIndicatorOverlays::onDraw(sp::RenderTarget& renderer)
         hull_hit_overlay->setAlpha(0);
     }
 
-    if (my_spaceship)
-    {
-        if (my_spaceship->jump_indicator > 0.0f)
-        {
-            glitchPostProcessor->enabled = true;
-            glitchPostProcessor->setUniform("magtitude", my_spaceship->jump_indicator * 10.0f);
-            glitchPostProcessor->setUniform("delta", random(0, 360));
-        }else{
-            glitchPostProcessor->enabled = false;
-        }
-        if (my_spaceship->current_warp > 0.0f && PreferencesManager::get("warp_post_processor_disable").toInt() != 1)
-        {
-            warpPostProcessor->enabled = true;
-            warpPostProcessor->setUniform("amount", my_spaceship->current_warp * 0.01f);
-        }else if (my_spaceship->jump_delay > 0.0f && my_spaceship->jump_delay < 2.0f && PreferencesManager::get("warp_post_processor_disable").toInt() != 1)
-        {
-            warpPostProcessor->enabled = true;
-            warpPostProcessor->setUniform("amount", (2.0f - my_spaceship->jump_delay) * 0.1f);
-        }else{
-            warpPostProcessor->enabled = false;
-        }
-    }else{
-        warpPostProcessor->enabled = false;
-        glitchPostProcessor->enabled = false;
-    }
-
     if (engine->getGameSpeed() == 0.0f)
     {
-        warpPostProcessor->enabled = false;
-        glitchPostProcessor->enabled = false;
-
         if (gameGlobalInfo->getVictoryFactionId() < 0)
         {
             pause_overlay->show();
