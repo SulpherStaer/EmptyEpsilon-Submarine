@@ -2,7 +2,9 @@
 
 What changed in each release of the submarine version, newest first. Every computer in a game needs the same release. It leaves out changes to EmptyEpsilon itself.
 
-## Unreleased
+## 2026.12.19.3
+
+Update every computer in the game, and unzip it into a new, empty folder. Copy your own scenarios and the folder `resources/seabeds` over from the old one.
 
 ### Sonar
 
