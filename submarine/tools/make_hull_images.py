@@ -134,20 +134,25 @@ def rounded(size, corner, inset=0.0):
     return np.hypot(np.maximum(x - half, 0.0), np.maximum(y - half, 0.0)) + np.minimum(np.maximum(x, y) - half, 0.0) - corner
 
 
-def key(name, face, rim, corner=26.0, raised=1.0, alpha=1.0, fill_light=0.0):
-    """A key that stands on the panel: dark surround, lit edge, smooth face. The middle columns get stretched."""
+def plate(name, face, rim, metal):
+    """A button: a flat engraved plate with a screw in each corner. The middle columns get stretched."""
     size = 192
-    y = np.mgrid[0:size, 0:size][0] / size
-    edge = rounded(size, corner, 6.0)
-    inner = rounded(size, corner - 7.0, 14.0)
-    body = 1.0 - smooth(-1.0, 1.0, edge)
-    height = (1.0 - smooth(-9.0, 0.0, inner)) * 9.0 * raised
-    grey = face * light(height, 0.55, 0.3) * (1.12 - 0.24 * y * raised)
-    grey = np.where(inner > 0.5, 0.035, grey)                       # the gap around the key
-    line = np.exp(-((edge + 3.0) / 1.7) ** 2)                       # the edge of the surround
-    grey = grey * (1.0 - line) + rim * line
-    grey += fill_light * np.exp(-np.maximum(-inner, 0.0) / 9.0) * (inner < 0.5)
-    save("widget/" + name, grey, np.maximum(body, (1.0 - smooth(-2.0, 5.0, edge)) * 0.6) * alpha)
+    y, x = np.mgrid[0:size, 0:size] + 0.5
+    from_middle = np.abs(np.stack([x, y]) - size / 2.0)
+    half = size / 2.0 - 5.0
+    edge = np.maximum(from_middle.max(0) - half, (from_middle.sum(0) - 2.0 * half + 8.0) * 0.7071)   # the corners are cut off
+    line = smooth(-7.0, -5.5, edge)
+    grey = face * (1.0 - line) + rim * line
+    for centre_x in (26.0, size - 26.0):
+        for centre_y in (26.0, size - 26.0):
+            distance = np.hypot(x - centre_x, y - centre_y)
+            turn = 0.6 + centre_x * 0.02 + centre_y * 0.013
+            from_slot = np.abs((x - centre_x) * np.sin(turn) - (y - centre_y) * np.cos(turn))
+            head = 1.0 - smooth(10.5, 12.0, distance)
+            screw = metal * (1.1 - 0.025 * (y - centre_y)) * (0.25 + 0.75 * smooth(1.5, 2.8, from_slot))
+            grey = grey * (1.0 - 0.7 * (1.0 - smooth(12.0, 15.0, distance)))
+            grey = grey * (1.0 - head) + screw * head
+    save("widget/" + name, grey, np.maximum(1.0 - smooth(-1.0, 1.0, edge), (1.0 - smooth(-2.0, 5.0, edge)) * 0.6))
 
 
 def window(name, face, rim, corner=12.0, alpha=0.94):
@@ -197,11 +202,11 @@ hull()
 shade()
 bezel()
 panel()
-key("ButtonBackground.png", 0.20, 0.42)
-key("ButtonBackground.hover.png", 0.27, 0.85, fill_light=0.10)
-key("ButtonBackground.disabled.png", 0.125, 0.16, raised=0.3)
-key("ButtonBackground.active.png", 0.80, 1.0, raised=0.35, fill_light=0.18)
-key("SelectorBackground.png", 0.15, 0.34, raised=0.4)
+plate("ButtonBackground.png", 0.07, 0.40, 0.5)
+plate("ButtonBackground.hover.png", 0.13, 0.75, 0.6)
+plate("ButtonBackground.disabled.png", 0.09, 0.17, 0.22)
+plate("ButtonBackground.active.png", 0.80, 1.0, 0.5)
+plate("SelectorBackground.png", 0.07, 0.28, 0.4)
 window("KeyValueBackground.png", 0.06, 0.34)
 window("LabelBackground.png", 0.06, 0.34)
 window("ProgressbarBackground.png", 0.05, 0.34)
