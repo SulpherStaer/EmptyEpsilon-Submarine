@@ -13,7 +13,7 @@ What changed in each release of the submarine version, newest first. Every compu
 - Changed: a kraken's arms have the colour and grain of its body on the sonar, thinner, and taper to a point.
 - Changed: within 1 km, the distance gauges on the Sonar station's rim go by 100 m, down to 0.0 when something touches your hull.
 - Added: press anywhere on the Sonar station's scope to see the heading to that spot, as on Helms.
-- Added: passive sonar hears actions, also from something that lies still: hitting a wall, taking a hit, firing a torpedo or decoy, and electrifying the hull. Your own are heard by others too.
+- Added: passive sonar hears actions, also from something that lies still: hitting a wall, taking a hit, firing a torpedo or decoy, laying a mine, and electrifying the hull. Your own are heard by others too.
 - Changed: Identify shows a magnified piece of the sonar picture, rocks and all. You have to find the contact in it and draw around its shape.
 - Changed: the thin circles on the scope are 500 m apart on Detailed and 1 km apart on Wide.
 - Fixed: after a script changed the seabed (`seabedSeed`), the sonar kept showing parts of the old one.

@@ -223,9 +223,9 @@ static uint32_t echoSeed(P<SpaceObject> obj, int32_t ring_number)
 }
 
 // Where a kraken's arms grow: the front of its head in creature_kraken.png.
-static glm::vec2 krakenMouth(P<SpaceObject> body, glm::vec2 position)
+static glm::vec2 krakenMouth(glm::vec2 position, float heading, float radius)
 {
-    return position + vec2FromAngle(body->getRotation()) * body->getRadius() * kraken_mouth;
+    return position + vec2FromAngle(heading) * radius * kraken_mouth;
 }
 
 // A kraken arm as a chain of discs from the front of the head (krakenMouth) to the far end of the tip object. It tapers,
@@ -256,6 +256,11 @@ static void armDiscs(glm::vec2 start, float body_radius, glm::vec2 tip, float ti
 GuiSonarView::GuiSonarView(GuiContainer* owner, string id)
 : GuiElement(owner, id), last_ping_count(-1), show_bearing_labels(true)
 {
+}
+
+string headingText(float heading)
+{
+    return string(float(std::lround(heading * 10.0f) % 3600) / 10.0f, 1);
 }
 
 GuiSelector* createSonarRangeSelector(GuiContainer* owner, const string& id, GuiEntryList::func_t callback)
@@ -561,10 +566,11 @@ void GuiSonarView::moveRing(Ring& ring, float now)
             if (body)
             {
                 // The arm runs from where the body's own echo lands (its error, too) to this tip, so it stays attached.
-                glm::vec2 mouth = krakenMouth(body, body->getPosition() + echoError(echoSeed(body, ring.number), glm::length(body->getPosition() - origin)));
+                glm::vec2 mouth = krakenMouth(body->getPosition() + echoError(echoSeed(body, ring.number), glm::length(body->getPosition() - origin)),
+                    body->getRotation(), body->getRadius());
                 auto body_mark = markOf(body);
                 if (ring.is_engine_echo && body_mark != echoes.end())
-                    mouth = body_mark->position + vec2FromAngle(body_mark->heading) * body_mark->radius * kraken_mouth;
+                    mouth = krakenMouth(body_mark->position, body_mark->heading, body_mark->radius);
                 armDiscs(mouth, body->getRadius(), echo.position, obj->getRadius(), seed, swim, echo.arm);
             }
             auto mark = markOf(obj);
@@ -636,7 +642,7 @@ void GuiSonarView::sampleTerrain(Ring& ring, glm::vec2 origin, float radius)
             body = krakenBodyFor(obj);
         const size_t before_arm = objects.size();
         if (body)   // the arm's shadow; the seed is the one its echo gets when the ring passes (moveRing)
-            armDiscs(krakenMouth(body, body->getPosition()), body->getRadius(), obj->getPosition(), obj->getRadius(),
+            armDiscs(krakenMouth(body->getPosition(), body->getRotation(), body->getRadius()), body->getRadius(), obj->getPosition(), obj->getRadius(),
                 echoSeed(obj, ring.number), ring.swim_waves[obj->getMultiplayerId()], objects);
         if (objects.size() > before_arm)
             continue;   // up to and including its tip
@@ -707,8 +713,7 @@ void GuiSonarView::followTouched(Echo& echo)
     float gap = echo.object->getGapTo(my_spaceship);
     if (gap <= 0.0f || gap > touching)      // 0: it passes over or under the sub
         return;
-    auto mouth = [&echo]() { return echo.position + vec2FromAngle(echo.heading) * echo.radius * kraken_mouth; };
-    const glm::vec2 old_mouth = mouth();
+    const glm::vec2 old_mouth = krakenMouth(echo.position, echo.heading, echo.radius);
     const glm::vec2 moved = echo.object->getPosition() - echo.position;
     echo.position += moved;
     echo.heading = contactHeading(echo.object);
@@ -717,7 +722,7 @@ void GuiSonarView::followTouched(Echo& echo)
     for(Echo& other : echoes)
     {
         if (other.object && !other.arm.empty() && krakenBodyFor(other.object) == echo.object)
-            stretchArm(other.arm, mouth() - old_mouth, glm::vec2(0.0f, 0.0f));
+            stretchArm(other.arm, krakenMouth(echo.position, echo.heading, echo.radius) - old_mouth, glm::vec2(0.0f, 0.0f));
     }
 }
 
@@ -977,7 +982,7 @@ void GuiSonarView::drawHeard(sp::RenderTarget& renderer, glm::vec2 center, float
     {
         if (obj)
             marks.emplace_back(passiveBearing(origin, obj->getPosition()),
-                std::max(glm::length(obj->getPosition() - origin) - obj->getRadius() - my_spaceship->getRadius(), 0.0f));
+                obj->getGapTo(my_spaceship));
     }
     std::sort(marks.begin(), marks.end());
     heard_texts.clear();
@@ -1002,7 +1007,7 @@ void GuiSonarView::drawPressedHeading(sp::RenderTarget& renderer, glm::vec2 cent
 {
     const float bearing = passiveBearing(center, pressed);
     const glm::vec2 label(pressed.x, std::max(pressed.y - 50.0f, rect.position.y + 20.0f));
-    drawContactLabel(renderer, label, string(std::fmod(bearing, 360.0f), 1), 30, bold_font, scope_palettes[int(palette)].ring);
+    drawContactLabel(renderer, label, headingText(bearing), 30, bold_font, scope_palettes[int(palette)].ring);
 }
 
 void GuiSonarView::drawScope(sp::RenderTarget& renderer, glm::vec2 center, float radius)

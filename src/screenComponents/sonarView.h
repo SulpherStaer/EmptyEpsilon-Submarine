@@ -143,6 +143,9 @@ private:
     void drawCrtEffects(sp::RenderTarget& renderer, glm::vec2 center, float radius);
 };
 
+// A heading (0 or more) with one decimal: 0.0 up to 359.9.
+string headingText(float heading);
+
 // Detailed / Wide, the same on every station; the callback gets the range as its value.
 GuiSelector* createSonarRangeSelector(GuiContainer* owner, const string& id, GuiEntryList::func_t callback);
 

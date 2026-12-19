@@ -39,7 +39,7 @@ HelmsScreen::HelmsScreen(GuiContainer* owner)
                 auto r = radar->getRect();
                 float angle = vec2ToAngle(position - my_spaceship->getPosition());
                 auto draw_position = rect.center() + (position - my_spaceship->getPosition()) / radar->getDistance() * std::min(r.size.x, r.size.y) * 0.5f;
-                heading_hint->setText(string(fmodf(angle + 90.f + 360.f, 360.f), 1))->setPosition(draw_position - rect.position - glm::vec2(0, 50))->show();
+                heading_hint->setText(headingText(angle + 90.f + 360.f))->setPosition(draw_position - rect.position - glm::vec2(0, 50))->show();
                 my_spaceship->commandTargetRotation(angle);
             }
         },
@@ -49,7 +49,7 @@ HelmsScreen::HelmsScreen(GuiContainer* owner)
                 auto r = radar->getRect();
                 float angle = vec2ToAngle(position - my_spaceship->getPosition());
                 auto draw_position = rect.center() + (position - my_spaceship->getPosition()) / radar->getDistance() * std::min(r.size.x, r.size.y) * 0.5f;
-                heading_hint->setText(string(fmodf(angle + 90.f + 360.f, 360.f), 1))->setPosition(draw_position - rect.position - glm::vec2(0, 50))->show();
+                heading_hint->setText(headingText(angle + 90.f + 360.f))->setPosition(draw_position - rect.position - glm::vec2(0, 50))->show();
                 my_spaceship->commandTargetRotation(angle);
             }
         },
