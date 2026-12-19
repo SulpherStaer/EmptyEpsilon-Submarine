@@ -2,7 +2,6 @@
 #include "gameGlobalInfo.h"
 #include "scienceScreen.h"
 #include "scienceDatabase.h"
-#include "spaceObjects/nebula.h"
 #include "preferenceManager.h"
 #include "shipTemplate.h"
 #include "multiplayer_client.h"
@@ -41,7 +40,7 @@ ScienceScreen::ScienceScreen(GuiContainer* owner, ECrewPosition crew_position)
     // Draw the science radar.
     science_radar = new GuiRadarView(radar_view, "SCIENCE_RADAR", my_spaceship ? my_spaceship->getLongRangeRadarRange() : 30000.0f, &targets);
     science_radar->setPosition(-270, 0, sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
-    science_radar->setRangeIndicatorStepSize(5000.0)->longRange()->enableWaypoints()->enableCallsigns()->enableHeadingIndicators()->setStyle(GuiRadarView::Circular)->setFogOfWarStyle(GuiRadarView::NebulaFogOfWar);
+    science_radar->setRangeIndicatorStepSize(5000.0)->longRange()->enableWaypoints()->enableCallsigns()->enableHeadingIndicators()->setStyle(GuiRadarView::Circular);
     science_radar->setCallbacks(
         [this](sp::io::Pointer::Button button, glm::vec2 position) {
             if (!my_spaceship || my_spaceship->scanning_delay > 0.0f)
@@ -248,9 +247,6 @@ void ScienceScreen::onDraw(sp::RenderTarget& renderer)
     if (probe_view_button->getValue() && probe)
     {
         if (targets.get() && glm::length2(probe->getPosition() - targets.get()->getPosition()) > 5000.0f * 5000.0f)
-            targets.clear();
-    }else{
-        if (targets.get() && Nebula::blockedByNebula(my_spaceship->getPosition(), targets.get()->getPosition(), my_spaceship->getShortRangeRadarRange()))
             targets.clear();
     }
 
@@ -499,10 +495,7 @@ void ScienceScreen::onUpdate()
                     continue;
                 }
 
-                // If this object is my ship or not visible due to a Nebula,
-                // skip it.
-                if (obj == my_spaceship ||
-                    Nebula::blockedByNebula(my_spaceship->getPosition(), obj->getPosition(), my_spaceship->getShortRangeRadarRange()))
+                if (obj == my_spaceship)
                     continue;
 
                 // If this is a scannable object and the currently selected
@@ -519,9 +512,7 @@ void ScienceScreen::onUpdate()
             // Advance to the next object.
             for (P<SpaceObject> obj : space_object_list)
             {
-                if (obj == targets.get() ||
-                    obj == my_spaceship ||
-                    Nebula::blockedByNebula(my_spaceship->getPosition(), obj->getPosition(), my_spaceship->getShortRangeRadarRange()))
+                if (obj == targets.get() || obj == my_spaceship)
                     continue;
 
                 if (glm::length(obj->getPosition() - my_spaceship->getPosition()) < science_radar->getDistance() &&

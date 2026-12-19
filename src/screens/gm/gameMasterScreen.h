@@ -40,7 +40,6 @@ private:
     GuiObjectTweak* ship_tweak_dialog;
     GuiObjectTweak* object_tweak_dialog;
     GuiObjectTweak* station_tweak_dialog;
-    GuiObjectTweak* jammer_tweak_dialog;
     GuiObjectTweak* asteroid_tweak_dialog;
 
     GuiElement* info_layout;

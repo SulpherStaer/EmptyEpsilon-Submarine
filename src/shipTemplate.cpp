@@ -262,7 +262,7 @@ REGISTER_SCRIPT_CLASS(ShipTemplate)
     /// Sets the short-range radar range of SpaceShips created from this ShipTemplate.
     /// PlayerSpaceships use this range on the helms, weapons, and single pilot screens' radar.
     /// AI orders of CpuShips use this range to decide when to disengage pursuit of fleeing targets.
-    /// This also defines the shared radar radius on the relay screen for friendly ships and stations, and how far into nebulae that this SpaceShip can detect objects.
+    /// This also defines the shared radar radius on the relay screen for friendly ships and stations.
     /// Defaults to 5000.0 (5U).
     /// Example: template:setShortRangeRadarRange(4000) -- sets the short-range radar range to 4U
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setShortRangeRadarRange);

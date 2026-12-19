@@ -12,7 +12,6 @@
 #include "factionInfo.h"
 #include "spaceObjects/explosionEffect.h"
 #include "particleEffect.h"
-#include "spaceObjects/warpJammer.h"
 #include "textureManager.h"
 #include "multiplayer_client.h"
 #include "gameGlobalInfo.h"
@@ -1056,14 +1055,6 @@ void SpaceShip::update(float delta)
     {
         cap_speed = impulse_max_reverse_speed;
     }
-    if ((has_jump_drive && jump_delay > 0) || (has_warp_drive && warp_request > 0))
-    {
-        if (WarpJammer::isWarpJammed(getPosition()))
-        {
-            jump_delay = 0;
-            warp_request = 0;
-        }
-    }
     if (has_jump_drive && jump_delay > 0)
     {
         if (current_impulse > 0.0f)
@@ -1285,9 +1276,7 @@ void SpaceShip::executeJump(float distance)
         return;
 
     distance = (distance * f) + (distance * (1.0f - f) * random(0.5, 1.5));
-    auto target_position = getPosition() + vec2FromAngle(getRotation()) * distance;
-    target_position = WarpJammer::getFirstNoneJammedPosition(getPosition(), target_position);
-    setPosition(target_position);
+    setPosition(getPosition() + vec2FromAngle(getRotation()) * distance);
     addHeat(SYS_JumpDrive, jump_drive_heat_per_jump);
 }
 

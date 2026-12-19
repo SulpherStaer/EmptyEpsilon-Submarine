@@ -8,37 +8,6 @@
 require("sonar_system.lua")
 require("creatures.lua")
 
--- TODO: the "Random asteroid field" and "Random nebula field" GM buttons were disabled because their
--- placement loops repeated N times without using the counter. Rebuild them as an underwater
--- terrain generator (rock fields, kelp) when we design the map.
---[[
-local function cleanup()
-    local objects = getAllObjects()
-    for index = 1, #objects do
-        local obj = objects[index]
-        if obj.typeName == "PlayerSpaceship" then
-            obj:setPosition(random(-100, 100), random(-100, 100))
-        else
-            obj:destroy()
-        end
-    end
-end
-
-    addGMFunction(_("buttonGM", "Random asteroid field"), function()
-        cleanup()
-        for n = 1, 1000 do
-            Asteroid():setPosition(random(-50000, 50000), random(-50000, 50000)):setSize(random(100, 500))
-            VisualAsteroid():setPosition(random(-50000, 50000), random(-50000, 50000)):setSize(random(100, 500))
-        end
-    end)
-    addGMFunction(_("buttonGM", "Random nebula field"), function()
-        cleanup()
-        for n = 1, 50 do
-            Nebula():setPosition(random(-50000, 50000), random(-50000, 50000))
-        end
-    end)
-]]
-
 local LONG_RANGE = 18000        -- the Long setting in src/screens/crew6/sonarScreen.cpp
 local WANDER_ROOM = 2000        -- creatures wander about 1500 from where they start (WANDER_DISTANCE in creatures.lua)
 local CREATURES = {

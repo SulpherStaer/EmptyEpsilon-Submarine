@@ -412,7 +412,7 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, setLongRangeRadarRange);
     /// Sets this PlayerSpaceship's short-range radar range.
     /// PlayerSpaceships use this range on the helms, weapons, and single pilot screens' radar.
-    /// This also defines the shared radar radius on the relay screen for friendly ships and stations, and how far into nebulae that this SpaceShip can detect objects.
+    /// This also defines the shared radar radius on the relay screen for friendly ships and stations.
     /// Example: player:setShortRangeRadarRange(5000) -- sets the ship's long-range radar range to 5U
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, setShortRangeRadarRange);
     /// Defines whether scanning features appear on related crew screens in this PlayerSpaceship.

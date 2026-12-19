@@ -22,5 +22,5 @@ What is still to do. Decisions are in `DESIGN.md`; how things work is in the gui
 - **Translations:** new texts are not in the `.po` files; run the locale update.
 - **Themes:** a PC keeps one theme when switching stations.
 - **Stills tool:** `seabed_render` draws a fixed test map of its own, not a scenario.
-- **Kept upstream content, not reviewed:** `Asteroids.pack`, `comms_ship.lua`, the nuke, EMP and HVLI, and the warp and jump controls in Tweak.
+- **Kept upstream content, not reviewed:** `comms_ship.lua`, the nuke, EMP and HVLI, and the warp and jump controls in Tweak.
 - **Computer-steered subs** carry decoys but never launch them.

@@ -48,11 +48,6 @@ GuiObjectTweak::GuiObjectTweak(GuiContainer* owner, ETweakType tweak_type)
         list->addEntry(tr("tab", "Asteroid"), "");
     }
 
-    if (tweak_type == TW_Jammer)
-    {
-        pages.push_back(new GuiJammerTweak(this));
-        list->addEntry(tr("tab", "Jammer"), "");
-    }
 
     if (tweak_type == TW_Ship || tweak_type == TW_Player || tweak_type == TW_Station)
     {
@@ -388,40 +383,6 @@ GuiShipTweakMissileWeapons::GuiShipTweakMissileWeapons(GuiContainer* owner)
         });
         missile_current_amount_slider[n]->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
     }
-}
-
-GuiJammerTweak::GuiJammerTweak(GuiContainer* owner)
-: GuiTweakPage(owner)
-{
-    auto left_col = new GuiElement(this, "LEFT_LAYOUT");
-    left_col->setPosition(50, 25, sp::Alignment::TopLeft)->setSize(300, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
-
-    auto right_col = new GuiElement(this, "RIGHT_LAYOUT");
-    right_col->setPosition(-25, 25, sp::Alignment::TopRight)->setSize(300, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
-
-    (new GuiLabel(left_col, "", tr("Jammer Range:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
-    jammer_range_slider = new GuiSlider(left_col, "", 0, 50000, 0, [this](float value) {
-        target->setRange(round(value/100)*100);
-    });
-    jammer_range_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
-
-    (new GuiLabel(right_col, "", tr("Hull current:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
-    hull_slider = new GuiSlider(right_col, "", 0.0, 500, 0.0, [this](float value) {
-        target->setHull(roundf(value));
-    });
-    hull_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
-}
-
-void GuiJammerTweak::open(P<SpaceObject> target)
-{
-    P<WarpJammer> jammer = target;
-    this->target = jammer;
-}
-
-void GuiJammerTweak::onDraw(sp::RenderTarget& renderer)
-{
-    jammer_range_slider->setValue(target->getRange());
-    hull_slider->setValue(target->getHull());
 }
 
 GuiAsteroidTweak::GuiAsteroidTweak(GuiContainer* owner)

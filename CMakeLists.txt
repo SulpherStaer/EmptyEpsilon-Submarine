@@ -282,7 +282,6 @@ set(MAIN_SOURCES
     src/spaceObjects/spaceStation.cpp
     src/spaceObjects/spaceship.cpp
     src/spaceObjects/spaceObject.cpp
-    src/spaceObjects/nebula.cpp
     src/spaceObjects/explosionEffect.cpp
     src/spaceObjects/cpuShip.cpp
     src/spaceObjects/asteroid.cpp
@@ -291,7 +290,6 @@ set(MAIN_SOURCES
     src/spaceObjects/beamEffect.cpp
     src/spaceObjects/electricExplosionEffect.cpp
     src/spaceObjects/supplyDrop.cpp
-    src/spaceObjects/warpJammer.cpp
     src/spaceObjects/scanProbe.cpp
     src/spaceObjects/artifact.cpp
     src/spaceObjects/shipTemplateBasedObject.cpp
@@ -463,7 +461,6 @@ set(MAIN_SOURCES
     src/spaceObjects/missiles/hvli.h
     src/spaceObjects/missiles/missileWeapon.h
     src/spaceObjects/missiles/nuke.h
-    src/spaceObjects/nebula.h
     src/spaceObjects/playerSpaceship.h
     src/spaceObjects/scanProbe.h
     src/spaceObjects/shipTemplateBasedObject.h
@@ -473,7 +470,6 @@ set(MAIN_SOURCES
     src/spaceObjects/spaceshipParts/weaponTube.h
     src/spaceObjects/spaceStation.h
     src/spaceObjects/supplyDrop.h
-    src/spaceObjects/warpJammer.h
     src/spaceObjects/zone.h
     src/threatLevelEstimate.h
 )
@@ -539,7 +535,7 @@ endif()
 include(InstallRequiredSystemLibraries)
 
 
-set(EE_RESOURCES resources scripts packs)
+set(EE_RESOURCES resources scripts)
 if(WIN32)
     install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION .)
     install(DIRECTORY ${EE_RESOURCES} DESTINATION .)

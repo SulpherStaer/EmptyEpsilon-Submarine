@@ -143,7 +143,7 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(ShipTemplateBasedObject, SpaceObject)
     /// Sets this STBO's short-range radar range.
     /// PlayerSpaceships use this range on the helms, weapons, and single pilot screens' radar.
     /// AI orders of CpuShips use this range to decide when to disengage pursuit of fleeing targets.
-    /// This also defines the shared radar radius on the relay screen for friendly ships and stations, and how far into nebulae that this SpaceShip can detect objects.
+    /// This also defines the shared radar radius on the relay screen for friendly ships and stations.
     /// Example: stbo:setShortRangeRadarRange(4000) -- sets the short-range radar range to 4U
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, setShortRangeRadarRange);
     /// [DEPRECATED]

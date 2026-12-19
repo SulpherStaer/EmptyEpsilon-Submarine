@@ -6,7 +6,6 @@
 #include "shipTemplate.h"
 #include "playerInfo.h"
 #include "spaceObjects/playerSpaceship.h"
-#include "spaceObjects/warpJammer.h"
 #include "spaceObjects/asteroid.h"
 
 class SpaceShip;
@@ -20,7 +19,6 @@ class GuiToggleButton;
 enum ETweakType
 {
     TW_Object,  // TODO: Space object
-    TW_Jammer,  // WarpJammer
     TW_Ship,    // Ships
     TW_Station, // Space stations
     TW_Player,  // Player ships
@@ -90,21 +88,6 @@ private:
     GuiSlider* jump_charge_slider;
 public:
     GuiTweakShip(GuiContainer* owner);
-
-    virtual void onDraw(sp::RenderTarget& target) override;
-
-    virtual void open(P<SpaceObject> target) override;
-};
-
-class GuiJammerTweak : public GuiTweakPage
-{
-private:
-    P<WarpJammer> target;
-
-    GuiSlider* jammer_range_slider;
-    GuiSlider* hull_slider;
-public:
-    GuiJammerTweak(GuiContainer* owner);
 
     virtual void onDraw(sp::RenderTarget& target) override;
 

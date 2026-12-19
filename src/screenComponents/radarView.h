@@ -23,7 +23,6 @@ public:
     enum EFogOfWarStyle
     {
         NoFogOfWar,
-        NebulaFogOfWar,
         FriendlysShortRangeFogOfWar,
         OwnBasesOnly    // a chart: the own ship and the own side's stations, no fog
     };
@@ -132,7 +131,6 @@ private:
     void drawBackground(sp::RenderTarget& target);
     void drawSectorGrid(sp::RenderTarget& target);
     void drawSeabedChart(sp::RenderTarget& target);
-    void drawNebulaBlockedAreas(sp::RenderTarget& target);
     void drawNoneFriendlyBlockedAreas(sp::RenderTarget& target);
     void drawFriendlyNotVisibleAreas(sp::RenderTarget& target);
     void drawGhostDots(sp::RenderTarget& target);

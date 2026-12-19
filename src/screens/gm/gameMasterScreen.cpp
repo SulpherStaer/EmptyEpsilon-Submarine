@@ -118,10 +118,6 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
             {
                 station_tweak_dialog->open(obj);
             }
-            else if (P<WarpJammer>(obj))
-            {
-                jammer_tweak_dialog->open(obj);
-            }
             else if (P<Asteroid>(obj))
             {
                 asteroid_tweak_dialog->open(obj);
@@ -213,8 +209,6 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
     object_tweak_dialog->hide();
     station_tweak_dialog = new GuiObjectTweak(this, TW_Station);
     station_tweak_dialog->hide();
-    jammer_tweak_dialog = new GuiObjectTweak(this, TW_Jammer);
-    jammer_tweak_dialog->hide();
     asteroid_tweak_dialog = new GuiObjectTweak(this, TW_Asteroid);
     asteroid_tweak_dialog->hide();
 

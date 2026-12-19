@@ -2,7 +2,6 @@
 
 #include "main.h"
 #include "gameGlobalInfo.h"
-#include "spaceObjects/nebula.h"
 #include "spaceObjects/scanProbe.h"
 #include "playerInfo.h"
 #include "radarView.h"
@@ -167,15 +166,7 @@ void GuiRadarView::onDraw(sp::RenderTarget& renderer)
         renderer.finish();
     }
 
-    if (fog_style == NebulaFogOfWar)
-    {
-        // Draw the *blocked* areas.
-        // In this cas, we want to clear the 'visible' bit,
-        // for all the stencil that has the radar one.
-        glStencilFunc(GL_EQUAL, as_mask(RadarStencil::RadarBounds), as_mask(RadarStencil::RadarBounds));
-        drawNebulaBlockedAreas(renderer);
-    }
-    else if (fog_style == FriendlysShortRangeFogOfWar)
+    if (fog_style == FriendlysShortRangeFogOfWar)
     {
         // Draws the *visible* areas.
         // Add the visible states to anything that's in friendly sight (and still in bounds)
@@ -426,55 +417,6 @@ void GuiRadarView::drawSeabedChart(sp::RenderTarget& renderer)
     renderer.finish();
 }
 
-void GuiRadarView::drawNebulaBlockedAreas(sp::RenderTarget& renderer)
-{
-    if (!my_spaceship)
-        return;
-    auto scan_center = my_spaceship->getPosition();
-    float scale = std::min(rect.size.x, rect.size.y) / 2.0f / distance;
-
-    PVector<Nebula> nebulas = Nebula::getNebulas();
-    foreach(Nebula, n, nebulas)
-    {
-        auto diff = n->getPosition() - scan_center;
-        float diff_len = glm::length(diff);
-
-        if (diff_len < n->getRadius() + distance)
-        {
-            if (diff_len < n->getRadius())
-            {
-                // Inside a nebula - everything is blocked out.
-                renderer.fillRect(rect, glm::u8vec4(0, 0, 0, 255));
-                
-                // Leave the loop here: there's no point adding more blocked areas.
-                break;
-            }else{
-                float r = n->getRadius() * scale;
-                renderer.fillCircle(worldToScreen(n->getPosition()), r, glm::u8vec4(0, 0, 0, 255));
-
-                float diff_angle = vec2ToAngle(diff);
-                float angle = glm::degrees(acosf(n->getRadius() / diff_len));
-
-                auto pos_a = n->getPosition() - vec2FromAngle(diff_angle + angle) * n->getRadius();
-                auto pos_b = n->getPosition() - vec2FromAngle(diff_angle - angle) * n->getRadius();
-                auto pos_c = scan_center + glm::normalize(pos_a - scan_center) * distance * 3.0f;
-                auto pos_d = scan_center + glm::normalize(pos_b - scan_center) * distance * 3.0f;
-                auto pos_e = scan_center + diff / diff_len * distance * 3.0f;
-
-                renderer.drawTriangleStrip({worldToScreen(pos_a), worldToScreen(pos_b), worldToScreen(pos_c), worldToScreen(pos_d), worldToScreen(pos_e)}, glm::u8vec4(0, 0, 0, 255));
-            }
-        }
-    }
-
-    // ship's short radar range is always visible.
-    {
-        float scale = std::min(rect.size.x, rect.size.y) / 2.0f / distance;
-
-        auto r = my_spaceship->getShortRangeRadarRange() * scale;
-        renderer.fillCircle(worldToScreen(my_spaceship->getPosition()), r, glm::u8vec4{ 20, 20, 20, background_alpha });
-    }
-}
-
 void GuiRadarView::drawGhostDots(sp::RenderTarget& renderer)
 {
     for(unsigned int n=0; n<ghost_dots.size(); n++)
@@ -662,8 +604,8 @@ void GuiRadarView::drawObjects(sp::RenderTarget& renderer)
         // For each SpaceObject on the map...
         foreach(SpaceObject, obj, space_object_list)
         {
-            // If the object can't hide in a nebula, it's considered visible.
-            if (!obj->canHideInNebula())
+            // Zones are always visible.
+            if (obj->getRadarLayer() == ERadarLayer::BackgroundZone)
             {
                 visible_objects.emplace(*obj);
             }
@@ -717,14 +659,6 @@ void GuiRadarView::drawObjects(sp::RenderTarget& renderer)
                 visible_objects.emplace(*obj);
         }
         break;
-    case NebulaFogOfWar:
-        foreach(SpaceObject, obj, space_object_list)
-        {
-            if (obj->canHideInNebula() && my_spaceship && Nebula::blockedByNebula(my_spaceship->getPosition(), obj->getPosition(), my_spaceship->getShortRangeRadarRange()))
-                continue;
-            visible_objects.emplace(*obj);
-        }
-        break;
     }
 
     std::vector objects_to_draw(std::begin(visible_objects), std::end(visible_objects));
@@ -735,10 +669,6 @@ void GuiRadarView::drawObjects(sp::RenderTarget& renderer)
         if (lhsLayer < rhsLayer)
             return true;
         if (lhsLayer > rhsLayer)
-            return false;
-        if (lhs->canHideInNebula() && !rhs->canHideInNebula())
-            return true;
-        if (!lhs->canHideInNebula() && rhs->canHideInNebula())
             return false;
         return lhs->getMultiplayerId() < rhs->getMultiplayerId();
     });

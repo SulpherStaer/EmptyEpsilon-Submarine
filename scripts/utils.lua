@@ -252,10 +252,8 @@ end
 --
 -- Example:
 --
---   -- Creates a 10x10 grid space filled with some asteroids and nebulas
+--   -- Creates a 10x10 grid space filled with some asteroids
 --   placeRandomObjects(Asteroid, 30, 0.3, 0, 0, 10, 10)
---   placeRandomObjects(VisualAsteroid, 30, 0.3, 0, 0, 10, 10)
---   placeRandomObjects(Nebula, 15, 0.3, 0, 0, 10, 10)
 function placeRandomObjects(object_type, density, perlin_z, x, y, x_grids, y_grids)
     -- Prepare the Perlin Noise generator (if needed)
     require("perlin_noise.lua")

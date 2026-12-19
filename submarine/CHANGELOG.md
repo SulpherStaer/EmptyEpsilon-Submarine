@@ -22,6 +22,8 @@ What changed in each release of the submarine version, newest first. Every compu
 
 - Removed: the space factions. Left are Neutral, Navy, Enemy navy, Creatures and Hostile. In scripts they keep their names: "Independent", "Human Navy", "Kraylor", "Creatures" and "Hostile".
 - Changed: a supply drop gives torpedoes, decoys and energy.
+- Changed: asteroids have no 3D model. They still show on sonar and on the map.
+- Removed: nebulas, warp jammers and `VisualAsteroid`. A script that places one stops with an error.
 
 ## 2026.12.19.1
 

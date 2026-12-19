@@ -6,7 +6,6 @@
 #include "cpuShip.h"
 #include "playerInfo.h"
 #include "pathPlanner.h"
-#include "nebula.h"
 #include "random.h"
 #include "multiplayer_server.h"
 
@@ -16,7 +15,7 @@
 /// The AI can be assigned an order (be idle, roam freely, defend location, etc.) and a combat behavior state (attack at close or long range, be evasive).
 /// AI behaviors are defined in ai.cpp and other files in src/ai/.
 /// CpuShip:order... functions also broadcast their orders over friendly comms.
-/// Autonomous combat AI orders use the CpuShip's short- and long-range radar ranges to acquire targets, which can be affected by nebulae.
+/// Autonomous combat AI orders use the CpuShip's short- and long-range radar ranges to acquire targets.
 /// They also rank prospective targets by their type, distance, and capabilities.
 /// Example:
 /// -- Place a Fighter-class Human Navy CpuShip, order it to roam, and if it engages in combat it will fight evasively

@@ -1,7 +1,6 @@
 #include "playerInfo.h"
 #include "spaceObjects/playerSpaceship.h"
 #include "powerDamageIndicator.h"
-#include "spaceObjects/warpJammer.h"
 #include "main.h"
 
 GuiPowerDamageIndicator::GuiPowerDamageIndicator(GuiContainer* owner, string name, ESystem system, sp::Alignment icon_align)
@@ -32,10 +31,6 @@ void GuiPowerDamageIndicator::onDraw(sp::RenderTarget& renderer)
     {
         color = colorConfig.overlay_damaged;
         display_text = tr("systems", "DAMAGED");
-    }else if ((system == SYS_Warp || system == SYS_JumpDrive) && WarpJammer::isWarpJammed(my_spaceship->getPosition()))
-    {
-        color = colorConfig.overlay_jammed;
-        display_text = tr("systems", "JAMMED");
     }else if (power == 0.0f)
     {
         color = colorConfig.overlay_no_power;
@@ -111,10 +106,6 @@ void GuiPowerDamageIndicator::onDraw(sp::RenderTarget& renderer)
     if (health <= 0.0f)
     {
         drawIcon(renderer, "gui/icons/status_damaged", colorConfig.overlay_damaged);
-    }
-    if ((system == SYS_Warp || system == SYS_JumpDrive) && WarpJammer::isWarpJammed(my_spaceship->getPosition()))
-    {
-        drawIcon(renderer, "gui/icons/status_jammed", colorConfig.overlay_jammed);
     }
     if (power == 0.0f)
     {

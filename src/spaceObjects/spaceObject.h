@@ -206,7 +206,6 @@ public:
     virtual DockStyle getDockedStyle() { return DockStyle::None; }
     virtual bool canRestockMissiles() { return false; }
     virtual bool hasShield() { return false; }
-    virtual bool canHideInNebula() { return true; }
     virtual bool canBeTargetedBy(P<SpaceObject> other);
     virtual bool canBeSelectedBy(P<SpaceObject> other);
     virtual bool canBeScannedBy(P<SpaceObject> other);

@@ -12,7 +12,6 @@
 #include "spaceObjects/spaceObject.h"
 #include "spaceObjects/asteroid.h"
 #include "spaceObjects/mine.h"
-#include "spaceObjects/nebula.h"
 #include "spaceObjects/spaceship.h"
 #include "spaceObjects/missiles/missileWeapon.h"
 
@@ -259,10 +258,6 @@ void GameStateLogger::logGameState()
 bool GameStateLogger::isStatic(P<SpaceObject> obj)
 {
     if (P<Asteroid>(obj))
-        return true;
-    if (P<VisualAsteroid>(obj))
-        return true;
-    if (P<Nebula>(obj))
         return true;
     if (P<Mine>(obj))
         return true;
