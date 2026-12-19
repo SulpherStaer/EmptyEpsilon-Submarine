@@ -3,7 +3,9 @@
 #include "spaceObjects/scanProbe.h"
 #include "ai/ai.h"
 #include "ai/aiFactory.h"
+#include "gameGlobalInfo.h"
 #include "random.h"
+#include "seabed.h"
 
 REGISTER_SHIP_AI(ShipAI, "default");
 
@@ -745,6 +747,13 @@ float ShipAI::calculateFiringSolution(P<SpaceObject> target, int tube_index)
 
     // Never fire missiles at scan probes.
     if (P<ScanProbe>(target))
+    {
+        return std::numeric_limits<float>::infinity();
+    }
+
+    // A wall on the way would stop the torpedo. Boulders don't (GameGlobalInfo::isSeabedWall).
+    if (gameGlobalInfo && !seabedLineOfSight(gameGlobalInfo->seabed_seed, gameGlobalInfo->seabed_features, owner->getPosition(),
+        target->getPosition(), seabed_listener_height * seabed_relief, target->getRadius(), false))
     {
         return std::numeric_limits<float>::infinity();
     }
