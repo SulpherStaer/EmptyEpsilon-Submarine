@@ -93,6 +93,8 @@ protected:
             return 150;
         case MW_HVLI:
             return 20;
+        case MW_Decoy:
+            return 0;
         default:
             return 35;
         }

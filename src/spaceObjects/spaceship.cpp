@@ -1991,6 +1991,8 @@ string getMissileWeaponName(EMissileWeapons missile)
         return "EMP";
     case MW_HVLI:
         return "HVLI";
+    case MW_Decoy:
+        return "Decoy";
     default:
         return "UNK: " + string(int(missile));
     }
@@ -2012,6 +2014,8 @@ string getLocaleMissileWeaponName(EMissileWeapons missile)
         return tr("missile","EMP");
     case MW_HVLI:
         return tr("missile","HVLI");
+    case MW_Decoy:
+        return tr("missile","Decoy");
     default:
         return "UNK: " + string(int(missile));
     }

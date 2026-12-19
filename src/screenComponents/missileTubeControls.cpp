@@ -83,6 +83,7 @@ GuiMissileTubeControls::GuiMissileTubeControls(GuiContainer* owner, string id)
     load_type_rows[MW_EMP].button->setIcon("gui/icons/weapon-emp.png");
     load_type_rows[MW_Nuke].button->setIcon("gui/icons/weapon-nuke.png");
     load_type_rows[MW_HVLI].button->setIcon("gui/icons/weapon-hvli.png");
+    load_type_rows[MW_Decoy].button->setIcon("gui/icons/weapon-decoy.png");
 }
 
 void GuiMissileTubeControls::onUpdate()
@@ -162,6 +163,8 @@ void GuiMissileTubeControls::onUpdate()
         selectMissileWeapon(MW_EMP);
     if (keys.weapons_select_hvli.getDown())
         selectMissileWeapon(MW_HVLI);
+    if (keys.weapons_select_decoy.getDown())
+        selectMissileWeapon(MW_Decoy);
 
     for(int n=0; n<my_spaceship->weapon_tube_count; n++)
     {

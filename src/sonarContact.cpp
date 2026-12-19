@@ -9,7 +9,7 @@
 #include "spaceObjects/mine.h"
 #include "spaceObjects/playerSpaceship.h"
 #include "spaceObjects/scanProbe.h"
-#include "spaceObjects/missiles/missileWeapon.h"
+#include "spaceObjects/missiles/decoy.h"
 
 static constexpr float arm_link_range = 2500.0f;    // the leash (ARM_LENGTH in scripts/creatures.lua) plus margin for an arm swinging back
 static constexpr float sonar_clearance = 300.0f;    // rock this close to a contact's edge doesn't hide it
@@ -78,6 +78,8 @@ float contactHeading(P<SpaceObject> obj)
 
 EContactClass trueContactClass(P<SpaceObject> obj)
 {
+    if (P<Decoy>(obj))
+        return EContactClass::Vehicle;     // it has to fool the other side
     if (P<MissileWeapon>(obj))
         return EContactClass::Torpedo;
     if (P<Mine>(obj))

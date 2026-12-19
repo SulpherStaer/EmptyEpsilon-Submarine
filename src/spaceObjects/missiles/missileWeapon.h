@@ -54,6 +54,7 @@ public:
     virtual std::unordered_map<string, string> getGMInfo() override;
 private:
     void updateMovement();
+    void chaseDecoy();
 };
 
 #endif//MISSILE_WEAPON_H

@@ -1,5 +1,6 @@
 #include <algorithm>
 #include "missileWeapon.h"
+#include "decoy.h"
 #include "particleEffect.h"
 #include "spaceObjects/explosionEffect.h"
 #include "random.h"
@@ -70,6 +71,8 @@ void MissileWeapon::drawOnRadar(sp::RenderTarget& renderer, glm::vec2 position, 
 
 void MissileWeapon::update(float delta)
 {
+    if (game_server)
+        chaseDecoy();
     updateMovement();
     if (game_server && owner)
         owner_id = owner->getMultiplayerId();
@@ -121,6 +124,24 @@ void MissileWeapon::collide(Collisionable* target, float force)
 
     hitObject(object);
     destroy();
+}
+
+// A homing torpedo takes the first decoy of another side in its homing range for its target, and keeps it.
+void MissileWeapon::chaseDecoy()
+{
+    if (data.homing_range <= 0.0f || P<Decoy>(getTarget()))
+        return;
+    glm::vec2 reach(data.homing_range, data.homing_range);
+    PVector<Collisionable> nearby = CollisionManager::queryArea(getPosition() - reach, getPosition() + reach);
+    foreach(Collisionable, object, nearby)
+    {
+        P<Decoy> decoy = object;
+        if (decoy && !decoy->isFriendly(this) && glm::length(decoy->getPosition() - getPosition()) < data.homing_range)
+        {
+            setTarget(decoy);
+            return;
+        }
+    }
 }
 
 void MissileWeapon::updateMovement()

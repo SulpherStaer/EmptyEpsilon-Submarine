@@ -1,4 +1,5 @@
 #include "weaponTube.h"
+#include "spaceObjects/missiles/decoy.h"
 #include "spaceObjects/missiles/EMPMissile.h"
 #include "spaceObjects/missiles/homingMissile.h"
 #include "spaceObjects/mine.h"
@@ -169,6 +170,16 @@ void WeaponTube::spawnProjectile(float target_angle)
             missile->setRotation(parent->getRotation() + direction);
             missile->target_angle = target_angle;
             missile->category_modifier = MissileWeaponData::convertSizeToCategoryModifier(size);
+        }
+        break;
+    case MW_Decoy:
+        {
+            P<Decoy> decoy = new Decoy();   // the same from every size of tube
+            decoy->owner = parent;
+            decoy->setFactionId(parent->getFactionId());
+            decoy->setPosition(fireLocation);
+            decoy->setRotation(parent->getRotation() + direction);
+            decoy->target_angle = target_angle;
         }
         break;
     default:

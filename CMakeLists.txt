@@ -273,6 +273,7 @@ set(MAIN_SOURCES
     src/screenComponents/mineSweeper.cpp
     src/screenComponents/impulseSound.cpp
     src/spaceObjects/missiles/missileWeapon.cpp
+    src/spaceObjects/missiles/decoy.cpp
     src/spaceObjects/missiles/EMPMissile.cpp
     src/spaceObjects/missiles/homingMissile.cpp
     src/spaceObjects/missiles/hvli.cpp
@@ -454,6 +455,7 @@ set(MAIN_SOURCES
     src/spaceObjects/electricExplosionEffect.h
     src/spaceObjects/explosionEffect.h
     src/spaceObjects/mine.h
+    src/spaceObjects/missiles/decoy.h
     src/spaceObjects/missiles/EMPMissile.h
     src/spaceObjects/missiles/homingMissile.h
     src/spaceObjects/missiles/hvli.h
