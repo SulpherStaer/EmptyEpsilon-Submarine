@@ -204,7 +204,7 @@ msgctxt "game_client_disconnect_reason"
 msgid "unspecified error {error}"
 msgstr ""
 
-#: src/menus/serverBrowseMenu.cpp:50 src/menus/optionsMenu.cpp:179
+#: src/menus/serverBrowseMenu.cpp:50 src/menus/optionsMenu.cpp:174
 #: src/menus/hotkeyMenu.cpp:60 src/screenComponents/databaseView.cpp:103
 #: src/screenComponents/databaseView.cpp:107
 msgctxt "button"
@@ -400,75 +400,71 @@ msgid "Helms Radar Lock"
 msgstr "Tactical Radar Lock"
 
 #: src/menus/optionsMenu.cpp:79
-msgid "Weapons Radar Lock"
-msgstr ""
-
-#: src/menus/optionsMenu.cpp:84
 msgid "Science Radar Lock"
 msgstr "Operations Radar Lock"
 
-#: src/menus/optionsMenu.cpp:90
+#: src/menus/optionsMenu.cpp:85
 msgid "Control Options"
 msgstr ""
 
-#: src/menus/optionsMenu.cpp:92 src/menus/hotkeyMenu.cpp:33
+#: src/menus/optionsMenu.cpp:87 src/menus/hotkeyMenu.cpp:33
 msgid "Configure Keyboard/Joystick"
 msgstr ""
 
-#: src/menus/optionsMenu.cpp:99
+#: src/menus/optionsMenu.cpp:94
 msgid "Language (applies on back)"
 msgstr ""
 
-#: src/menus/optionsMenu.cpp:167
+#: src/menus/optionsMenu.cpp:162
 msgid "Interface Theme"
 msgstr ""
 
-#: src/menus/optionsMenu.cpp:187
+#: src/menus/optionsMenu.cpp:182
 msgctxt "options"
 msgid "Save"
 msgstr ""
 
-#: src/menus/optionsMenu.cpp:210
+#: src/menus/optionsMenu.cpp:205
 msgid "Fullscreen toggle"
 msgstr ""
 
-#: src/menus/optionsMenu.cpp:239 src/menus/optionsMenu.cpp:243
+#: src/menus/optionsMenu.cpp:234 src/menus/optionsMenu.cpp:238
 msgid "FoV: {fov}"
 msgstr ""
 
-#: src/menus/optionsMenu.cpp:258 src/menus/optionsMenu.cpp:262
+#: src/menus/optionsMenu.cpp:253 src/menus/optionsMenu.cpp:257
 msgid "Sound Volume: {volume}%"
 msgstr ""
 
-#: src/menus/optionsMenu.cpp:265
+#: src/menus/optionsMenu.cpp:260
 msgid "Music Playback"
 msgstr ""
 
-#: src/menus/optionsMenu.cpp:274 src/menus/optionsMenu.cpp:295
+#: src/menus/optionsMenu.cpp:269 src/menus/optionsMenu.cpp:290
 msgid "Disabled"
 msgstr ""
 
-#: src/menus/optionsMenu.cpp:274 src/menus/optionsMenu.cpp:295
+#: src/menus/optionsMenu.cpp:269 src/menus/optionsMenu.cpp:290
 msgid "Enabled"
 msgstr ""
 
-#: src/menus/optionsMenu.cpp:274 src/menus/optionsMenu.cpp:295
+#: src/menus/optionsMenu.cpp:269 src/menus/optionsMenu.cpp:290
 msgid "Main Screen only"
 msgstr ""
 
-#: src/menus/optionsMenu.cpp:279 src/menus/optionsMenu.cpp:283
+#: src/menus/optionsMenu.cpp:274 src/menus/optionsMenu.cpp:278
 msgid "Music Volume: {volume}%"
 msgstr ""
 
-#: src/menus/optionsMenu.cpp:286
+#: src/menus/optionsMenu.cpp:281
 msgid "Impulse Engine sound"
 msgstr "Propulsion sound"
 
-#: src/menus/optionsMenu.cpp:300 src/menus/optionsMenu.cpp:304
+#: src/menus/optionsMenu.cpp:295 src/menus/optionsMenu.cpp:299
 msgid "Impulse Volume: {volume}%"
 msgstr "Propulsion Volume: {volume}%"
 
-#: src/menus/optionsMenu.cpp:312
+#: src/menus/optionsMenu.cpp:307
 msgid "Preview Soundtracks"
 msgstr ""
 
@@ -1393,7 +1389,7 @@ msgstr ""
 #: src/screens/gm/tweak.cpp:56
 msgctxt "tab"
 msgid "Missiles"
-msgstr ""
+msgstr "Torpedoes"
 
 #: src/screens/gm/tweak.cpp:58
 msgctxt "tab"
@@ -1452,7 +1448,7 @@ msgstr ""
 
 #: src/screens/gm/tweak.cpp:142
 msgid "Restocks cpuship missiles"
-msgstr ""
+msgstr "Restocks cpuship torpedoes"
 
 #: src/screens/gm/tweak.cpp:147
 msgid "Hull max:"
@@ -2668,27 +2664,27 @@ msgstr ""
 #: src/gui/hotkeyConfig.cpp:309
 msgctxt "hotkey_Weapons"
 msgid "Toggle missile aim lock"
-msgstr ""
+msgstr "Toggle torpedo aim lock"
 
 #: src/gui/hotkeyConfig.cpp:310
 msgctxt "hotkey_Weapons"
 msgid "Enable missile aim lock"
-msgstr ""
+msgstr "Enable torpedo aim lock"
 
 #: src/gui/hotkeyConfig.cpp:311
 msgctxt "hotkey_Weapons"
 msgid "Disable missile aim lock"
-msgstr ""
+msgstr "Disable torpedo aim lock"
 
 #: src/gui/hotkeyConfig.cpp:312
 msgctxt "hotkey_Weapons"
 msgid "Turn missile aim to the left"
-msgstr ""
+msgstr "Turn torpedo aim to the left"
 
 #: src/gui/hotkeyConfig.cpp:313
 msgctxt "hotkey_Weapons"
 msgid "Turn missile aim to the right"
-msgstr ""
+msgstr "Turn torpedo aim to the right"
 
 #: src/gui/hotkeyConfig.cpp:316 src/gui/hotkeyConfig.cpp:317
 msgctxt "hotkey_menu"
@@ -2736,7 +2732,7 @@ msgstr ""
 #: src/gui/hotkeyConfig.cpp:321
 msgctxt "hotkey_Engineering"
 msgid "Select missile weapon system"
-msgstr ""
+msgstr "Select torpedo system"
 
 #: src/gui/hotkeyConfig.cpp:322
 msgctxt "hotkey_Engineering"
@@ -2871,7 +2867,7 @@ msgstr ""
 #: src/gui/hotkeyConfig.cpp:349
 msgctxt "hotkey_Engineering"
 msgid "Set missile weapon power (joystick)"
-msgstr ""
+msgstr "Set torpedo power (joystick)"
 
 #: src/gui/hotkeyConfig.cpp:350
 msgctxt "hotkey_Engineering"
@@ -2896,7 +2892,7 @@ msgstr ""
 #: src/gui/hotkeyConfig.cpp:355
 msgctxt "hotkey_Engineering"
 msgid "Set missile weapon coolant (joystick)"
-msgstr ""
+msgstr "Set torpedo coolant (joystick)"
 
 #: src/gui/hotkeyConfig.cpp:356
 msgctxt "hotkey_Engineering"

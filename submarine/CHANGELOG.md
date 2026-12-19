@@ -13,6 +13,8 @@ Update every computer in the game. On each one, also delete `keybindings.json`, 
 - Changed: the 3D views show dark water instead of stars.
 - Changed: "Lock" on Weapons is under the range selector. With it off, you aim with a slider on the steel ring.
 - Changed: the key settings and options use the names Sonar, Navigation and Propulsion, like the stations. The scan keys are under Operations, the only station that uses them.
+- Changed: the key settings and Tweak say "torpedo" instead of "missile".
+- Removed: the option "Weapons Radar Lock". It did nothing.
 - Removed: pictures, fonts and sounds that nothing in the game used.
 - Removed: the space database. The Database station is empty unless a scenario adds pages.
 
