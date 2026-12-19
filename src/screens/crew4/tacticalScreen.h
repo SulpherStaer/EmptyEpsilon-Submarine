@@ -14,7 +14,6 @@ class GuiRotationDial;
 class TacticalScreen : public GuiOverlay
 {
 private:
-    GuiOverlay* background_crosses;
 
     GuiKeyValueDisplay* energy_display;
     GuiKeyValueDisplay* heading_display;

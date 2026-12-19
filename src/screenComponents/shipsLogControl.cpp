@@ -4,6 +4,7 @@
 
 #include "gui/gui2_panel.h"
 #include "gui/gui2_advancedscrolltext.h"
+#include "gui/theme.h"
 
 ShipsLog::ShipsLog(GuiContainer* owner)
 : GuiElement(owner, "")
@@ -21,7 +22,8 @@ ShipsLog::ShipsLog(GuiContainer* owner)
 
 void ShipsLog::onDraw(sp::RenderTarget& renderer)
 {
-    renderer.drawStretchedHV(sp::Rect(rect.position.x, rect.position.y, rect.size.x, rect.size.y + 100), 25.0f, "gui/widget/PanelBackground.png");
+    const auto& panel = theme->getStyle("panel")->get(State::Normal);
+    renderer.drawStretchedHV(sp::Rect(rect.position.x, rect.position.y, rect.size.x, rect.size.y + 100), panel.size, panel.texture, panel.color);
 
     if (!my_spaceship)
         return;

@@ -103,7 +103,6 @@ public:
     static P<ScienceDatabase> getEntryById(int32_t id);
 private:
     string normalized_name; // used for sorting and querying
-    string directionLabel(float direction);
 
     static string normalizeName(string name) { return name.lower(); }
 
@@ -111,8 +110,6 @@ public: /* static members */
     static PVector<ScienceDatabase> science_databases;
 };
 
-//Called during startup to fill the database with faction and ship data.
-void fillDefaultDatabaseData();
 void flushDatabaseData();
 
 static inline bool operator < (P<ScienceDatabase> a, P<ScienceDatabase> b) {

@@ -1,11 +1,8 @@
 #include "scienceDatabase.h"
-#include "factionInfo.h"
 #include "shipTemplate.h"
-#include "spaceObjects/spaceship.h"
 
 #include "scriptInterface.h"
 
-#include <set>
 
 /// A ScienceDatabase entry stores information displayed to all players in the Science database tab or Database standalone screen.
 /// Each ScienceDatabase entry can contain key/value pairs, an image, and a 3D ModelData.
@@ -14,9 +11,7 @@
 /// Each ScienceDatabase without a parent is a top-level entry in the player-viewed database interface.
 /// Each child ScienceDatabase entry is displayed only when its parent entry is selected.
 ///
-/// By default, EmptyEpsilon creates parentless entries for Factions, "Natural" (terrain), Ships, and Weapons.
-/// Their child entries are populated by EmptyEpsilon upon launching a scenario, either with hardcoded details, entries loaded from scripts/science_db.lua, or the contents of script-defined objects such as ShipTemplates and FactionInfo.
-/// Entries for ShipTemplates are also linked to from Science radar info of scanned ships of that template.
+/// The entries are loaded from scripts/science_db.lua upon launching a scenario, which can add its own.
 ///
 /// Each ScienceDatabase entry has a unique identifier regardless of its displayed order, and multiple entries can have the same name.
 /// Changes to ScienceDatabases appear in the UI only after a player opens the Database or selects an entry.
@@ -390,20 +385,6 @@ static int getScienceDatabases(lua_State* L)
 /// entry = sdbs[1] -- returns the first top-level entry
 REGISTER_SCRIPT_FUNCTION(getScienceDatabases);
 
-static string directionLabel(float direction)
-{
-    string name = "?";
-    if (std::abs(angleDifference(0.0f, direction)) <= 45)
-        name = tr("database direction", "Front");
-    if (std::abs(angleDifference(90.0f, direction)) < 45)
-        name = tr("database direction", "Right");
-    if (std::abs(angleDifference(-90.0f, direction)) < 45)
-        name = tr("database direction", "Left");
-    if (std::abs(angleDifference(180.0f, direction)) <= 45)
-        name = tr("database direction", "Rear");
-    return name;
-}
-
 void flushDatabaseData()
 {
     while(!ScienceDatabase::science_databases.empty()) {
@@ -416,224 +397,4 @@ void flushDatabaseData()
             ScienceDatabase::science_databases.pop_back();
         }
     }
-}
-
-// Populate default ScienceDatabase entries.
-void fillDefaultDatabaseData()
-{
-    // Populate the Factions top-level entry.
-    P<ScienceDatabase> factionDatabase = new ScienceDatabase();
-    factionDatabase->setName(tr("database", "Factions"));
-
-    for(unsigned int n=0; n<factionInfo.size(); n++)
-    {
-        if (!factionInfo[n])
-            continue;
-        P<ScienceDatabase> entry = factionDatabase->addEntry(factionInfo[n]->getLocaleName());
-        for(unsigned int m=0; m<factionInfo.size(); m++)
-        {
-            if (n == m) continue;
-            if (!factionInfo[m])
-                continue;
-
-            string stance = tr("stance", "Neutral");
-            switch(FactionInfo::getState(n, m))
-            {
-                case FVF_Neutral: stance = tr("stance", "Neutral"); break;
-                case FVF_Enemy: stance = tr("stance", "Enemy"); break;
-                case FVF_Friendly: stance = tr("stance", "Friendly"); break;
-            }
-            entry->addKeyValue(factionInfo[m]->getLocaleName(), stance);
-        }
-        entry->setLongDescription(factionInfo[n]->getDescription());
-    }
-
-    // Populate the Ships top-level entry.
-    P<ScienceDatabase> ship_database = new ScienceDatabase();
-    ship_database->setName(tr("database", "Ships"));
-    ship_database->setLongDescription(tr("Spaceships are vessels capable of withstanding the dangers of travel through deep space. They can fill many functions and vary broadly in size, from small tugs to massive dreadnoughts."));
-
-    std::vector<string> template_names = ShipTemplate::getTemplateNameList(ShipTemplate::Ship);
-    std::sort(template_names.begin(), template_names.end());
-
-    std::vector<string> class_list;
-    std::set<string> class_set;
-
-    // Populate list of ship hull classes
-    for(string& template_name : template_names)
-    {
-        P<ShipTemplate> ship_template = ShipTemplate::getTemplate(template_name);
-
-        if (!ship_template->visible)
-            continue;
-
-        string class_name = ship_template->getClass();
-        string subclass_name = ship_template->getSubClass();
-
-        if (class_set.find(class_name) == class_set.end())
-        {
-            class_list.push_back(class_name);
-            class_set.insert(class_name);
-        }
-    }
-
-    std::sort(class_list.begin(), class_list.end());
-    std::map<string, P<ScienceDatabase> > class_database_entries;
-
-    // Populate each ship hull class with members
-    for(string& class_name : class_list)
-    {
-        class_database_entries[class_name] = ship_database->addEntry(class_name);
-    }
-
-    // Populate each ship's entry
-    for(string& template_name : template_names)
-    {
-        P<ShipTemplate> ship_template = ShipTemplate::getTemplate(template_name);
-        if (!ship_template->visible)
-            continue;
-        P<ScienceDatabase> entry = class_database_entries[ship_template->getClass()]->addEntry(ship_template->getLocaleName());
-
-        entry->setModelData(ship_template->model_data);
-        entry->setImage(ship_template->radar_trace);
-
-        entry->addKeyValue(tr("database", "Class"), ship_template->getClass());
-        entry->addKeyValue(tr("database", "Sub-class"), ship_template->getSubClass());
-        entry->addKeyValue(tr("database", "Size"), string(int(ship_template->model_data->getRadius())));
-
-        if (ship_template->shield_count > 0)
-        {
-            string shield_info = "";
-            for(int n=0; n<ship_template->shield_count; n++)
-            {
-                if (n > 0)
-                    shield_info += "/";
-                shield_info += string(int(ship_template->shield_level[n]));
-            }
-            entry->addKeyValue(tr("database", "Shield"), shield_info);
-        }
-
-        entry->addKeyValue(tr("Hull"), string(int(ship_template->hull)));
-
-        if (ship_template->impulse_speed > 0.0f)
-        {
-            entry->addKeyValue(tr("database", "Move speed"), tr("database","{speed} u/min").format({{"speed", string(ship_template->impulse_speed * 60 / 1000, 1)}}));
-            entry->addKeyValue(tr("database", "Reverse move speed"), tr("database","{speed} u/min").format({{"speed", string(ship_template->impulse_reverse_speed * 60 / 1000, 1)}}));
-        }
-        if (ship_template->turn_speed > 0.0f) {
-            entry->addKeyValue(tr("database", "Turn speed"), tr("database","{turnspeed} deg/sec").format({{"turnspeed", string(ship_template->turn_speed, 1)}}));
-        }
-        if (ship_template->warp_speed > 0.0f)
-        {
-            entry->addKeyValue(tr("database", "Warp speed"), tr("database","{speed} u/min").format({{"speed", string(ship_template->warp_speed * 60 / 1000, 1)}}));
-        }
-        if (ship_template->has_jump_drive)
-        {
-            entry->addKeyValue(
-                tr("database", "Jump range"), 
-                tr("database","{mindistance} - {maxdistance} u").format({
-                    {"mindistance", string(ship_template->jump_drive_min_distance / 1000, 0)},
-                    {"maxdistance", string(ship_template->jump_drive_max_distance / 1000, 0)}
-                }));
-        }
-        for(int n=0; n<max_beam_weapons; n++)
-        {
-            if (ship_template->beams[n].getRange() > 0)
-            {
-                entry->addKeyValue(
-                    tr("{direction} beam weapon").format({{"direction", directionLabel(ship_template->beams[n].getDirection())}}),
-                    tr("database", "{damage} Dmg / {interval} sec").format({
-                        {"damage", string(ship_template->beams[n].getDamage(), 1)},
-                        {"interval", string(ship_template->beams[n].getCycleTime(), 1)}
-                    })
-                );
-            }
-        }
-
-        for(int n=0; n<ship_template->weapon_tube_count; n++)
-        {
-            string key = tr("database", "{direction} tube");
-            if (ship_template->weapon_tube[n].size == MS_Small)
-            {
-                key = tr("database", "{direction} small tube");
-            }
-            if (ship_template->weapon_tube[n].size == MS_Large)
-            {
-                key = tr("database", "{direction} large tube");
-            }
-            entry->addKeyValue(
-                key.format({{"direction", directionLabel(ship_template->weapon_tube[n].direction)}}),
-                tr("database", "{loadtime} sec").format({{"loadtime", string(int(ship_template->weapon_tube[n].load_time))}})
-            );
-        }
-
-        for(int n=0; n < MW_Count; n++)
-        {
-            if (ship_template->weapon_storage[n] > 0)
-            {
-                entry->addKeyValue(tr("Storage {weapon}").format({{"weapon", getLocaleMissileWeaponName(EMissileWeapons(n))}}), string(ship_template->weapon_storage[n]));
-            }
-        }
-
-        if (ship_template->getDescription().length() > 0)
-            entry->setLongDescription(ship_template->getDescription());
-    }
-
-    // Populate the Stations top-level entry.
-    P<ScienceDatabase> stations_database = new ScienceDatabase();
-    stations_database->setName(tr("database", "Stations"));
-    stations_database->setLongDescription(tr("Space stations are permanent, immobile structures ranging in scale from small outposts to city-sized communities. Many provide restocking and repair services to neutral and friendly ships."));
-
-    std::vector<string> station_names = ShipTemplate::getTemplateNameList(ShipTemplate::Station);
-    std::sort(template_names.begin(), template_names.end());
-
-    // Populate each station's entry
-    for(string& station_name : station_names)
-    {
-        P<ShipTemplate> station_template = ShipTemplate::getTemplate(station_name);
-
-        if (!station_template->visible)
-        {
-            continue;
-        }
-
-        P<ScienceDatabase> entry = stations_database->addEntry(station_template->getLocaleName());
-
-        entry->setModelData(station_template->model_data);
-        entry->setImage(station_template->radar_trace);
-
-        if (station_template->shield_count > 0)
-        {
-            string shield_info = "";
-
-            for(int n = 0; n < station_template->shield_count; n++)
-            {
-                if (n > 0)
-                {
-                    shield_info += "/";
-                }
-
-                shield_info += string(int(station_template->shield_level[n]));
-            }
-
-            entry->addKeyValue(tr("database", "Shield"), shield_info);
-        }
-
-        entry->addKeyValue(tr("Hull"), string(int(station_template->hull)));
-
-        if (station_template->getDescription().length() > 0)
-        {
-            entry->setLongDescription(station_template->getDescription());
-        }
-    }
-#ifdef DEBUG
-    // If debug mode is enabled, populate the ModelData entry.
-    P<ScienceDatabase> models_database = new ScienceDatabase();
-    models_database->setName("Models (debug)");
-    for(string name : ModelData::getModelDataNames())
-    {
-        P<ScienceDatabase> entry = models_database->addEntry(name);
-        entry->setModelDataName(name);
-    }
-#endif
 }

@@ -1,147 +1,149 @@
---[[
-	Everything in the science database files is just readable data for the science officer.
-	This data does not affect the game in any other way and just contributes to the lore.
-	For details on ScienceDatabase scripting functions, see the scripting reference.
---]]
+-- The field guide: what the crew can look up about creatures, structures, weapons and the sonar. It shows on the
+-- "Field guide" station and behind the button on Sonar, sorted by name.
+-- A new page: page(chapter, name, picture, facts, text). The picture is a file in
+-- resources/, or nil; a shape from resources/radar/ is drawn as the scope shows it. The facts are pairs
+-- of a short word and a short value. Their sources: the templates in scripts/shiptemplates/ (hull, speed) and creatures.lua.
 
--- "Natural" describes space terrain objects
-space_objects = ScienceDatabase():setName(_('Natural'))
-space_objects:setLongDescription(_([[This database covers naturally occurring phenomena that spaceborne crews might encounter.
+local function page(chapter, name, picture, facts, text)
+    local entry = chapter:addEntry(name):setLongDescription(text)
+    if picture then
+        entry:setImage(picture)
+    end
+    for index = 1, #facts do
+        entry:addKeyValue(facts[index][1], facts[index][2])
+    end
+end
 
-While ship captains are encouraged to avoid unnecessary interactions with these phenomena, knowing their properties can offer an advantage in conflicts near them.]]))
+local DANGER = _("guide", "Danger")
+local SPEED = _("guide", "Speed")
+local TORPEDOES = _("guide", "Torpedoes")     -- how many large ones sink it
+local FASTER = _("guide", "Faster than you")
+local SLOWER = _("guide", "Slower than you")
+local HARMLESS = _("guide", "Harmless")
+local RAMS = _("guide", "Rams when angry")
+local CANNOT_SINK = _("guide", "No effect")
 
-item = space_objects:addEntry(_('Asteroid'))
-item:setLongDescription(_([[An asteroid is a minor planet, usually smaller than a few kilometers. Larger variants are sometimes referred to as planetoids.]]))
+local creatures = ScienceDatabase():setName(_("guide", "Creatures"))
+creatures:setLongDescription(_("guide", [[Most of what lives down here wants nothing from you. Look twice before you call something hostile: Weapons will believe you.
 
-item = space_objects:addEntry(_('Black hole'))
-item:setLongDescription(_([[A black hole is a point of supercondensed mass with a gravitational pull so powerful that not even light can escape it. It has no locally detectable features, and can only be seen indirectly by blocking the view and distorting its surroundings, creating a strange circular mirror image of the galaxy. The black disc in the middle marks the event horizon, the boundary where even light can't escape it anymore. 
-	
-On the sensors, a black hole appears as a disc indicating the zone where the gravitational pull is getting dangerous, and soon will be stronger then the ship's impulse engines. An object that crosses a black hole is drawn toward its center and quickly ripped apart by the gravitational forces.]]))
+An angry creature rams the hull. It loses interest when you get far enough away, and an electrified hull sends it fleeing.]]))
 
-item = space_objects:addEntry(_('Nebula'))
-item:setLongDescription(_([[Nebulae are the birthing places of new stars. These gas fields, usually created by the death of an old star, slowly form new stars due to the gravitational pull of its gas molecules.
+page(creatures, _("creature", "Fish school"), "radar/creature_fish.png",
+    {{DANGER, HARMLESS}, {SPEED, SLOWER}, {TORPEDOES, "1"}},
+    _("guide", [[On sonar: a handful of bright sparks close together, without a shadow.
 
-Because of the ever-changing nature of gas nebulae, most radar and scanning technologies are unable to penetrate them. Science officers are therefore advised to rely on probes and visual observations.]]))
+It drifts about and scatters when disturbed.]]))
 
-item = space_objects:addEntry(_('Planet'))
-item:setLongDescription(_([[A planetary-mass object is large, dense, near-spherical astronomical body comprised of various forms of matter. Most planets are either terrestrial, like Earth, or giants, like the gas giant Jupiter or ice giant Neptune.
+page(creatures, _("creature", "Shark"), "radar/creature_shark.png",
+    {{DANGER, RAMS}, {SPEED, FASTER}, {TORPEDOES, "1"}},
+    _("guide", [[On sonar: a slim body with side fins and a tail. It bends as it swims, the faster the more.
 
-Planets often have gaseous atmospheres, and some are orbited by one or more large planetoids typically called moons.]]))
+You can't outrun an angry one. One torpedo is enough, or let it come close and electrify the hull.]]))
 
-item = space_objects:addEntry(_('Wormhole'))
-item:setLongDescription(_([[A wormhole, also known as an Einstein-Rosen bridge, is a phenomena that connects two points of spacetime. Jump drives operate in a similar fashion, but instead of being created at will, a wormhole occupies a specific location in space. Objects that enter a wormhole instantaneously emerge from the other end, which might be anywhere from a few feet to thousands of light years away. 
+page(creatures, _("creature", "Kraken"), "radar/creature_kraken.png",
+    {{DANGER, RAMS}, {SPEED, SLOWER}, {TORPEDOES, "3"}},
+    _("guide", [[On sonar: a huge pointed body, with eight arms fanning out from the front of its head.
 
-Wormholes are rare, and most can move objects in only one direction. Traversable wormholes, which are stable and allow for movement in both directions, are even rarer. All wormholes generate tremendous sensor activity, which an astute science officer can detect even through disruptions such as nebulae.]]))
+The arms throw themselves in front of torpedoes. They fan out ahead of it, so attack from behind. Losing arms doesn't hurt the body, but when the body dies, so do the arms.
 
--- "Technologies" describes non-ship, non-weapon ship features
-technologies = ScienceDatabase():setName(_('Technologies'))
-technologies:setLongDescription(_([[This database covers ship systems and technologically created phenomena that spacefaring crews might encounter in densely populated regions of space.
+It lies in wait. Passive sonar doesn't hear it until it moves.]]))
 
-This reference is intended only as a primer. Refer to your ship's technical manuals and training materials for details on maintaining and operating your craft.]]))
+page(creatures, _("creature", "Leviathan"), "radar/creature_leviathan.png",
+    {{DANGER, RAMS}, {SPEED, SLOWER}, {TORPEDOES, "6"}},
+    _("guide", [[On sonar: a long smear without clear edges, several times the length of your sub.
 
-item = technologies:addEntry(_('Beam/shield frequencies'))
-item:addKeyValue(_('Unit'), _('Terahertz'))
-item:setLongDescription(_([[Ships with shield and beam systems can often configure their terahertz-frequency radiation. By manipulating these frequencies, savvy ship crews can maximize their beam weapon efficiency while reducing their enemies'.
+Very large, very old and very hard to stop. It is slow, so leaving is the best plan.]]))
 
-A beam frequency that's resonant with a target's shield frequency can do considerably more damage, and beam frequencies can be quickly modulated. Shield frequencies require time to recalibrate.
+page(creatures, _("creature", "Jellyfish"), "radar/creature_jellyfish.png",
+    {{DANGER, HARMLESS}, {SPEED, SLOWER}, {TORPEDOES, "1"}},
+    _("guide", [[On sonar: a round bell with thin threads behind it.
 
-If your Science officer fully scans a target, your ship's computer presents them with a detailed analysis of beam and shield frequencies and suggests optimal values for each.]]))
+It goes where the water takes it, and is pulled along in your wake. One that seems to follow you only does that.]]))
 
-item = technologies:addEntry(_('Hacking measure'))
-item:addKeyValue(_('Interaction'), _('Long-range transmission'))
-item:setLongDescription(_([[Thanks to our covert operations teams, we've acquired enough information about our enemies' computer systems to repurpose our long-range communications systems into intrusion and exploitation tools.
+page(creatures, _("creature", "Manta ray"), "radar/creature_manta.png",
+    {{DANGER, HARMLESS}, {SPEED, FASTER}, {TORPEDOES, "2"}},
+    _("guide", [[On sonar: two wide wings and a thin tail.
 
-While we've managed to create algorithmic attack vectors that you can deploy at range to target and degrade specific ship systems, these exploits still require active human intervention to fully function.
+Curious. It swims beside a passing sub for a while and then goes home.]]))
 
-To facilitate successful operations in the field, our software engineers have abstracted the required inputs into common puzzles that even a Relay crew member can successfully complete.]]))
+page(creatures, _("creature", "Whale"), "radar/creature_whale.png",
+    {{DANGER, HARMLESS}, {SPEED, FASTER}, {TORPEDOES, "4"}},
+    _("guide", [[On sonar: easily taken for a submarine. It has the same length and width, and doesn't bend as it swims. Look for the fluke at the tail and the flippers at its sides.
 
-item = technologies:addEntry(_('Radar signature'))
-item:addKeyValue(_('Signature'), _('Related color bands'))
-item:addKeyValue(_('Biological'), _('Green'))
-item:addKeyValue(_('Electrical'), _('Red'))
-item:addKeyValue(_('Gravitational'), _('Blue'))
-item:setLongDescription(_([[The outer ring of long-range Science radar screens contain three colored bands that represent raw sensor inputs monitored on that heading. Ships and space phenomena emit energies or exhibit characteristics that your sensor suite translates into icons on your radar, but these raw rings can provide more information to a well-trained eye.
+It comes to look at you and sings once it swims beside you. If it sings, hold your fire.]]))
 
-For tactical purposes, heat generated by ship systems is registered in raw thermal sensor data in a similar manner as biological (green) sources. If a ship's systems are under- or over-powered, its electrical (red) readings change accordingly.
+local structures = ScienceDatabase():setName(_("guide", "Structures"))
+structures:setLongDescription(_("guide", [[What people left on the sea floor. Structures never move, so passive sonar doesn't hear them.]]))
 
-A ship warping or preparing to jump exponentially increases its gravitational (blue) output. After completing a jump a ship performs a massive power transfer that raw sensor data reads as an electrical spike.]]))
+page(structures, _("structure", "Wreck"), "radar/structure_wreck.png", {{DANGER, HARMLESS}, {TORPEDOES, CANNOT_SINK}},
+    _("guide", [[On sonar: a hull broken in two.
 
-item = technologies:addEntry(_('Scan probe'))
-item:addKeyValue(_('Radar range'), '5u')
-item:addKeyValue(_('Typical lifetime'), _('10 minutes'))
-item:addKeyValue(_('Interaction'), _('Systems link'))
-item:setImage('radar/probe.png')
-item:setModelDataName('SensorBuoyMkI')
-item:setLongDescription(_([[Whether your mission involves scientific investigation, deep-space exploration, or military operations, remember to take advantage of any scan probes distributed for your ship.
+It lies on the floor. Subs and torpedoes pass over it.]]))
 
-Your Relay officer can launch a probe to any coordinates in their sector map, which fires its payload at high velocity directly toward the target coordinates. Upon arrival, Relay can then link the probe to the Science officer, who can switch their long-range radar to the probe's short-range radar.
+page(structures, _("structure", "Container"), "radar/structure_container.png", {{DANGER, HARMLESS}, {TORPEDOES, "1"}},
+    _("guide", [[On sonar: a small block with sharp corners.]]))
 
-This allows the Science officer to scan objects well outside of your ship's long-range radar range, including regions obfuscated by phenomena like nebulae that occlude your sensors.
+page(structures, _("structure", "Base"), "radar/structure_base.png", {{DANGER, HARMLESS}, {TORPEDOES, CANNOT_SINK}},
+    _("guide", [[On sonar: round domes joined by corridors, larger than any sub.
 
-Scan probes have a limited energy supply and expire within minutes, and your ship carries a limited number of them that only some stations can or will replenish.]]))
+Bases of your own side are on the Navigation chart.]]))
 
-item = technologies:addEntry(_('Supply drop'))
-item:addKeyValue(_('Contents'), _('Weapons, energy'))
-item:addKeyValue(_('Interaction'), _('Close-range retrieval'))
-item:setImage('radar/blip.png')
-item:setModelDataName("ammo_box")
-item:setLongDescription(_([[To expedite resupply actions, our engineers have standardized containers for weapons and energy that can be automatically and quickly integrated into your ship's systems.
+page(structures, _("structure", "Base entrance"), "radar/structure_entrance.png",
+    {{DANGER, HARMLESS}, {TORPEDOES, CANNOT_SINK}},
+    _("guide", [[On sonar: a straight front against a rock wall.
 
-Commonly known as a supply drop, your ship needs only to enter near-contact range with one of these containers to automatically engage your ship's acquisition and integration systems. Supply drops are cryptographically keyed to respond only to ships of the same faction, so theft isn't possible.]]))
+The doors of a base that was built inside the rock.]]))
 
-item = technologies:addEntry(_('Warp jammer'))
-item:addKeyValue(_('Interaction'), _('Short-range encounter'))
-item:setImage('radar/blip.png')
-item:setModelDataName('shield_generator')
-item:setLongDescription(_([[Warp and jump technologies rely on technological manipulation of gravitational forces to achieve long-range travel. However, these manipulative forces can be nullified or interdicted by devices that generate electromagnetically simulated gravitational wells. Such devices are colloquially known as warp jammers, even though they can also prevent jumps.
+page(structures, _("structure", "Pipeline"), "radar/structure_pipeline.png",
+    {{DANGER, HARMLESS}, {TORPEDOES, CANNOT_SINK}},
+    _("guide", [[On sonar: a long straight line. Nothing in nature is this straight.
 
-A warping ship that enters a jammer's radius is interdicted and slowed to impulse speeds. A jumping ship is unable to engage its jump drive while within a jammer's radius.
+It lies on the floor. Subs and torpedoes pass over it. It always leads somewhere.]]))
 
-Ship captains who value the option of retreat are advised to either give warp jammers a wide berth or prioritize their destruction.]]))
+local weapons = ScienceDatabase():setName(_("guide", "Weapons"))
+weapons:setLongDescription(_("guide", [[What can sink you, and what keeps you afloat.]]))
 
--- "Weapons" describes ship weapon types
-weapons = ScienceDatabase():setName(_('Weapons'))
-weapons:setLongDescription(_([[This database covers only the basic versions of missile weapons used throughout the galaxy.
+page(weapons, _("guide", "Torpedo"), "gui/icons/weapon-homing.png", {{DANGER, _("guide", "3 hits sink you")}, {SPEED, FASTER}},
+    _("guide", [[It runs straight until it is close to its target, and then steers at it. A wall stops it.
 
-It has been reported that some battleships started using larger variations of those missiles. Small fighters and even frigates should not have too much trouble dodging them, but space captains of bigger ships should be wary of their doubled damage potential.
+Incoming: the scope flashes TORPEDO at the bearing it comes from. Large torpedoes turn badly, so keep moving and turn your side to it. Or launch a decoy, or electrify the hull at the last moment.]]))
 
-Smaller variations of these missiles have become common in the galaxy, too. Fighter pilots praise their speed and maneuverability, because it gives them an edge against small and fast-moving targets. They only deal half the damage of their basic counterparts, but what good is a missile if it does not hit its target.]]))
+page(weapons, _("guide", "Decoy"), "gui/icons/weapon-decoy.png", {{DANGER, HARMLESS}, {SPEED, _("guide", "As fast as you")}},
+    _("guide", [[A noisemaker, launched from a torpedo tube. A torpedo of the other side that comes near it goes for the decoy instead of you.
 
-item = weapons:addEntry(_('Homing missile'))
-item:addKeyValue(_('Range'), '5.4u')
-item:addKeyValue(_('Damage'), '35')
-item:setLongDescription(_([[This target-seeking missile is the workhorse of many space combat arsenals. It's compact enough to be fitted on frigates, and packs enough punch to be used on larger ships, though usually in more than a single missile tube.]]))
+One decoy stops one torpedo. Launch it towards the torpedo and then turn away: a torpedo that loses its decoy runs straight on.
 
-item = weapons:addEntry(_('Nuke'))
-item:addKeyValue(_('Range'), '5.4u')
-item:addKeyValue(_('Blast radius'), '1u')
-item:addKeyValue(_('Damage at center'), '160')
-item:addKeyValue(_('Damage at edge'), '30')
-item:setLongDescription(_([[A nuclear missile is similar to a homing missile in that it can seek a target, but it moves and turns more slowly and explodes a greatly increased payload. Its nuclear explosion spans 1U of space and can take out multiple ships in a single shot.
+The enemy has them too. A small contact that sounds like a sub may be one.]]))
 
-Some captains oppose the use of nuclear weapons because their large explosions can lead to 'fragging', or unintentional friendly fire. Shields should protect crews from harmful radiation, but because these weapons are often used in the thick of battle, there's no way of knowing if hull plating or shields can provide enough protection.]]))
+page(weapons, _("guide", "Mine"), "gui/icons/weapon-mine.png", {{DANGER, _("guide", "3 hits sink you")}, {TORPEDOES, "1"}},
+    _("guide", [[On sonar: a small dot that never moves. Once Sonar has marked it as a mine, Helms sees a red ring: stay outside it.
 
-item = weapons:addEntry(_('Mine'))
-item:addKeyValue(_('Drop distance'), '1u')
-item:addKeyValue(_('Trigger distance'), '0.6u')
-item:addKeyValue(_('Blast radius'), '1u')
-item:addKeyValue(_('Damage at center'), '160')
-item:addKeyValue(_('Damage at edge'), '30')
-item:setLongDescription(_([[Mines are often placed in defensive perimeters around stations. There are also old minefields scattered around the galaxy from older wars.
+Shoot it from a distance to clear it safely.]]))
 
-Some fearless captains use mines as offensive weapons, but their delayed detonation and blast radius make this use risky at best.]]))
+page(weapons, _("guide", "Electrified hull"), "gui/icons/shields.png", {{_("guide", "Needs"), _("guide", "150% power")}},
+    _("guide", [[Engineering gives the hull charger 150% power, and coolant so it doesn't overheat. Weapons charges the hull and fires it.
 
-item = weapons:addEntry(_('EMP'))
-item:addKeyValue(_('Range'), '5.4u')
-item:addKeyValue(_('Blast radius'), '1u')
-item:addKeyValue(_('Damage at center'), '160')
-item:addKeyValue(_('Damage at edge'), '30')
-item:setLongDescription(_([[The electromagnetic pulse missile (EMP) reproduces the disruptive effects of a nuclear explosion, but without the destructive properties. This causes it to only affect shields within its blast radius, leaving their hulls intact. The EMP missile is also smaller and easier to store than heavy nukes. Many captains (and pirates) prefer EMPs over nukes for these reasons, and use them to knock out targets' shields before closing to disable them with focused beam fire.]]))
+It destroys torpedoes close to the hull and sends creatures fleeing.]]))
 
-item = weapons:addEntry(_('HVLI'))
-item:addKeyValue(_('Range'), '5.4u')
-item:addKeyValue(_('Damage'), _('10 each, 50 total'))
-item:addKeyValue(_('Burst'), '5')
-item:setLongDescription(_([[A high-velocity lead impactor (HVLI) fires a simple slug of lead at a high velocity. This weapon is usually found in simpler ships since it does not require guidance computers. This also means its projectiles fly in a straight line from its tube and can't pursue a target.
+local sonar = ScienceDatabase():setName(_("guide", "Reading the sonar"))
+sonar:setLongDescription(_("guide", [[The scope shows what the last ping found. Nothing on it moves until you ping again.]]))
 
-Each shot from an HVLI fires a burst of 5 projectiles, which increases the chance to hit but requires precision aiming to be effective. It reaches its full damage potential at a range of 2u.]]))
+page(sonar, _("guide", "Echoes and shadows"), nil, {},
+    _("guide", [[Bright means a strong echo: rock, steel, a large body. Dark behind something bright is its shadow, where the ping could not reach.
+
+A long shadow belongs to something thick. No contact shows behind rock, so something may hide there.]]))
+
+page(sonar, _("guide", "Short, Medium and Long"), nil, {},
+    _("guide", [[Every ping has the same number of echoes. Short puts them close together and shows shapes. Long reaches far, but everything is a blur.
+
+Find it on Long, then look at it on Short.]]))
+
+page(sonar, _("guide", "Listening"), nil, {},
+    _("guide", [[Arrows on the edge of the scope point at what passive sonar hears, with a rough distance. Only moving things make noise.
+
+Slow down to hear more: your own engine drowns out the rest.]]))
+
+page(sonar, _("guide", "Being heard"), nil, {},
+    _("guide", [[Every ping tells others which way you are. The faster you go, the farther away they hear you.
+
+Standing still behind rock without pinging, you are invisible.]]))

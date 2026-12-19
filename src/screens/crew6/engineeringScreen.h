@@ -18,7 +18,6 @@ class GuiProgressSlider;
 class EngineeringScreen : public GuiOverlay
 {
 private:
-    GuiOverlay* background_crosses;
 
     GuiKeyValueDisplay* energy_display;
     GuiKeyValueDisplay* hull_display;

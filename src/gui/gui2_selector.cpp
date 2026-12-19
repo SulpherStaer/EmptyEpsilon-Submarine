@@ -3,10 +3,12 @@
 #include "gui2_label.h"
 #include "gui2_panel.h"
 #include "soundManager.h"
+#include "theme.h"
 
 GuiSelector::GuiSelector(GuiContainer* owner, string id, func_t func)
 : GuiEntryList(owner, id, func), text_size(30)
 {
+    back_style = theme->getStyle("selector.back");
     left = new GuiArrowButton(this, id + "_ARROW_LEFT", 0, [this]() {
         soundManager->playSound("sfx/button.wav");
         if (getSelectionIndex() <= 0)
@@ -39,7 +41,8 @@ void GuiSelector::onDraw(sp::RenderTarget& renderer)
     if (entries.size() < 1 || !enabled)
         color = glm::u8vec4(128, 128, 128, 255);
 
-    renderer.drawStretched(rect, "gui/widget/SelectorBackground.png", color);
+    const auto& back = back_style->get(State::Normal);
+    renderer.drawStretched(rect, back.texture, glm::u8vec4(back.color.r, back.color.g, back.color.b, color.r));
     if (selection_index >= 0 && selection_index < (int)entries.size())
         renderer.drawText(rect, entries[selection_index].name, sp::Alignment::Center, text_size, nullptr, color);
 

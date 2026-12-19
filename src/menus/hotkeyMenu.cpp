@@ -5,6 +5,7 @@
 #include "soundManager.h"
 #include "main.h"
 
+#include "screenComponents/hullBackground.h"
 #include "gui/hotkeyBinder.h"
 #include "gui/gui2_selector.h"
 #include "gui/gui2_overlay.h"
@@ -14,8 +15,7 @@
 
 HotkeyMenu::HotkeyMenu()
 {
-    new GuiOverlay(this, "", colorConfig.background);
-    (new GuiOverlay(this, "", glm::u8vec4{255,255,255,255}))->setTextureTiled("gui/background/crosses.png");
+    new GuiHullBackground(this);
 
     // TODO: Figure out how to make this an AutoLayout.
     container = new GuiElement(this, "HOTKEY_CONFIG_CONTAINER");

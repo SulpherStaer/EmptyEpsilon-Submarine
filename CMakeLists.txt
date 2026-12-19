@@ -225,6 +225,7 @@ set(MAIN_SOURCES
     src/screenComponents/alertLevelButton.cpp
     src/screenComponents/alertOverlay.cpp
     src/screenComponents/helpOverlay.cpp
+    src/screenComponents/hullBackground.cpp
     src/screenComponents/missileTubeControls.cpp
     src/screenComponents/selfDestructIndicator.cpp
     src/screenComponents/viewport3d.cpp
@@ -390,6 +391,7 @@ set(MAIN_SOURCES
     src/screenComponents/mainScreenControls.h
     src/screenComponents/mineSweeper.h
     src/screenComponents/miniGame.h
+    src/screenComponents/hullBackground.h
     src/screenComponents/missileTubeControls.h
     src/screenComponents/noiseOverlay.h
     src/screenComponents/onScreenKeyboard.h

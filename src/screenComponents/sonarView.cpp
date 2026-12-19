@@ -1,5 +1,7 @@
 #include <i18n.h>
 #include "sonarView.h"
+#include "hullBackground.h"
+#include "gui/theme.h"
 #include "main.h"
 #include "playerInfo.h"
 #include "gameGlobalInfo.h"
@@ -106,9 +108,8 @@ static bool returnsEcho(P<SpaceObject> obj)
 }
 
 // The look comes from the template's radar trace, so a new template in Lua can reuse one.
-static EEchoLook echoLook(P<SpaceObject> obj)
+static EEchoLook echoLook(const string& trace)
 {
-    string trace = sonarTrace(obj);
     if (trace.find("radar/creature_fish") == 0)
         return EEchoLook::Fish;
     if (trace.find("radar/creature_leviathan") == 0)
@@ -265,7 +266,8 @@ GuiContactLegend::GuiContactLegend(GuiContainer* owner)
 void GuiContactLegend::onDraw(sp::RenderTarget& renderer)
 {
     const glm::vec2 cell(rect.size.x / 2.0f, rect.size.y / 3.0f);
-    renderer.fillRect(rect, glm::u8vec4(0, 0, 0, 140));
+    const auto& back = theme->getStyle("label.back")->get(State::Normal);
+    renderer.drawStretchedHV(sp::Rect(rect.position.x - 4.0f, rect.position.y - 4.0f, rect.size.x + 8.0f, rect.size.y + 8.0f), 12.0f, back.texture, back.color);
     int index = 0;
     for(EContactClass contact_type : contact_types)
     {
@@ -294,7 +296,9 @@ glm::u8vec4 GuiSonarView::headingColor() const
 void GuiSonarView::onDraw(sp::RenderTarget& renderer)
 {
     glm::vec2 center = getCenterPoint();
-    float radius = std::min(rect.size.x, rect.size.y) / 2.0f - (show_bearing_labels ? 30.0f : 4.0f);
+    float radius = std::min(rect.size.x, rect.size.y) / 2.0f - 4.0f;
+    if (show_bearing_labels)    // the numbers are on the steel ring
+        radius /= bezel_width;
     if (radius <= 0.0f)
         return;
 
@@ -330,6 +334,7 @@ void GuiSonarView::onDraw(sp::RenderTarget& renderer)
         if (ping_active)
             drawPingRing(renderer, center, (engine->getElapsedTime() - ping_start_time) * sound_speed * radius / range, radius);
     }
+    drawBezel(renderer, center, radius, scope_palettes[int(palette)].phosphor);
     drawScope(renderer, center, radius);
     drawCrtEffects(renderer, center, radius);
     drawHeard(renderer, center, radius);
@@ -495,7 +500,7 @@ void GuiSonarView::updatePing(float range, float radius)
                 memory.echo(obj, obj->getPosition() + error, now);
                 continue;
             }
-            EEchoLook look = echoLook(obj);
+            EEchoLook look = echoLook(sonarTrace(obj));
             auto wave = swim_waves.find(obj->getMultiplayerId());    // the bend its shadow was cast with
             glm::vec2 swim = wave != swim_waves.end() ? wave->second : glm::vec2(0.0f, 0.0f);
             // A contact that answers again has one mark: the newest.
@@ -544,7 +549,7 @@ void GuiSonarView::sampleTerrain(glm::vec2 origin, float range, float now, float
     {
         if (obj == my_spaceship || !returnsEcho(obj) || glm::length(obj->getPosition() - origin) > range + obj->getRadius())
             continue;
-        EEchoLook look = echoLook(obj);
+        EEchoLook look = echoLook(sonarTrace(obj));
         bool swims = sonarTrace(obj).find("radar/creature_") == 0
             && sonarTrace(obj).find("radar/creature_whale") != 0;   // a whale stays straight: it has to pass for a sub
         if (swims)
@@ -827,6 +832,44 @@ void GuiSonarView::drawShape(sp::RenderTarget& renderer, const Echo& echo, glm::
     }
 }
 
+GuiEchoPicture::GuiEchoPicture(GuiContainer* owner, string id, string trace)
+: GuiSonarView(owner, id), trace(trace)
+{
+}
+
+void GuiEchoPicture::onDraw(sp::RenderTarget& renderer)
+{
+    const float heading = -40.0f;
+    const uint32_t seed = 1;
+    const glm::vec2 center = getCenterPoint();
+    const float radius = std::min(rect.size.x, rect.size.y) * 0.5f / bezel_width;
+    if (radius <= 0.0f)
+        return;
+    renderer.fillCircle(center, radius, scope_palettes[int(palette)].background);
+
+    Echo body{nullptr, glm::vec2(0.0f, 0.0f), 1.0f, 0.0f, seed, EContactClass::Undiscovered, echoLook(trace), heading, trace, glm::vec2(0.0f, 0.0f), {}};
+    float scale = radius * 0.8f;
+    glm::vec2 middle = center;
+    if (trace == "radar/creature_kraken.png")
+    {
+        // Arms like those of an idle kraken in scripts/creatures.lua, in body radii.
+        const int arms = 8;
+        const float fan = 70.0f;
+        const float reach = 1.6f;
+        const float tip = 0.25f;
+        const glm::vec2 forward = vec2FromAngle(heading);
+        for(int arm = 0; arm < arms; arm++)
+        {
+            float angle = heading + ((float(arm) + 0.5f) / float(arms) * 2.0f - 1.0f) * fan;
+            armDiscs(forward * kraken_mouth, 1.0f, forward * kraken_mouth + vec2FromAngle(angle) * reach, tip, seed + uint32_t(arm), glm::vec2(0.0f, 0.0f), body.arm);
+        }
+        scale = radius * 0.5f;
+        middle -= forward * (kraken_mouth * scale);
+    }
+    drawShape(renderer, body, middle, center, scale, radius, contactColor(body.contact_class), false);
+    drawBezel(renderer, center, radius, scope_palettes[int(palette)].phosphor);
+}
+
 // An arrow on the rim follows the bearing of everything passive sonar hears, with a rough distance beside it.
 void GuiSonarView::drawHeard(sp::RenderTarget& renderer, glm::vec2 center, float radius)
 {
@@ -859,7 +902,6 @@ void GuiSonarView::drawScope(sp::RenderTarget& renderer, glm::vec2 center, float
     const glm::u8vec4 scope_line = scope_palettes[int(palette)].line;
     for(int ring = 1; ring < 4; ring++)
         renderer.drawCircleOutline(center, radius * ring / 4.0f, 1.0f, glm::u8vec4(scope_line.r, scope_line.g, scope_line.b, 30));
-    renderer.drawCircleOutline(center, radius, 2.0f, scope_line);
 
     // Bearing ticks: 0 is up, clockwise, like the helms heading.
     for(int bearing = 0; bearing < 360; bearing += 10)
@@ -873,8 +915,8 @@ void GuiSonarView::drawScope(sp::RenderTarget& renderer, glm::vec2 center, float
         });
         if (show_bearing_labels && bearing % 30 == 0 && !covered)
         {
-            glm::vec2 label = center + direction * (radius + 16.0f);
-            renderer.drawText(sp::Rect(label.x, label.y, 0, 0), string(bearing), sp::Alignment::Center, 16, bold_font, scope_line);
+            glm::vec2 label = center + direction * (radius + 20.0f);
+            renderer.drawText(sp::Rect(label.x, label.y, 0, 0), string(bearing), sp::Alignment::Center, 20, bold_font, headingColor());
         }
     }
 

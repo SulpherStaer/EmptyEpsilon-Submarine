@@ -14,6 +14,7 @@
 #include "screenComponents/missileTubeControls.h"
 #include "screenComponents/radarView.h"
 #include "screenComponents/sonarView.h"
+#include "screenComponents/hullBackground.h"
 
 #include "gui/gui2_button.h"
 #include "gui/gui2_keyvaluedisplay.h"
@@ -43,6 +44,7 @@ static void setHullPower(bool on)
 SinglePilotScreen::SinglePilotScreen(GuiContainer* owner)
 : GuiOverlay(owner, "SINGLEPILOT_SCREEN", colorConfig.background)
 {
+    new GuiHullBackground(this);
     (new AlertLevelOverlay(this));
 
     // As on Weapons: the sonar is the picture, EE's radar over it adds the walls, the heading ring and the mouse.

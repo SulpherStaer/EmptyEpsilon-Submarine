@@ -5,6 +5,7 @@
 #include "screenComponents/shieldFreqencySelect.h"
 #include "screenComponents/shipInternalView.h"
 #include "screenComponents/customShipFunctions.h"
+#include "screenComponents/hullBackground.h"
 
 #include "gui/gui2_keyvaluedisplay.h"
 
@@ -12,6 +13,7 @@
 DamageControlScreen::DamageControlScreen(GuiContainer* owner)
 : GuiOverlay(owner, "DAMCON_SCREEN", colorConfig.background)
 {
+    new GuiHullBackground(this);
     (new GuiShipInternalView(this, "SHIP_INTERNAL_VIEW", 48.0f * 1.5f))->setShip(my_spaceship)->setPosition(300, 0, sp::Alignment::TopLeft)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
     auto system_health_layout = new GuiElement(this, "DAMCON_LAYOUT");

@@ -6,6 +6,7 @@
         size: 30
         [button.back] {
             image: gui/widget/ButtonBackground.png
+            color: #FFC27A
             image.hover: gui/widget/ButtonBackground.hover.png
             image.disabled: gui/widget/ButtonBackground.disabled.png
             
@@ -46,6 +47,7 @@
         color: #FFE2B8
         [label.back] {
             image: gui/widget/LabelBackground.png
+            color: #FFC27A
         }
     }
     
@@ -53,6 +55,7 @@
         size: 30
         [textentry.back] {
             image: gui/widget/TextEntryBackground.png
+            color: #FFC27A
             image.focus: gui/widget/TextEntryBackground.focused.png
         }
     }
@@ -64,6 +67,7 @@
         }
         [luaconsole.entry.back] {
             image: gui/widget/TextEntryBackground.png
+            color: #FFC27A
             image.focus: gui/widget/TextEntryBackground.focused.png
         }
     }
@@ -72,6 +76,7 @@
         [slider.back] {
             size: 25
             image: gui/widget/SliderBackground.png
+            color: #FFC27A
         }
         [slider.tick] {
             image: gui/widget/SliderTick.png
@@ -94,14 +99,21 @@
         }
     }
     
+    [selector.back] {
+        image: gui/widget/SelectorBackground.png
+        color: #FFC27A
+    }
+
     [panel] {
         size: 25.0
         image: gui/widget/PanelBackground.png
+        color: #FFC27A
     }
     
     [progressbar] {
         [progressbar.back] {
             image: gui/widget/ProgressbarBackground.png
+            color: #FFC27A
         }
         [progressbar.front] {
             size: 25
@@ -112,6 +124,7 @@
     [keyvalue] {
         [keyvalue.back] {
             image: gui/widget/KeyValueBackground.png
+            color: #FFC27A
         }
         [keyvalue.key] {
         }
@@ -124,6 +137,7 @@
         color: #FFE2B8
         [listbox.back] {
             image: gui/widget/ButtonBackground.png
+            color: #FFC27A
             image.hover: gui/widget/ButtonBackground.hover.png
             image.disabled: gui/widget/ButtonBackground.disabled.png
             

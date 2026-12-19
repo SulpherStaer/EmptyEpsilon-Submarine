@@ -24,8 +24,6 @@ class GuiCustomShipFunctions;
 class ScienceScreen : public GuiOverlay
 {
 public:
-    GuiImage* background_gradient;
-    GuiOverlay* background_crosses;
 
     GuiElement* radar_view;
     DatabaseViewComponent* database_view;

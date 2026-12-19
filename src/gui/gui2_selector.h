@@ -6,6 +6,7 @@
 
 
 class GuiArrowButton;
+class GuiThemeStyle;
 
 class GuiSelector : public GuiEntryList
 {
@@ -15,6 +16,7 @@ protected:
     GuiArrowButton* left;
     GuiArrowButton* right;
     GuiElement* popup;
+    const GuiThemeStyle* back_style;
     std::vector<GuiToggleButton*> popup_buttons;
 public:
     GuiSelector(GuiContainer* owner, string id, func_t func);

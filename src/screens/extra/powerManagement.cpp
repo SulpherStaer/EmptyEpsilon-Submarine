@@ -4,6 +4,7 @@
 #include "playerInfo.h"
 #include "spaceObjects/playerSpaceship.h"
 #include "screenComponents/customShipFunctions.h"
+#include "screenComponents/hullBackground.h"
 
 #include "gui/gui2_panel.h"
 #include "gui/gui2_label.h"
@@ -14,6 +15,7 @@
 PowerManagementScreen::PowerManagementScreen(GuiContainer* owner)
 : GuiOverlay(owner, "POWER_MANAGEMENT_SCREEN", colorConfig.background)
 {
+    new GuiHullBackground(this);
     selected_system = SYS_None;
 
     energy_display = new GuiKeyValueDisplay(this, "ENERGY_DISPLAY", 0.45, tr("Energy"), "");

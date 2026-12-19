@@ -24,6 +24,7 @@ enum class EEchoLook
 // Echoes and terrain are snapshots taken when the ring hits; they stay, unchanged, until a newer ring sweeps their spot.
 class GuiSonarView : public GuiElement
 {
+    friend class GuiEchoPicture;
 private:
     class Echo
     {
@@ -116,6 +117,16 @@ private:
 
 // Short / Medium / Long, the same on every station; the callback gets the range as its value.
 GuiSelector* createSonarRangeSelector(GuiContainer* owner, const string& id, GuiEntryList::func_t callback);
+
+// How the scope shows something with this radar trace, in a small scope of its own: a picture for the field guide.
+class GuiEchoPicture : public GuiSonarView
+{
+public:
+    GuiEchoPicture(GuiContainer* owner, string id, string trace);
+    virtual void onDraw(sp::RenderTarget& renderer) override;
+private:
+    string trace;
+};
 
 // What each contact colour means, in two columns. Goes in a top corner of every station with a scope.
 class GuiContactLegend : public GuiElement

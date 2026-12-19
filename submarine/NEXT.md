@@ -12,7 +12,6 @@ What is still to do. Decisions are in `DESIGN.md`; how things work is in the gui
 
 ## Open
 
-- **AI subs fire at targets behind rock**, so they waste torpedoes on it.
 - **Two krakens touching** can swap arms on the sonar (nearest-body link; a replicated owner id would fix it).
 - **Base entrance:** the GM turns it to the water by hand (Tweak, "Heading").
 - **Asteroids** get no label of their own on sonar; Structure is the nearest.
@@ -21,6 +20,7 @@ What is still to do. Decisions are in `DESIGN.md`; how things work is in the gui
 - **Relay and Engineering noise mechanic:** an open idea.
 - **MSVC:** Not tested. The Windows build comes from mingw (`submarine/tools/build-windows.sh`).
 - **Translations:** new texts are not in the `.po` files; run the locale update.
-- **Themes:** a PC keeps one theme when switching stations, and some EE images have blue-grey baked in.
+- **Themes:** a PC keeps one theme when switching stations.
 - **Stills tool:** `seabed_render` draws a fixed test map of its own, not a scenario.
-- **Kept upstream content, not reviewed:** `Asteroids.pack`, `comms_ship.lua`, `science_db.lua` and the space factions.
+- **Kept upstream content, not reviewed:** `Asteroids.pack`, `comms_ship.lua`, the nuke, EMP and HVLI, and the warp and jump controls in Tweak.
+- **Computer-steered subs** carry decoys but never launch them.

@@ -1,6 +1,7 @@
 #include "scrollingBanner.h"
 #include "gameGlobalInfo.h"
 #include "main.h"
+#include "gui/theme.h"
 
 GuiScrollingBanner::GuiScrollingBanner(GuiContainer* owner)
 : GuiElement(owner, "")
@@ -17,7 +18,8 @@ void GuiScrollingBanner::onDraw(sp::RenderTarget& renderer)
         draw_offset = 0;
         return;
     }
-    renderer.drawStretchedHV(rect, 25.0f, "gui/widget/PanelBackground.png");
+    const auto& panel = theme->getStyle("panel")->get(State::Normal);
+    renderer.drawStretchedHV(rect, panel.size, panel.texture, panel.color);
 
     {
         float font_size = rect.size.y;

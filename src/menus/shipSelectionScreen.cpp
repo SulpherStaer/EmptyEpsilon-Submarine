@@ -18,6 +18,7 @@
 #include "screens/spectatorScreen.h"
 #include "screens/gm/gameMasterScreen.h"
 
+#include "screenComponents/hullBackground.h"
 #include "gui/gui2_panel.h"
 #include "gui/gui2_label.h"
 #include "gui/gui2_listbox.h"
@@ -128,8 +129,7 @@ public:
 
 ShipSelectionScreen::ShipSelectionScreen()
 {
-    new GuiOverlay(this, "", colorConfig.background);
-    (new GuiOverlay(this, "", glm::u8vec4{255,255,255,255}))->setTextureTiled("gui/background/crosses.png");
+    new GuiHullBackground(this);
 
     // Easiest place to ensure that positional sound is disabled on console
     // views. As soon as a 3D view is rendered, positional sound is re-enabled.
@@ -680,8 +680,7 @@ void CrewPositionSelection::spawnUI(RenderLayer* render_layer)
 SecondMonitorScreen::SecondMonitorScreen(int monitor_index)
 : GuiCanvas(window_render_layers[monitor_index]), monitor_index(monitor_index)
 {
-    new GuiOverlay(this, "", colorConfig.background);
-    (new GuiOverlay(this, "", glm::u8vec4{255,255,255,255}))->setTextureTiled("gui/background/crosses.png");
+    new GuiHullBackground(this);
 }
 
 void SecondMonitorScreen::update(float delta)

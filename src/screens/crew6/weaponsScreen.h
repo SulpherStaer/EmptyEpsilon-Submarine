@@ -16,7 +16,6 @@ class GuiSonarView;
 class WeaponsScreen : public GuiOverlay
 {
 private:
-    GuiOverlay* background_crosses;
 
     GuiSonarView* sonar;
     GuiKeyValueDisplay* energy_display;

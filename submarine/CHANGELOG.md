@@ -2,6 +2,27 @@
 
 What changed in each release of the submarine version, newest first. Every computer in a game needs the same release. It leaves out changes to EmptyEpsilon itself.
 
+## 2026.12.20
+
+### Look
+
+- Changed: every station and menu has a steel hull behind it, in the station's colour, and every sonar scope sits in a bolted steel ring. Buttons and panels match. The picture is `resources/gui/background/hull.png`; it replaces `crosses.png`.
+- Changed: Sonar's scope is in the middle of the screen.
+
+### Field guide
+
+- Added: a "Field guide" button on Sonar, with pages about the creatures, structures, weapons and how to read the sonar. Creatures and structures are drawn the way the scope shows them. It replaces the space database, also on that station.
+
+### Weapons
+
+- Added: decoys, launched from a torpedo tube. A torpedo that comes near an enemy decoy goes for it. The submarine carries 6.
+- Changed: computer-steered subs no longer fire at a target behind rock.
+
+### Game master
+
+- Removed: the space factions. Left are Neutral, Navy, Enemy navy, Creatures and Hostile. In scripts they keep their names: "Independent", "Human Navy", "Kraylor", "Creatures" and "Hostile".
+- Changed: a supply drop gives torpedoes, decoys and energy.
+
 ## 2026.12.19.1
 
 ### Sonar

@@ -4,6 +4,7 @@
 #include "shipSelectionScreen.h"
 #include "gameGlobalInfo.h"
 #include "epsilonServer.h"
+#include "screenComponents/hullBackground.h"
 #include "gui/gui2_overlay.h"
 #include "gui/gui2_label.h"
 #include "gui/gui2_togglebutton.h"
@@ -18,8 +19,7 @@
 
 ServerSetupScreen::ServerSetupScreen()
 {
-    new GuiOverlay(this, "", colorConfig.background);
-    (new GuiOverlay(this, "", glm::u8vec4{255,255,255,255}))->setTextureTiled("gui/background/crosses.png");
+    new GuiHullBackground(this);
 
     // Create main layout
     GuiElement* main_panel = new GuiElement(this, "");
@@ -126,8 +126,7 @@ ServerSetupScreen::ServerSetupScreen()
 
 ServerSetupMasterServerRegistrationScreen::ServerSetupMasterServerRegistrationScreen()
 {
-    new GuiOverlay(this, "", colorConfig.background);
-    (new GuiOverlay(this, "", glm::u8vec4{255,255,255,255}))->setTextureTiled("gui/background/crosses.png");
+    new GuiHullBackground(this);
 
     info_label = new GuiLabel(this, "INFO", "", 30);
     info_label->setPosition({0, 0}, sp::Alignment::Center);
@@ -175,8 +174,7 @@ void ServerSetupMasterServerRegistrationScreen::update(float delta)
 
 ServerScenarioSelectionScreen::ServerScenarioSelectionScreen()
 {
-    new GuiOverlay(this, "", colorConfig.background);
-    (new GuiOverlay(this, "", glm::u8vec4{255,255,255,255}))->setTextureTiled("gui/background/crosses.png");
+    new GuiHullBackground(this);
 
     GuiElement* container = new GuiElement(this, "");
     container->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)->setAttribute("layout", "horizontal");
@@ -285,8 +283,7 @@ ServerScenarioOptionsScreen::ServerScenarioOptionsScreen(string filename)
     ScenarioInfo info(filename);
     scenario_settings = {};
 
-    new GuiOverlay(this, "", colorConfig.background);
-    (new GuiOverlay(this, "", glm::u8vec4{255,255,255,255}))->setTextureTiled("gui/background/crosses.png");
+    new GuiHullBackground(this);
 
     GuiElement* column_container = new GuiElement(this, "");
     column_container->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)->setAttribute("layout", "horizontal");

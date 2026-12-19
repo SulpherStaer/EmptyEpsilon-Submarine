@@ -1,6 +1,7 @@
 #include "signalQualityIndicator.h"
 #include "engine.h"
 #include "random.h"
+#include "gui/theme.h"
 
 GuiSignalQualityIndicator::GuiSignalQualityIndicator(GuiContainer* owner, string id)
 : GuiElement(owner, id)
@@ -13,7 +14,8 @@ GuiSignalQualityIndicator::GuiSignalQualityIndicator(GuiContainer* owner, string
 
 void GuiSignalQualityIndicator::onDraw(sp::RenderTarget& renderer)
 {
-    renderer.drawStretchedHV(rect, 25.0f, "gui/widget/PanelBackground.png");
+    const auto& panel = theme->getStyle("panel")->get(State::Normal);
+    renderer.drawStretchedHV(rect, panel.size, panel.texture, panel.color);
 
     int point_count = rect.size.x / 4 - 1;
     std::vector<glm::vec2> r;

@@ -18,6 +18,16 @@ Each station PC picks its UI theme once: Options, Interface Theme (saved as `gui
 
 A PC that switches stations keeps its theme; restart EE after changing it so the screen background follows.
 
+### Hull picture
+
+`resources/gui/background/hull.png` is behind every station and menu; a file with the same name replaces it. Make it square and grey, because the game tints it in the theme's colour. It fills the height of the screen and repeats to the left and right, so its left and right edges have to match. `hullShade.png` darkens the corners, `resources/gui/bezel.png` is the ring around a scope and `bezelLight.png` its light.
+
+`python3 submarine/tools/make_hull_images.py` (needs numpy and Pillow) draws all of these and the buttons. It overwrites them, so it also overwrites your own picture.
+
+### Field guide
+
+Pages are in `scripts/science_db.lua`; the comment at the top says how to add one.
+
 ## Seabed
 
 Every scenario gets a random seabed for free; the sonar draws it as the ping ring passes (shallow rock brightest). It never blocks a sub: only walls you add do. To shape it, call these from `init()` or the GM Lua console:

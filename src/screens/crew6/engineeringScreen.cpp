@@ -8,6 +8,7 @@
 #include "screenComponents/selfDestructButton.h"
 #include "screenComponents/alertOverlay.h"
 #include "screenComponents/customShipFunctions.h"
+#include "screenComponents/hullBackground.h"
 
 #include "gui/gui2_keyvaluedisplay.h"
 #include "gui/gui2_togglebutton.h"
@@ -21,9 +22,7 @@
 EngineeringScreen::EngineeringScreen(GuiContainer* owner, ECrewPosition crew_position)
 : GuiOverlay(owner, "ENGINEERING_SCREEN", colorConfig.background), selected_system(SYS_None)
 {
-    // Render the background decorations.
-    background_crosses = new GuiOverlay(this, "BACKGROUND_CROSSES", glm::u8vec4{255,255,255,255});
-    background_crosses->setTextureTiled("gui/background/crosses.png");
+    new GuiHullBackground(this);
 
     // Render the alert level color overlay.
     (new AlertLevelOverlay(this));

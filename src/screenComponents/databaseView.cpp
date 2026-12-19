@@ -6,8 +6,10 @@
 #include "gui/gui2_image.h"
 #include "gui/gui2_keyvaluedisplay.h"
 #include "gui/gui2_scrolltext.h"
+#include "gui/gui2_panel.h"
 
 #include "screenComponents/rotatingModelView.h"
+#include "screenComponents/sonarView.h"
 
 DatabaseViewComponent::DatabaseViewComponent(GuiContainer* owner)
 : GuiElement(owner, "DATABASE_VIEW")
@@ -162,13 +164,17 @@ void DatabaseViewComponent::display()
         }
         else if(selected_entry->getImage() != "")
         {
-            auto image = new GuiImage(visual, "DATABASE_IMAGE", selected_entry->image);
-            image->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+            if (selected_entry->getImage().startswith("radar/"))
+                (new GuiEchoPicture(visual, "DATABASE_IMAGE", selected_entry->getImage()))->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+            else
+                (new GuiImage(visual, "DATABASE_IMAGE", selected_entry->getImage()))->setPosition(0, 0, sp::Alignment::Center)->setSize(200, 200);
         }
     }
     if (has_text)
     {
-        (new GuiScrollText(details_container, "DATABASE_LONG_DESCRIPTION", selected_entry->getLongDescription()))->setTextSize(24)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+        GuiPanel* plate = new GuiPanel(details_container, "DATABASE_PLATE");
+        plate->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+        (new GuiScrollText(plate, "DATABASE_LONG_DESCRIPTION", selected_entry->getLongDescription()))->setTextSize(24)->setMargins(30)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
     }
 
     if (has_key_values)

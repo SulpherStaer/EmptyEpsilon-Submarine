@@ -17,6 +17,7 @@
 #include "screenComponents/sonarView.h"
 #include "screenComponents/shipDestroyedPopup.h"
 #include "screenComponents/impulseSound.h"
+#include "screenComponents/hullBackground.h"
 
 #include "gui/gui2_panel.h"
 #include "gui/gui2_overlay.h"
@@ -29,8 +30,7 @@
 ScreenMainScreen::ScreenMainScreen(RenderLayer* render_layer)
 : GuiCanvas(render_layer)
 {
-    // Station background colour, so the area around the round sonar matches the Sonar station.
-    new GuiOverlay(this, "", colorConfig.background);
+    new GuiHullBackground(this);
 
     viewport = new GuiViewportMainScreen(this, "VIEWPORT");
     viewport->setPosition(0, 0, sp::Alignment::TopLeft)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
@@ -46,10 +46,10 @@ ScreenMainScreen::ScreenMainScreen(RenderLayer* render_layer)
     instruments->setPosition(0, 0, sp::Alignment::TopLeft)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
     instruments->hide();
     sonar_view = (new GuiSonarView(instruments, "MAIN_SONAR"))->compact()->hideNumbers();
-    sonar_view->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 900);
+    sonar_view->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 808);
     // 8 px smaller than the sonar because the compact sonar keeps a 4 px rim, so both use the same scale.
     waypoint_radar = new GuiRadarView(instruments, "MAIN_WAYPOINTS", 20000.0f, nullptr);
-    waypoint_radar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 892);
+    waypoint_radar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 800);
     waypoint_radar->overlayOnly(sonar_view->headingColor())->setBackgroundAlpha(0)->shortRange()->enableWaypoints()->setStyle(GuiRadarView::Circular);
     auto addReadout = [](GuiElement* column, const string& id, const string& key) {
         GuiKeyValueDisplay* display = new GuiKeyValueDisplay(column, id, 0.45f, key, "");

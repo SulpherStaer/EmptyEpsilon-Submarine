@@ -7,6 +7,7 @@
 #include "soundManager.h"
 #include "windowManager.h"
 
+#include "screenComponents/hullBackground.h"
 #include "gui/theme.h"
 #include "gui/gui2_overlay.h"
 #include "gui/gui2_button.h"
@@ -21,8 +22,7 @@
 
 OptionsMenu::OptionsMenu()
 {
-    new GuiOverlay(this, "", colorConfig.background);
-    (new GuiOverlay(this, "", glm::u8vec4{255,255,255,255}))->setTextureTiled("gui/background/crosses.png");
+    new GuiHullBackground(this);
 
     // Initialize autolayout columns.
     auto main_panel = new GuiPanel(this, "");

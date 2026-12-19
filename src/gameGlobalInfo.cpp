@@ -259,8 +259,6 @@ void GameGlobalInfo::startScenario(string filename, std::unordered_map<string, s
     if (factionInfoScript->getError() != "") exit(1);
     factionInfoScript->destroy();
 
-    fillDefaultDatabaseData();
-
     P<ScriptObject> scienceInfoScript = new ScriptObject("science_db.lua");
     if (scienceInfoScript->getError() != "") exit(1);
     scienceInfoScript->destroy();
