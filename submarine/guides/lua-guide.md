@@ -4,7 +4,7 @@ Scope: the **pre-ECS** codebase in `src-EmptyEpsilon` (`src/spaceObjects/...`) a
 
 Paths are relative to `src-SeriousProton/` (marked **SP**) or `src-EmptyEpsilon/` (marked **EE**).
 
-Your house standard ("Lua diamond standard") applies to all of **our** files. Upstream files (`scripts/*.lua` that ship with EE) keep their own style. Don't reformat them, and don't hold them to luacheck.
+The house standard ("Lua diamond standard", `LUA_CODING_STANDARDS.md` on the LTM drive in `writing-standards/test&code-standards/`) applies to every Lua file. Files that ship with EE keep their own layout, so don't reformat them, but luacheck checks them too.
 
 ---
 

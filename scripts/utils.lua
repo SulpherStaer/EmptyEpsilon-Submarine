@@ -1,5 +1,27 @@
 --- General functions for scenario scripts. Load them with require("utils.lua").
 
+-- The coordinates of a point that is given as an object, or as two numbers.
+local function pointCoordinates(a, b)
+    if type(a) == "table" then
+        return a:getPosition()
+    end
+    if type(a) == "number" and type(b) == "number" then
+        return a, b
+    end
+    -- Level 4 is the script line that called distance() or angleRotation().
+    error("expected an object or two coordinates, got " .. type(a) .. " and " .. type(b), 4)
+end
+
+-- Returns x1, y1, x2, y2 for each of the four ways to call distance().
+local function twoPointCoordinates(a, b, c, d)
+    local x1, y1 = pointCoordinates(a, b)
+    if type(a) == "table" then
+        c, d = b, c
+    end
+    local x2, y2 = pointCoordinates(c, d)
+    return x1, y1, x2, y2
+end
+
 -- Distance between two points. Each point is an object or a pair of coordinates:
 --
 -- distance(obj1, obj2)
@@ -11,8 +33,7 @@
 --     rock1 = Asteroid():setPosition(-100, 100)
 --     distance(rock1, 0, 100) -- Returns 100
 function distance(a, b, c, d)
-    local x1, y1, x2, y2
-    x1, y1, x2, y2 = _fourArgumentsIntoCoordinates(a, b, c, d)
+    local x1, y1, x2, y2 = twoPointCoordinates(a, b, c, d)
     local xd, yd = (x1 - x2), (y1 - y2)
     return math.sqrt(xd * xd + yd * yd)
 end
@@ -24,13 +45,11 @@ end
 --     rock1 = Asteroid():setPosition(-100, 100)
 --     angleRotation(rock1, 0, 100) -- Returns 0.0
 function angleRotation(a, b, c, d)
-    local x1, y1, x2, y2
-    x1, y1, x2, y2 = _fourArgumentsIntoCoordinates(a, b, c, d)
+    local x1, y1, x2, y2 = twoPointCoordinates(a, b, c, d)
 
     local dx = x2-x1
     local dy = y2-y1
-    local d = math.atan2(dy,dx)*180/math.pi
-    return d%360
+    return (math.atan2(dy,dx)*180/math.pi)%360
 end
 
 -- Heading from the first point to the second, in degrees from 0 to 360. 0 points up on the GM screen, 90 right.
@@ -40,9 +59,7 @@ end
 --     rock1 = Asteroid():setPosition(-100, 100)
 --     angleHeading(rock1, 0, 100) -- Returns 90.0
 function angleHeading(a, b, c, d)
-    local d = angleRotation(a, b, c, d)
-    d = d+90
-    return d%360
+    return (angleRotation(a, b, c, d)+90)%360
 end
 
 -- Returns the x and y of a vector with the given angle and length.
@@ -119,7 +136,7 @@ function mergeTables(table_a, table_b)
     for key, value in pairs(table_b) do
         if table_a[key] == nil then
             table_a[key] = value
-        elseif type(table_a[key]) == "table" and type(value) then
+        elseif type(table_a[key]) == "table" and type(value) == "table" then
             mergeTables(table_a[key], value)
         end
     end
@@ -127,12 +144,13 @@ end
 
 -- Creates the given amount of object_type, dist_min to dist_max away from (x0, y0).
 function placeRandomAroundPoint(object_type, amount, dist_min, dist_max, x0, y0)
-    for n = 1, amount do
+    while amount >= 1 do
         local r = random(0, 360)
         local distance = random(dist_min, dist_max)
         local x = x0 + math.cos(r / 180 * math.pi) * distance
         local y = y0 + math.sin(r / 180 * math.pi) * distance
         object_type():setPosition(x, y)
+        amount = amount - 1
     end
 end
 
@@ -142,7 +160,7 @@ end
 -- Example: an asteroid field of 10 by 10 sectors:
 --     placeRandomObjects(Asteroid, 30, 0.3, 0, 0, 10, 10)
 function placeRandomObjects(object_type, density, perlin_z, x, y, x_grids, y_grids)
-    require("perlin_noise.lua")
+    local perlin = require("perlin_noise.lua")
     perlin:load()
 
     -- Side of a sector
@@ -157,7 +175,7 @@ function placeRandomObjects(object_type, density, perlin_z, x, y, x_grids, y_gri
     for i = 1, x_grids do
         for j = 1, y_grids do
             -- Roughly 0 to 0.6
-            local intensity = (perlin:noise(i + perlin_section_i, j + perlin_section_j, perlin_magic_z) + perlin_magic_z)
+            local intensity = perlin:noise(i + perlin_section_i, j + perlin_section_j, perlin_magic_z) + perlin_magic_z
 
             -- Cubed, so that objects form clusters
             intensity = intensity * intensity * intensity
@@ -165,7 +183,7 @@ function placeRandomObjects(object_type, density, perlin_z, x, y, x_grids, y_gri
             if (intensity > 0) then
                 local nr_of_objects = intensity * density
                 local x_start = ((i - x_grids / 2) * grid_size) + x
-                local y_start = ((j - x_grids / 2) * grid_size) + y
+                local y_start = ((j - y_grids / 2) * grid_size) + y
 
                 placeRandomAroundPoint(object_type, nr_of_objects, 0, grid_size / 1.5, x_start, y_start)
             end
@@ -173,41 +191,16 @@ function placeRandomObjects(object_type, density, perlin_z, x, y, x_grids, y_gri
     end
 end
 
--- Returns x1, y1, x2, y2 for each of the four ways to call distance().
-function _fourArgumentsIntoCoordinates(a, b, c, d)
-    local x1, y1 = 0, 0
-    local x2, y2 = 0, 0
-    if type(a) == "table" and type(b) == "table" then
-        x1, y1 = a:getPosition()
-        x2, y2 = b:getPosition()
-    elseif type(a) == "table" and type(b) == "number" and type(c) == "number" then
-        x1, y1 = a:getPosition()
-        x2, y2 = b, c
-    elseif type(a) == "number" and type(b) == "number" and type(c) == "table" then
-        x1, y1 = a, b
-        x2, y2 = c:getPosition()
-    elseif type(a) == "number" and type(b) == "number" and type(c) == "number" and type(d) == "number" then
-        x1, y1 = a, b
-        x2, y2 = c, d
-    else
-        print(type(a), type(b), type(c), type(d))
-        error("_fourArgumentsIntoCoordinates() function used incorrectly", 2)
-    end
-    return x1, y1, x2, y2
-end
-
 -- Converts seconds to hh:mm:ss. Leaves out the hours, or hours and minutes, when they are zero.
 function formatTime(seconds)
-    local str = ""
     local minutes = math.floor(seconds / 60) % 60
     local hours = math.floor(seconds / 60 / 60)
     seconds = math.floor(seconds % 60)
     if hours > 0 then
-        str = string.format("%02.f:%02.f:%02.f", hours, minutes, seconds)
-    elseif minutes > 0 then
-        str = string.format("%02.f:%02.f", minutes, seconds)
-    else
-        str = string.format("%02.f", seconds)
+        return string.format("%02.f:%02.f:%02.f", hours, minutes, seconds)
     end
-    return str
+    if minutes > 0 then
+        return string.format("%02.f:%02.f", minutes, seconds)
+    end
+    return string.format("%02.f", seconds)
 end

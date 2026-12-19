@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Checks one file against submarine/guides/*.md. Usage: submarine/tools/check.sh <file>
-# Prints findings; exit 1 if any. Files that exist at the release tag are upstream: only our added lines are checked.
+# Prints findings; exit 1 if any. Files that exist at the release tag are upstream: the style rules only check our added
+# lines there. luacheck and the compiler check every file whole.
 # Expects the workspace layout: <root>/src-EmptyEpsilon (this repo), <root>/src-SeriousProton, <root>/build.
 TAG="EE-2024.12.08"
 SELF="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"  # this repo, or a worktree of it
@@ -23,9 +24,7 @@ case "$FILE" in
 *.lua)
     OUT="$(luac5.3 -p "$FILE" 2>&1)" || add "luac5.3: $OUT"
     [ "$UPSTREAM" = 1 ] && [[ "$FILE" == */scripts/scenario_* ]] && [ -n "$(added_lines)" ] && add "edited an upstream scenario; copy it to a new scenario file instead (lua-guide)"
-    if [ "$UPSTREAM" = 0 ]; then
-        OUT="$(luacheck --no-color --codes --config "$SELF/.luacheckrc" "$FILE" 2>&1)" || add "luacheck:"$'\n'"$OUT"
-    fi
+    OUT="$(luacheck --no-color --codes --config "$SELF/.luacheckrc" "$FILE" 2>&1)" || add "luacheck:"$'\n'"$OUT"
     BAD_REQUIRE="$(added_lines | grep -nE "require\(\s*[\"'][^\"']*[\"']\s*\)" | grep -vE "\.lua[\"']")"
     [ -n "$BAD_REQUIRE" ] && add "require without .lua (EE needs the extension):"$'\n'"$BAD_REQUIRE"
     if grep -qE 'for\s+_\s*,' "$FILE" && grep -qE '(^|[^A-Za-z0-9_.:])_\(' "$FILE"; then

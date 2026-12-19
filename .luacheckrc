@@ -54,8 +54,10 @@ max_line_length = 120
 max_cyclomatic_complexity = 10
 
 -- scripts/utils.lua helpers, available once a script does require("utils.lua").
-read_globals = {"distance", "angleRotation", "angleHeading", "vectorFromAngle", "setCirclePos",
+local utils_functions = {"distance", "angleRotation", "angleHeading", "vectorFromAngle", "setCirclePos",
     "createObjectsOnLine", "mergeTables", "placeRandomAroundPoint", "placeRandomObjects", "formatTime"}
+read_globals = utils_functions
+files["**/utils.lua"] = {globals = utils_functions}
 
 -- Comms scripts receive these as globals (commsScriptInterface.cpp:99-105).
 files["**/comms_*.lua"] = {read_globals = {"comms_source", "comms_target"}}
@@ -69,5 +71,3 @@ files["**/seabed_tools.lua"] = {globals = {"addSeabedGMFunctions"}}
 files["**/scenario_*.lua"] = {globals = {"init", "update"}, read_globals = {"enableSonarSystem", "updateSonar",
     "creatureFight", "creatureFlight", "creatureFreeze", "creatureGuard", "spawnKraken",
     "updateCreatures", "addCreatureGMFunctions", "addSeabedGMFunctions"}}
-
--- Upstream files keep their own style: tools/check.sh skips luacheck for files git tracks upstream.
