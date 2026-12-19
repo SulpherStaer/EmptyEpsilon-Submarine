@@ -38,6 +38,8 @@ What changed in each release of the submarine version, newest first. Every compu
   - `setCloaking`
   - the `BeamEffect` and `EMPMissile` objects
 - Removed: the system names `"beamweapons"`, `"warp"`, `"jumpdrive"`, `"frontshield"` and `"rearshield"`, the weapon name `"EMP"`, and the damage type `"emp"`. A script that uses one gets no error: the system and weapon calls do nothing, and the damage counts as `"energy"`.
+- Fixed: `commandSetSystemPowerRequest()` and `commandSetSystemCoolantRequest()` with an unknown system name changed memory outside the list of systems.
+- Removed: the `Warp`, `Jumping`, `Jumped`, `ShieldsUp`, `ShieldsCalibrating`, `FrontShield`, `RearShield`, `Shield0` to `Shield7` and `<system>Hacked` variables in `hardware.ini`.
 - Removed: the frequency and system that `takeDamage()` took after the position. It ignores them.
 
 ## 2026.12.19.1

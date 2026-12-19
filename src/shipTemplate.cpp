@@ -295,21 +295,21 @@ void ShipTemplate::setTubeLoadTime(int index, float load_time)
 
 void ShipTemplate::weaponTubeAllowMissle(int index, EMissileWeapons type)
 {
-    if (index < 0 || index >= max_weapon_tubes)
+    if (index < 0 || index >= max_weapon_tubes || type == MW_None)
         return;
     weapon_tube[index].type_allowed_mask |= (1 << type);
 }
 
 void ShipTemplate::weaponTubeDisallowMissle(int index, EMissileWeapons type)
 {
-    if (index < 0 || index >= max_weapon_tubes)
+    if (index < 0 || index >= max_weapon_tubes || type == MW_None)
         return;
     weapon_tube[index].type_allowed_mask &=~(1 << type);
 }
 
 void ShipTemplate::setWeaponTubeExclusiveFor(int index, EMissileWeapons type)
 {
-    if (index < 0 || index >= max_weapon_tubes)
+    if (index < 0 || index >= max_weapon_tubes || type == MW_None)
         return;
     weapon_tube[index].type_allowed_mask = (1 << type);
 }

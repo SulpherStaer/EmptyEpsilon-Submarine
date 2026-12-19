@@ -1607,7 +1607,7 @@ void PlayerSpaceship::onReceiveClientCommand(int32_t client_id, sp::io::DataBuff
             ESystem system;
             float request;
             packet >> system >> request;
-            if (system < SYS_COUNT && request >= 0.0f && request <= 3.0f)
+            if (system > SYS_None && system < SYS_COUNT && request >= 0.0f && request <= 3.0f)
                 systems[system].power_request = request;
         }
         break;
@@ -1616,7 +1616,7 @@ void PlayerSpaceship::onReceiveClientCommand(int32_t client_id, sp::io::DataBuff
             ESystem system;
             float request;
             packet >> system >> request;
-            if (system < SYS_COUNT && request >= 0.0f && request <= 10.0f)
+            if (system > SYS_None && system < SYS_COUNT && request >= 0.0f && request <= 10.0f)
                 setSystemCoolantRequest(system, request);
         }
         break;
@@ -2048,6 +2048,7 @@ void PlayerSpaceship::commandScan(P<SpaceObject> object)
 
 void PlayerSpaceship::commandSetSystemPowerRequest(ESystem system, float power_request)
 {
+    if (system <= SYS_None || system >= SYS_COUNT) return;
     sp::io::DataBuffer packet;
     systems[system].power_request = power_request;
     packet << CMD_SET_SYSTEM_POWER_REQUEST << system << power_request;
@@ -2056,6 +2057,7 @@ void PlayerSpaceship::commandSetSystemPowerRequest(ESystem system, float power_r
 
 void PlayerSpaceship::commandSetSystemCoolantRequest(ESystem system, float coolant_request)
 {
+    if (system <= SYS_None || system >= SYS_COUNT) return;
     sp::io::DataBuffer packet;
     systems[system].coolant_request = coolant_request;
     packet << CMD_SET_SYSTEM_COOLANT_REQUEST << system << coolant_request;

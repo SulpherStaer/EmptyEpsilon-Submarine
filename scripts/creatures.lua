@@ -107,7 +107,7 @@ local FAINTEST_SOUND = 15           -- volume in percent at the edge of the rang
 -- Large homing torpedoes it takes to kill an arm. Each does 35 damage (homing_damage in
 -- src/spaceObjects/missiles/homingMissile.cpp, times 2 for large).
 local TENTACLE_TORPEDO_HITS = 1
-local TENTACLE_HULL = TENTACLE_TORPEDO_HITS * 35    -- arms have no shields; hull 0 destroys them
+local TENTACLE_HULL = TENTACLE_TORPEDO_HITS * 35
 local TENTACLE_FLIGHT_SPEED = 120   -- arms of a fleeing body speed up from the template's 60 to keep up
 local KRAKEN_FLIGHT_SPEED = 80     -- a fleeing body jets away backwards, like a squid: faster than a sub (60)
 local KRAKEN_ARMS = 8

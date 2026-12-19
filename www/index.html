@@ -767,13 +767,13 @@
 
       <section id="tabs-4">
         <h2>/set.lua endpoint</h2>
-        <p>The <code>/set.lua</code> endpoint calls Lua-exposed setter functions, such as <code>setShieldsActive</code>. Each function can be passed to the endpoint as a separate parameter of a GET request. Use the <code>_OBJECT_=someObjectGetter()</code> parameter to select the function call's target object. The default object is <code>getPlayerShip(-1)</code>, which typically represents the most recently created player ship.</p>
+        <p>The <code>/set.lua</code> endpoint calls Lua-exposed setter functions, such as <code>setHull</code>. Each function can be passed to the endpoint as a separate parameter of a GET request. Use the <code>_OBJECT_=someObjectGetter()</code> parameter to select the function call's target object. The default object is <code>getPlayerShip(-1)</code>, which typically represents the most recently created player ship.</p>
         <p>This endpoint returns nothing if successful, or an error (such as {"ERROR": "Script error"}) on failure.</p>
 
         <h2>Sandbox</h2>
         <p>You can send a request to this endpoint by entering function calls as URL parameters in the sandbox to the left, and then clicking the Send button. The results (if any) appear in the text area to the right.</p>
         <div class="sandboxes">
-          <textarea id="set-script" style="width: 50%; height: 400px; float: left;">setShieldsActive(true)&commandTargetRotation(200)&commandImpulse(0.75)
+          <textarea id="set-script" style="width: 50%; height: 400px; float: left;">commandTargetRotation(200)&commandImpulse(0.75)
 </textarea>
           <textarea id="set-output" style="width: 50%; height: 400px; float: right;" readonly></textarea>
         </div>

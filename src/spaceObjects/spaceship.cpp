@@ -1079,21 +1079,21 @@ EMissileWeapons SpaceShip::getWeaponTubeLoadType(int index)
 
 void SpaceShip::weaponTubeAllowMissle(int index, EMissileWeapons type)
 {
-    if (index < 0 || index >= weapon_tube_count)
+    if (index < 0 || index >= weapon_tube_count || type == MW_None)
         return;
     weapon_tube[index].allowLoadOf(type);
 }
 
 void SpaceShip::weaponTubeDisallowMissle(int index, EMissileWeapons type)
 {
-    if (index < 0 || index >= weapon_tube_count)
+    if (index < 0 || index >= weapon_tube_count || type == MW_None)
         return;
     weapon_tube[index].disallowLoadOf(type);
 }
 
 void SpaceShip::setWeaponTubeExclusiveFor(int index, EMissileWeapons type)
 {
-    if (index < 0 || index >= weapon_tube_count)
+    if (index < 0 || index >= weapon_tube_count || type == MW_None)
         return;
     for(int n=0; n<MW_Count; n++)
         weapon_tube[index].disallowLoadOf(EMissileWeapons(n));
