@@ -8,6 +8,9 @@ What changed in each release of the submarine version, newest first. Every compu
 
 - Changed: every station and menu has a steel hull behind it, in the station's colour, and every sonar scope sits in a bolted steel ring. Buttons and panels match. The picture is `resources/gui/background/hull.png`; it replaces `crosses.png`.
 - Changed: Sonar's scope is in the middle of the screen.
+- Changed: the 3D views show dark water instead of stars.
+- Changed: "Lock" on Weapons is under the range selector. With it off, you aim with a slider on the steel ring.
+- Removed: pictures, fonts and sounds that nothing in the game used.
 - Removed: the space database. The Database station is empty unless a scenario adds pages.
 
 ### Weapons

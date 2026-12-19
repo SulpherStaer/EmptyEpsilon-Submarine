@@ -89,7 +89,7 @@ SinglePilotScreen::SinglePilotScreen(GuiContainer* owner)
     aim_dial = new AimLock(this, "MISSILE_AIM", radar, -90, 360 - 90, 0, [this](float value) {
         tube_controls->setMissileTargetAngle(value);
     });
-    aim_dial->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 760);
+    aim_dial->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 710 * bezel_width);
     tube_controls = new GuiMissileTubeControls(this, "MISSILE_TUBES");
     tube_controls->setPosition(20, -20, sp::Alignment::BottomLeft);
     radar->enableTargetProjections(tube_controls);

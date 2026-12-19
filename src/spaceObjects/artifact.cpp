@@ -48,7 +48,7 @@ REGISTER_SCRIPT_SUBCLASS(Artifact, SpaceObject)
     /// Sets the radar trace image for this artifact.
     /// Optional. Defaults to "blip.png".
     /// Valid values are filenames to PNG files relative to resources/radar/.
-    /// Example: artifact:setRadarTraceIcon("arrow.png") -- displays an arrow instead of a blip for this artifact
+    /// Example: artifact:setRadarTraceIcon("ship.png") -- displays a ship instead of a blip for this artifact
     REGISTER_SCRIPT_CLASS_FUNCTION(Artifact, setRadarTraceIcon);
     /// Scales the radar trace for this artifact.
     /// A value of 0 restores standard autoscaling relative to the artifact's radius.

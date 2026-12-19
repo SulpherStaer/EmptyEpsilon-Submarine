@@ -117,7 +117,7 @@ REGISTER_SCRIPT_CLASS(ShipTemplate)
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setBeamWeaponTurret);
     /// Sets the BeamEffect texture, by filename, for the BeamWeapon with the given index on SpaceShips created from this ShipTemplate.
     /// See BeamEffect:setTexture().
-    /// Example: template:setBeamWeaponTexture("texture/beam_blue.png")
+    /// Example: template:setBeamWeaponTexture("texture/beam_orange.png")
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setBeamTexture);
     /// Sets how much energy is drained each time the BeamWeapon with the given index is fired.
     /// Only PlayerSpaceships consume energy. Setting this for other ShipTemplateBasedObject types has no effect.
@@ -251,7 +251,7 @@ REGISTER_SCRIPT_CLASS(ShipTemplate)
     /// Valid values are filenames of PNG images relative to the resources/radar/ directory.
     /// Radar trace images should be white with a transparent background.
     /// Defaults to ship.png. ShipTemplate:setType("station") sets this to blip.png.
-    /// Example: template:setRadarTrace("cruiser.png")
+    /// Example: template:setRadarTrace("sub.png")
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setRadarTrace);
     /// Sets the long-range radar range of SpaceShips created from this ShipTemplate.
     /// PlayerSpaceships use this range on the science and operations screens' radar.
@@ -270,7 +270,7 @@ REGISTER_SCRIPT_CLASS(ShipTemplate)
     /// Valid values are filenames to WAV files relative to the resources directory.
     /// Use a looping sound file that tolerates being pitched up and down as the ship's impulse speed changes.
     /// Defaults to sfx/engine.wav.
-    /// Example: template:setImpulseSoundFile("sfx/engine_fighter.wav")
+    /// Example: template:setImpulseSoundFile("sfx/engine.wav")
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setImpulseSoundFile);
     /// Defines whether scanning features appear on related crew screens in PlayerSpaceships created from this ShipTemplate.
     /// Defaults to true.

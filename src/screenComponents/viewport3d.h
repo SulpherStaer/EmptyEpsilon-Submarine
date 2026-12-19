@@ -21,10 +21,7 @@ class GuiViewport3D : public GuiElement
     {
         Projection = 0,
         View,
-
-        StarboxCount,
-
-        Rotation = StarboxCount,
+        Rotation,
 
         SpacedustCount
     };
@@ -33,27 +30,16 @@ class GuiViewport3D : public GuiElement
     {
         Vertex = 0,
 
-        SpacedustCount,
-
-        Element = SpacedustCount,
-        StarboxCount
+        SpacedustCount
     };
 
     enum class VertexAttributes : uint8_t
     {
         Position = 0,
-        StarboxCount,
+        Sign,
 
-        Sign = StarboxCount,
         SpacedustCount
     };
-
-    // Starbox
-    std::array<uint32_t, static_cast<size_t>(Uniforms::StarboxCount)> starbox_uniforms;
-    std::array<uint32_t, static_cast<size_t>(VertexAttributes::StarboxCount)> starbox_vertex_attributes;
-    gl::Textures<1> starbox_texture;
-    gl::Buffers<static_cast<size_t>(Buffers::StarboxCount)> starbox_buffers;
-    sp::Shader* starbox_shader = nullptr;
 
     // Spacedust
     static constexpr size_t spacedust_particle_count = 1024;

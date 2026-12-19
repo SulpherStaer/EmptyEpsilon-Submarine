@@ -364,7 +364,7 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(SpaceShip, ShipTemplateBasedObject)
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setBeamWeaponTurret);
     /// Sets the BeamEffect texture, by filename, for the BeamWeapon with the given index on this SpaceShip.
     /// See BeamEffect:setTexture().
-    /// Example: ship:setBeamWeaponTexture(0,"texture/beam_blue.png")
+    /// Example: ship:setBeamWeaponTexture(0,"texture/beam_orange.png")
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setBeamWeaponTexture);
     /// Sets how much energy is drained each time the BeamWeapon with the given index is fired on this SpaceShip.
     /// Only PlayerSpaceships consume energy. Setting this for other ShipTemplateBasedObject types has no effect.

@@ -245,7 +245,7 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     /// Example: if player:getHullDischargeCount() ~= last_count then ... end
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, getHullDischargeCount);
     /// Plays a sound on this PlayerSpaceship's main screen at a volume from 0 to 100, also when the server runs elsewhere.
-    /// Example: player:playSoundOnMainScreen("sfx/laser.wav", 100)
+    /// Example: player:playSoundOnMainScreen("sfx/laser_fire.wav", 100)
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, playSoundOnMainScreen);
     /// Commands this PlayerSpaceship to change its Main Screen view to the given setting.
     /// Example: player:commandMainScreenSetting("tactical") -- command setting the main screen view to tactical radar

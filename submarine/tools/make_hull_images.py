@@ -190,6 +190,25 @@ def knob(name):
     save("widget/" + name, grey, np.maximum(1.0 - smooth(0.76, 0.79, radius), (1.0 - smooth(0.74, 0.95, radius)) * 0.6))
 
 
+def dial():
+    """The aiming dial. It covers the ring around a scope, so that shows as its track: only a dark groove and a slider."""
+    size = 2048                     # the outer edge is the edge of the picture; a click counts from 0.875 (gui2_rotationdial.cpp)
+    y, x = (np.mgrid[0:size, 0:size] + 0.5 - size / 2.0) / (size / 2.0)
+    radius = np.hypot(x, y)
+    groove = smooth(0.925, 0.930, radius) * (1.0 - smooth(0.980, 0.985, radius))
+    save("widget/dial_background.png", np.zeros((size, size)), groove * 0.55)
+
+    # The slider, at the top of the picture: a steel block with a lit line where it aims.
+    along = x * size / 2.0
+    across = (radius - 0.955) * size / 2.0
+    edge = np.maximum(np.abs(along) - 62.0, np.abs(across) - 40.0)
+    block = (1.0 - smooth(-1.0, 1.0, edge)) * (y < 0.0)
+    height = -smooth(-9.0, 0.0, edge) * 9.0 + np.where(np.abs(along) > 22.0, np.cos(along * 2.0 * np.pi / 13.0) * 2.0, 0.0)
+    line = np.exp(-(along / 4.5) ** 2) * (np.abs(across) < 30.0)
+    cast = (1.0 - smooth(0.0, 12.0, edge)) * 0.6 * (y < 0.0)
+    save("widget/dial_button.png", 0.46 * light(height, 0.55, 0.4) * (1.0 - line) * block + line, np.maximum(block, cast))
+
+
 def shade():
     """The corners of the room, where the lamps don't reach: black, drawn over the hull and stretched to the screen."""
     size = 256
@@ -201,6 +220,7 @@ def shade():
 hull()
 shade()
 bezel()
+dial()
 panel()
 plate("ButtonBackground.png", 0.07, 0.40, 0.5)
 plate("ButtonBackground.hover.png", 0.13, 0.75, 0.6)

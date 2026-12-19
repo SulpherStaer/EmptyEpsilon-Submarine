@@ -57,14 +57,14 @@ WeaponsScreen::WeaponsScreen(GuiContainer* owner)
     missile_aim = new AimLock(this, "MISSILE_AIM", radar, -90, 360 - 90, 0, [this](float value){
         tube_controls->setMissileTargetAngle(value);
     });
-    missile_aim->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 850);
+    missile_aim->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 800 * bezel_width);
 
     tube_controls = new GuiMissileTubeControls(this, "MISSILE_TUBES");
     tube_controls->setPosition(20, -20, sp::Alignment::BottomLeft);
     radar->enableTargetProjections(tube_controls);
 
     lock_aim = new AimLockButton(this, "LOCK_AIM", tube_controls, missile_aim);
-    lock_aim->setPosition(250, 20, sp::Alignment::TopCenter)->setSize(130, 50);
+    lock_aim->setPosition(-20, 120, sp::Alignment::TopRight)->setSize(250, 50);
 
     beam_info_box = nullptr;
     shield_controls = nullptr;
@@ -118,7 +118,7 @@ WeaponsScreen::WeaponsScreen(GuiContainer* owner)
     });
     hull_discharge_button->setSize(GuiElement::GuiSizeMax, 50);
 
-    (new GuiCustomShipFunctions(this, weaponsOfficer, ""))->setPosition(-20, 120, sp::Alignment::TopRight)->setSize(250, GuiElement::GuiSizeMax);
+    (new GuiCustomShipFunctions(this, weaponsOfficer, ""))->setPosition(-20, 180, sp::Alignment::TopRight)->setSize(250, GuiElement::GuiSizeMax);
 }
 
 void WeaponsScreen::onDraw(sp::RenderTarget& renderer)

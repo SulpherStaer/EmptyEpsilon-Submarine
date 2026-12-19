@@ -94,12 +94,12 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(ShipTemplateBasedObject, SpaceObject)
     /// Sets this STBO's trace image.
     /// Valid values are filenames of PNG images relative to the resources/radar directory.
     /// Radar trace images should be white with a transparent background.
-    /// Example: stbo:setRadarTrace("arrow.png") -- sets the radar trace to resources/radar/arrow.png
+    /// Example: stbo:setRadarTrace("sub.png") -- sets the radar trace to resources/radar/sub.png
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, setRadarTrace);
     /// Sets this STBO's impulse engine sound effect.
     /// Valid values are filenames of WAV files relative to the resources/ directory.
     /// Use a looping sound file that tolerates being pitched up and down as the ship's impulse speed changes.
-    /// Example: stbo:setImpulseSoundFile("sfx/engine_fighter.wav") -- sets the impulse sound to resources/sfx/engine_fighter.wav
+    /// Example: stbo:setImpulseSoundFile("sfx/engine.wav") -- sets the impulse sound to resources/sfx/engine.wav
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, setImpulseSoundFile);
     /// Defines whether this STBO's shields are activated.
     /// Always returns true except for PlayerSpaceships, because only players can deactivate shields.

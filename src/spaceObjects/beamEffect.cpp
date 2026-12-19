@@ -36,7 +36,7 @@ REGISTER_SCRIPT_SUBCLASS(BeamEffect, SpaceObject)
     /// Sets the BeamEffect's texture.
     /// Valid values are filenames of PNG files relative to the resources/ directory.
     /// Defaults to "texture/beam_orange.png".
-    /// Example: beamfx:setTexture("beam_blue.png")
+    /// Example: beamfx:setTexture("beam_orange.png")
     REGISTER_SCRIPT_CLASS_FUNCTION(BeamEffect, setTexture);
     /// Sets the BeamEffect's sound effect.
     /// Valid values are filenames of WAV files relative to the resources/ directory.

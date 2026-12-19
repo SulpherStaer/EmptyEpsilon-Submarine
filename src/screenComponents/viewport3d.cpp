@@ -19,6 +19,8 @@
 #include <glm/gtc/type_ptr.hpp>
 
 
+static const glm::u8vec4 deep_water{3, 16, 22, 255};     // behind everything in a 3D view
+
 GuiViewport3D::GuiViewport3D(GuiContainer* owner, string id)
 : GuiElement(owner, id)
 {
@@ -26,93 +28,6 @@ GuiViewport3D::GuiViewport3D(GuiContainer* owner, string id)
     show_headings = false;
     show_spacedust = false;
 
-    // Load up our starbox into a cubemap.
-    // Setup shader.
-    starbox_shader = ShaderManager::getShader("shaders/starbox");
-    starbox_shader->bind();
-    starbox_uniforms[static_cast<size_t>(Uniforms::Projection)] = starbox_shader->getUniformLocation("projection");
-    starbox_uniforms[static_cast<size_t>(Uniforms::View)] = starbox_shader->getUniformLocation("view");
-
-    starbox_vertex_attributes[static_cast<size_t>(VertexAttributes::Position)] = starbox_shader->getAttributeLocation("position");
-
-    // Load up the cube texture.
-    // Face setup
-    std::array<std::tuple<const char*, uint32_t>, 6> faces{
-        std::make_tuple("skybox/right.png", GL_TEXTURE_CUBE_MAP_POSITIVE_X),
-        std::make_tuple("skybox/left.png", GL_TEXTURE_CUBE_MAP_NEGATIVE_X),
-        std::make_tuple("skybox/top.png", GL_TEXTURE_CUBE_MAP_POSITIVE_Y),
-        std::make_tuple("skybox/bottom.png", GL_TEXTURE_CUBE_MAP_NEGATIVE_Y),
-        std::make_tuple("skybox/front.png", GL_TEXTURE_CUBE_MAP_POSITIVE_Z),
-        std::make_tuple("skybox/back.png", GL_TEXTURE_CUBE_MAP_NEGATIVE_Z),
-    };
-
-    // Upload
-    glBindTexture(GL_TEXTURE_CUBE_MAP, starbox_texture[0]);
-    sp::Image image;
-    for (const auto& face : faces)
-    {
-        auto stream = getResourceStream(std::get<0>(face));
-        if (!stream || !image.loadFromStream(stream))
-        {
-            LOG(WARNING) << "Failed to load texture: " << std::get<0>(face);
-            image = sp::Image({8, 8}, {255, 0, 255, 128});
-        }
-
-        glTexImage2D(std::get<1>(face), 0, GL_RGBA, image.getSize().x, image.getSize().y, 0, GL_RGBA, GL_UNSIGNED_BYTE, image.getPtr());
-    }
-
-    // Make it pretty.
-    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-
-    //GL_TEXTURE_WRAP_R does not exist in GLES2.0?
-    for (auto wrap_axis : { GL_TEXTURE_WRAP_S, GL_TEXTURE_WRAP_T /*, GL_TEXTURE_WRAP_R*/ })
-        glTexParameteri(GL_TEXTURE_CUBE_MAP, wrap_axis, GL_CLAMP_TO_EDGE);
-
-    if (GLAD_GL_ES_VERSION_2_0)
-        glGenerateMipmap(GL_TEXTURE_CUBE_MAP);
-    glBindTexture(GL_TEXTURE_CUBE_MAP, GL_NONE);
-
-    // Load up the ebo and vbo for the cube.
-    /*   
-           .2------6
-         .' |    .'|
-        3---+--7'  |
-        |   |  |   |
-        |  .0--+---4
-        |.'    | .'
-        1------5'
-    */
-    std::array<glm::vec3, 8> positions{
-        // Left face
-        glm::vec3{-1.f, -1.f, -1.f}, // 0
-        glm::vec3{-1.f, -1.f, 1.f},  // 1
-        glm::vec3{-1.f, 1.f, -1.f},  // 2
-        glm::vec3{-1.f, 1.f, 1.f},   // 3
-
-        // Right face
-        glm::vec3{1.f, -1.f, -1.f},  // 4
-        glm::vec3{1.f, -1.f, 1.f},   // 5
-        glm::vec3{1.f, 1.f, -1.f},   // 6
-        glm::vec3{1.f, 1.f, 1.f},    // 7
-    };
-
-    constexpr std::array<uint16_t, 6 * 6> elements{
-        2, 6, 4, 4, 0, 2, // Back
-        3, 2, 0, 0, 1, 3, // Left
-        6, 7, 5, 5, 4, 6, // Right
-        7, 3, 1, 1, 5, 7, // Front
-        6, 2, 3, 3, 7, 6, // Top
-        0, 4, 5, 5, 1, 0, // Bottom
-    };
-
-    // Upload to GPU.
-    glBindBuffer(GL_ARRAY_BUFFER, starbox_buffers[static_cast<size_t>(Buffers::Vertex)]);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, starbox_buffers[static_cast<size_t>(Buffers::Element)]);
-
-    glBufferData(GL_ARRAY_BUFFER, positions.size() * sizeof(glm::vec3), positions.data(), GL_STATIC_DRAW);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, elements.size() * sizeof(uint16_t), elements.data(), GL_STATIC_DRAW);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, GL_NONE);
     // Setup spacedust
     spacedust_shader = ShaderManager::getShader("shaders/spacedust");
     spacedust_shader->bind();
@@ -165,8 +80,9 @@ void GuiViewport3D::onDraw(sp::RenderTarget& renderer)
         // Since some gl calls don't really like an empty viewport, just ignore the draw.
         return;
     }
+    renderer.fillRect(rect, deep_water);
     renderer.finish();
-   
+
     if (my_spaceship)
         soundManager->setListenerPosition(my_spaceship->getPosition(), my_spaceship->getRotation());
     else
@@ -202,40 +118,6 @@ void GuiViewport3D::onDraw(sp::RenderTarget& renderer)
 
     // Translate camera
     view_matrix = glm::translate(view_matrix, -camera_position);
-
-    // Draw starbox.
-    glDepthMask(GL_FALSE);
-    {
-        starbox_shader->bind();
-        glUniform1f(starbox_shader->getUniformLocation("scale"), 100.0f);
-
-        // Setup shared state (uniforms)
-        glBindTexture(GL_TEXTURE_CUBE_MAP, starbox_texture[0]);
-        
-        // Uniform
-        // Upload matrices (only float 4x4 supported in es2)
-        glUniformMatrix4fv(starbox_uniforms[static_cast<size_t>(Uniforms::Projection)], 1, GL_FALSE, glm::value_ptr(projection_matrix));
-        glUniformMatrix4fv(starbox_uniforms[static_cast<size_t>(Uniforms::View)], 1, GL_FALSE, glm::value_ptr(view_matrix));
-        
-        // Bind our cube
-        {
-            gl::ScopedVertexAttribArray positions(starbox_vertex_attributes[static_cast<size_t>(VertexAttributes::Position)]);
-            glBindBuffer(GL_ARRAY_BUFFER, starbox_buffers[static_cast<size_t>(Buffers::Vertex)]);
-            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, starbox_buffers[static_cast<size_t>(Buffers::Element)]);
-
-            // Vertex attributes.
-            glVertexAttribPointer(positions.get(), 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), (GLvoid*)0);
-
-            glDrawElements(GL_TRIANGLES, 6 * 6, GL_UNSIGNED_SHORT, (GLvoid*)0);
-
-            // Cleanup
-            glBindBuffer(GL_ARRAY_BUFFER, GL_NONE);
-            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, GL_NONE);
-        }
-
-        glBindTexture(GL_TEXTURE_CUBE_MAP, GL_NONE);
-    }
-    glDepthMask(GL_TRUE);
 
     class RenderInfo
     {
