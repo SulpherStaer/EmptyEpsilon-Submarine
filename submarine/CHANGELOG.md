@@ -20,6 +20,7 @@ Update every computer in the game. On each one, also delete `keybindings.json`, 
 - Changed: the key settings and Tweak say "torpedo" instead of "missile".
 - Changed: "Lock" on Single Pilot is called "Auto aim" and is above the torpedo controls.
 - Removed: the option "Weapons Radar Lock". It did nothing.
+- Fixed: a server without a window stops with an error in the log, instead of a crash, when another server already runs on that computer.
 - Removed: pictures, fonts and sounds that nothing in the game used.
 - Removed: the space database. The Database station is empty unless a scenario adds pages.
 

@@ -406,6 +406,8 @@ void returnToMainMenu(RenderLayer* render_layer)
     if (PreferencesManager::get("headless") != "")
     {
         new EpsilonServer(defaultServerPort);
+        if (!gameGlobalInfo)    // another server has the port; the log says so
+            exit(1);
         if (PreferencesManager::get("headless_name") != "") game_server->setServerName(PreferencesManager::get("headless_name"));
         if (PreferencesManager::get("headless_password") != "") game_server->setPassword(PreferencesManager::get("headless_password").upper());
         if (PreferencesManager::get("headless_internet") == "1") game_server->registerOnMasterServer(PreferencesManager::get("registry_registration_url", "http://daid.eu/ee/register.php"));
