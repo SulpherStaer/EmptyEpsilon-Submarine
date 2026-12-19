@@ -34,12 +34,10 @@ namespace ShaderRegistry
 
         std::array<const char*, Uniforms_t(Uniforms::Count)> uniform_names{
             "color",
-            "model_view_projection",
             "projection",
             "model",
             "view",
-            "camera_position",
-            
+
             "textureMap",
             "baseMap",
             "specularMap",
@@ -79,9 +77,12 @@ namespace ShaderRegistry
                     entry.attributes[attrib] = entry.get()->getAttributeLocation(attribute_names[attrib]);
                 }
 
+                // Each shader declares only some of these. Shader::getUniformLocation() logs every absent one; -1 is fine here, OpenGL skips it.
+                GLint program = 0;
+                glGetIntegerv(GL_CURRENT_PROGRAM, &program);
                 for (auto uniform = 0U; uniform < uniform_names.size(); ++uniform)
                 {
-                    entry.uniforms[uniform] = entry.get()->getUniformLocation(uniform_names[uniform]);
+                    entry.uniforms[uniform] = glGetUniformLocation(program, uniform_names[uniform]);
                 }
 
                 for (const auto& unit : texture_units)

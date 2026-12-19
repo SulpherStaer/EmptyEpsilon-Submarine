@@ -229,7 +229,6 @@ set(MAIN_SOURCES
     src/screenComponents/sonarMemory.cpp
     src/screenComponents/rawScannerDataRadarOverlay.cpp
     src/screenComponents/scanTargetButton.cpp
-    src/screenComponents/snapSlider.cpp
     src/screenComponents/indicatorOverlays.cpp
     src/screenComponents/openCommsButton.cpp
     src/screenComponents/rotatingModelView.cpp
@@ -364,7 +363,6 @@ set(MAIN_SOURCES
     src/screenComponents/shipDestroyedPopup.h
     src/screenComponents/shipInternalView.h
     src/screenComponents/shipsLogControl.h
-    src/screenComponents/snapSlider.h
     src/screenComponents/targetsContainer.h
     src/screenComponents/viewport3d.h
     src/screenComponents/viewportMainScreen.h
@@ -470,6 +468,10 @@ target_link_libraries(${PROJECT_NAME}
     PUBLIC
         seriousproton meshoptimizer EE_GuiLIB
 )
+if(CMAKE_COMPILER_IS_GNUCXX AND CMAKE_BUILD_TYPE MATCHES "^(RelWithDebInfo|Release)$")
+    # SeriousProton passes a plain -flto, which links on one core. Set on its target, so this one comes later and wins.
+    target_link_options(seriousproton INTERFACE -flto=auto)
+endif()
 if(WIN32)
     if (CMAKE_BUILD_TYPE STREQUAL "Debug")
         target_link_libraries(${PROJECT_NAME} PUBLIC "-mconsole")

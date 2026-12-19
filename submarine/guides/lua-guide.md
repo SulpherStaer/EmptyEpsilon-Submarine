@@ -186,6 +186,7 @@ Pitfalls:
 - **`name` is ship-global, not per station.** Each `add*` first calls `removeCustom(name)` (`:1200`, `:1214`, `:1227`, `:1239`), so adding the same name to a second station **removes it from the first**. Suffix the station: `name .. "_" .. station`, as upstream's `utils_customElements.lua:103` did (removed in the cleanup).
 - To refresh a caption, re-adding under the same name is the update idiom.
 - The button callback runs on the server when a client clicks (`:1840-1858`). Errors in it are logged as "Callback function error" and swallowed (`SP src/scriptInterface.cpp:609`).
+- **Use a global first in every callback.** "Upvalue 1 of function is not a table" means the first outside name in the function is a local that isn't a table, or that it uses no outside name at all (`SP src/scriptInterface.cpp:758-760`). In `init` this error stops the rest of `init`. Wrong: `local hits = 0` and then `function() hits = hits + 1 end`. Right: make `hits` a global, or call a global function such as `getScenarioTime()` first. This goes for buttons, GM functions and every `on...` callback.
 
 ### 3.7 Radar traces
 

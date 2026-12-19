@@ -1,5 +1,4 @@
 #include <memory>
-#include <set>
 #include <filesystem>
 #include <string.h>
 #include <i18n.h>
@@ -341,17 +340,6 @@ int main(int argc, char** argv)
         if (shipTemplatesScript->getError() != "") exit(1);
         shipTemplatesScript->destroy();
 
-        //Find out which model data isn't used by ship templates and output that to log.
-        std::set<string> used_model_data;
-        for(string template_name : ShipTemplate::getAllTemplateNames())
-            used_model_data.insert(ShipTemplate::getTemplate(template_name)->model_data->getName());
-        for(string name : ModelData::getModelDataNames())
-        {
-            if (used_model_data.find(name) == used_model_data.end())
-            {
-                LOG(INFO) << "Model data: " << name << " is not used by any ship template";
-            }
-        }
     }
 
     // On Android this needs the 'record audio' permission, and a touchscreen has no way to use it.

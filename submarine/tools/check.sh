@@ -3,6 +3,7 @@
 # Prints findings; exit 1 if any. Files that exist at the release tag are upstream: the style rules only check our added
 # lines there. luacheck and the compiler check every file whole.
 # Expects the workspace layout: <root>/src-EmptyEpsilon (this repo), <root>/src-SeriousProton, <root>/build.
+[ $# -eq 1 ] || { echo "usage: check.sh <file>"; exit 2; }
 TAG="EE-2024.12.08"
 SELF="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"  # this repo, or a worktree of it
 ROOT="$(dirname "$(dirname "$(git -C "$SELF" rev-parse --path-format=absolute --git-common-dir)")")"

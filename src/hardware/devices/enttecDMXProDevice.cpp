@@ -8,6 +8,7 @@ EnttecDMXProDevice::EnttecDMXProDevice()
     for(int n=0; n<512; n++)
         channel_data[n] = 0;
     channel_count = 512;
+    run_thread = false;
 }
 
 EnttecDMXProDevice::~EnttecDMXProDevice()
@@ -29,8 +30,8 @@ bool EnttecDMXProDevice::configure(std::unordered_map<string, string> settings)
         if (!port->isOpen())
         {
             LOG(ERROR) << "Failed to open port: " << settings["port"] << " for EnttecDMXProDevice";
-            port = nullptr;
             delete port;
+            port = nullptr;
         }
     }
     if (settings.find("channels") != settings.end())

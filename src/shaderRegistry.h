@@ -42,11 +42,9 @@ namespace ShaderRegistry
 	enum class Uniforms : uint8_t
 	{
 		Color = 0,
-		ModelViewProjection,
 		Projection,
 		Model,
 		View,
-		CameraPosition,
 
 		TextureMap,
 		BaseMap,

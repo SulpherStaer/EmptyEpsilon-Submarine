@@ -14,6 +14,7 @@ PhilipsHueDevice::PhilipsHueDevice()
 {
     userfile = "philips_hue.name";
     run_thread = false;
+    light_count = 0;
 }
 
 PhilipsHueDevice::~PhilipsHueDevice()
