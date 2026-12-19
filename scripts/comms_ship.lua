@@ -6,7 +6,7 @@
 -- @script comms_ship
 
 -- NOTE this could be imported
-local MISSILE_TYPES = {"Homing", "Nuke", "Mine", "EMP", "HVLI"}
+local MISSILE_TYPES = {"Homing", "Nuke", "Mine", "EMP", "HVLI", "Decoy"}
 
 --- Main menu of communication.
 --
@@ -100,55 +100,17 @@ end
 function commsShipEnemy(comms_source, comms_target)
     local comms_data = comms_target.comms_data
     if comms_data.friendlyness > 50 then
-        local faction = comms_target:getFaction()
-        local message
-        local taunt_option = _("shipEnemy-comms", "We will see to your destruction!")
-        local taunt_success_reply = _("shipEnemy-comms", "Your bloodline will end here!")
-        local taunt_failed_reply = _("shipEnemy-comms", "Your feeble threats are meaningless.")
-        if faction == "Kraylor" then
-            message = _("shipEnemy-comms", [[Ktzzzsss.
-
-You will DIEEee weaklingsss!]])
-        elseif faction == "Arlenians" then
-            message = _("shipEnemy-comms", [[We wish you no harm, but will harm you if we must.
-
-End of transmission.]])
-        elseif faction == "Exuari" then
-            message = _("shipEnemy-comms", "Stay out of our way, or your death will amuse us extremely!")
-        elseif faction == "Ghosts" then
-            message = _("shipEnemy-comms", [[One zero one.
-
-No binary communication detected. Switching to universal speech.
-
-Generating appropriate response for target from human language archives.
-
-:Do not cross us.:
-
-Communication halted.]])
-            taunt_option = _("shipEnemy-comms", "EXECUTE: SELFDESTRUCT")
-            taunt_success_reply = _("shipEnemy-comms", "Rogue command received. Targeting source.")
-            taunt_failed_reply = _("shipEnemy-comms", "External command ignored.")
-        elseif faction == "Ktlitans" then
-            message = _("shipEnemy-comms", [[The hive suffers no threats. Opposition to any of us is opposition to us all.
-
-Stand down or prepare to donate your corpses toward our nutrition.]])
-            taunt_option = _("shipEnemy-comms", "<Transmits 'The Itsy-Bitsy Spider' on all wavelengths>")
-            taunt_success_reply = _("shipEnemy-comms", "We do not need permission to pluck apart such an insignificant threat.")
-            taunt_failed_reply = _("shipEnemy-comms", "The hive has greater priorities than exterminating pests.")
-        else
-            message = _("shipEnemy-comms", "Mind your own business!")
-        end
-        setCommsMessage(message)
+        setCommsMessage(_("shipEnemy-comms", "Mind your own business!"))
 
         comms_data.friendlyness = comms_data.friendlyness - random(0, 10)
         addCommsReply(
-            taunt_option,
+            _("shipEnemy-comms", "We will see to your destruction!"),
             function(comms_source, comms_target)
                 if random(0, 100) < 30 then
                     comms_target:orderAttack(comms_source)
-                    setCommsMessage(taunt_success_reply)
+                    setCommsMessage(_("shipEnemy-comms", "You will not leave these waters!"))
                 else
-                    setCommsMessage(taunt_failed_reply)
+                    setCommsMessage(_("shipEnemy-comms", "Your feeble threats are meaningless."))
                 end
             end
         )
@@ -199,7 +161,7 @@ function getStatusReport(ship)
 
     for i, missile_type in ipairs(MISSILE_TYPES) do
         if ship:getWeaponStorageMax(missile_type) > 0 then
-            msg = msg .. string.format(_("shipAssist-comms", "%s Missiles: %d/%d\n"), missile_type, math.floor(ship:getWeaponStorage(missile_type)), math.floor(ship:getWeaponStorageMax(missile_type)))
+            msg = msg .. string.format(_("shipAssist-comms", "%s: %d/%d\n"), missile_type, math.floor(ship:getWeaponStorage(missile_type)), math.floor(ship:getWeaponStorageMax(missile_type)))
         end
     end
 

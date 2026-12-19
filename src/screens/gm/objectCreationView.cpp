@@ -60,9 +60,8 @@ GuiObjectCreationView::GuiObjectCreationView(GuiContainer* owner)
         setCreateScript("Mine():setFactionId(" + string(faction_selector->getSelectionIndex()) + ")");
     }))->setTextSize(20)->setPosition(-350, y, sp::Alignment::TopRight)->setSize(300, 30);
     y += 30;
-    // Default supply drop values copied from scripts/supply_drop.lua
     (new GuiButton(box, "CREATE_SUPPLY_DROP", tr("create", "Supply Drop"), [this]() {
-        setCreateScript("SupplyDrop():setFactionId(" + string(faction_selector->getSelectionIndex()) + "):setEnergy(500):setWeaponStorage('Nuke', 1):setWeaponStorage('Homing', 4):setWeaponStorage('Mine', 2):setWeaponStorage('EMP', 1)");
+        setCreateScript("SupplyDrop():setFactionId(" + string(faction_selector->getSelectionIndex()) + "):setEnergy(500):setWeaponStorage('Homing', 4):setWeaponStorage('Decoy', 2)");
     }))->setTextSize(20)->setPosition(-350, y, sp::Alignment::TopRight)->setSize(300, 30);
     y += 30;
     y = 20;

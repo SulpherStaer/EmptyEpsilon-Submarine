@@ -1,4 +1,4 @@
--- Sea creatures: CpuShips of the "Creatures" faction (factionInfo_customFrontier.lua), behaviours in creatures.lua.
+-- Sea creatures: CpuShips of the "Creatures" faction (factionInfo.lua), behaviours in creatures.lua.
 -- The radar trace image is the creature's shape and shadow on the sonar, and its name picks the look: creature_fish
 -- (sparks), creature_leviathan (soft) or any other creature_ name (the plain shape). How to draw one and
 -- add a template: submarine/guides/creature-shapes.md.
