@@ -202,10 +202,6 @@ REGISTER_SCRIPT_CLASS_NO_CREATE(SpaceObject)
     /// If true, all factions treat this object as fully scanned.
     /// Example: obj:setScanned(true)
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, setScanned);
-    /// [DEPRECATED]
-    /// Returns whether this SpaceObject has been scanned.
-    /// Use SpaceObject:isScannedBy() or SpaceObject:isScannedByFaction() instead.
-    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, isScanned);
     /// Returns whether the given SpaceObject has successfully scanned this SpaceObject.
     /// Example: obj:isScannedBy(other)
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, isScannedBy);
@@ -399,17 +395,6 @@ void SpaceObject::setScannedStateForFaction(int faction_id, EScannedState state)
     while (int(scanned_by_faction.size()) <= faction_id)
         scanned_by_faction.push_back(SS_NotScanned);
     scanned_by_faction[faction_id] = state;
-}
-
-bool SpaceObject::isScanned()
-{
-    LOG(WARNING) << "Depricated \"isScanned\" function called, use isScannedBy or isScannedByFaction.";
-    for(unsigned int faction_id = 0; faction_id < scanned_by_faction.size(); faction_id++)
-    {
-        if (scanned_by_faction[faction_id] > SS_FriendOrFoeIdentified)
-            return true;
-    }
-    return false;
 }
 
 void SpaceObject::setScanned(bool scanned)

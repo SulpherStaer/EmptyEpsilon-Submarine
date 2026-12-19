@@ -49,7 +49,6 @@ public:
     virtual void applyTemplateValues() = 0;
 
     void setTemplate(string template_name);
-    void setShipTemplate(string template_name) { LOG(WARNING) << "Deprecated \"setShipTemplate\" function called."; setTemplate(template_name); }
     void setTypeName(string type_name) { this->type_name = type_name; }
     string getTypeName() { return type_name; }
 

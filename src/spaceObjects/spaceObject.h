@@ -200,7 +200,6 @@ public:
     void setScannedStateFor(P<SpaceObject> other, EScannedState state);
     EScannedState getScannedStateForFaction(int faction_id);
     void setScannedStateForFaction(int faction_id, EScannedState state);
-    bool isScanned();
     bool isScannedBy(P<SpaceObject> obj);
     bool isScannedByFaction(string faction);
     void setScanned(bool scanned);

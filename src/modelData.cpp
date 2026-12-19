@@ -92,9 +92,6 @@ REGISTER_SCRIPT_CLASS(ModelData)
     /// -- Add a tube position at the given model X/Y/Z coordinates.
     /// model:addTubePosition(21,-28.2,-2)
     REGISTER_SCRIPT_CLASS_FUNCTION(ModelData, addTubePosition);
-    /// [DEPRECATED]
-    /// Use ModelData:addEngineEmitter().
-    REGISTER_SCRIPT_CLASS_FUNCTION(ModelData, addEngineEmitor);
     /// Adds an impulse engine particle effect emitter to this ModelData.
     /// When a SpaceShip engages impulse engines, this defines the position, color, and size of a particle trail effect.
     /// If no origin positions are defined, this defaults to the model's origin (0,0,0).
@@ -170,12 +167,6 @@ void ModelData::addTubePosition(glm::vec3 position)
 void ModelData::addEngineEmitter(glm::vec3 position, glm::vec3 color, float scale)
 {
     engine_emitters.push_back(EngineEmitterData(position, color, scale));
-}
-
-void ModelData::addEngineEmitor(glm::vec3 position, glm::vec3 color, float scale)
-{
-    LOG(WARNING) << "Deprecated function addEngineEmitor called. Use addEngineEmitter instead.";
-    addEngineEmitter(position, color, scale);
 }
 
 float ModelData::getRadius()

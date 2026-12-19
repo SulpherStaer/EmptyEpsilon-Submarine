@@ -79,8 +79,6 @@ public:
     void addTubePosition(glm::vec3 position);
 
     void addEngineEmitter(glm::vec3 position, glm::vec3 color, float scale);
-    //Deprecated: use addEngineEmitter
-    void addEngineEmitor(glm::vec3 position, glm::vec3 color, float scale);
 
     glm::vec2 getTubePosition2D(int index);
     void setCollisionData(P<SpaceObject> object);

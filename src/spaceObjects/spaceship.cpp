@@ -28,12 +28,6 @@
 /// Objects of this class can't be created by scripts, but its child classes can.
 REGISTER_SCRIPT_SUBCLASS_NO_CREATE(SpaceShip, ShipTemplateBasedObject)
 {
-    /// [DEPRECATED]
-    /// Use SpaceShip:isFriendOrFoeIdentifiedBy() or SpaceShip:isFriendOrFoeIdentifiedByFaction().
-    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, isFriendOrFoeIdentified);
-    /// [DEPRECATED]
-    /// Use SpaceShip:isFullyScannedBy() or SpaceShip:isFullyScannedByFaction().
-    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, isFullyScanned);
     /// Returns whether this SpaceShip has been identified by the given SpaceObject as either hostile or friendly.
     /// Example: ship:isFriendOrFoeIdentifiedBy(enemy)
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, isFriendOrFoeIdentifiedBy);
@@ -762,28 +756,6 @@ void SpaceShip::setScanState(EScannedState state)
 void SpaceShip::setScanStateByFaction(string faction_name, EScannedState state)
 {
     setScannedStateForFaction(FactionInfo::findFactionId(faction_name), state);
-}
-
-bool SpaceShip::isFriendOrFoeIdentified()
-{
-    LOG(WARNING) << "Deprecated \"isFriendOrFoeIdentified\" function called, use isFriendOrFoeIdentifiedBy or isFriendOrFoeIdentifiedByFaction.";
-    for(unsigned int faction_id = 0; faction_id < factionInfo.size(); faction_id++)
-    {
-        if (getScannedStateForFaction(faction_id) > SS_NotScanned)
-            return true;
-    }
-    return false;
-}
-
-bool SpaceShip::isFullyScanned()
-{
-    LOG(WARNING) << "Deprecated \"isFullyScanned\" function called, use isFullyScannedBy or isFullyScannedByFaction.";
-    for(unsigned int faction_id = 0; faction_id < factionInfo.size(); faction_id++)
-    {
-        if (getScannedStateForFaction(faction_id) >= SS_FullScan)
-            return true;
-    }
-    return false;
 }
 
 bool SpaceShip::isFriendOrFoeIdentifiedBy(P<SpaceObject> other)

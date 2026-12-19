@@ -20,9 +20,6 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(ShipTemplateBasedObject, SpaceObject)
     /// PlayerSpaceship():setTemplate("Test Sub")
     /// SpaceStation():setTemplate("Base")
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, setTemplate);
-    /// [DEPRECATED]
-    /// Use ShipTemplateBasedObject:setTemplate().
-    REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, setShipTemplate);
     /// Sets this STBO's vessel classification name, such as "Starfighter" or "Cruiser".
     /// This overrides the vessel class name provided by the ShipTemplate.
     /// Example: stbo:setTypeName("Prototype")

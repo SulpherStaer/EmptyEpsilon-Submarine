@@ -165,8 +165,6 @@ public:
     void setScanState(EScannedState scanned);
     void setScanStateByFaction(string faction_name, EScannedState scanned);
 
-    bool isFriendOrFoeIdentified();//Deprecated: use isFriendOrFoeIdentifiedBy
-    bool isFullyScanned();//Deprecated: use isFullyScannedBy
     bool isFriendOrFoeIdentifiedBy(P<SpaceObject> other);
     bool isFullyScannedBy(P<SpaceObject> other);
     bool isFriendOrFoeIdentifiedByFaction(int faction_id);
