@@ -457,7 +457,7 @@ void ShipTemplate::setBeam(int index, float arc, float direction, float range, f
 
 void ShipTemplate::setBeamWeapon(int index, float arc, float direction, float range, float cycle_time, float damage)
 {
-    if (index < 0 || index > max_beam_weapons)
+    if (index < 0 || index >= max_beam_weapons)
         return;
     beams[index].setDirection(direction);
     beams[index].setArc(arc);
@@ -468,7 +468,7 @@ void ShipTemplate::setBeamWeapon(int index, float arc, float direction, float ra
 
 void ShipTemplate::setBeamWeaponTurret(int index, float arc, float direction, float rotation_rate)
 {
-    if (index < 0 || index > max_beam_weapons)
+    if (index < 0 || index >= max_beam_weapons)
         return;
     beams[index].setTurretArc(arc);
     beams[index].setTurretDirection(direction);

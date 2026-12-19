@@ -41,11 +41,7 @@ public:
     void configure(int baudrate, int databits, EParity parity, EStopBits stopbits);
 
     void send(void* data, int data_size);
-    int recv(void* data, int data_size);
 
-    void setDTR();
-    void clearDTR();
-    void setRTS();
     void clearRTS();
     void sendBreak();
 

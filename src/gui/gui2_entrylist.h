@@ -31,9 +31,7 @@ public:
     GuiEntryList* setOptions(const std::vector<string>& options, const std::vector<string>& values);
 
     void setEntryName(int index, string name);
-    void setEntryValue(int index, string value);
     void setEntryIcon(int index, string icon_name);
-    void setEntry(int index, string name, string value);
 
     int addEntry(string name, string value);
     int indexByValue(string value) const;
@@ -41,7 +39,6 @@ public:
     int entryCount() const;
     string getEntryName(int index) const;
     string getEntryValue(int index) const;
-    string getEntryIcon(int index) const;
 
     int getSelectionIndex() const;
     GuiEntryList* setSelectionIndex(int index);

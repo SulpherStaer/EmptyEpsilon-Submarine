@@ -511,7 +511,6 @@ static const int16_t CMD_ABORT_DOCK = 0x0026;
 static const int16_t CMD_SET_MAIN_SCREEN_OVERLAY = 0x0027;
 static const int16_t CMD_HACKING_FINISHED = 0x0028;
 static const int16_t CMD_CUSTOM_FUNCTION = 0x0029;
-static const int16_t CMD_TURN_SPEED = 0x002A;
 static const int16_t CMD_SONAR_PING = 0x002B;
 static const int16_t CMD_SET_SONAR_RANGE = 0x002C;
 static const int16_t CMD_CHARGE_HULL = 0x002D;
@@ -1613,12 +1612,7 @@ void PlayerSpaceship::onReceiveClientCommand(int32_t client_id, sp::io::DataBuff
     switch(command)
     {
     case CMD_TARGET_ROTATION:
-        turnSpeed = 0;
         packet >> target_rotation;
-        break;
-    case CMD_TURN_SPEED:
-        target_rotation = getRotation();
-        packet >> turnSpeed;
         break;
     case CMD_SONAR_PING:
         sonarPing();
@@ -2126,13 +2120,6 @@ void PlayerSpaceship::commandTargetRotation(float target)
 {
     sp::io::DataBuffer packet;
     packet << CMD_TARGET_ROTATION << target;
-    sendClientCommand(packet);
-}
-
-void PlayerSpaceship::commandTurnSpeed(float turnSpeed)
-{
-    sp::io::DataBuffer packet;
-    packet << CMD_TURN_SPEED << turnSpeed;
     sendClientCommand(packet);
 }
 

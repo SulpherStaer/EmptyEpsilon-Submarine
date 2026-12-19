@@ -12,7 +12,7 @@ class FighterAI : public ShipAI
         recharge
     } attack_state;
     float timeout;
-    float evade_direction;
+    float evade_direction = 0.0f;
     float aggression;
 public:
     FighterAI(CpuShip* owner);

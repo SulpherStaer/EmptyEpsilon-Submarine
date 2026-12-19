@@ -87,7 +87,6 @@ public:
         return image;
     }
 
-    void setModelData(P<ModelData> model_data);
     void setModelDataName(string model_data_name);
     bool hasModelData();
     P<ModelData> getModelData();

@@ -31,10 +31,10 @@ public:
     float shield_hit_effect[max_shield_count];
     bool can_be_destroyed;
 
-    bool shares_energy_with_docked;       //[config]
-    bool repair_docked;                   //[config]
-    bool restocks_scan_probes;
-    bool restocks_missiles_docked;        //only restocks cpuships; playerships should use comms
+    bool shares_energy_with_docked = false;       //[config]
+    bool repair_docked = false;                   //[config]
+    bool restocks_scan_probes = false;
+    bool restocks_missiles_docked = false;        //only restocks cpuships; playerships should use comms
 
     ScriptSimpleCallback on_destruction;
     ScriptSimpleCallback on_taking_damage;

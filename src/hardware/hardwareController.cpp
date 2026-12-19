@@ -309,6 +309,7 @@ void HardwareController::createNewHardwareMappingEvent(int channel_number, std::
     event.channel_nr = channel_number;
     event.runtime = settings["runtime"].toFloat();
     event.previous_value = 0.0;
+    event.previous_valid = false;
 
     event.effect = createEffect(settings);
     if (event.effect)

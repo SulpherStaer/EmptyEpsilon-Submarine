@@ -116,7 +116,6 @@ public:
 
     glm::vec3 getBeamPosition(int index);
     glm::vec2 getBeamPosition2D(int index);
-    glm::vec3 getTubePosition(int index);
     glm::vec2 getTubePosition2D(int index);
     void setCollisionData(P<SpaceObject> object);
     float getRadius();

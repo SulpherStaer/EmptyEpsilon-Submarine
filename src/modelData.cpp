@@ -35,8 +35,6 @@ REGISTER_SCRIPT_CLASS(ModelData)
     /// Required; if omitted, this ModelData generates an error.
     /// Valid values include OBJ-format (.obj extension) 3D models relative to the resources/ directory.
     /// You can also reference models from resource packs, which have ".model" extensions.
-    /// To view resource pack paths, extract strings from the pack, such as by running "strings packs/Angryfly.pack | grep -i model"  on *nix.
-    /// For example, this lists "battleship_destroyer_2_upgraded/battleship_destroyer_2_upgraded.model", which is a valid mesh path.
     /// Examples:
     /// setMesh("space_station_1/space_station_1.model") -- loads this model from a resource pack
     /// setMesh("mesh/sphere.obj") -- loads this model from the resources/ directory
@@ -45,7 +43,6 @@ REGISTER_SCRIPT_CLASS(ModelData)
     /// Required; if omitted, this ModelData generates an error.
     /// Valid values include PNG- or JPG-format images relative to the resources/ directory.
     /// You can also reference textures from resource packs.
-    /// To view resource pack paths, extract strings from the pack, such as by running "strings packs/Angryfly.pack | egrep -i (png|jpg)" on *nix.
     /// Examples:
     /// model:setTexture("space_station_1/space_station_1_color.jpg") -- loads this texture from a resource pack
     /// model:setTexture("mesh/ship/Ender Battlecruiser.png") -- loads this texture from the resources/ directory
@@ -54,7 +51,6 @@ REGISTER_SCRIPT_CLASS(ModelData)
     /// Optional; if omitted, no specular map is applied.
     /// Valid values include PNG- or JPG-format images relative to the resources/ directory.
     /// You can also reference textures from resource packs.
-    /// To view resource pack paths, extract strings from the pack, such as by running "strings packs/Angryfly.pack | egrep -i (png|jpg)" on *nix.
     /// Examples:
     /// model:setSpecular("space_station_1/space_station_1_specular.jpg") -- loads this texture from a resource pack
     /// model:setSpecular("mesh/various/debris-blog-specular.jpg") -- loads this texture from the resources/ directory
@@ -63,7 +59,6 @@ REGISTER_SCRIPT_CLASS(ModelData)
     /// Optional; if omitted, no illumination map is applied.
     /// Valid values include PNG- or JPG-format images relative to the resources/ directory.
     /// You can also reference textures from resource packs.
-    /// To view resource pack paths, extract strings from the pack, such as by running "strings packs/Angryfly.pack | egrep -i (png|jpg)" on *nix.
     /// Examples:
     /// model:setIllumination("space_station_1/space_station_1_illumination.jpg") -- loads this texture from a resource pack
     /// model:setIllumination("mesh/ship/Ender Battlecruiser_illumination.png") -- loads this texture from the resources/ directory
@@ -228,13 +223,6 @@ glm::vec2 ModelData::getBeamPosition2D(int index)
     if (index < 0 || index >= (int)beam_position.size())
         return glm::vec2(0.0f, 0.0f);
     return glm::vec2(beam_position[index].x + mesh_offset.x, beam_position[index].y + mesh_offset.y) * scale;
-}
-
-glm::vec3 ModelData::getTubePosition(int index)
-{
-    if (index < 0 || index >= (int)tube_position.size())
-        return glm::vec3(0.0f, 0.0f, 0.0f);
-    return (tube_position[index] + mesh_offset) * scale;
 }
 
 glm::vec2 ModelData::getTubePosition2D(int index)

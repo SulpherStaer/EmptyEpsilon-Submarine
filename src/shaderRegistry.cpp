@@ -136,21 +136,6 @@ namespace ShaderRegistry
         glUseProgram(GL_NONE);
     }
 
-    glm::mat4 getActiveView()
-    {
-        return view;
-    }
-
-    glm::mat4 getActiveProjection()
-    {
-        return projection;
-    }
-
-    glm::vec3 getActiveCamera()
-    {
-        return camera;
-    }
-
     void setupLights(const Shader& shader, const glm::vec3& target_worldspace)
     {
         const auto lights = { 

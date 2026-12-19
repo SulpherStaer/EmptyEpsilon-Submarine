@@ -21,14 +21,6 @@ namespace gl
             GL_CHECK(glDeleteBuffers(count, buffers));
         }
 
-        void createTextures(size_t count, uint32_t* textures)
-        {
-            GL_CHECK(glGenTextures(count, textures));
-        }
-        void deleteTextures(size_t count, const uint32_t* textures)
-        {
-            GL_CHECK(glDeleteTextures(count, textures));
-        }
     }
 
     ScopedBufferBinding::ScopedBufferBinding(uint32_t target, uint32_t buffer)
@@ -72,22 +64,6 @@ namespace gl
         }
 
         return *this;
-    }
-
-    ScopedTexture::ScopedTexture(uint32_t target, uint32_t texture)
-        :target{ target }, texture{ texture }
-    {
-        // ES2 only supports 2D textures and cubemaps.
-        GL_CHECK(glGetIntegerv(target == GL_TEXTURE_2D ? GL_TEXTURE_BINDING_2D : GL_TEXTURE_BINDING_CUBE_MAP, (int32_t*)&previously_bound));
-        
-        if (previously_bound != texture)
-            GL_CHECK(glBindTexture(target, texture));
-    }
-
-    ScopedTexture::~ScopedTexture()
-    {
-        if (previously_bound != texture)
-            GL_CHECK(glBindTexture(target, previously_bound));
     }
 
     bool isAvailable()

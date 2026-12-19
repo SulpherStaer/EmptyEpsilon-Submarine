@@ -99,9 +99,6 @@ namespace ShaderRegistry
 	const Shader& get(Shaders id);
 
 	void updateProjectionView(std::optional<std::reference_wrapper<const glm::mat4>> projection, std::optional<std::reference_wrapper<const glm::mat4>> view);
-	glm::mat4 getActiveView();
-	glm::mat4 getActiveProjection();
-	glm::vec3 getActiveCamera();
 
 	void setupLights(const Shader& shader, const glm::vec3& target_worldspace);
 	inline void setupLights(const Shader& shader, const glm::mat4& model)

@@ -4,7 +4,6 @@
 GuiOverlay::GuiOverlay(GuiContainer* owner, string id, glm::u8vec4 color)
 : GuiElement(owner, id), color(color)
 {
-    texture_mode = TM_None;
     setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 }
 
@@ -12,15 +11,7 @@ void GuiOverlay::onDraw(sp::RenderTarget& renderer)
 {
     if (color.a > 0)
     {
-        switch(texture_mode)
-        {
-        case TM_None:
-            renderer.fillRect(rect, color);
-            break;
-        case TM_Tiled:
-            renderer.drawTiled(rect, texture);
-            break;
-        }
+        renderer.fillRect(rect, color);
     }
 }
 
@@ -36,16 +27,3 @@ GuiOverlay* GuiOverlay::setAlpha(int alpha)
     return this;
 }
 
-GuiOverlay* GuiOverlay::setTextureTiled(string texture)
-{
-    this->texture = texture;
-    this->texture_mode = TM_Tiled;
-    return this;
-}
-
-GuiOverlay* GuiOverlay::setTextureNone()
-{
-    this->texture = nullptr;
-    this->texture_mode = TM_None;
-    return this;
-}

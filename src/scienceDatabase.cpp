@@ -227,11 +227,6 @@ void ScienceDatabase::setLongDescription(string text)
 }
 
 
-void ScienceDatabase::setModelData(P<ModelData> model_data)
-{
-    this->model_data_name = model_data->getName();
-}
-
 void ScienceDatabase::setModelDataName(string model_data_name)
 {
     this->model_data_name = model_data_name;

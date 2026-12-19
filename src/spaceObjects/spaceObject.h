@@ -136,7 +136,6 @@ public:
     float getGapTo(P<SpaceObject> other);               // between the edges of both collision shapes, 0 when they overlap
     glm::vec2 nearestHullPoint(glm::vec2 position);     // position itself when it is inside the collision shape
 
-    bool hasWeight() { return has_weight; }
 
     // Return the object's raw radar signature. The default signature is 0,0,0.
     virtual RawRadarSignatureInfo getRadarSignatureInfo() { return radar_signature; }
@@ -254,7 +253,6 @@ public:
 
     ScriptSimpleCallback on_destroyed;
 
-    glm::mat4 getModelTransform() const { return getModelMatrix(); }
 
 protected:
     virtual glm::mat4 getModelMatrix() const;

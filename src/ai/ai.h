@@ -34,7 +34,7 @@ protected:
         Rear
     };
     EWeaponDirection weapon_direction;
-    EMissileWeapons best_missile_type;
+    EMissileWeapons best_missile_type = MW_None;
 
     float update_target_delay;
 

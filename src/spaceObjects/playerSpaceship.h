@@ -269,7 +269,6 @@ public:
     // Client command functions
     virtual void onReceiveClientCommand(int32_t client_id, sp::io::DataBuffer& packet) override;
     void commandTargetRotation(float target);
-    void commandTurnSpeed(float turnSpeed);
     void commandSonarPing();
     void commandSetSonarRange(float range);
     void commandSetSonarLabel(P<SpaceObject> contact, EContactClass label);

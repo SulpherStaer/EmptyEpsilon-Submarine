@@ -173,19 +173,9 @@ void BeamWeapon::setPosition(glm::vec3 position)
     this->position = position;
 }
 
-glm::vec3 BeamWeapon::getPosition()
-{
-    return position;
-}
-
 void BeamWeapon::setBeamTexture(string beam_texture)
 {
     this->beam_texture = beam_texture;
-}
-
-string BeamWeapon::getBeamTexture()
-{
-    return beam_texture;
 }
 
 float BeamWeapon::getCooldown()

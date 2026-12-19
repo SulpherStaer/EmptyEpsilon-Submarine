@@ -24,14 +24,13 @@ protected:
     float rect_width;
     float max_prefix_width;
     std::map<float, int> prefix_widths;
-    bool auto_scroll_down;
+    bool auto_scroll_down = false;
     Entry prepEntry(Entry& e);
 
 public:
     GuiAdvancedScrollText(GuiContainer* owner, string id);
 
     GuiAdvancedScrollText* enableAutoScrollDown() { auto_scroll_down = true; return this; }
-    GuiAdvancedScrollText* disableAutoScrollDown() { auto_scroll_down = false; return this; }
 
     GuiAdvancedScrollText* addEntry(string prefix, string text, glm::u8vec4 color, unsigned int seq);
     GuiAdvancedScrollText* setTextSize(float text_size);

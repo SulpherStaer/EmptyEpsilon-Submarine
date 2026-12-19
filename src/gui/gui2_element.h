@@ -69,7 +69,6 @@ public:
     GuiElement* setEnable(bool enable);
     GuiElement* enable();
     GuiElement* disable();
-    bool isEnabled() const;
 
     void moveToFront();
     void moveToBack();

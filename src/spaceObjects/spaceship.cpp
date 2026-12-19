@@ -509,10 +509,8 @@ SpaceShip::SpaceShip(string multiplayerClassName, float multiplayer_significant_
     impulse_reverse_acceleration = 20.f;
     energy_level = 1000;
     max_energy_level = 1000;
-    turnSpeed = 0.0f;
 
     registerMemberReplication(&target_rotation, 1.5f);
-    registerMemberReplication(&turnSpeed, 0.1f);
     registerMemberReplication(&impulse_request, 0.1f);
     registerMemberReplication(&current_impulse, 0.5f);
     registerMemberReplication(&has_warp_drive);
@@ -1030,12 +1028,7 @@ void SpaceShip::update(float delta)
             warp_request = 0;
     }
 
-    float rotationDiff;
-    if (fabs(turnSpeed) < 0.0005f) {
-        rotationDiff = angleDifference(getRotation(), target_rotation);
-    } else {
-        rotationDiff = turnSpeed;
-    }
+    float rotationDiff = angleDifference(getRotation(), target_rotation);
 
     if (rotationDiff > 1.0f)
         setAngularVelocity(turn_speed * getSystemEffectiveness(SYS_Maneuver));

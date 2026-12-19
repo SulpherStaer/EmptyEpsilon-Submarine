@@ -208,7 +208,6 @@ private:
     GuiLabel* system_current_power_factor[SYS_COUNT];
     GuiTextEntry* system_power_factor[SYS_COUNT];
 
-    static string powerFactorToText(float);
 public:
     explicit GuiShipTweakSystemPowerFactors(GuiContainer* owner);
 

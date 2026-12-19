@@ -36,7 +36,6 @@ public:
     virtual void drawOnRadar(sp::RenderTarget& renderer, glm::vec2 position, float scale, float rotation, bool long_range) override;
     virtual void drawOnGMRadar(sp::RenderTarget& renderer, glm::vec2 position, float scale, float rotation, bool long_range) override;
 
-    bool hasArrived() { return has_arrived; }
     void setTarget(glm::vec2 target) { target_position = target; }
     glm::vec2 getTarget() { return target_position; }
     P<SpaceObject> getOwner() { return game_server ? game_server->getObjectById(owner_id) : nullptr; }

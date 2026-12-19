@@ -167,11 +167,6 @@ GuiElement* GuiElement::disable()
     return this;
 }
 
-bool GuiElement::isEnabled() const
-{
-    return enabled;
-}
-
 void GuiElement::moveToFront()
 {
     if (owner)

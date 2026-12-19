@@ -62,7 +62,7 @@
     
     [luaconsole] {
         size: 12
-        font: gui/fonts/RobotoMono-SemiBold.ttf
+        font: gui/fonts/AtkinsonHyperlegible-Bold.ttf
         [luaconsole.log.back] {
         }
         [luaconsole.entry.back] {

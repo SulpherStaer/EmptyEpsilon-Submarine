@@ -759,11 +759,6 @@ void GuiShipTweakSystems::open(P<SpaceObject> target)
     this->target = ship;
 }
 
-string GuiShipTweakSystemPowerFactors::powerFactorToText(float power)
-{
-    return string(power, 1);
-}
-
 GuiShipTweakSystemPowerFactors::GuiShipTweakSystemPowerFactors(GuiContainer* owner)
     : GuiTweakPage(owner)
 {
@@ -1008,7 +1003,6 @@ void GuiShipTweakPlayer::onDraw(sp::RenderTarget& renderer)
     // Update the status of each crew position.
     for(int n = 0; n < max_crew_positions; n++)
     {
-        string position_name = getCrewPositionName(ECrewPosition(n));
         string position_state = "-";
 
         std::vector<string> players;

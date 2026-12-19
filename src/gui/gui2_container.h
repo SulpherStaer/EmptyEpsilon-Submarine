@@ -52,7 +52,6 @@ public:
     GuiContainer() = default;
     virtual ~GuiContainer();
 
-    template<typename T> void setLayout() { layout_manager = std::make_unique<T>(); }
     void updateLayout(const sp::Rect& rect);
     const sp::Rect& getRect() const { return rect; }
 

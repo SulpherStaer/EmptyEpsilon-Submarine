@@ -118,7 +118,3 @@ int GuiScrollbar::getMax() const
     return max_value;
 }
 
-int GuiScrollbar::getMin() const
-{
-    return min_value;
-}

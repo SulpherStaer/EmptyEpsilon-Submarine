@@ -15,7 +15,6 @@ public:
     GuiScrollText(GuiContainer* owner, string id, string text);
 
     GuiScrollText* enableAutoScrollDown() { auto_scroll_down = true; return this; }
-    GuiScrollText* disableAutoScrollDown() { auto_scroll_down = false; return this; }
 
     GuiScrollText* setText(string text);
     string getText() const;

@@ -43,7 +43,6 @@ public:
     int getValue() const;
 
     int getMax() const;
-    int getMin() const;
 };
 
 #endif//GUI2_SCROLLBAR_H
