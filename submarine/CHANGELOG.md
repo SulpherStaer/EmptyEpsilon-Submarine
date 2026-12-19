@@ -2,7 +2,9 @@
 
 What changed in each release of the submarine version, newest first. Every computer in a game needs the same release. It leaves out changes to EmptyEpsilon itself.
 
-## 2026.12.20
+## 2026.12.21
+
+Update every computer in the game. On each one, also delete `keybindings.json`, or the old key settings stay and clash with the new keys. It is in the game folder on Windows, and in `~/.emptyepsilon` on Linux. This resets keys you changed yourself.
 
 ### Look
 

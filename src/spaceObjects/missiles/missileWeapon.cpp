@@ -115,7 +115,10 @@ void MissileWeapon::collide(Collisionable* target, float force)
         return;
     }
     P<SpaceObject> object = P<Collisionable>(target);
-    if (!object || object == owner || !object->canBeTargetedBy(owner))
+    if (!object || object == owner)
+        return;
+    // A torpedo whose sub is gone has no owner to ask for, but still hits what it chases.
+    if (object != getTarget() && !object->canBeTargetedBy(owner))
     {
         return;
     }

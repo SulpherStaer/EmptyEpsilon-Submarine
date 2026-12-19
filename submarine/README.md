@@ -7,6 +7,8 @@ Branch `submarine` = EE-2024.12.08 + our changes. Stay on this release: master u
 - `tools/check.sh <file>`: checks one file against them (bash; on Windows use Git Bash). Needs luac5.3, luacheck, and a build in `../build` next to this repo.
 - Build with the version pinned so builds can connect: `-DCMAKE_PROJECT_EmptyEpsilon_INCLUDE=<repo>/submarine/version.cmake` (see guides/cpp-guide.md).
 - `tools/build-windows.sh`: cross-compiles a Windows build on Linux (mingw-w64) and zips it into `dist/` next to the repo. Test it with wine: `WINEPREFIX=<scratch dir> wine EmptyEpsilon.exe` from the unzipped folder.
+- `tools/smoke-test.sh`: opens every station without a window, lists problems from their logs and saves one sheet with a picture of each. Look at the sheet: a blank station logs nothing.
+- `tools/decoy-test.sh`: checks what torpedoes do with decoys, in a real game without a window. Run it after a change to torpedoes or decoys.
 - `tools/dead-code.sh`: lists functions nothing calls, from the linker and from cppcheck. Look each one up before removing it.
 
 ## Station colours
