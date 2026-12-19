@@ -38,17 +38,19 @@ local SOUND_FOLDER = "sfx/customFrontier/"
 --   visits:   comes to swim beside a sub that gets close, then goes home
 --   coy:      sings only beside the sub it visits: farther off it passes for a submarine on the sonar, and its song
 --             would give it away
+--   shields:  can chase a wary creature away from the sub it visits (mayShield)
+--   wary:     flees from a creature that shields its prey
 --   drifts:   goes where the water pushes it instead of wandering
 --   lurks:    stays where it is while its order is Idle, instead of wandering
 local CREATURE_KINDS = {
     ["Fish school"] = {sound = "creature-fish", peaceful = true},
-    ["Shark"] = {sound = "creature-shark"},
+    ["Shark"] = {sound = "creature-shark", wary = true},
     ["Kraken"] = {sound = "creature-kraken", lurks = true},
     ["Kraken tentacle"] = {sound = "creature-kraken"},
     ["Leviathan"] = {sound = "creature-leviathan"},
     ["Jellyfish"] = {sound = "creature-jellyfish", silent = true, peaceful = true, drifts = true},
     ["Manta ray"] = {sound = "creature-manta", peaceful = true, visits = true},
-    ["Whale"] = {sound = "creature-whale", peaceful = true, visits = true, coy = true}
+    ["Whale"] = {sound = "creature-whale", peaceful = true, visits = true, coy = true, shields = true}
 }
 local OTHER_KIND = {}
 
@@ -84,6 +86,8 @@ local VISIT_GAP = 120           -- metres of water between the sub and its visit
 local VISIT_TIME = 40           -- seconds it stays beside the sub
 local VISIT_LIMIT = 90          -- seconds after which it goes home, also if it never caught up with the sub
 local VISIT_PAUSE = 180         -- seconds at home before the next visit
+local SHIELD_RANGE = 1500       -- a hunter this close to the sub can make a shielding visitor step in
+local SHIELD_REACH = 250        -- a hunter this close to the shield flees
 local SLOW_SUB = 15             -- a visitor circles a sub slower than this instead of swimming beside it
 
 -- Jellyfish
@@ -495,6 +499,8 @@ local function ram(creature, prey)
         backOff(creature, prey)
     end
     local x, y = creature:getPosition()
+    creature.rammed_sub = prey
+    creature.rammed_at = getScenarioTime()
     local damage = prey:getHullMax() * (creature.ram_percent or RAM_PERCENT) / 100
     if prey.typeName == "PlayerSpaceship" then
         prey:playSoundOnMainScreen(RAM_SOUND, 100)
@@ -529,11 +535,48 @@ local function swimHome(creature)
     setMode(creature, "wander")
 end
 
+-- A wary creature that rammed the sub after this time and is on its way to it again.
+local function nearestHunter(sub, since)
+    local nearest = nil
+    local nearestDistance = SHIELD_RANGE
+    for index = 1, #steered do
+        local hunter = steered[index]
+        if hunter:isValid() and hunter.ram_prey == sub and kindOf(hunter).wary and not isBackingOff(hunter)
+            and hunter.rammed_sub == sub and hunter.rammed_at > since and distance(hunter, sub) < nearestDistance then
+            nearest = hunter
+            nearestDistance = distance(hunter, sub)
+        end
+    end
+    return nearest
+end
+
+-- Once in its life, for a sub that lies still, once the creature has come beside it.
+local function mayShield(creature, sub)
+    local velocityX, velocityY = sub:getVelocity()
+    return kindOf(creature).shields and not creature.has_shielded and creature.visit_met
+        and math.abs(velocityX) + math.abs(velocityY) < SLOW_SUB
+end
+
+local function shield(creature, hunter)
+    creature.visit_until = creature.visit_limit
+    if creature:getGapTo(hunter) > SHIELD_REACH then
+        flyTo(creature, hunter:getPosition())
+        return
+    end
+    creature.has_shielded = true
+    creatureFlight(hunter)
+end
+
 -- Beside a moving sub on the side the creature is on, a little ahead so it keeps up; around one that lies still. From
 -- farther off it heads for where the sub will be.
 local function steerVisit(creature)
     local sub = creature.visit_sub
     if not sub:isValid() or not keepsOrder(creature) then
+        return
+    end
+    local hunter = mayShield(creature, sub) and nearestHunter(sub, creature.visit_met)
+    if hunter then
+        shield(creature, hunter)
         return
     end
     local x, y = creature:getPosition()
@@ -542,7 +585,7 @@ local function steerVisit(creature)
     local gap = creature:getGapTo(sub)
     local beside = distance(creature, sub) - gap + VISIT_GAP + 2 * math.max(0, VISIT_GAP - gap)
     if gap < VISIT_GAP * 3 and not creature.visit_met then
-        creature.visit_met = true
+        creature.visit_met = getScenarioTime()
         creature.visit_until = math.min(creature.visit_until, getScenarioTime() + VISIT_TIME)
     end
     if math.abs(velocityX) + math.abs(velocityY) < SLOW_SUB then
@@ -564,7 +607,8 @@ local function startVisit(creature, sub)
     end
     creature.visit_sub = sub
     creature.visit_met = nil
-    creature.visit_until = now + VISIT_LIMIT
+    creature.visit_limit = now + VISIT_LIMIT
+    creature.visit_until = creature.visit_limit
     flyTo(creature, sub:getPosition())
     setMode(creature, "visit")
     local kind = kindOf(creature)
