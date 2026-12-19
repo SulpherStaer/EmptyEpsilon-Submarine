@@ -1,4 +1,5 @@
 #include "playerSpaceship.h"
+#include "passiveSonar.h"
 #include "gui/colorConfig.h"
 #include "repairCrew.h"
 #include "explosionEffect.h"
@@ -208,6 +209,9 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     /// Plays a sound on this PlayerSpaceship's main screen at a volume from 0 to 100, also when the server runs elsewhere.
     /// Example: player:playSoundOnMainScreen("sfx/explosion.wav", 100)
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, playSoundOnMainScreen);
+    /// As playSoundOnMainScreen, at another pitch: 1 is unchanged, lower is deeper and slower.
+    /// Example: player:playPitchedSoundOnMainScreen("sfx/explosion.wav", 100, 0.8)
+    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, playPitchedSoundOnMainScreen);
     /// Commands this PlayerSpaceship to change its Main Screen view to the given setting.
     /// Example: player:commandMainScreenSetting("tactical") -- command setting the main screen view to tactical radar
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandMainScreenSetting);
@@ -891,7 +895,7 @@ void PlayerSpaceship::dischargeHull()
     hull_charge = 0.0f;
     hull_charging = false;
     hull_discharge_count++;
-    makeBang();
+    makeBang(passive_bang);
 
     P<ElectricExplosionEffect> effect = new ElectricExplosionEffect();
     effect->setSize(hull_discharge_range);
@@ -971,7 +975,7 @@ void PlayerSpaceship::stopAtWalls(float delta)
     if (game_server && wall_contact_timer <= 0.0f)
     {
         wall_contact_timer = 3.0f;
-        makeBang();
+        makeBang(passive_loud_bang);
         hull_damage_indicator = 1.5f;   // the red flash on every station; the hull takes no damage
         playSoundOnMainScreen("sfx/customFrontier/hull-collision.wav");
     }
@@ -1049,11 +1053,17 @@ void PlayerSpaceship::addHeat(ESystem system, float amount)
 
 void PlayerSpaceship::playSoundOnMainScreen(string sound_name, float volume)
 {
+    playPitchedSoundOnMainScreen(sound_name, volume, 1.0f);
+}
+
+void PlayerSpaceship::playPitchedSoundOnMainScreen(string sound_name, float volume, float pitch)
+{
     sp::io::DataBuffer packet;
     packet << CMD_PLAY_CLIENT_SOUND;
     packet << max_crew_positions;
     packet << sound_name;
     packet << volume;
+    packet << pitch;
     broadcastServerCommand(packet);
 }
 
@@ -2060,12 +2070,13 @@ void PlayerSpaceship::onReceiveServerCommand(sp::io::DataBuffer& packet)
             ECrewPosition position;
             string sound_name;
             float volume;
-            packet >> position >> sound_name >> volume;
+            float pitch;
+            packet >> position >> sound_name >> volume >> pitch;
             // Single Pilot has no main screen beside it, so it plays those sounds itself.
             bool plays_main_screen = my_player_info->main_screen || my_player_info->crew_position[singlePilot];
             if ((position == max_crew_positions && plays_main_screen) || (position < sizeof(my_player_info->crew_position) && my_player_info->crew_position[position]))
             {
-                soundManager->playSound(sound_name, 1.0f, volume);
+                soundManager->playSound(sound_name, pitch, volume);
             }
         }
         break;

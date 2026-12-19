@@ -41,14 +41,22 @@ inline bool passiveHeard(float source_speed, float distance, float listener_spee
     return passiveLoudness(source_speed, distance) - passiveNoiseFloor(listener_speed) * 0.5f >= passive_threshold;
 }
 
-// How far away a stopped listener (the sharpest ears there are) still hears a sub at this speed; 0 when it is silent.
+// A source at this speed or slower is heard by nobody.
 static constexpr float passive_silent_speed = (passive_threshold + passive_quiet_floor * 0.5f) * passive_reference_speed;
-inline float passiveReach(float speed)
+
+// Bangs, by how far away a stopped listener (the sharpest ears there are) still hears them.
+static constexpr float passive_loud_bang = 9000.0f;         // an explosion, or scraping along rock
+static constexpr float passive_bang = 4500.0f;              // a torpedo leaving its tube, a ram, a bite, the electrified hull
+
+// The same for a listener at speed. A bang thins out with the square of the distance, so it drowns in the listener's own
+// noise sooner.
+inline float passiveBangReach(float bang_range, float listener_speed)
 {
-    return speed <= passive_silent_speed ? 0.0f : passive_half_distance * std::sqrt(speed / passive_silent_speed - 1.0f);
+    const float audible = passive_threshold + passiveNoiseFloor(listener_speed) * 0.5f;
+    return bang_range * std::sqrt(passive_silent_speed / passive_reference_speed / audible);
 }
 
-// How far from the own sub its engine noise bounces back loud enough to show what is there; 0 when it runs silent.
+// How far from the own sub its engine noise bounces back loud enough to show what is there; 0 at a crawl. Only its own crew hears it.
 static constexpr float passive_echo_range = 500.0f;         // at the reference speed or faster
 inline float passiveEchoReach(float own_speed)
 {

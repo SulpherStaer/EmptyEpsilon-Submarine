@@ -1,4 +1,5 @@
 #include "weaponTube.h"
+#include "passiveSonar.h"
 #include "spaceObjects/missiles/decoy.h"
 #include "spaceObjects/missiles/homingMissile.h"
 #include "spaceObjects/mine.h"
@@ -95,7 +96,7 @@ void WeaponTube::fire(float target_angle)
     if (state != WTS_Loaded) return;
 
     spawnProjectile(target_angle);
-    parent->makeBang();
+    parent->makeBang(passive_bang);
     state = WTS_Empty;
     type_loaded = MW_None;
 }

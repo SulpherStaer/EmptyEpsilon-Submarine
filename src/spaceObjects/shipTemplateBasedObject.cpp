@@ -1,6 +1,7 @@
 #include "shipTemplateBasedObject.h"
 #include "multiplayer_server.h"
 #include "passiveSonar.h"
+#include "sonarContact.h"
 
 #include "scriptInterface.h"
 
@@ -139,26 +140,29 @@ ShipTemplateBasedObject::ShipTemplateBasedObject(float collision_range, string m
 
     can_be_destroyed = true;
     registerMemberReplication(&can_be_destroyed);
-    registerMemberReplication(&is_banging);
+    registerMemberReplication(&bang_range);
 }
 
-void ShipTemplateBasedObject::makeBang()
+void ShipTemplateBasedObject::makeBang(float range)
 {
-    if (game_server)
-        bang_time = 6.0f;   // longer than Sonar's listen_interval, so it can't miss one
+    if (!game_server || range < bang_range)     // a louder one still rings
+        return;
+    bang_range = range;
+    bang_time = 6.0f;   // longer than Sonar's listen_interval, so it can't miss one
 }
 
 float ShipTemplateBasedObject::getNoiseSpeed()
 {
-    return std::max(SpaceObject::getNoiseSpeed(), is_banging ? passive_reference_speed : 0.0f);
+    return isCreature(this) ? SpaceObject::getNoiseSpeed() : 0.0f;      // a sub's propeller makes no sound
 }
 
 void ShipTemplateBasedObject::update(float delta)
 {
     if (game_server)
     {
-        is_banging = bang_time > 0.0f;
         bang_time = std::max(bang_time - delta, 0.0f);
+        if (bang_time <= 0.0f)
+            bang_range = 0.0f;
     }
     if (!ship_template || ship_template->getName() != template_name)
     {
@@ -189,7 +193,7 @@ void ShipTemplateBasedObject::takeDamage(float damage_amount, DamageInfo info)
 {
     if (damage_amount > 0.0f)
     {
-        makeBang();
+        makeBang(passive_bang);     // an explosion that did it is louder (ExplosionEffect)
         takeHullDamage(damage_amount, info);
     }
 

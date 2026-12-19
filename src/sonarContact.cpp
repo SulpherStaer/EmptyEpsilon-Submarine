@@ -3,9 +3,11 @@
 #include <algorithm>
 #include "main.h"
 #include "gameGlobalInfo.h"
+#include "passiveSonar.h"
 #include "playerInfo.h"
 #include "seabed.h"
 #include "vectorUtils.h"
+#include "spaceObjects/explosionEffect.h"
 #include "spaceObjects/mine.h"
 #include "spaceObjects/playerSpaceship.h"
 #include "spaceObjects/scanProbe.h"
@@ -23,6 +25,11 @@ static bool hasTrace(P<SpaceObject> obj, const char* start)
 bool isCreature(P<SpaceObject> obj)
 {
     return hasTrace(obj, "radar/creature_");
+}
+
+bool isFishSchool(P<SpaceObject> obj)
+{
+    return hasTrace(obj, "radar/creature_fish");
 }
 
 bool isKrakenArm(P<SpaceObject> obj)
@@ -88,7 +95,37 @@ EContactClass trueContactClass(P<SpaceObject> obj)
         return EContactClass::Creature;
     if (P<SpaceShip>(obj) || P<ScanProbe>(obj))
         return EContactClass::Vehicle;
+    if (P<ExplosionEffect>(obj))
+        return EContactClass::Unknown;
     return EContactClass::Structure;
+}
+
+bool isHeard(P<SpaceObject> obj)
+{
+    const float distance = glm::length(obj->getPosition() - my_spaceship->getPosition());
+    const float own_speed = glm::length(my_spaceship->getVelocity());
+    return passiveHeard(obj->getNoiseSpeed(), distance, own_speed) || distance < passiveBangReach(obj->getBangRange(), own_speed);
+}
+
+std::vector<P<SpaceObject>> heardObjects()
+{
+    std::vector<P<SpaceObject>> heard;
+    std::vector<P<SpaceObject>> explosions;
+    foreach(SpaceObject, obj, space_object_list)
+    {
+        if (obj == my_spaceship || trueContactClass(obj) == EContactClass::Torpedo || isKrakenArm(obj) || !isHeard(obj))
+            continue;
+        (P<ExplosionEffect>(obj) ? explosions : heard).push_back(obj);
+    }
+    // An explosion against something that is heard itself is the same noise.
+    const float same_place = 100.0f;
+    const size_t hulls = heard.size();
+    for(P<SpaceObject> explosion : explosions)
+    {
+        if (std::none_of(heard.begin(), heard.begin() + int(hulls), [&](P<SpaceObject> obj) { return obj->getGapTo(explosion) < same_place; }))
+            heard.push_back(explosion);
+    }
+    return heard;
 }
 
 EContactClass contactClass(P<SpaceObject> obj)

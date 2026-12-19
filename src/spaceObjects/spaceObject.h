@@ -205,8 +205,10 @@ public:
     void setScanned(bool scanned);
     void setScannedByFaction(string faction_name, bool scanned);
     virtual void scannedBy(P<SpaceObject> other);
-    // The speed that would make an engine this loud (passiveSonar.h), for what passive sonar hears of it.
+    // How loud passive sonar hears it, as the speed of a source that sounds the same (passiveSonar.h).
     virtual float getNoiseSpeed() { return glm::length(getVelocity()); }
+    // How far its latest bang is heard (passiveSonar.h); 0 while nothing rings.
+    virtual float getBangRange() { return 0.0f; }
     virtual void takeDamage(float damage_amount, DamageInfo info) {}
     virtual std::unordered_map<string, string> getGMInfo() { return std::unordered_map<string, string>(); }
     virtual string getExportLine() { return ""; }

@@ -660,14 +660,19 @@ bool SpaceShip::isBeingRammed()
     return false;
 }
 
+bool SpaceShip::isPingHeardBy(P<SpaceObject> listener)
+{
+    return glm::length(getPosition() - listener->getPosition()) <= (isCreature(this) ? call_heard_range : sonar_ping_range * ping_carry);
+}
+
 void SpaceShip::updateCollisionFilter()
 {
     const uint16_t other_bit = 0x0001;      // Box2D's default, what everything but a vehicle has
     const uint16_t all_bits = 0xFFFF;
     P<FactionInfo> faction = factionInfo[getFactionId()];
     bool creature = isCreature(this);
-    bool passing = creature && !(faction && faction->getName() == "Hostile")    // HOSTILE_FACTION in scripts/creatures.lua
-        && !isBeingRammed();
+    bool hostile = faction && faction->getName() == "Hostile";      // HOSTILE_FACTION in scripts/creatures.lua
+    bool passing = creature && (isFishSchool(this) || (!hostile && !isBeingRammed()));
     const uint16_t category = creature ? other_bit : vehicle_bit;
     const uint16_t mask = passing ? uint16_t(all_bits & ~vehicle_bit) : all_bits;
     if (filtered_template == template_name && filtered_category == category && filtered_mask == mask)

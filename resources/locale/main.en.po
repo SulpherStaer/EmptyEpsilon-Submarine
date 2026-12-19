@@ -953,11 +953,6 @@ msgctxt "weapons"
 msgid "Hull: needs {power}% power"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:92
-msgctxt "singlepilot"
-msgid "Silent running"
-msgstr ""
-
 #: src/screens/crew1/singlePilotScreen.cpp:110
 msgctxt "singlepilot"
 msgid "Auto aim"
@@ -996,6 +991,11 @@ msgstr ""
 #: src/screens/crew1/singlePilotScreen.cpp:162
 msgctxt "singlepilot"
 msgid "behind rock"
+msgstr ""
+
+#: src/screenComponents/sonarMemory.cpp:40
+msgctxt "singlepilot"
+msgid "Explosion"
 msgstr ""
 
 #: src/screens/crew1/singlePilotScreen.cpp:165
@@ -1038,19 +1038,9 @@ msgctxt "singlepilot"
 msgid "Charge hull"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:194
-msgctxt "singlepilot"
-msgid "Ping anyway?"
-msgstr ""
-
 #: src/screens/crew1/singlePilotScreen.cpp:207
 msgctxt "singlepilot"
 msgid "{name} PINGED: IT SEES YOU"
-msgstr ""
-
-#: src/screens/crew1/singlePilotScreen.cpp:209
-msgctxt "singlepilot"
-msgid "Silent running: a ping gives you away"
 msgstr ""
 
 #: src/screens/crew1/singlePilotScreen.cpp:211

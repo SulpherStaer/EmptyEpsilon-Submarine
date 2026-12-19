@@ -3,10 +3,10 @@
 #include "main.h"
 #include "playerInfo.h"
 #include "gameGlobalInfo.h"
-#include "passiveSonar.h"
 #include "seabed.h"
 #include "sonarContact.h"
 #include "vectorUtils.h"
+#include "spaceObjects/explosionEffect.h"
 #include "spaceObjects/playerSpaceship.h"
 #include <algorithm>
 #include <cmath>
@@ -37,6 +37,8 @@ static string plotName(P<SpaceObject> obj)
 {
     if (isKrakenArm(obj))
         return tr("sonar", "Kraken arm");
+    if (P<ExplosionEffect>(obj))
+        return tr("singlepilot", "Explosion");
     P<ShipTemplateBasedObject> ship = obj;
     return ship ? ship->getTypeName() : contactClassName(trueContactClass(obj));
 }
@@ -44,12 +46,6 @@ static string plotName(P<SpaceObject> obj)
 static glm::u8vec4 plotColor(P<SpaceObject> obj)
 {
     return contactColor(trueContactClass(obj));
-}
-
-static bool isHeard(P<SpaceObject> obj)
-{
-    return passiveHeard(obj->getNoiseSpeed(), glm::length(obj->getPosition() - my_spaceship->getPosition()),
-        glm::length(my_spaceship->getVelocity()));
 }
 
 void SonarMemoryLayer::echo(P<SpaceObject> obj, glm::vec2 position, float ping_start)
@@ -193,7 +189,7 @@ void SonarMemoryLayer::listenForPings(float now)
         int32_t count = ship->getSonarPingCount();
         auto known = ping_counts.find(obj->getMultiplayerId());
         // The first sighting only syncs the counter, so opening the station does not replay old pings.
-        if (known != ping_counts.end() && known->second != count)
+        if (known != ping_counts.end() && known->second != count && ship->isPingHeardBy(my_spaceship))
         {
             ping_time = now;
             ping_name = plotName(obj);
@@ -371,10 +367,9 @@ void SonarMemoryLayer::draw(sp::RenderTarget& renderer, glm::vec2 center, float 
     }
 
     // Noises no ping has found yet: which way and what it sounds like, not how far. Torpedoes have their own warning.
-    foreach(SpaceObject, obj, space_object_list)
+    for(P<SpaceObject> obj : heardObjects())
     {
-        P<SpaceShip> ship = obj;
-        if (!ship || obj == my_spaceship || isKrakenArm(obj) || contacts.count(obj->getMultiplayerId()) || !isHeard(obj))
+        if (contacts.count(obj->getMultiplayerId()))
             continue;
         glm::vec2 direction = glm::normalize(obj->getPosition() - own);
         glm::vec2 side(-direction.y, direction.x);

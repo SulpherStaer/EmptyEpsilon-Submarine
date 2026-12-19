@@ -998,7 +998,7 @@ void GuiSonarView::drawHeard(sp::RenderTarget& renderer, glm::vec2 center, float
         renderer.drawSprite("gui/widget/rimGauge.png", gauge, gauge_size, steelColor());
         const float step = mark.second < heard_near ? heard_near_step : heard_distance_step;
         float distance = std::round(mark.second / step) * step;
-        renderer.drawText(sp::Rect(gauge.x, gauge.y, 0, 0), string(distance / 1000.0f, 1) + DISTANCE_UNIT_1K, sp::Alignment::Center, 17, bold_font, color);
+        renderer.drawText(sp::Rect(gauge.x, gauge.y, 0, 0), distanceText(distance), sp::Alignment::Center, 15, bold_font, color);
     }
 }
 

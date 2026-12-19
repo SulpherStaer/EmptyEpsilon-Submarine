@@ -33,11 +33,14 @@ local SOUND_FOLDER = "sfx/customFrontier/"
 --   sound:    placeholder sounds, played on the main screen. <sound>-passive.wav when one is near, <sound>-attack.wav
 --             while one attacks, <sound>-death.wav when one that isn't hostile is killed. Replace the files to change
 --             a sound; without this it is silent.
+--   varies:   each time its sound is higher or deeper (SOUND_PITCH), so one recording doesn't get stale
+--   carries:  its call is heard up to FAR_SOUND_RANGE, whatever else is near
 --   silent:   it only has the dying sound
 --   peaceful: never turns hostile, so it never attacks (and needs no attack sound)
 --   visits:   comes to swim beside a sub that gets close, then goes home
 --   coy:      sings only beside the sub it visits: farther off it passes for a submarine on the sonar, and its song
 --             would give it away
+--   calls:    now and then its call sounds like a sonar ping and sets off a sub's alarm (SpaceShip::call_heard_range)
 --   shields:  can chase a wary creature away from the sub it visits (mayShield)
 --   wary:     flees from a creature that shields its prey
 --   drifts:   goes where the water pushes it instead of wandering
@@ -47,10 +50,10 @@ local CREATURE_KINDS = {
     ["Shark"] = {sound = "creature-shark", wary = true},
     ["Kraken"] = {sound = "creature-kraken", lurks = true},
     ["Kraken tentacle"] = {sound = "creature-kraken"},
-    ["Leviathan"] = {sound = "creature-leviathan"},
+    ["Leviathan"] = {sound = "creature-leviathan", varies = true, carries = true},
     ["Jellyfish"] = {sound = "creature-jellyfish", silent = true, peaceful = true, drifts = true},
     ["Manta ray"] = {sound = "creature-manta", peaceful = true, visits = true},
-    ["Whale"] = {sound = "creature-whale", peaceful = true, visits = true, coy = true, shields = true}
+    ["Whale"] = {sound = "creature-whale", peaceful = true, visits = true, coy = true, calls = true, shields = true}
 }
 local OTHER_KIND = {}
 
@@ -88,6 +91,7 @@ local VISIT_LIMIT = 90          -- seconds after which it goes home, also if it 
 local VISIT_PAUSE = 180         -- seconds at home before the next visit
 local SHIELD_RANGE = 1500       -- a hunter this close to the sub can make a shielding visitor step in
 local SHIELD_REACH = 250        -- a hunter this close to the shield flees
+local CALL_PAUSE = {45, 90}     -- shortest and longest time in seconds between two calls, also of a kind that carries
 local SLOW_SUB = 15             -- a visitor circles a sub slower than this instead of swimming beside it
 
 -- Jellyfish
@@ -103,8 +107,11 @@ local TOP_DRIFT = 80
 local DEATH_SOUND_RANGE = 5000  -- the sub that killed a creature hears it die at any distance, other subs within this
 local PASSIVE_SOUND_RANGE = 2500
 local PASSIVE_SOUND_INTERVAL = 30   -- seconds
+local FAR_SOUND_RANGE = 9000
+local FAINTEST_FAR_SOUND = 50       -- volume in percent at that distance: it has to carry over the engine
 local ATTACK_SOUND_RANGE = 1200
 local ATTACK_SOUND_INTERVAL = 8     -- seconds
+local SOUND_PITCH = {0.65, 1.2}     -- lowest and highest; 1 is as recorded, lower is also slower
 local FAINTEST_SOUND = 15           -- volume in percent at the edge of the range
 
 -- The kraken (balance is a first guess; the arm's speed is in customFrontier_Creatures.lua).
@@ -1031,6 +1038,15 @@ local function keepCalm(creature)
     end
 end
 
+local function call(creature)
+    local now = getScenarioTime()
+    if creature.call_at and now >= creature.call_at and creature.creature_mode ~= "freeze" then
+        creature:sonarPing()
+        creature.call_at = nil
+    end
+    creature.call_at = creature.call_at or now + random(CALL_PAUSE[1], CALL_PAUSE[2])
+end
+
 local MODE_UPDATES = {flight = keepFleeing, fight = keepFighting, visit = keepVisiting, wander = keepCalm,
     freeze = function() end}
 
@@ -1049,6 +1065,9 @@ local function updateCreature(creature)
             updateTentacle(creature, creature.kraken_body)
         end
         return
+    end
+    if kindOf(creature).calls then
+        call(creature)
     end
     noticeDrag(creature)
     local update = MODE_UPDATES[creature.creature_mode] or keepCalm
@@ -1107,42 +1126,58 @@ local function isAudible(creature)
     return kind.sound ~= nil and not kind.silent
 end
 
--- The sound of the nearest creature within range that has one and passes the test, and how loud it is.
+-- The sound of the nearest creature within range that has one and passes the test, how loud it is and at what pitch.
 local function nearestSound(ship, range, test)
     local x, y = ship:getPosition()
     local nearby = getObjectsInRadius(x, y, range)
     local sound = nil
+    local pitch = 1
     local nearestDistance = math.huge
     for index = 1, #nearby do
         local object = nearby[index]
         if isCreature(object) and isAudible(object) and test(object)
             and distance(object, ship) < nearestDistance then
             sound = SOUND_FOLDER .. kindOf(object).sound
+            pitch = kindOf(object).varies and random(SOUND_PITCH[1], SOUND_PITCH[2]) or 1
             nearestDistance = distance(object, ship)
         end
     end
-    return sound, loudness(nearestDistance, range)
+    return sound, loudness(nearestDistance, range), pitch
+end
+
+local function isCalling(creature)
+    return creature.creature_mode ~= "freeze" and (not kindOf(creature).coy
+        or (creature.creature_mode == "visit" and creature.visit_met))
 end
 
 -- An attack is heard at once and repeats while it lasts; otherwise a creature nearby is heard now and then.
 local function playCreatureSounds(ship)
     local now = getScenarioTime()
     if now >= (ship.creature_attack_sound_at or 0) then
-        local sound, volume = nearestSound(ship, ATTACK_SOUND_RANGE, isAttacking)
+        local sound, volume, pitch = nearestSound(ship, ATTACK_SOUND_RANGE, isAttacking)
         if sound then
-            ship:playSoundOnMainScreen(sound .. "-attack.wav", volume)
+            ship:playPitchedSoundOnMainScreen(sound .. "-attack.wav", volume, pitch)
             ship.creature_attack_sound_at = now + ATTACK_SOUND_INTERVAL
             ship.creature_passive_sound_at = now + PASSIVE_SOUND_INTERVAL
         end
     end
     if now >= (ship.creature_passive_sound_at or 0) then
-        local sound, volume = nearestSound(ship, PASSIVE_SOUND_RANGE, function(creature)
-            return creature.creature_mode ~= "freeze" and (not kindOf(creature).coy
-                or (creature.creature_mode == "visit" and creature.visit_met))
+        local sound, volume, pitch = nearestSound(ship, PASSIVE_SOUND_RANGE, function(creature)
+            return isCalling(creature) and not kindOf(creature).carries
         end)
         if sound then
-            ship:playSoundOnMainScreen(sound .. "-passive.wav", volume)
+            ship:playPitchedSoundOnMainScreen(sound .. "-passive.wav", volume, pitch)
             ship.creature_passive_sound_at = now + PASSIVE_SOUND_INTERVAL
+        end
+    end
+    if now >= (ship.creature_far_sound_at or 0) then
+        local sound, volume, pitch = nearestSound(ship, FAR_SOUND_RANGE, function(creature)
+            return isCalling(creature) and kindOf(creature).carries
+        end)
+        if sound then
+            volume = FAINTEST_FAR_SOUND + volume * (100 - FAINTEST_FAR_SOUND) / 100
+            ship:playPitchedSoundOnMainScreen(sound .. "-passive.wav", volume, pitch)
+            ship.creature_far_sound_at = now + random(CALL_PAUSE[1], CALL_PAUSE[2])
         end
     end
 end

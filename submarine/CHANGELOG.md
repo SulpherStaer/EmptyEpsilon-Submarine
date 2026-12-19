@@ -2,6 +2,20 @@
 
 What changed in each release of the submarine version, newest first. Every computer in a game needs the same release. It leaves out changes to EmptyEpsilon itself.
 
+## 2026.12.19.4
+
+Update every computer in the game, and unzip it into a new, empty folder. Copy your own scenarios and the folder `resources/seabeds` over from the old one.
+
+- Changed: distances are in metres and kilometres instead of "u", and speeds in km/min.
+- Changed: another submarine's ping is heard half as far again as it shows, instead of across the whole map: 4.5 km on Wide, 2.25 km on Detailed.
+- Changed: submarines have a silent propeller. You hear only your own engine, and passive sonar no longer hears a submarine sail. Pings, hits, walls and shots still give it away.
+- Changed: bangs fade with distance. Explosions and scraping along rock are heard up to 9 km away; a torpedo launch, a ram, a bite and the electrified hull up to 4.5 km. The faster you sail, the less far you hear them.
+- Added: an explosion is heard too when it hits no submarine, such as a torpedo against a rock.
+- Changed: the leviathan calls with "The Bloop", the sound from the deep that puzzled people in 1997. You hear it up to 9 km away, fainter with distance. It is higher or deeper each time.
+- Removed: "Silent running" on Single Pilot, because every submarine is silent now. Ping no longer asks first.
+- Changed: a school of fish no longer blocks or pushes a submarine; it swims right through.
+- Added: a whale's call sometimes sets off the sonar alarm, up to 3 km away.
+
 ## 2026.12.19.3
 
 Update every computer in the game, and unzip it into a new, empty folder. Copy your own scenarios and the folder `resources/seabeds` over from the old one.

@@ -48,6 +48,8 @@ ExplosionEffect::~ExplosionEffect()
 
 void ExplosionEffect::draw3DTransparent()
 {
+    if (lifetime <= 0.0f)
+        return;
     float f = (1.0f - (lifetime / maxLifetime));
     float scale;
     float alpha = 0.5f;
@@ -143,7 +145,7 @@ void ExplosionEffect::draw3DTransparent()
 
 void ExplosionEffect::drawOnRadar(sp::RenderTarget& renderer, glm::vec2 position, float scale, float rotation, bool long_range)
 {
-    if (!on_radar)
+    if (!on_radar || lifetime <= 0.0f)
         return;
     if (long_range)
         return;
@@ -156,7 +158,7 @@ void ExplosionEffect::update(float delta)
     if (delta > 0 && lifetime == maxLifetime)
         soundManager->playSound("sfx/explosion.wav", getPosition(), size * 2, 0.6);
     lifetime -= delta;
-    if (lifetime < 0)
+    if (lifetime < -ring_time)
         destroy();
 }
 

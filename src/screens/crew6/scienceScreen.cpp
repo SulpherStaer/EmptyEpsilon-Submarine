@@ -250,9 +250,9 @@ void ScienceScreen::onDraw(sp::RenderTarget& renderer)
             rel_velocity = 0.0f;
 
         info_callsign->setValue(obj->getCallSign());
-        info_distance->setValue(string(distance / 1000.0f, 1) + DISTANCE_UNIT_1K);
+        info_distance->setValue(distanceText(distance));
         info_heading->setValue(string(int(heading)));
-        info_relspeed->setValue(string(rel_velocity / 1000.0f * 60.0f, 1) + DISTANCE_UNIT_1K + "/min");
+        info_relspeed->setValue(string(rel_velocity / 1000.0f * 60.0f, 1) + " " DISTANCE_UNIT_1K "/min");
 
         string description = obj->getDescriptionFor(my_spaceship);
 
@@ -350,9 +350,9 @@ void ScienceScreen::onDraw(sp::RenderTarget& renderer)
         if (std::abs(rel_velocity) < 0.01f)
             rel_velocity = 0.0;
 
-        info_distance->setValue(string(distance / 1000.0f, 1) + DISTANCE_UNIT_1K);
+        info_distance->setValue(distanceText(distance));
         info_heading->setValue(string(int(heading)));
-        info_relspeed->setValue(string(rel_velocity / 1000.0f * 60.0f, 1) + DISTANCE_UNIT_1K + "/min");
+        info_relspeed->setValue(string(rel_velocity / 1000.0f * 60.0f, 1) + " " DISTANCE_UNIT_1K "/min");
     }
 }
 

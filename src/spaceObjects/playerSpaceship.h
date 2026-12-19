@@ -294,6 +294,7 @@ public:
 
     // Call on the server to play a sound on the main screen.
     void playSoundOnMainScreen(string sound_name, float volume = 100.0f);
+    void playPitchedSoundOnMainScreen(string sound_name, float volume, float pitch);
 
     float getNetSystemEnergyUsage();
 

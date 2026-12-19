@@ -33,9 +33,10 @@ int main()
     check(near(passiveLoudness(60.0f, passive_half_distance), 0.5f), "half loudness at the half distance");
     check(passiveNoiseFloor(60.0f) > passiveNoiseFloor(0.0f), "own speed raises the noise floor");
 
-    check(passiveReach(passive_silent_speed * 0.95f) == 0.0f && !passiveHeard(passive_silent_speed * 0.95f, 1.0f, 0.0f), "silent running is not heard at any distance");
-    float reach = passiveReach(60.0f);
-    check(passiveHeard(60.0f, reach * 0.99f, 0.0f) && !passiveHeard(60.0f, reach * 1.01f, 0.0f), "the noise ring is where a stopped listener loses the sub");
+    check(!passiveHeard(passive_silent_speed * 0.95f, 1.0f, 0.0f), "a slow enough source is not heard at any distance");
+    check(near(passiveBangReach(passive_loud_bang, 0.0f) / passive_loud_bang, 1.0f), "a stopped listener hears a bang over its whole range");
+    check(passiveBangReach(passive_loud_bang, 60.0f) < passive_loud_bang * 0.5f, "a fast listener hears it less than half as far");
+    check(passiveBangReach(0.0f, 0.0f) == 0.0f, "no bang, no reach");
 
     check(passiveEchoReach(0.0f) == 0.0f && passiveEchoReach(passive_silent_speed) == 0.0f, "a silent sub gets no echo of its engine");
     check(passiveEchoReach(30.0f) < passiveEchoReach(60.0f) && passiveEchoReach(120.0f) == passive_echo_range, "a louder engine echoes from farther, up to a limit");

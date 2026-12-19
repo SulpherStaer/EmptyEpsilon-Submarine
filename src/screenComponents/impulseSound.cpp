@@ -10,8 +10,7 @@
 // Volumes in percent at the options menu's default engine volume (50).
 static constexpr float engine_idle_volume = 15.0f;
 static constexpr float engine_full_volume = 90.0f;
-static constexpr float ping_half_distance = 6000.0f;    // another sub's ping sounds half as loud this far away
-static constexpr float ping_faintest_volume = 12.0f;    // a ping carries across the whole map
+static constexpr float ping_half_distance = 2000.0f;    // another sub's ping sounds half as loud this far away
 
 void ImpulseSound::Loop::update(string wanted_file, float volume, float pitch)
 {
@@ -66,9 +65,9 @@ void ImpulseSound::playPings()
             if (obj == my_spaceship)
             {
                 soundManager->playSound("sfx/customFrontier/sonar-ping.wav");
-            }else{
+            }else if (ship->isPingHeardBy(my_spaceship)) {
                 float ratio = glm::length(obj->getPosition() - my_spaceship->getPosition()) / ping_half_distance;
-                soundManager->playSound("sfx/customFrontier/passive-ping.wav", 1.0f, std::max(ping_faintest_volume, 100.0f / (1.0f + ratio * ratio)));
+                soundManager->playSound("sfx/customFrontier/passive-ping.wav", 1.0f, 100.0f / (1.0f + ratio * ratio));
             }
         }
         ping_counts[obj->getMultiplayerId()] = count;

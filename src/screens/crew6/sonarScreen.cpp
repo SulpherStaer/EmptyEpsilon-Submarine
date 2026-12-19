@@ -143,7 +143,7 @@ void SonarScreen::listenForPulses()
         int32_t count = ship->getSonarPingCount();
         auto known = ping_counts.find(obj->getMultiplayerId());
         // The first sighting only syncs the counter, so opening the station does not replay old pings.
-        if (known != ping_counts.end() && known->second != count)
+        if (known != ping_counts.end() && known->second != count && ship->isPingHeardBy(my_spaceship))
         {
             pulse_time = now;
             pulse_label->setText(tr("sonar", "SONAR PULSE DETECTED, heading {heading}").format({{"heading", headingTo(obj->getPosition())}}));
@@ -161,17 +161,7 @@ void SonarScreen::listenForNoise()
         return;
     next_listen_time = now + listen_interval;
 
-    glm::vec2 origin = my_spaceship->getPosition();
-    float own_speed = glm::length(my_spaceship->getVelocity());
-    std::vector<P<SpaceObject>> heard;
-    foreach(SpaceObject, obj, space_object_list)
-    {
-        if (obj == my_spaceship || trueContactClass(obj) == EContactClass::Torpedo || isKrakenArm(obj))
-            continue;
-        if (passiveHeard(obj->getNoiseSpeed(), glm::length(obj->getPosition() - origin), own_speed))
-            heard.push_back(obj);
-    }
-    sonar->setHeard(heard);
+    sonar->setHeard(heardObjects());
 }
 
 void SonarScreen::onUpdate()
@@ -188,7 +178,7 @@ void SonarScreen::onDraw(sp::RenderTarget& target)
     {
         updateIdentify();
         range_selector->setSelectionIndex(range_selector->indexByValue(string(int(my_spaceship->getSonarRange()))));
-        range_display->setValue(string(my_spaceship->getSonarPingRange() / 1000.0f, 1) + DISTANCE_UNIT_1K);   // the picture's range; the selector shows the next ping's
+        range_display->setValue(distanceText(my_spaceship->getSonarPingRange()));   // the picture's range; the selector shows the next ping's
     }
     GuiOverlay::onDraw(target);
 }

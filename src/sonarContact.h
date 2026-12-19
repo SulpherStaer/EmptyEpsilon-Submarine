@@ -28,6 +28,7 @@ static constexpr EContactClass contact_types[] = {EContactClass::Unknown, EConta
 static constexpr float kraken_mouth = 0.75f;    // how far in front of its centre a kraken's arms grow, as a fraction of its radius
 
 bool isCreature(P<SpaceObject> obj);
+bool isFishSchool(P<SpaceObject> obj);
 bool isKrakenArm(P<SpaceObject> obj);
 bool isKrakenBody(P<SpaceObject> obj);
 P<SpaceObject> krakenBodyFor(P<SpaceObject> arm);
@@ -40,6 +41,10 @@ EContactClass trueContactClass(P<SpaceObject> obj); // what it really is
 EContactClass contactClass(P<SpaceObject> obj);     // what the crew takes it for
 string contactClassName(EContactClass contact_class);
 string contactName(P<SpaceObject> obj);             // the type in words; the own side's contacts by their template
+
+// Everything the own sub's passive sonar hears, except torpedoes, which have their own warning.
+std::vector<P<SpaceObject>> heardObjects();
+bool isHeard(P<SpaceObject> obj);
 
 // Whether rock leaves the sound path between a sonar and something at target clear.
 bool sonarSees(glm::vec2 sonar, glm::vec2 target, float target_radius);

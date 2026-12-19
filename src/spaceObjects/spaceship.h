@@ -230,6 +230,7 @@ public:
     }
 
     // Only an attacking creature can bump into a vehicle. Any other one swims over or under it, unless a player sub rams it.
+    // A school of fish always makes way.
     bool isBeingRammed();
     void updateCollisionFilter();
     string filtered_template;       // a new template makes a new collision body, without the filter
@@ -244,6 +245,9 @@ public:
     float sonar_ping_range;     // the range of the last ping
     void sonarPing() { sonar_ping_range = sonar_range; sonar_ping_count++; }
     float getSonarPingRange() { return sonar_ping_range; }
+    static constexpr float ping_carry = 1.5f;               // times its range: heard farther than it shows anything, so both sides can hide
+    static constexpr float call_heard_range = sonar_wide;   // a whale's, so a Wide ping shows what it was
+    bool isPingHeardBy(P<SpaceObject> listener);
     int getSonarPingCount() { return sonar_ping_count; }
     void setSonarRange(float range) { sonar_range = range; }
     float getSonarRange() { return sonar_range; }
