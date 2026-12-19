@@ -645,12 +645,12 @@ msgstr ""
 
 #: src/screens/mainScreen.cpp:62 src/screens/crew4/tacticalScreen.cpp:61
 #: src/screens/crew6/helmsScreen.cpp:80
-#: src/screens/crew1/singlePilotScreen.cpp:103
+#: src/screens/crew1/singlePilotScreen.cpp:104
 msgid "Speed"
 msgstr ""
 
 #: src/screens/mainScreen.cpp:63 src/screens/crew6/helmsScreen.cpp:73
-#: src/screens/crew1/singlePilotScreen.cpp:189
+#: src/screens/crew1/singlePilotScreen.cpp:190
 msgctxt "helms"
 msgid "HULL CONTACT"
 msgstr ""
@@ -671,7 +671,7 @@ msgstr ""
 
 #: src/screens/mainScreen.cpp:99 src/screens/crew4/tacticalScreen.cpp:90
 #: src/screens/crew6/helmsScreen.cpp:100
-#: src/screens/crew1/singlePilotScreen.cpp:160
+#: src/screens/crew1/singlePilotScreen.cpp:161
 msgid "{value} {unit}/min"
 msgstr ""
 
@@ -866,7 +866,7 @@ msgid "Database"
 msgstr ""
 
 #: src/screens/crew6/sonarScreen.cpp:40
-#: src/screens/crew1/singlePilotScreen.cpp:112
+#: src/screens/crew1/singlePilotScreen.cpp:113
 msgctxt "sonar"
 msgid "Ping"
 msgstr ""
@@ -953,87 +953,92 @@ msgctxt "singlepilot"
 msgid "Silent running"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:101
+#: src/screens/crew1/singlePilotScreen.cpp:97
 msgctxt "singlepilot"
-msgid "Noise"
+msgid "Auto aim"
 msgstr ""
 
 #: src/screens/crew1/singlePilotScreen.cpp:102
 msgctxt "singlepilot"
+msgid "Noise"
+msgstr ""
+
+#: src/screens/crew1/singlePilotScreen.cpp:103
+msgctxt "singlepilot"
 msgid "Cover"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:104
+#: src/screens/crew1/singlePilotScreen.cpp:105
 msgctxt "singlepilot"
 msgid "Hull"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:116
+#: src/screens/crew1/singlePilotScreen.cpp:117
 msgctxt "singlepilot"
 msgid "Blue: rock hides you from it"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:144
+#: src/screens/crew1/singlePilotScreen.cpp:145
 msgctxt "singlepilot"
 msgid "heard to {distance}"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:145
+#: src/screens/crew1/singlePilotScreen.cpp:146
 msgctxt "singlepilot"
 msgid "silent"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:150
+#: src/screens/crew1/singlePilotScreen.cpp:151
 msgctxt "singlepilot"
 msgid "behind rock"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:153
+#: src/screens/crew1/singlePilotScreen.cpp:154
 msgctxt "singlepilot"
 msgid "in the open"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:156
+#: src/screens/crew1/singlePilotScreen.cpp:157
 msgctxt "singlepilot"
 msgid "no enemy found"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:170
+#: src/screens/crew1/singlePilotScreen.cpp:171
 msgctxt "singlepilot"
 msgid "Hull charged"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:171
+#: src/screens/crew1/singlePilotScreen.cpp:172
 msgctxt "singlepilot"
 msgid "ELECTRIFY HULL"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:174
+#: src/screens/crew1/singlePilotScreen.cpp:175
 msgctxt "singlepilot"
 msgid "Charging: {charge}%"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:175
+#: src/screens/crew1/singlePilotScreen.cpp:176
 msgctxt "singlepilot"
 msgid "Cancel"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:177
+#: src/screens/crew1/singlePilotScreen.cpp:178
 msgctxt "singlepilot"
 msgid "Hull not charged"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:178
+#: src/screens/crew1/singlePilotScreen.cpp:179
 msgctxt "singlepilot"
 msgid "Charge hull"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:191
+#: src/screens/crew1/singlePilotScreen.cpp:192
 msgctxt "singlepilot"
 msgid "{name} PINGED: IT SEES YOU"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:193
+#: src/screens/crew1/singlePilotScreen.cpp:194
 msgctxt "singlepilot"
 msgid "{name} pinged: you stayed hidden"
 msgstr ""
@@ -1814,27 +1819,27 @@ msgctxt "systems"
 msgid "OVERHEATING"
 msgstr ""
 
-#: src/screenComponents/sonarView.cpp:254
+#: src/screenComponents/sonarView.cpp:256
 msgctxt "sonar"
 msgid "Short"
 msgstr ""
 
-#: src/screenComponents/sonarView.cpp:255
+#: src/screenComponents/sonarView.cpp:257
 msgctxt "sonar"
 msgid "Medium"
 msgstr ""
 
-#: src/screenComponents/sonarView.cpp:256
+#: src/screenComponents/sonarView.cpp:258
 msgctxt "sonar"
 msgid "Long"
 msgstr ""
 
-#: src/screenComponents/sonarView.cpp:395
+#: src/screenComponents/sonarView.cpp:400
 msgctxt "sonar"
 msgid "TORPEDO {bearing}"
 msgstr ""
 
-#: src/screenComponents/sonarView.cpp:395
+#: src/screenComponents/sonarView.cpp:400
 msgctxt "sonar"
 msgid "TORPEDO"
 msgstr ""
@@ -1864,12 +1869,12 @@ msgctxt "sonar"
 msgid "Kraken arm"
 msgstr ""
 
-#: src/screenComponents/sonarMemory.cpp:263
+#: src/screenComponents/sonarMemory.cpp:266
 msgctxt "sonar"
 msgid "{seconds} s ago"
 msgstr ""
 
-#: src/screenComponents/sonarMemory.cpp:264
+#: src/screenComponents/sonarMemory.cpp:267
 msgctxt "sonar"
 msgid "{minutes} min ago"
 msgstr ""

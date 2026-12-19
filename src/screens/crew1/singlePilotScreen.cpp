@@ -93,7 +93,8 @@ SinglePilotScreen::SinglePilotScreen(GuiContainer* owner)
     tube_controls = new GuiMissileTubeControls(this, "MISSILE_TUBES");
     tube_controls->setPosition(20, -20, sp::Alignment::BottomLeft);
     radar->enableTargetProjections(tube_controls);
-    (new AimLockButton(this, "LOCK_AIM", tube_controls, aim_dial))->setPosition(290, 20, sp::Alignment::TopLeft)->setSize(130, 50);
+    GuiButton* auto_aim = new AimLockButton(tube_controls, "LOCK_AIM", tube_controls, aim_dial);
+    auto_aim->setText(tr("singlepilot", "Auto aim"))->setTextSize(28)->setSize(200, 50)->setAttribute("margin", "0, 0, 0, 10");
 
     // Right: how well hidden, and looking around.
     GuiElement* status = new GuiElement(this, "STATUS");
