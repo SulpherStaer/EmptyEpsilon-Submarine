@@ -1,9 +1,9 @@
-#: scripts/sonar_system.lua:17
+#: scripts/sonar_system.lua:21
 msgctxt "sonar"
 msgid "Active Sonar: ON"
 msgstr ""
 
-#: scripts/sonar_system.lua:17
+#: scripts/sonar_system.lua:21
 msgctxt "sonar"
 msgid "Active Sonar: OFF"
 msgstr ""

@@ -33,6 +33,16 @@ static float silentImpulse()
     return std::min(1.0f, passive_silent_speed * silent_margin / std::max(my_spaceship->impulse_max_speed, 1.0f));
 }
 
+static constexpr float ping_question_time = 4.0f;   // seconds to press Ping again in silent running
+
+static const char* const active_sonar_on = "active_sonar_on";   // the button that scripts/sonar_system.lua shows while the sub pings by itself
+
+static bool pingsByItself()
+{
+    const auto& functions = my_spaceship->custom_functions;
+    return std::any_of(functions.begin(), functions.end(), [](const PlayerSpaceship::CustomShipFunction& function) { return function.name == active_sonar_on; });
+}
+
 static constexpr float hull_coolant = 4.0f;         // keeps the overpowered hull charger from heating up while it waits
 
 static void setHullPower(bool on)
@@ -80,8 +90,11 @@ SinglePilotScreen::SinglePilotScreen(GuiContainer* owner)
     engine_layout->setPosition(20, 80, sp::Alignment::TopLeft)->setSize(100, 300)->setAttribute("layout", "horizontal");
     (new GuiImpulseControls(engine_layout, "IMPULSE"))->setSize(100, GuiElement::GuiSizeMax);
     silent_button = new GuiToggleButton(this, "SILENT_RUNNING", tr("singlepilot", "Silent running"), [](bool value) {
-        if (my_spaceship)
-            my_spaceship->commandImpulse(value ? silentImpulse() : 0.0f);
+        if (!my_spaceship)
+            return;
+        my_spaceship->commandImpulse(value ? silentImpulse() : 0.0f);
+        if (value && pingsByItself())
+            my_spaceship->commandCustomFunction(active_sonar_on);
     });
     silent_button->setPosition(20, 20, sp::Alignment::TopLeft)->setSize(250, 50);
 
@@ -110,10 +123,8 @@ SinglePilotScreen::SinglePilotScreen(GuiContainer* owner)
             my_spaceship->commandSetSonarRange(value.toFloat());
     });
     range_selector->setSize(GuiElement::GuiSizeMax, 50);
-    (new GuiButton(status, "PING", tr("sonar", "Ping"), []() {
-        if (my_spaceship)
-            my_spaceship->commandSonarPing();
-    }))->setSize(GuiElement::GuiSizeMax, 50);
+    ping_button = new GuiButton(status, "PING", tr("sonar", "Ping"), [this]() { pressPingButton(); });
+    ping_button->setSize(GuiElement::GuiSizeMax, 50);
     cover_legend = new GuiLabel(status, "COVER_LEGEND", tr("singlepilot", "Blue: rock hides you from it"), 18);
     cover_legend->setSize(GuiElement::GuiSizeMax, 30);
 
@@ -160,7 +171,7 @@ void SinglePilotScreen::onDraw(sp::RenderTarget& renderer)
         cover_legend->setVisible(sonar->getMemory().getCover() != SonarMemoryLayer::ECover::Unknown);
         speed_display->setValue(tr("{value} {unit}/min").format({{"value", string(speed / 1000.0f * 60.0f, 1)}, {"unit", DISTANCE_UNIT_1K}}));
         hull_display->setValue(string(int(100.0f * my_spaceship->getHull() / std::max(my_spaceship->getHullMax(), 1.0f))) + "%");
-        silent_button->setValue(my_spaceship->impulse_request != 0.0f && std::abs(my_spaceship->impulse_request) <= silentImpulse() + 0.001f);
+        silent_button->setValue(!pingsByItself() && my_spaceship->impulse_request != 0.0f && std::abs(my_spaceship->impulse_request) <= silentImpulse() + 0.001f);
 
         aim_dial->setVisible(tube_controls->getManualAim());
 
@@ -178,6 +189,9 @@ void SinglePilotScreen::onDraw(sp::RenderTarget& renderer)
             hull_charge_bar->setText(tr("singlepilot", "Hull not charged"));
             hull_button->setText(tr("singlepilot", "Charge hull"));
         }
+        if (!silent_button->getValue())
+            ping_question_end = 0.0f;
+        ping_button->setText(engine->getElapsedTime() < ping_question_end ? tr("singlepilot", "Ping anyway?") : tr("sonar", "Ping"));
         updateAlert();
     }
     GuiOverlay::onDraw(renderer);
@@ -185,14 +199,17 @@ void SinglePilotScreen::onDraw(sp::RenderTarget& renderer)
 
 void SinglePilotScreen::updateAlert()
 {
-    float since_ping = engine->getElapsedTime() - sonar->getMemory().getPingTime();
+    const bool pinged = engine->getElapsedTime() - sonar->getMemory().getPingTime() < SonarMemoryLayer::ping_alert_time;
+    const bool asks = engine->getElapsedTime() < ping_question_end;
     if (my_spaceship->wall_contact_timer > 0.0f)
         alert_label->setText(tr("helms", "HULL CONTACT"))->setColor(glm::u8vec4(255, 190, 90, 255));
-    else if (sonar->getMemory().wasSeen())
+    else if (pinged && sonar->getMemory().wasSeen())
         alert_label->setText(tr("singlepilot", "{name} PINGED: IT SEES YOU").format({{"name", sonar->getMemory().getPinger().upper()}}))->setColor(glm::u8vec4(255, 90, 70, 255));
+    else if (asks)
+        alert_label->setText(tr("singlepilot", "Silent running: a ping gives you away"))->setColor(glm::u8vec4(255, 190, 90, 255));
     else
         alert_label->setText(tr("singlepilot", "{name} pinged: you stayed hidden").format({{"name", sonar->getMemory().getPinger()}}))->setColor(glm::u8vec4(130, 255, 160, 255));
-    alert_label->setVisible(my_spaceship->wall_contact_timer > 0.0f || since_ping < SonarMemoryLayer::ping_alert_time);
+    alert_label->setVisible(my_spaceship->wall_contact_timer > 0.0f || pinged || asks);
 }
 
 void SinglePilotScreen::onUpdate()
@@ -220,6 +237,20 @@ void SinglePilotScreen::selectTarget(bool enemies_only)
     P<SpaceObject> target = sonar->getMemory().next(my_spaceship->getTarget(), enemies_only);
     if (target)
         my_spaceship->commandSetTarget(target);
+}
+
+void SinglePilotScreen::pressPingButton()
+{
+    if (!my_spaceship)
+        return;
+    const float now = engine->getElapsedTime();
+    if (silent_button->getValue() && now >= ping_question_end)
+    {
+        ping_question_end = now + ping_question_time;
+        return;
+    }
+    ping_question_end = 0.0f;
+    my_spaceship->commandSonarPing();
 }
 
 void SinglePilotScreen::pressHullButton()

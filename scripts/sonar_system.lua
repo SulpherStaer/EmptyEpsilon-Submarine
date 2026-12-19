@@ -14,8 +14,12 @@ local function refreshSonarButton(ship)
     if ship.typeName ~= "PlayerSpaceship" then
         return
     end
+    ship:removeCustom("active_sonar_on")
+    ship:removeCustom("active_sonar_off")
+    -- Single Pilot looks for the first name, to switch it off for silent running (singlePilotScreen.cpp).
+    local name = ship.sonar_active and "active_sonar_on" or "active_sonar_off"
     local caption = ship.sonar_active and _("sonar", "Active Sonar: ON") or _("sonar", "Active Sonar: OFF")
-    ship:addCustomButton(SONAR_STATION, "sonar_active_toggle", caption, function()
+    ship:addCustomButton(SONAR_STATION, name, caption, function()
         ship.sonar_active = not ship.sonar_active
         ship.sonar_timer = 0
         refreshSonarButton(ship)

@@ -18,9 +18,10 @@ Update every computer in the game. On each one, also delete `keybindings.json`, 
 - Changed: "Lock" on Weapons is under the range selector. With it off, you aim with a slider on the steel ring.
 - Changed: the key settings and options use the names Sonar, Navigation and Propulsion, like the stations. The scan keys are under Operations, the only station that uses them.
 - Changed: the key settings and Tweak say "torpedo" instead of "missile".
+- Changed: "Silent running" on Single Pilot also switches Active Sonar off, if Sonar left it on. While it is on, Ping asks before it gives you away: press it again to ping.
 - Changed: "Lock" on Single Pilot is called "Auto aim" and is above the torpedo controls.
 - Removed: the option "Weapons Radar Lock". It did nothing.
-- Fixed: a server without a window stops with an error in the log, instead of a crash, when another server already runs on that computer.
+- Fixed: starting a server crashed when another one already runs on that computer. The menu now shows a message. A server without a window stops, with an error in the log.
 - Removed: pictures, fonts and sounds that nothing in the game used.
 - Removed: the space database. The Database station is empty unless a scenario adds pages.
 

@@ -29,6 +29,8 @@ private:
     GuiKeyValueDisplay* hull_display;
     GuiSelector* range_selector;
     GuiToggleButton* silent_button;
+    GuiButton* ping_button;
+    float ping_question_end = 0.0f;     // a press before this moment pings, also in silent running
     GuiMissileTubeControls* tube_controls;
     GuiRotationDial* aim_dial;
     GuiProgressbar* hull_charge_bar;
@@ -36,6 +38,7 @@ private:
     GuiLabel* alert_label;
 
     void selectTarget(bool enemies_only);
+    void pressPingButton();
     void pressHullButton();
     void updateAlert();
 public:

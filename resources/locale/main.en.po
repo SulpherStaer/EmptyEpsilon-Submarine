@@ -340,42 +340,46 @@ msgstr ""
 msgid "Server IP: "
 msgstr ""
 
-#: src/menus/serverCreationScreen.cpp:90 src/menus/serverCreationScreen.cpp:123
-#: src/menus/serverCreationScreen.cpp:198 src/menus/shipSelectionScreen.cpp:220
+#: src/menus/serverCreationScreen.cpp:93 src/menus/serverCreationScreen.cpp:131
+#: src/menus/serverCreationScreen.cpp:206 src/menus/shipSelectionScreen.cpp:220
 msgid "Close"
 msgstr ""
 
-#: src/menus/serverCreationScreen.cpp:95
+#: src/menus/serverCreationScreen.cpp:98
 msgid "Start server"
 msgstr ""
 
-#: src/menus/serverCreationScreen.cpp:129
+#: src/menus/serverCreationScreen.cpp:105
+msgid "Port {port} is in use: another server already runs on this computer."
+msgstr ""
+
+#: src/menus/serverCreationScreen.cpp:137
 msgid "Continue"
 msgstr ""
 
-#: src/menus/serverCreationScreen.cpp:177
+#: src/menus/serverCreationScreen.cpp:185
 msgid "Category"
 msgstr ""
 
-#: src/menus/serverCreationScreen.cpp:183
+#: src/menus/serverCreationScreen.cpp:191
 msgid "Scenario"
 msgstr ""
 
-#: src/menus/serverCreationScreen.cpp:191
+#: src/menus/serverCreationScreen.cpp:199
 msgid "Description"
 msgstr ""
 
-#: src/menus/serverCreationScreen.cpp:192
-#: src/menus/serverCreationScreen.cpp:260
+#: src/menus/serverCreationScreen.cpp:200
+#: src/menus/serverCreationScreen.cpp:268
 msgid "Select a scenario..."
 msgstr ""
 
-#: src/menus/serverCreationScreen.cpp:204
-#: src/menus/serverCreationScreen.cpp:313
+#: src/menus/serverCreationScreen.cpp:212
+#: src/menus/serverCreationScreen.cpp:321
 msgid "Start scenario"
 msgstr ""
 
-#: src/menus/serverCreationScreen.cpp:308
+#: src/menus/serverCreationScreen.cpp:316
 msgid "Back"
 msgstr ""
 
@@ -645,12 +649,12 @@ msgstr ""
 
 #: src/screens/mainScreen.cpp:62 src/screens/crew4/tacticalScreen.cpp:61
 #: src/screens/crew6/helmsScreen.cpp:80
-#: src/screens/crew1/singlePilotScreen.cpp:104
+#: src/screens/crew1/singlePilotScreen.cpp:117
 msgid "Speed"
 msgstr ""
 
 #: src/screens/mainScreen.cpp:63 src/screens/crew6/helmsScreen.cpp:73
-#: src/screens/crew1/singlePilotScreen.cpp:190
+#: src/screens/crew1/singlePilotScreen.cpp:205
 msgctxt "helms"
 msgid "HULL CONTACT"
 msgstr ""
@@ -671,7 +675,7 @@ msgstr ""
 
 #: src/screens/mainScreen.cpp:99 src/screens/crew4/tacticalScreen.cpp:90
 #: src/screens/crew6/helmsScreen.cpp:100
-#: src/screens/crew1/singlePilotScreen.cpp:161
+#: src/screens/crew1/singlePilotScreen.cpp:172
 msgid "{value} {unit}/min"
 msgstr ""
 
@@ -866,7 +870,8 @@ msgid "Database"
 msgstr ""
 
 #: src/screens/crew6/sonarScreen.cpp:40
-#: src/screens/crew1/singlePilotScreen.cpp:113
+#: src/screens/crew1/singlePilotScreen.cpp:126
+#: src/screens/crew1/singlePilotScreen.cpp:194
 msgctxt "sonar"
 msgid "Ping"
 msgstr ""
@@ -948,97 +953,107 @@ msgctxt "weapons"
 msgid "Hull: needs {power}% power"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:82
+#: src/screens/crew1/singlePilotScreen.cpp:92
 msgctxt "singlepilot"
 msgid "Silent running"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:97
+#: src/screens/crew1/singlePilotScreen.cpp:110
 msgctxt "singlepilot"
 msgid "Auto aim"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:102
+#: src/screens/crew1/singlePilotScreen.cpp:115
 msgctxt "singlepilot"
 msgid "Noise"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:103
+#: src/screens/crew1/singlePilotScreen.cpp:116
 msgctxt "singlepilot"
 msgid "Cover"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:105
+#: src/screens/crew1/singlePilotScreen.cpp:118
 msgctxt "singlepilot"
 msgid "Hull"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:117
+#: src/screens/crew1/singlePilotScreen.cpp:128
 msgctxt "singlepilot"
 msgid "Blue: rock hides you from it"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:145
+#: src/screens/crew1/singlePilotScreen.cpp:156
 msgctxt "singlepilot"
 msgid "heard to {distance}"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:146
+#: src/screens/crew1/singlePilotScreen.cpp:157
 msgctxt "singlepilot"
 msgid "silent"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:151
+#: src/screens/crew1/singlePilotScreen.cpp:162
 msgctxt "singlepilot"
 msgid "behind rock"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:154
+#: src/screens/crew1/singlePilotScreen.cpp:165
 msgctxt "singlepilot"
 msgid "in the open"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:157
+#: src/screens/crew1/singlePilotScreen.cpp:168
 msgctxt "singlepilot"
 msgid "no enemy found"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:171
+#: src/screens/crew1/singlePilotScreen.cpp:182
 msgctxt "singlepilot"
 msgid "Hull charged"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:172
+#: src/screens/crew1/singlePilotScreen.cpp:183
 msgctxt "singlepilot"
 msgid "ELECTRIFY HULL"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:175
+#: src/screens/crew1/singlePilotScreen.cpp:186
 msgctxt "singlepilot"
 msgid "Charging: {charge}%"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:176
+#: src/screens/crew1/singlePilotScreen.cpp:187
 msgctxt "singlepilot"
 msgid "Cancel"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:178
+#: src/screens/crew1/singlePilotScreen.cpp:189
 msgctxt "singlepilot"
 msgid "Hull not charged"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:179
+#: src/screens/crew1/singlePilotScreen.cpp:190
 msgctxt "singlepilot"
 msgid "Charge hull"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:192
+#: src/screens/crew1/singlePilotScreen.cpp:194
+msgctxt "singlepilot"
+msgid "Ping anyway?"
+msgstr ""
+
+#: src/screens/crew1/singlePilotScreen.cpp:207
 msgctxt "singlepilot"
 msgid "{name} PINGED: IT SEES YOU"
 msgstr ""
 
-#: src/screens/crew1/singlePilotScreen.cpp:194
+#: src/screens/crew1/singlePilotScreen.cpp:209
+msgctxt "singlepilot"
+msgid "Silent running: a ping gives you away"
+msgstr ""
+
+#: src/screens/crew1/singlePilotScreen.cpp:211
 msgctxt "singlepilot"
 msgid "{name} pinged: you stayed hidden"
 msgstr ""

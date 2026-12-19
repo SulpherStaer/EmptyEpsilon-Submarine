@@ -87,6 +87,9 @@ ServerSetupScreen::ServerSetupScreen()
         ips->addEntry(addr_str, addr_str);
     }
 
+    port_error = new GuiLabel(this, "PORT_ERROR", "", 30);
+    port_error->setColor(glm::u8vec4(255, 90, 70, 255))->addBackground()->setPosition(0, -110, sp::Alignment::BottomCenter)->setSize(900, 50)->hide();
+
     (new GuiButton(this, "CLOSE_SERVER", tr("Close"), [this]() {
         destroy();
         returnToMainMenu(getRenderLayer());
@@ -97,6 +100,11 @@ ServerSetupScreen::ServerSetupScreen()
         if (port < 1)
             port = defaultServerPort;
         new EpsilonServer(port);
+        if (!game_server)
+        {
+            port_error->setText(tr("Port {port} is in use: another server already runs on this computer.").format({{"port", string(port)}}))->show();
+            return;
+        }
         game_server->setServerName(server_name->getText());
         game_server->setPassword(server_password->getText().upper());
         gameGlobalInfo->gm_control_code = gm_password->getText().upper();
