@@ -35,15 +35,11 @@ enum EAlertLevel
 class PlayerSpaceship : public SpaceShip
 {
 public:
-    // Power consumption and generation base rates
-    constexpr static float default_energy_shield_use_per_second = 1.5f;
     // Total coolant
     constexpr static float max_coolant_per_system = 10.0f;
     float max_coolant;
     // Overheat subsystem damage rate
     constexpr static float damage_per_second_on_overheat = 0.08f;
-    // Base time it takes to perform an action
-    constexpr static float shield_calibration_time = 25.0f;
     constexpr static float comms_channel_open_time = 2.0;
     constexpr static float scan_probe_charge_time = 10.0f;
     constexpr static float max_scanning_delay = 6.0;
@@ -106,13 +102,9 @@ public:
     std::vector<int32_t> sonar_labels;
     // The names it typed: pairs of object id and name
     std::vector<string> sonar_names;
-    // Time in seconds it takes to recalibrate shields
-    float shield_calibration_delay;
     // Ship automation features, mostly for single-person ships like fighters
     bool auto_repair_enabled;
     bool auto_coolant_enabled;
-    // Whether shields are up (true) or down
-    bool shields_active;
     // Password to join a ship. Default is empty.
     string control_code;
 
@@ -137,7 +129,6 @@ private:
     CommsScriptInterface comms_script_interface; // Server only
     // Ship's log container
     std::vector<ShipLogEntry> ships_log;
-    float energy_shield_use_per_second = default_energy_shield_use_per_second;
     unsigned int last_log_seq = 0;
 public:
     std::vector<CustomShipFunction> custom_functions;
@@ -257,8 +248,6 @@ public:
     void addCustomMessageWithCallback(ECrewPosition position, string name, string caption, ScriptSimpleCallback callback);
     void removeCustom(string name);
 
-    ESystem getBeamSystemTarget(){ return beam_system_target; }
-    string getBeamSystemTargetName(){ return getSystemName(beam_system_target); }
     // Client command functions
     virtual void onReceiveClientCommand(int32_t client_id, sp::io::DataBuffer& packet) override;
     void commandTargetRotation(float target);
@@ -276,7 +265,6 @@ public:
     void commandUnloadTube(int8_t tubeNumber);
     void commandFireTube(int8_t tubeNumber, float missile_target_angle);
     void commandFireTubeAtTarget(int8_t tubeNumber, P<SpaceObject> target);
-    void commandSetShields(bool enabled);
     void commandMainScreenSetting(EMainScreenSetting mainScreen);
     void commandMainScreenOverlay(EMainScreenOverlay mainScreen);
     void commandScan(P<SpaceObject> object);
@@ -291,9 +279,6 @@ public:
     void commandSendComm(uint8_t index);
     void commandSendCommPlayer(string message);
     void commandSetAutoRepair(bool enabled);
-    void commandSetBeamFrequency(int32_t frequency);
-    void commandSetBeamSystemTarget(ESystem system);
-    void commandSetShieldFrequency(int32_t frequency);
     void commandAddWaypoint(glm::vec2 position);
     void commandRemoveWaypoint(int32_t index);
     void commandMoveWaypoint(int32_t index, glm::vec2 position);
@@ -322,10 +307,6 @@ public:
     int getRepairCrewCount();
     void setRepairCrewCount(int amount);
     EAlertLevel getAlertLevel() { return alert_level; }
-
-    // Flow rate controls.
-    float getEnergyShieldUsePerSecond() const { return energy_shield_use_per_second; }
-    void setEnergyShieldUsePerSecond(float rate) { energy_shield_use_per_second = rate; }
 
     // Electrified hull: Engineering has the charger at hull_charger_min_power or more.
     bool isHullChargerPowered();
@@ -356,10 +337,6 @@ public:
     void transferPlayersToShip(P<PlayerSpaceship> other_ship);
     void transferPlayersAtPositionToShip(ECrewPosition position, P<PlayerSpaceship> other_ship);
     bool hasPlayerAtPosition(ECrewPosition position);
-
-    // Ship shields functions
-    virtual bool getShieldsActive() override { return shields_active; }
-    void setShieldsActive(bool active) { shields_active = active; }
 
     // Waypoint functions
     int getWaypointCount() { return waypoints.size(); }

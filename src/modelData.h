@@ -54,7 +54,6 @@ private:
      */
     glm::vec2 collision_box{0, 0};
 
-    std::vector<glm::vec3> beam_position;
     std::vector<glm::vec3> tube_position;
     std::vector<EngineEmitterData> engine_emitters;
 
@@ -98,11 +97,6 @@ public:
     void setCollisionBox(glm::vec2 collision_box);
 
     /*!
-     * Add a beam position (location from which a beam weapon is fired
-     */
-    void addBeamPosition(glm::vec3 position);
-
-    /*!
      * Add a (missile) tube position (location from which a tube based weapon is fired
      */
     void addTubePosition(glm::vec3 position);
@@ -114,8 +108,6 @@ public:
     //Depricated
     void addEngineEmitor(glm::vec3 position, glm::vec3 color, float scale);
 
-    glm::vec3 getBeamPosition(int index);
-    glm::vec2 getBeamPosition2D(int index);
     glm::vec2 getTubePosition2D(int index);
     void setCollisionData(P<SpaceObject> object);
     float getRadius();

@@ -137,47 +137,6 @@ public:
     virtual void open(P<SpaceObject> target) override;
 };
 
-class GuiShipTweakShields : public GuiTweakPage
-{
-private:
-    P<ShipTemplateBasedObject> target;
-
-    GuiSlider* shield_max_slider[max_shield_count];
-    GuiSlider* shield_slider[max_shield_count];
-public:
-    GuiShipTweakShields(GuiContainer* owner);
-
-    virtual void onDraw(sp::RenderTarget& target) override;
-
-    virtual void open(P<SpaceObject> target) override;
-};
-
-class GuiShipTweakBeamweapons : public GuiTweakPage
-{
-private:
-    P<SpaceShip> target;
-
-    int beam_index;
-    GuiSlider* arc_slider;
-    GuiSlider* direction_slider;
-    GuiSlider* range_slider;
-    GuiSlider* turret_arc_slider;
-    GuiSlider* turret_direction_slider;
-    GuiSlider* turret_rotation_rate_slider;
-    GuiLabel* turret_rotation_rate_overlay_label;
-    GuiSlider* cycle_time_slider;
-    GuiSlider* energy_per_fire_slider;
-    GuiSlider* heat_per_fire_slider;
-    GuiLabel* heat_per_fire_overlay_label;
-    GuiSlider* damage_slider;
-public:
-    GuiShipTweakBeamweapons(GuiContainer* owner);
-
-    virtual void open(P<SpaceObject> target) override;
-
-    virtual void onDraw(sp::RenderTarget& target) override;
-};
-
 class GuiShipTweakSystems : public GuiTweakPage
 {
 private:
@@ -270,10 +229,6 @@ private:
     GuiToggleButton* can_launch_probe;
     GuiToggleButton* auto_coolant_enabled;
     GuiToggleButton* auto_repair_enabled;
-
-
-    GuiLabel* energy_shield_per_second{};
-    GuiTextEntry* desired_energy_shield_per_second{};
 public:
     GuiShipTweakPlayer2(GuiContainer* owner);
 

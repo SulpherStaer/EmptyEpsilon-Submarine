@@ -91,22 +91,6 @@ void GuiRotatingModelView::onDraw(sp::RenderTarget& renderer)
             
             glUniform4f(shader.get().uniform(ShaderRegistry::Uniforms::Color), 1.f, 1.f, 1.f, 1.f);
 
-            for (const glm::vec3& position : model->beam_position)
-            {
-                glm::vec3 offset = position * model->scale;
-
-                auto vertices = {
-                    glm::vec3{offset.x + r, offset.y, offset.z},
-                    glm::vec3{offset.x - r, offset.y, offset.z},
-                    glm::vec3{offset.x, offset.y + r, offset.z},
-                    glm::vec3{offset.x, offset.y - r, offset.z},
-                    glm::vec3{offset.x, offset.y, offset.z + r},
-                    glm::vec3{offset.x, offset.y, offset.z - r}
-                };
-                glVertexAttribPointer(positions.get(), 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), std::begin(vertices));
-                glDrawArrays(GL_LINES, 0, vertices.size());
-            }
-            
             for (const glm::vec3& position : model->tube_position)
             {
                 glm::vec3 offset = position * model->scale;

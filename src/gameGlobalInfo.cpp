@@ -36,7 +36,6 @@ GameGlobalInfo::GameGlobalInfo()
 
     global_message_timeout = 0.0;
     scanning_complexity = SC_Normal;
-    use_beam_shield_frequencies = false;
     use_system_damage = true;
     allow_main_screen_tactical_radar = true;
     allow_main_screen_long_range_radar = true;
@@ -51,7 +50,6 @@ GameGlobalInfo::GameGlobalInfo()
     registerMemberReplication(&global_message_timeout, 1.0);
     registerMemberReplication(&banner_string);
     registerMemberReplication(&victory_faction);
-    registerMemberReplication(&use_beam_shield_frequencies);
     registerMemberReplication(&use_system_damage);
     registerMemberReplication(&allow_main_screen_tactical_radar);
     registerMemberReplication(&allow_main_screen_long_range_radar);
@@ -1002,16 +1000,6 @@ static int getScanningComplexity(lua_State* L)
 /// Returns the running scenario's scanning complexity setting.
 /// Example: getScanningComplexity() -- returns "normal" by default
 REGISTER_SCRIPT_FUNCTION(getScanningComplexity);
-
-static int areBeamShieldFrequenciesUsed(lua_State* L)
-{
-    lua_pushboolean(L, gameGlobalInfo->use_beam_shield_frequencies);
-    return 1;
-}
-/// bool areBeamShieldFrequenciesUsed()
-/// Returns whether the "Beam/Shield Frequencies" setting is enabled in the running scenario.
-/// Example: areBeamShieldFrequenciesUsed() -- returns true by default
-REGISTER_SCRIPT_FUNCTION(areBeamShieldFrequenciesUsed);
 
 static int isPerSystemDamageUsed(lua_State* L)
 {

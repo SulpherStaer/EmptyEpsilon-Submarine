@@ -312,9 +312,9 @@ template<> void convert<ECrewPosition>::param(lua_State* L, int& idx, ECrewPosit
 
     //4/3 player crew
     else if (str == "tactical" || str == "tacticalofficer")
-        cp = tacticalOfficer;    //helms+weapons-shields
+        cp = tacticalOfficer;    //helms+weapons
     else if (str == "engineering+" || str == "engineering+officer" || str == "engineeringadvanced" || str == "engineeringadvancedofficer")
-        cp = engineeringAdvanced;//engineering+shields
+        cp = engineeringAdvanced;//engineering
     else if (str == "operations" || str == "operationsofficer")
         cp = operationsOfficer; //science+comms
 

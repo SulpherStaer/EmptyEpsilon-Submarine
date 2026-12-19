@@ -10,7 +10,7 @@
 
 /// An ExplosionEffect is a visual explosion used by nukes, homing missiles, ship destruction, and other similar events.
 /// This is a cosmetic effect and does not deal damage on its own.
-/// See also the ElectricExplosionEffect class for EMP missile effects.
+/// See also the ElectricExplosionEffect class for electrical explosions.
 /// Example: explosion = ExplosionEffect():setPosition(500,5000):setSize(20):setOnRadar(true)
 REGISTER_SCRIPT_SUBCLASS(ExplosionEffect, SpaceObject)
 {

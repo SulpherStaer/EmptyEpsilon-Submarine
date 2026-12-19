@@ -13,9 +13,7 @@ GuiIndicatorOverlays::GuiIndicatorOverlays(GuiContainer* owner)
 {
     setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
-    shield_hit_overlay = new GuiOverlay(this, "SHIELD_HIT", glm::u8vec4(64, 64, 128, 0));
     hull_hit_overlay = new GuiOverlay(this, "HULL_HIT", glm::u8vec4(255, 0, 0, 0));
-    shield_low_warning_overlay = new GuiOverlay(this, "SHIELD_LOW", glm::u8vec4(255, 0, 0, 0));
     pause_overlay = new GuiOverlay(this, "PAUSE", glm::u8vec4(0, 0, 0, 128));
     (new GuiPanel(pause_overlay, "PAUSE_BOX"))->setPosition(0, 0, sp::Alignment::Center)->setSize(500, 100);
     (new GuiLabel(pause_overlay, "PAUSE_LABEL", tr("Game Paused"), 70))->setPosition(0, 0, sp::Alignment::Center)->setSize(500, 100);
@@ -33,39 +31,14 @@ GuiIndicatorOverlays::GuiIndicatorOverlays(GuiContainer* owner)
     victory_label->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiSizeMax, GuiSizeMax);
 }
 
-static float glow(float min, float max, float time)
-{
-    return min + (max - min) * std::abs(fmodf(engine->getElapsedTime() / time, 2.0f) - 1.0f);
-}
-
 void GuiIndicatorOverlays::onDraw(sp::RenderTarget& renderer)
 {
     if (my_spaceship)
     {
         drawAlertLevel(renderer);
 
-        float shield_hit = 0.0;
-        bool low_shields = false;
-        for(int n=0; n<my_spaceship->shield_count; n++)
-        {
-            shield_hit = std::max(shield_hit, my_spaceship->shield_hit_effect[n]);
-            if (my_spaceship->shield_level[n] < my_spaceship->shield_max[n] / 10.0f)
-                low_shields = true;
-        }
-        shield_hit = (shield_hit - 0.5f) / 0.5f;
-        shield_hit_overlay->setAlpha(32 * shield_hit);
-
-        if (low_shields)
-        {
-            shield_low_warning_overlay->setAlpha(glow(16, 48, 0.5));
-        }else{
-            shield_low_warning_overlay->setAlpha(0);
-        }
-
         hull_hit_overlay->setAlpha(128 * (my_spaceship->hull_damage_indicator / 1.5f));
     }else{
-        shield_hit_overlay->setAlpha(0);
-        shield_low_warning_overlay->setAlpha(0);
         hull_hit_overlay->setAlpha(0);
     }
 

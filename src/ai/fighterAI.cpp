@@ -16,7 +16,7 @@ FighterAI::FighterAI(CpuShip* owner)
 
 bool FighterAI::canSwitchAI()
 {
-    if (owner->getTarget() && (has_missiles || has_beams))
+    if (owner->getTarget() && has_missiles)
     {
         if (attack_state == dive)
             return false;
@@ -78,12 +78,6 @@ void FighterAI::runAttack(P<SpaceObject> target)
             else
                 evade_direction = target_dir + random(25, 40);
         }
-        if (owner->shield_level[0] < owner->shield_max[0] * (1.0f - aggression))
-        {
-            attack_state = recharge;
-            aggression += random(0.1, 0.25);
-            timeout = 60.0f - std::min(aggression, 1.0f) * 20.0f;
-        }
         break;
     case evade:
         if (distance > 2000 + target->getRadius() || timeout <= 0.0f)
@@ -94,17 +88,6 @@ void FighterAI::runAttack(P<SpaceObject> target)
         {
             owner->target_rotation = evade_direction;
             owner->setImpulseRequest(1.0f);
-        }
-        break;
-    case recharge:
-        if (owner->shield_level[0] > owner->shield_max[0] * 0.9f || timeout <= 0.0f)
-        {
-            attack_state = dive;
-        }else{
-            auto target_position = target->getPosition();
-            float circle_distance = 2000.0f + target->getRadius() * 2.0f + owner->getRadius() * 2.0f;
-            target_position += vec2FromAngle(vec2ToAngle(target_position - owner->getPosition()) + 170.0f) * circle_distance;
-            flyTowards(target_position);
         }
         break;
     }

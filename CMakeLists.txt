@@ -174,7 +174,6 @@ set(MAIN_SOURCES
     src/playerInfo.cpp
     src/gameStateLogger.cpp
     src/shipTemplate.cpp
-    src/beamTemplate.cpp
     src/missileWeaponData.cpp
     src/factionInfo.cpp
     src/mesh.cpp
@@ -232,16 +231,11 @@ set(MAIN_SOURCES
     src/screenComponents/viewportMainScreen.cpp
     src/screenComponents/selfDestructEntry.cpp
     src/screenComponents/dockingButton.cpp
-    src/screenComponents/shieldsEnableButton.cpp
     src/screenComponents/selfDestructButton.cpp
-    src/screenComponents/shieldFreqencySelect.cpp
     src/screenComponents/impulseControls.cpp
-    src/screenComponents/frequencyCurve.cpp
     src/screenComponents/noiseOverlay.cpp
     src/screenComponents/powerDamageIndicator.cpp
-    src/screenComponents/beamTargetSelector.cpp
     src/screenComponents/shipInternalView.cpp
-    src/screenComponents/beamFrequencySelector.cpp
     src/screenComponents/radarView.cpp
     src/screenComponents/sonarView.cpp
     src/screenComponents/contactTrace.cpp
@@ -268,7 +262,6 @@ set(MAIN_SOURCES
     src/screenComponents/impulseSound.cpp
     src/spaceObjects/missiles/missileWeapon.cpp
     src/spaceObjects/missiles/decoy.cpp
-    src/spaceObjects/missiles/EMPMissile.cpp
     src/spaceObjects/missiles/homingMissile.cpp
     src/spaceObjects/missiles/hvli.cpp
     src/spaceObjects/missiles/nuke.cpp
@@ -280,14 +273,12 @@ set(MAIN_SOURCES
     src/spaceObjects/asteroid.cpp
     src/spaceObjects/mine.cpp
     src/spaceObjects/playerSpaceship.cpp
-    src/spaceObjects/beamEffect.cpp
     src/spaceObjects/electricExplosionEffect.cpp
     src/spaceObjects/supplyDrop.cpp
     src/spaceObjects/scanProbe.cpp
     src/spaceObjects/artifact.cpp
     src/spaceObjects/shipTemplateBasedObject.cpp
     src/spaceObjects/zone.cpp
-    src/spaceObjects/spaceshipParts/beamWeapon.cpp
     src/spaceObjects/spaceshipParts/weaponTube.cpp
     src/ai/fighterAI.cpp
     src/ai/ai.cpp
@@ -309,7 +300,6 @@ set(MAIN_SOURCES
     src/ai/evasionAI.h
     src/ai/fighterAI.h
     src/ai/missileVolleyAI.h
-    src/beamTemplate.h
     src/commsScriptInterface.h
     src/epsilonServer.h
     src/factionInfo.h
@@ -362,14 +352,11 @@ set(MAIN_SOURCES
     src/screenComponents/aimLock.h
     src/screenComponents/alertLevelButton.h
     src/screenComponents/alertOverlay.h
-    src/screenComponents/beamFrequencySelector.h
-    src/screenComponents/beamTargetSelector.h
     src/screenComponents/combatManeuver.h
     src/screenComponents/commsOverlay.h
     src/screenComponents/customShipFunctions.h
     src/screenComponents/databaseView.h
     src/screenComponents/dockingButton.h
-    src/screenComponents/frequencyCurve.h
     src/screenComponents/globalMessage.h
     src/screenComponents/helpOverlay.h
     src/screenComponents/impulseControls.h
@@ -394,8 +381,6 @@ set(MAIN_SOURCES
     src/screenComponents/selfDestructButton.h
     src/screenComponents/selfDestructEntry.h
     src/screenComponents/selfDestructIndicator.h
-    src/screenComponents/shieldFreqencySelect.h
-    src/screenComponents/shieldsEnableButton.h
     src/screenComponents/shipDestroyedPopup.h
     src/screenComponents/shipInternalView.h
     src/screenComponents/shipsLogControl.h
@@ -436,13 +421,11 @@ set(MAIN_SOURCES
     src/shipTemplate.h
     src/spaceObjects/artifact.h
     src/spaceObjects/asteroid.h
-    src/spaceObjects/beamEffect.h
     src/spaceObjects/cpuShip.h
     src/spaceObjects/electricExplosionEffect.h
     src/spaceObjects/explosionEffect.h
     src/spaceObjects/mine.h
     src/spaceObjects/missiles/decoy.h
-    src/spaceObjects/missiles/EMPMissile.h
     src/spaceObjects/missiles/homingMissile.h
     src/spaceObjects/missiles/hvli.h
     src/spaceObjects/missiles/missileWeapon.h
@@ -452,7 +435,6 @@ set(MAIN_SOURCES
     src/spaceObjects/shipTemplateBasedObject.h
     src/spaceObjects/spaceObject.h
     src/spaceObjects/spaceship.h
-    src/spaceObjects/spaceshipParts/beamWeapon.h
     src/spaceObjects/spaceshipParts/weaponTube.h
     src/spaceObjects/spaceStation.h
     src/spaceObjects/supplyDrop.h

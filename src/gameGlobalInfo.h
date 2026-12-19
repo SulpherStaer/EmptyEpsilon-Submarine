@@ -75,7 +75,6 @@ public:
     int restoreSeabed();
     string getSeabedExport();               // Lua lines that build this seabed again
     EScanningComplexity scanning_complexity;
-    bool use_beam_shield_frequencies;
     bool use_system_damage;
     bool allow_main_screen_tactical_radar;
     bool allow_main_screen_long_range_radar;

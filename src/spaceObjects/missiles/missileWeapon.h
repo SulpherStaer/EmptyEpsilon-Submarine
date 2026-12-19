@@ -29,7 +29,7 @@ public:
 
     virtual void collide(Collisionable* target, float force) override;
     virtual void takeDamage(float damage_amount, DamageInfo info) override {
-        // Energy and EMP damage can destroy a missile.
+        // Energy damage can destroy a missile.
         if (info.type != DT_Kinetic) destroy();
     }
 

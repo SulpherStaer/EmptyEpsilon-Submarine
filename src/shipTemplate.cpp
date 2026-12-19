@@ -58,7 +58,7 @@ REGISTER_SCRIPT_CLASS(ShipTemplate)
     /// Combat AI states determine the AI's combat tactics and responses.
     /// They're distinct from orders, which determine the ship's active objectives and are defined by CpuShip:order...() functions.
     /// Valid combat AI states are:
-    /// - "default" directly pursues enemies at beam range while making opportunistic missile attacks
+    /// - "default" directly pursues enemies and fires its missiles
     /// - "evasion" maintains distance from enemy weapons and evades attacks
     /// - "fighter" prefers strafing maneuvers and attacks briefly at close range while passing
     /// - "missilevolley" prefers lining up missile attacks from long range
@@ -91,44 +91,6 @@ REGISTER_SCRIPT_CLASS(ShipTemplate)
     /// Only PlayerSpaceships use repair crews. Setting this for other ShipTemplateBasedObject types has no effect.
     /// Example: template:setRepairCrewCount(5)
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setRepairCrewCount);
-    /// As ShipTemplate:setBeamWeapon().
-    REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setBeam);
-    /// Defines the traits of a BeamWeapon for ShipTemplateBasedObjects created from this ShipTemplate.
-    /// - index: Each beam weapon in this ShipTemplate must have a unique index.
-    /// - arc: Sets the arc of its firing capability, in degrees.
-    /// - direction: Sets the default center angle of the arc, in degrees relative to the ship's forward bearing. Value can be negative.
-    /// - range: Sets how far away the beam can fire.
-    /// - cycle_time: Sets the base firing delay, in seconds. System effectiveness modifies the cycle time.
-    /// - damage: Sets the base damage done by the beam to the target. System effectiveness modifies the damage.
-    /// To add multiple beam weapons to a ship, invoke this function multiple times, assigning each weapon a unique index value.
-    /// To create a turreted beam, also add ShipTemplate:setBeamWeaponTurret(), and set the beam weapon's arc to be smaller than the turret's arc.
-    /// Example: setBeamWeapon(0,90,-15,1200,3,1) -- index 0, 90-degree arc centered -15 degrees from forward, extending 1.2U, firing every 3 seconds and dealing 1 damage
-    REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setBeamWeapon);
-    /// Converts a BeamWeapon into a turret and defines its traits for SpaceShips created from this ShipTemplate.
-    /// A turreted beam weapon rotates within its turret arc toward the weapons target at the given rotation rate.
-    /// - index: Must match the index of an existing beam weapon.
-    /// - arc: Sets the turret's maximum targeting angles, in degrees. The turret arc must be larger than the associated beam weapon's arc.
-    /// - direction: Sets the default center angle of the turret arc, in degrees relative to the ship's forward bearing. Value can be negative.
-    /// - rotation_rate: Sets how many degrees per tick that the associated beam weapon's direction can rotate toward the target within the turret arc. System effectiveness modifies the rotation rate.
-    /// To create a turreted beam, also add ShipTemplate:setBeamWeapon(), and set the beam weapon's arc to be smaller than the turret's arc.
-    /// Example:
-    /// -- Makes beam weapon 0 a turret with a 200-degree turret arc centered on 90 degrees from forward, rotating at 5 degrees per tick (unit?)
-    /// template:setBeamWeaponTurret(0,200,90,5)
-    REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setBeamWeaponTurret);
-    /// Sets the BeamEffect texture, by filename, for the BeamWeapon with the given index on SpaceShips created from this ShipTemplate.
-    /// See BeamEffect:setTexture().
-    /// Example: template:setBeamWeaponTexture("texture/beam_orange.png")
-    REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setBeamTexture);
-    /// Sets how much energy is drained each time the BeamWeapon with the given index is fired.
-    /// Only PlayerSpaceships consume energy. Setting this for other ShipTemplateBasedObject types has no effect.
-    /// Defaults to 3.0, as defined in src/spaceObjects/spaceshipParts/beamWeapon.cpp.
-    /// Example: template:setBeamWeaponEnergyPerFire(0,1) -- sets beam 0 to use 1 energy per firing
-    REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setBeamWeaponEnergyPerFire);
-    /// Sets how much "beamweapon" system heat is generated, in percentage of total system heat capacity, each time the BeamWeapon with the given index is fired.
-    /// Only PlayerSpaceships generate and manage heat. Setting this for other ShipTemplateBasedObject types has no effect.
-    /// Defaults to 0.02, as defined in src/spaceObjects/spaceshipParts/beamWeapon.cpp.
-    /// Example: template:setBeamWeaponHeatPerFire(0,0.5) -- sets beam 0 to generate 0.5 (50%) system heat per firing
-    REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setBeamWeaponHeatPerFire);
     /// Sets the number of WeaponTubes for ShipTemplateBasedObjects created from this ShipTemplate, and the default delay for loading and unloading each tube, in seconds.
     /// Weapon tubes are 0-indexed. For example, 3 tubes would be indexed 0, 1, and 2.
     /// Ships are limited to a maximum of 16 weapon tubes.
@@ -164,16 +126,6 @@ REGISTER_SCRIPT_CLASS(ShipTemplate)
     /// Defaults to 70.
     /// Example: template:setHull(100)
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setHull);
-    /// Sets the maximum points per shield segment for ShipTemplateBasedObjects created from this ShipTemplate.
-    /// Each argument segments the shield clockwise by dividing the arc equally for each segment, up to a maximum of 8 segments.
-    /// The center of the first segment's arc always faces forward.
-    /// A ShipTemplateBasedObject with one shield segment has only a front shield generator system, and one with two or more segments has only front and rear generator systems.
-    /// If not defined, the ShipTemplateBasedObject defaults to having no shield capabilities.
-    /// Examples:
-    /// template:setShields(400) -- one shield segment; hits from all angles damage the same shield
-    /// template:setShields(100,80) -- two shield segments; the front 180-degree shield has 100 points, the rear 80
-    /// template:setShields(100,50,40,30) -- four shield segments; the front 90-degree shield has 100, right 50, rear 40, and left 30
-    REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setShields);
     /// Sets the impulse speed, rotational speed, and impulse acceleration for SpaceShips created from this ShipTemplate.
     /// (unit?)
     /// The optional fourth and fifth arguments set the reverse speed and reverse acceleration.
@@ -280,10 +232,10 @@ REGISTER_SCRIPT_CLASS(ShipTemplate)
     /// The copy retains all other traits of the copied ShipTemplate.
     /// Use this function to create variations of an existing ShipTemplate.
     /// Example:
-    /// -- Create two ShipTemplates: one with 50 hull points and one 50-point shield segment,
-    /// -- and a second with 50 hull points and two 25-point shield segments.
-    /// template = ShipTemplate():setName("Stalker Q7"):setHull(50):setShields(50)
-    /// variation = template:copy("Stalker Q5"):setShields(25,25)
+    /// -- Create two ShipTemplates: one with 50 hull points,
+    /// -- and a second with the same values and 100 hull points.
+    /// template = ShipTemplate():setName("Stalker Q7"):setHull(50)
+    /// variation = template:copy("Stalker Q5"):setHull(100)
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, copy);
 }
 
@@ -311,9 +263,6 @@ ShipTemplate::ShipTemplate()
         weapon_tube[n].size = MS_Medium;
     }
     hull = 70;
-    shield_count = 0;
-    for(int n=0; n<max_shield_count; n++)
-        shield_level[n] = 0.0;
     impulse_speed = 500.0;
     impulse_reverse_speed = 500.0;
     impulse_acceleration = 20.0;
@@ -328,15 +277,6 @@ ShipTemplate::ShipTemplate()
     radar_trace = "radar/ship.png";
     impulse_sound_file = "sfx/engine.wav";
     default_ai_name = "default";
-}
-
-void ShipTemplate::setBeamTexture(int index, string texture)
-
-{
-    if (index >= 0 && index < max_beam_weapons)
-    {
-        beams[index].setBeamTexture(texture);
-    }
 }
 
 void ShipTemplate::setTubes(int amount, float load_time)
@@ -425,31 +365,6 @@ void ShipTemplate::setClass(string class_name, string sub_class_name)
     this->sub_class_name = sub_class_name;
 }
 
-void ShipTemplate::setBeam(int index, float arc, float direction, float range, float cycle_time, float damage)
-{
-    setBeamWeapon(index, arc, direction, range, cycle_time, damage);
-}
-
-void ShipTemplate::setBeamWeapon(int index, float arc, float direction, float range, float cycle_time, float damage)
-{
-    if (index < 0 || index >= max_beam_weapons)
-        return;
-    beams[index].setDirection(direction);
-    beams[index].setArc(arc);
-    beams[index].setRange(range);
-    beams[index].setCycleTime(cycle_time);
-    beams[index].setDamage(damage);
-}
-
-void ShipTemplate::setBeamWeaponTurret(int index, float arc, float direction, float rotation_rate)
-{
-    if (index < 0 || index >= max_beam_weapons)
-        return;
-    beams[index].setTurretArc(arc);
-    beams[index].setTurretDirection(direction);
-    beams[index].setTurretRotationRate(rotation_rate);
-}
-
 glm::ivec2 ShipTemplate::interiorSize()
 {
     glm::ivec2 min_pos(1000, 1000);
@@ -487,15 +402,6 @@ ESystem ShipTemplate::getSystemAtRoom(glm::ivec2 position)
 void ShipTemplate::setCollisionData(P<SpaceObject> object)
 {
     model_data->setCollisionData(object);
-}
-
-void ShipTemplate::setShields(const std::vector<float>& values)
-{
-    shield_count = std::min(max_shield_count, int(values.size()));
-    for(int n=0; n<shield_count; n++)
-    {
-        shield_level[n] = values[n];
-    }
 }
 
 
@@ -700,15 +606,10 @@ P<ShipTemplate> ShipTemplate::copy(string new_name)
     result->can_launch_probe = can_launch_probe;
 
     result->default_ai_name = default_ai_name;
-    for(int n=0; n<max_beam_weapons; n++)
-        result->beams[n] = beams[n];
     result->weapon_tube_count = weapon_tube_count;
     for(int n=0; n<max_weapon_tubes; n++)
         result->weapon_tube[n] = weapon_tube[n];
     result->hull = hull;
-    result->shield_count = shield_count;
-    for(int n=0; n<max_shield_count; n++)
-        result->shield_level[n] = shield_level[n];
     result->impulse_speed = impulse_speed;
     result->impulse_reverse_speed = impulse_reverse_speed;
     result->turn_speed = turn_speed;

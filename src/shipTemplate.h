@@ -9,11 +9,8 @@
 #include "scriptInterfaceMagic.h"
 #include "multiplayer.h"
 
-#include "beamTemplate.h"
 #include "missileWeaponData.h"
-constexpr static int max_beam_weapons = 16;
 constexpr static int max_weapon_tubes = 16;
-constexpr static int max_shield_count = 8;
 
 enum ESystem
 {
@@ -108,12 +105,9 @@ public:
     float energy_storage_amount;
     int repair_crew_count;
     string default_ai_name;
-    BeamTemplate beams[max_beam_weapons];
     int weapon_tube_count;
     TubeTemplate weapon_tube[max_weapon_tubes];
     float hull;
-    int shield_count;
-    float shield_level[max_shield_count];
     float impulse_speed, impulse_reverse_speed, turn_speed;
     float impulse_acceleration, impulse_reverse_acceleration;
     float combat_maneuver_boost_speed;
@@ -153,17 +147,6 @@ public:
     void setEnergyStorage(float energy_amount);
     void setRepairCrewCount(int amount);
 
-    void setBeam(int index, float arc, float direction, float range, float cycle_time, float damage);
-    void setBeamWeapon(int index, float arc, float direction, float range, float cycle_time, float damage);
-    void setBeamWeaponTurret(int index, float arc, float direction, float rotation_rate);
-
-    /**
-     * Convenience function to set the texture of a beam by index.
-     */
-    void setBeamTexture(int index, string texture);
-    void setBeamWeaponEnergyPerFire(int index, float energy) { if (index < 0 || index >= max_beam_weapons) return; return beams[index].setEnergyPerFire(energy); }
-    void setBeamWeaponHeatPerFire(int index, float heat) { if (index < 0 || index >= max_beam_weapons) return; return beams[index].setHeatPerFire(heat); }
-
     void setTubes(int amount, float load_time);
     void setTubeLoadTime(int index, float load_time);
     void weaponTubeAllowMissle(int index, EMissileWeapons type);
@@ -173,7 +156,6 @@ public:
 
     void setTubeDirection(int index, float direction);
     void setHull(float amount) { if (amount < 0) return; hull = amount; };
-    void setShields(const std::vector<float>& values);
     void setSpeed(float impulse, float turn, float acceleration, std::optional<float> reverse_speed, std::optional<float> reverse_acceleration);
     void setCombatManeuver(float boost, float strafe);
     void setWeaponStorage(EMissileWeapons weapon, int amount);

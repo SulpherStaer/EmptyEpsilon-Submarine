@@ -15,8 +15,7 @@
 enum EDamageType
 {
     DT_Energy,
-    DT_Kinetic,
-    DT_EMP
+    DT_Kinetic
 };
 
 enum class DockStyle
@@ -32,15 +31,13 @@ public:
     P<SpaceObject> instigator;
     EDamageType type;
     glm::vec2 location{0, 0};
-    int frequency;
-    ESystem system_target;
 
     DamageInfo()
-    : instigator(), type(DT_Energy), location(0, 0), frequency(-1), system_target(SYS_None)
+    : instigator(), type(DT_Energy), location(0, 0)
     {}
 
     DamageInfo(P<SpaceObject> instigator, EDamageType type, glm::vec2 location)
-    : instigator(instigator), type(type), location(location), frequency(-1), system_target(SYS_None)
+    : instigator(instigator), type(type), location(location)
     {}
 };
 
@@ -204,7 +201,6 @@ public:
     virtual DockStyle canBeDockedBy(P<SpaceObject> obj) { return DockStyle::None; }
     virtual DockStyle getDockedStyle() { return DockStyle::None; }
     virtual bool canRestockMissiles() { return false; }
-    virtual bool hasShield() { return false; }
     virtual bool canBeTargetedBy(P<SpaceObject> other);
     virtual bool canBeSelectedBy(P<SpaceObject> other);
     virtual bool canBeScannedBy(P<SpaceObject> other);

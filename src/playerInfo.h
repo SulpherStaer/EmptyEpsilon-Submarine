@@ -13,8 +13,8 @@ enum ECrewPosition
     scienceOfficer,
     relayOfficer,
     //4/3 player crew
-    tacticalOfficer,    //helms+weapons-shields
-    engineeringAdvanced,//engineering+shields
+    tacticalOfficer,    //helms+weapons
+    engineeringAdvanced,//engineering
     operationsOfficer, //science+comms
     //1 player crew
     singlePilot,

@@ -99,7 +99,7 @@ void MissileWeapon::update(float delta)
         explosion->setSize(category_modifier * 30.0f);
         explosion->setPosition(getPosition());
         explosion->setOnRadar(true);
-        lifeEnded();    // a nuke or EMP goes off against the rock
+        lifeEnded();    // a nuke goes off against the rock
         destroy();
     }
     setVelocity(vec2FromAngle(getRotation()) * data.speed * size_speed_modifier);

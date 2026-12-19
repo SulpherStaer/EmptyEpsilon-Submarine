@@ -27,7 +27,7 @@ REGISTER_SCRIPT_SUBCLASS(CpuShip, SpaceShip)
     /// They're distinct from orders, which determine the ship's active objectives and are defined by CpuShip:order...() functions.
     /// Combat AI state can be set per CpuShip, defined in the ShipTemplate, or left to "default".
     /// Valid combat AI states are:
-    /// - "default" directly pursues enemies at beam range while making opportunistic missile attacks
+    /// - "default" directly pursues enemies and fires its missiles
     /// - "evasion" maintains distance from enemy weapons and evades attacks
     /// - "fighter" prefers strafing maneuvers and attacks briefly at close range while passing
     /// - "missilevolley" prefers lining up missile attacks from long range
@@ -39,7 +39,7 @@ REGISTER_SCRIPT_SUBCLASS(CpuShip, SpaceShip)
     REGISTER_SCRIPT_CLASS_FUNCTION(CpuShip, orderIdle);
     /// Orders this CpuShip to roam and engage at will, without a specific target.
     /// A Roaming ship can acquire hostile targets within its long-range radar range, and prefers the best hostile target within 2U of its short-range radar range.
-    /// If this ship has weapon tubes but lacks beam weapons and is out of weapons stock, it attempts to Retreat to a weapons restock target within long-range radar range.
+    /// If this ship has weapon tubes and is out of weapons stock, it attempts to Retreat to a weapons restock target within long-range radar range.
     /// Example: ship:orderRoaming()
     REGISTER_SCRIPT_CLASS_FUNCTION(CpuShip, orderRoaming);
     REGISTER_SCRIPT_CLASS_FUNCTION(CpuShip, orderRoamingAt);

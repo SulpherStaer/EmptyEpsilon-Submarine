@@ -125,7 +125,6 @@ Keys::Keys() :
     weapons_select_homing("WEAPONS_SELECT_HOMING", "1"),
     weapons_select_nuke("WEAPONS_SELECT_NUKE", "2"),
     weapons_select_mine("WEAPONS_SELECT_MINE", "3"),
-    weapons_select_emp("WEAPONS_SELECT_EMP", "4"),
     weapons_select_hvli("WEAPONS_SELECT_HVLI", "5"),
     weapons_select_decoy("WEAPONS_SELECT_DECOY", "6"),
     weapons_load_tube{{
@@ -184,16 +183,6 @@ Keys::Keys() :
     }},
     weapons_enemy_next_target("WEAPONS_TARGET_NEXT_ENEMY", "C"),
     weapons_next_target("WEAPONS_TARGET_NEXT", "Z"),
-    weapons_toggle_shields("WEAPONS_SHIELDS_TOGGLE", "S"),
-    weapons_enable_shields("WEAPONS_SHIELDS_ENABLE"),
-    weapons_disable_shields("WEAPONS_SHIELDS_DISABLE"),
-    weapons_shield_calibration_increase("WEAPONS_SHIELD_CALIBRATION_INCREASE", "Period"),
-    weapons_shield_calibration_decrease("WEAPONS_SHIELD_CALIBRATION_DECREASE", "Comma"),
-    weapons_shield_calibration_start("WEAPONS_SHIELD_CALIBRATION_START", "Slash"),
-    weapons_beam_subsystem_target_next("WEAPONS_SUBSYSTEM_TARGET_NEXT", "Quote"),
-    weapons_beam_subsystem_target_previous("WEAPONS_SUBSYSTEM_TARGET_PREVIOUS", "SemiColon"),
-    weapons_beam_frequence_increase("WEAPONS_FREQUENCY_INCREASE", "M"),
-    weapons_beam_frequence_decrease("WEAPONS_FREQUENCY_DECREASE", "N"),
     weapons_toggle_aim_lock("WEAPONS_AIM_LOCK_TOGGLE"),
     weapons_enable_aim_lock("WEAPONS_AIM_LOCK_ENABLE"),
     weapons_disable_aim_lock("WEAPONS_AIM_LOCK_DISABLE"),
@@ -351,7 +340,6 @@ void Keys::init()
     weapons_select_homing.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Select homing"));
     weapons_select_nuke.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Select nuke"));
     weapons_select_mine.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Select mine"));
-    weapons_select_emp.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Select EMP"));
     weapons_select_hvli.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Select HVLI"));
     weapons_select_decoy.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Select decoy"));
     for(auto n = 0u; n < weapons_load_tube.size(); n++)
@@ -362,16 +350,6 @@ void Keys::init()
     }
     weapons_enemy_next_target.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Select next hostile target"));
     weapons_next_target.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Select next target (any)"));
-    weapons_toggle_shields.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Toggle shields"));
-    weapons_enable_shields.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Enable shields"));
-    weapons_disable_shields.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Disable shields"));
-    weapons_shield_calibration_increase.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Increase shield frequency target"));
-    weapons_shield_calibration_decrease.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Decrease shield frequency target"));
-    weapons_shield_calibration_start.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Start shield calibration"));
-    weapons_beam_subsystem_target_next.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Next beam subsystem target type"));
-    weapons_beam_subsystem_target_previous.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Previous beam subsystem target type"));
-    weapons_beam_frequence_increase.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Increase beam frequency"));
-    weapons_beam_frequence_decrease.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Decrease beam frequency"));
     weapons_toggle_aim_lock.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Toggle missile aim lock"));
     weapons_enable_aim_lock.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Enable missile aim lock"));
     weapons_disable_aim_lock.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Disable missile aim lock"));

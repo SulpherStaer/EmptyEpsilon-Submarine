@@ -18,14 +18,12 @@ private:
     GuiKeyValueDisplay* energy_display;
     GuiKeyValueDisplay* heading_display;
     GuiKeyValueDisplay* velocity_display;
-    GuiKeyValueDisplay* shields_display;
 
     TargetsContainer targets;
     GuiRadarView* radar;
     GuiRotationDial* missile_aim;
     GuiMissileTubeControls* tube_controls;
     GuiToggleButton* lock_aim;
-    GuiElement* beam_info_box;
     bool drag_rotate;
 public:
     TacticalScreen(GuiContainer* owner);

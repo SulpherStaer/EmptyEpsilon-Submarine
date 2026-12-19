@@ -9,7 +9,6 @@
 class GuiListbox;
 class GuiRadarView;
 class GuiKeyValueDisplay;
-class GuiFrequencyCurve;
 class GuiScrollText;
 class GuiButton;
 class GuiScanTargetButton;
@@ -47,11 +46,8 @@ public:
     GuiKeyValueDisplay* info_faction;
     GuiKeyValueDisplay* info_type;
     GuiButton* info_type_button;
-    GuiKeyValueDisplay* info_shields;
     GuiKeyValueDisplay* info_hull;
     GuiScrollText* info_description;
-    GuiFrequencyCurve* info_shield_frequency;
-    GuiFrequencyCurve* info_beam_frequency;
     GuiKeyValueDisplay* info_system[SYS_COUNT];
 
     GuiToggleButton* probe_view_button;

@@ -68,7 +68,6 @@ public:
     sp::io::Keybinding weapons_select_homing;
     sp::io::Keybinding weapons_select_nuke;
     sp::io::Keybinding weapons_select_mine;
-    sp::io::Keybinding weapons_select_emp;
     sp::io::Keybinding weapons_select_hvli;
     sp::io::Keybinding weapons_select_decoy;
     std::array<sp::io::Keybinding, 16> weapons_load_tube;
@@ -76,16 +75,6 @@ public:
     std::array<sp::io::Keybinding, 16> weapons_fire_tube;
     sp::io::Keybinding weapons_enemy_next_target;
     sp::io::Keybinding weapons_next_target;
-    sp::io::Keybinding weapons_toggle_shields;
-    sp::io::Keybinding weapons_enable_shields;
-    sp::io::Keybinding weapons_disable_shields;
-    sp::io::Keybinding weapons_shield_calibration_increase;
-    sp::io::Keybinding weapons_shield_calibration_decrease;
-    sp::io::Keybinding weapons_shield_calibration_start;
-    sp::io::Keybinding weapons_beam_subsystem_target_next;
-    sp::io::Keybinding weapons_beam_subsystem_target_previous;
-    sp::io::Keybinding weapons_beam_frequence_increase;
-    sp::io::Keybinding weapons_beam_frequence_decrease;
     sp::io::Keybinding weapons_toggle_aim_lock;
     sp::io::Keybinding weapons_enable_aim_lock;
     sp::io::Keybinding weapons_disable_aim_lock;

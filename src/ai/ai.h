@@ -19,8 +19,6 @@ protected:
      */
     float missile_fire_delay;
     bool has_missiles;
-    bool has_beams;
-    float beam_weapon_range;
     float short_range;
     float long_range;
     float relay_range;
@@ -89,8 +87,6 @@ protected:
         {
         case MW_Nuke:
             return 250;
-        case MW_EMP:
-            return 150;
         case MW_HVLI:
             return 20;
         case MW_Decoy:

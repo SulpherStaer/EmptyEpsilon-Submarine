@@ -48,21 +48,12 @@ GuiObjectTweak::GuiObjectTweak(GuiContainer* owner, ETweakType tweak_type)
         list->addEntry(tr("tab", "Asteroid"), "");
     }
 
-
-    if (tweak_type == TW_Ship || tweak_type == TW_Player || tweak_type == TW_Station)
-    {
-        pages.push_back(new GuiShipTweakShields(this));
-        list->addEntry(tr("tab", "Shields"), "");
-    }
-
     if (tweak_type == TW_Ship || tweak_type == TW_Player)
     {
         pages.push_back(new GuiShipTweakMissileTubes(this));
         list->addEntry(tr("tab", "Tubes"), "");
         pages.push_back(new GuiShipTweakMissileWeapons(this));
         list->addEntry(tr("tab", "Missiles"), "");
-        pages.push_back(new GuiShipTweakBeamweapons(this));
-        list->addEntry(tr("tab", "Beams"), "");
         pages.push_back(new GuiShipTweakSystems(this));
         list->addEntry(tr("tab", "Systems"), "");
         pages.push_back(new GuiShipTweakSystemPowerFactors(this));
@@ -474,185 +465,6 @@ void GuiShipTweakMissileTubes::open(P<SpaceObject> target)
     missile_tube_amount_selector->setSelectionIndex(ship->weapon_tube_count);
 }
 
-GuiShipTweakShields::GuiShipTweakShields(GuiContainer* owner)
-: GuiTweakPage(owner)
-{
-    auto left_col = new GuiElement(this, "LEFT_LAYOUT");
-    left_col->setPosition(50, 25, sp::Alignment::TopLeft)->setSize(300, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
-
-    auto right_col = new GuiElement(this, "RIGHT_LAYOUT");
-    right_col->setPosition(-25, 25, sp::Alignment::TopRight)->setSize(300, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
-
-    for(int n=0; n<max_shield_count; n++)
-    {
-        (new GuiLabel(left_col, "", tr("Shield {id_shield} max:").format({{"id_shield", string(n + 1)}}), 20))->setSize(GuiElement::GuiSizeMax, 30);
-        shield_max_slider[n] = new GuiSlider(left_col, "", 0.0, 500, 0.0, [this, n](float value) {
-            target->shield_max[n] = round(value);
-            target->shield_level[n] = std::min(target->shield_level[n], target->shield_max[n]);
-        });
-        shield_max_slider[n]->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
-    }
-
-    for(int n=0; n<max_shield_count; n++)
-    {
-        (new GuiLabel(right_col, "", tr("Shield {id_shield}:").format({{"id_shield", string(n + 1)}}), 20))->setSize(GuiElement::GuiSizeMax, 30);
-        shield_slider[n] = new GuiSlider(right_col, "", 0.0, 500, 0.0, [this, n](float value) {
-            target->shield_level[n] = std::min(roundf(value), target->shield_max[n]);
-        });
-        shield_slider[n]->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
-    }
-}
-
-void GuiShipTweakShields::onDraw(sp::RenderTarget& renderer)
-{
-    for(int n=0; n<max_shield_count; n++)
-    {
-        shield_slider[n]->setValue(target->shield_level[n]);
-        shield_max_slider[n]->setValue(target->shield_max[n]);
-
-        // Set range to 0 on all unused shields, since values set there by GM are not reflected by the game anyways.
-        if(target->shield_count>n) {
-            shield_slider[n]->setRange(0.0, 500);
-            shield_max_slider[n]->setRange(0.0, 500);
-        }
-        else{
-            shield_slider[n]->setRange(0.0, 0);
-            shield_max_slider[n]->setRange(0.0, 0);
-        }
-    }
-}
-
-void GuiShipTweakShields::open(P<SpaceObject> target)
-{
-    P<ShipTemplateBasedObject> ship = target;
-    this->target = ship;
-
-    for(int n = 0; n < max_shield_count; n++)
-    {
-        shield_max_slider[n]->clearSnapValues()->addSnapValue(ship->ship_template->shield_level[n], 5.0f);
-    }
-}
-
-GuiShipTweakBeamweapons::GuiShipTweakBeamweapons(GuiContainer* owner)
-: GuiTweakPage(owner)
-{
-    beam_index = 0;
-
-    auto left_col = new GuiElement(this, "LEFT_LAYOUT");
-    left_col->setPosition(50, 25, sp::Alignment::TopLeft)->setSize(300, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
-    auto right_col = new GuiElement(this, "RIGHT_LAYOUT");
-    right_col->setPosition(-25, 25, sp::Alignment::TopRight)->setSize(300, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
-
-    GuiSelector* index_selector = new GuiSelector(left_col, "", [this](int index, string value)
-    {
-        beam_index = index;
-    });
-    index_selector->setSize(GuiElement::GuiSizeMax, 40);
-    for(int n=0; n<max_beam_weapons; n++)
-        index_selector->addEntry(tr("Beam: {id_beam}").format({{"id_beam", string(n + 1)}}), "");
-    index_selector->setSelectionIndex(0);
-
-    (new GuiLabel(right_col, "", tr("beam", "Arc:"), 20))->setSize(GuiElement::GuiSizeMax, 30);
-    arc_slider = new GuiSlider(right_col, "", 0.0, 360.0, 0.0, [this](float value) {
-        target->beam_weapons[beam_index].setArc(roundf(value));
-    });
-    arc_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 30);
-
-    (new GuiLabel(right_col, "", tr("beam", "Direction:"), 20))->setSize(GuiElement::GuiSizeMax, 30);
-    direction_slider = new GuiSlider(right_col, "", -180.0, 180.0, 0.0, [this](float value) {
-        target->beam_weapons[beam_index].setDirection(roundf(value));
-    });
-    direction_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 30);
-
-    (new GuiLabel(right_col, "", tr("beam", "Turret arc:"), 20))->setSize(GuiElement::GuiSizeMax, 30);
-    turret_arc_slider = new GuiSlider(right_col, "", 0.0, 360.0, 0.0, [this](float value) {
-        target->beam_weapons[beam_index].setTurretArc(roundf(value));
-    });
-    turret_arc_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 30);
-
-    (new GuiLabel(right_col, "", tr("beam", "Turret direction:"), 20))->setSize(GuiElement::GuiSizeMax, 30);
-    turret_direction_slider = new GuiSlider(right_col, "", -180.0, 180.0, 0.0, [this](float value) {
-        target->beam_weapons[beam_index].setTurretDirection(roundf(value));
-    });
-    turret_direction_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 30);
-
-    (new GuiLabel(right_col, "", tr("beam", "Turret rotation rate:"), 20))->setSize(GuiElement::GuiSizeMax, 30);
-    // 25 is an arbitrary limit to add granularity; values greater than 25
-    // result in practicaly instantaneous turret rotation anyway.
-    turret_rotation_rate_slider = new GuiSlider(right_col, "", 0.0, 250.0, 0.0, [this](float value) {
-        // Divide a large value for granularity.
-        if (value > 0)
-            target->beam_weapons[beam_index].setTurretRotationRate(value / 10.0f);
-        else
-            target->beam_weapons[beam_index].setTurretRotationRate(0.0f);
-    });
-    turret_rotation_rate_slider->setSize(GuiElement::GuiSizeMax, 30);
-    // Override overlay label.
-    turret_rotation_rate_overlay_label = new GuiLabel(turret_rotation_rate_slider, "", "", 30);
-    turret_rotation_rate_overlay_label->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
-
-    (new GuiLabel(right_col, "", tr("beam", "Range:"), 20))->setSize(GuiElement::GuiSizeMax, 30);
-    range_slider = new GuiSlider(right_col, "", 0.0, 5000.0, 0.0, [this](float value) {
-        target->beam_weapons[beam_index].setRange(roundf(value / 100) * 100);
-    });
-    range_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 30);
-
-    (new GuiLabel(right_col, "", tr("beam", "Cycle time:"), 20))->setSize(GuiElement::GuiSizeMax, 30);
-    cycle_time_slider = new GuiSlider(right_col, "", 0.1, 20.0, 0.0, [this](float value) {
-        target->beam_weapons[beam_index].setCycleTime(value);
-    });
-    cycle_time_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 30);
-
-    (new GuiLabel(right_col, "", tr("beam", "Energy used per fire:"), 20))->setSize(GuiElement::GuiSizeMax, 30);
-    energy_per_fire_slider = new GuiSlider(right_col, "", 0.0, 20.0, 0.0, [this](float value) {
-        target->beam_weapons[beam_index].setEnergyPerFire(value);
-    });
-    energy_per_fire_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 30);
-
-    (new GuiLabel(right_col, "", tr("beam", "Heat generated per fire:"), 20))->setSize(GuiElement::GuiSizeMax, 30);
-    heat_per_fire_slider = new GuiSlider(right_col, "", 0.0, 250.0, 0.0, [this](float value) {
-        // Divide a large value for granularity.
-        if (value > 0)
-            target->beam_weapons[beam_index].setHeatPerFire(value / 100.0f);
-        else
-            target->beam_weapons[beam_index].setHeatPerFire(0.0f);
-    });
-    heat_per_fire_slider->setSize(GuiElement::GuiSizeMax, 30);
-    // Override overlay label.
-    heat_per_fire_overlay_label = new GuiLabel(heat_per_fire_slider, "", "", 30);
-    heat_per_fire_overlay_label->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
-
-    (new GuiLabel(right_col, "", tr("beam", "Damage:"), 20))->setSize(GuiElement::GuiSizeMax, 30);
-    damage_slider = new GuiSlider(right_col, "", 0.1, 50.0, 0.0, [this](float value) {
-        target->beam_weapons[beam_index].setDamage(value);
-    });
-    damage_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 30);
-}
-
-void GuiShipTweakBeamweapons::onDraw(sp::RenderTarget& renderer)
-{
-    target->drawOnRadar(renderer, glm::vec2(rect.position.x - 150.0f + rect.size.x / 2.0f, rect.position.y + rect.size.y * 0.66f), 300.0f / 5000.0f, 0, false);
-
-    arc_slider->setValue(target->beam_weapons[beam_index].getArc());
-    direction_slider->setValue(angleDifference(0.0f, target->beam_weapons[beam_index].getDirection()));
-    range_slider->setValue(target->beam_weapons[beam_index].getRange());
-    turret_arc_slider->setValue(target->beam_weapons[beam_index].getTurretArc());
-    turret_direction_slider->setValue(angleDifference(0.0f, target->beam_weapons[beam_index].getTurretDirection()));
-    turret_rotation_rate_slider->setValue(target->beam_weapons[beam_index].getTurretRotationRate() * 10.0f);
-    turret_rotation_rate_overlay_label->setText(string(target->beam_weapons[beam_index].getTurretRotationRate()));
-    cycle_time_slider->setValue(target->beam_weapons[beam_index].getCycleTime());
-    energy_per_fire_slider->setValue(target->beam_weapons[beam_index].getEnergyPerFire());
-    heat_per_fire_slider->setValue(target->beam_weapons[beam_index].getHeatPerFire() * 100.0f);
-    heat_per_fire_overlay_label->setText(string(target->beam_weapons[beam_index].getHeatPerFire()));
-    damage_slider->setValue(target->beam_weapons[beam_index].getDamage());
-}
-
-void GuiShipTweakBeamweapons::open(P<SpaceObject> target)
-{
-    P<SpaceShip> ship = target;
-    this->target = ship;
-}
-
 GuiShipTweakSystems::GuiShipTweakSystems(GuiContainer* owner)
 : GuiTweakPage(owner)
 {
@@ -1041,67 +853,6 @@ GuiShipTweakPlayer2::GuiShipTweakPlayer2(GuiContainer* owner)
     });
     scan_probes_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
 
-    energy_shield_per_second = new GuiLabel(left_col, "", "", 30);
-    energy_shield_per_second->setSize(GuiElement::GuiSizeMax, 50);
-    desired_energy_shield_per_second = new GuiTextEntry(left_col, "", "");
-    desired_energy_shield_per_second->setSize(GuiElement::GuiSizeMax, 30);
-    desired_energy_shield_per_second->enterCallback([this](const string& text)
-        {
-            // Perform safe conversion (typos can happen).
-            char* end = nullptr;
-            auto converted = strtof(text.c_str(), &end);
-            if (converted == 0.f && end == text.c_str())
-            {
-                // failed - reset text to current value.
-                desired_energy_shield_per_second->setText(string(this->target->getEnergyShieldUsePerSecond(), 2));
-            }
-            else
-            {
-                // apply!
-                this->target->setEnergyShieldUsePerSecond(converted);
-            }
-        });
-
-    // Right column
-    // Can scan bool
-    can_scan = new GuiToggleButton(right_col, "", tr("button", "Can scan"), [this](bool value) {
-        target->setCanScan(value);
-    });
-    can_scan->setSize(GuiElement::GuiSizeMax, 40);
-
-    // Can dock bool
-    can_dock = new GuiToggleButton(right_col, "", tr("button", "Can dock"), [this](bool value) {
-        target->setCanDock(value);
-    });
-    can_dock->setSize(GuiElement::GuiSizeMax, 40);
-
-    // Can combat maneuver bool
-    can_combat_maneuver = new GuiToggleButton(right_col, "", tr("button", "Can combat maneuver"), [this](bool value) {
-        target->setCanCombatManeuver(value);
-    });
-    can_combat_maneuver->setSize(GuiElement::GuiSizeMax, 40);
-
-    // Can self destruct bool
-    can_self_destruct = new GuiToggleButton(right_col, "", tr("button", "Can self destruct"), [this](bool value) {
-        target->setCanSelfDestruct(value);
-    });
-    can_self_destruct->setSize(GuiElement::GuiSizeMax, 40);
-
-    // Can launch probe bool
-    can_launch_probe = new GuiToggleButton(right_col, "", tr("button", "Can launch probes"), [this](bool value) {
-        target->setCanLaunchProbe(value);
-    });
-    can_launch_probe->setSize(GuiElement::GuiSizeMax, 40);
-
-    auto_coolant_enabled = new GuiToggleButton(right_col, "", tr("button", "Auto coolant"), [this](bool value) {
-        target->setAutoCoolant(value);
-    });
-    auto_coolant_enabled->setSize(GuiElement::GuiSizeMax, 40);
-
-    auto_repair_enabled = new GuiToggleButton(right_col, "", tr("button", "Auto repair"), [this](bool value) {
-        target->commandSetAutoRepair(value);
-    });
-    auto_repair_enabled->setSize(GuiElement::GuiSizeMax, 40);
 }
 
 void GuiShipTweakPlayer2::onDraw(sp::RenderTarget& renderer)
@@ -1117,11 +868,6 @@ void GuiShipTweakPlayer2::onDraw(sp::RenderTarget& renderer)
     can_launch_probe->setValue(target->getCanLaunchProbe());
     auto_coolant_enabled->setValue(target->auto_coolant_enabled);
     auto_repair_enabled->setValue(target->auto_repair_enabled);
-    
-    energy_shield_per_second->setText(tr("player_tweak", "Shields (E/s): {energy_per_second}").format({ {"energy_per_second", string(target->getEnergyShieldUsePerSecond())} }));
-
-    energy_shield_per_second->setVisible(target->hasShield());
-    desired_energy_shield_per_second->setVisible(energy_shield_per_second->isVisible());
 }
 
 void GuiShipTweakPlayer2::open(P<SpaceObject> target)

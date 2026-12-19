@@ -101,12 +101,12 @@ EEHttpServer::EEHttpServer(int port, string static_file_path)
 
         Syntax: /set.lua?someFunction('arg')&otherFunction(1,2,3)
 
-        Example Setter: /set.lua?setShieldsActive(true)&setSpeed(200, 3)
+        Example Setter: /set.lua?setCanDock(false)&setSpeed(200, 3)
         Creates the following LUA-code:
 
         object = getPlayerShip(-1)
         if object == nil then return {error = "No valid object"} end
-        object:setShieldsActive(true);
+        object:setCanDock(false);
         object:setSpeed(200, 3);
 
         Returns nothing, or ERROR on failure.

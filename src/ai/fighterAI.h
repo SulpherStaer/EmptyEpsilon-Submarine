@@ -8,8 +8,7 @@ class FighterAI : public ShipAI
     enum
     {
         dive,
-        evade,
-        recharge
+        evade
     } attack_state;
     float timeout;
     float evade_direction = 0.0f;

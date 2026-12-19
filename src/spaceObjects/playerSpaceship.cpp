@@ -32,10 +32,6 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     /// Returns "Normal", "YELLOW ALERT", "RED ALERT", which differ from the valid values for PlayerSpaceship:commandSetAlertLevel().
     /// Example: player:getAlertLevel()
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, getAlertLevel);
-    /// Defines whether this PlayerSpaceship's shields are raised (true) or lowered (false).
-    /// Compare to CpuShips, whose shields are always active.
-    /// Example: player:setShieldsActive(true)
-    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, setShieldsActive);
     /// Adds a message to this PlayerSpaceship's log.
     /// Takes a string as the message and a color applied to the logged message.
     /// Example: player:addToShipLog("Acknowledged","yellow") -- adds "Acknowledged" in yellow to the `player` ship's log
@@ -104,13 +100,6 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     /// Example: player:getEnergyLevelMax()
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, getEnergyLevelMax);
 
-    /// Returns how much energy is consumed per second by this PlayerSpaceship's shields while active.
-    /// Example: player:getEnergyShieldUsePerSecond()
-    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, getEnergyShieldUsePerSecond);
-    /// Sets how much energy is consumed per second by this PlayerSpaceship's shields while active.
-    /// Example: player:setEnergyShieldUsePerSecond(1.5)
-    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, setEnergyShieldUsePerSecond);
-
     /// Sets the maximum amount of coolant available to engineering on this PlayerSpaceship.
     /// Defaults to 10, which by default allows engineering to set 100% coolant on one system.
     /// Valid values are 0 or any positive number.
@@ -169,15 +158,6 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     /// Example: player:removeCustom("show_coolant_max") -- removes the custom item named "show_coolant_max"
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, removeCustom);
 
-    /// Returns the index of the ESystem targeted by this PlayerSpaceship's weapons.
-    /// Returns -1 for the hull.
-    /// Example: player:getBeamSystemTarget()
-    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, getBeamSystemTarget);
-    /// Returns the name of the ESystem targeted by this PlayerSpaceship's weapons.
-    /// Returns "UNKNOWN" for the hull.
-    /// Example: player:getBeamSystemTargetName()
-    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, getBeamSystemTargetName);
-
     /// Commands this PlayerSpaceship to set a new target rotation.
     /// A value of 0 is equivalent to a heading of 90 degrees ("east").
     /// Accepts 0, positive, or negative values.
@@ -212,9 +192,6 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     /// Commands this PlayerSpaceship to fire the given weapons tube with the given SpaceObject as its target.
     /// Example: player:commandFireTubeAtTarget(0,enemy) -- command firing tube 0 at target `enemy`
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandFireTubeAtTarget);
-    /// Commands this PlayerSpaceship to raise (true) or lower (false) its shields.
-    /// Example: player:commandSetShields(true) -- command raising shields
-    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandSetShields);
     /// Commands this PlayerSpaceship to start (true) or stop (false) charging its hull capacitor.
     /// It only fills while the "hullcharger" system has at least PlayerSpaceship::hull_charger_min_power (150%) power.
     /// Example: player:commandChargeHull(true)
@@ -283,19 +260,6 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     /// Crews set to move automatically don't respect crew collisions, allowing multiple crew to occupy a single space.
     /// Example: player:commandSetAutoRepair(true)
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandSetAutoRepair);
-    /// Commands this PlayerSpaceship to set its beam frequency to the given value.
-    /// Valid values are 0 to 20, which map to 400THz to 800THz at 20THz increments. (spaceship.cpp frequencyToString())
-    /// Example: player:commandSetAutoRepair(true)
-    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandSetBeamFrequency);
-    /// Commands this PlayerSpaceship to target the given ship system with its beam weapons.
-    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandSetBeamSystemTarget);
-    /// Sets this SpaceShip's shield frequency index.
-    /// To convert the index to the value used by players, multiply it by 20, then add 400.
-    /// Valid values are 0 (400THz) to 20 (800THz).
-    /// Unlike SpaceShip:setShieldsFrequency(), this initiates shield calibration to change the frequency, which disables shields for a period.
-    /// Example:
-    /// frequency = ship:setShieldsFrequency(10) -- frequency is 600THz
-    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandSetShieldFrequency);
     /// Commands this PlayerSpaceship to add a waypoint at the given coordinates.
     /// This respects the 9-waypoint limit and won't add more waypoints if 9 already exist.
     /// Example: player:commandAddWaypoint(1000,2000)
@@ -454,7 +418,6 @@ static const int16_t CMD_SET_TARGET = 0x0005;
 static const int16_t CMD_LOAD_TUBE = 0x0006;
 static const int16_t CMD_UNLOAD_TUBE = 0x0007;
 static const int16_t CMD_FIRE_TUBE = 0x0008;
-static const int16_t CMD_SET_SHIELDS = 0x0009;
 static const int16_t CMD_SET_MAIN_SCREEN_SETTING = 0x000A; // Overlay is 0x0027
 static const int16_t CMD_SCAN_OBJECT = 0x000B;
 static const int16_t CMD_SCAN_DONE = 0x000C;
@@ -469,9 +432,6 @@ static const int16_t CMD_SEND_TEXT_COMM = 0x0014;
 static const int16_t CMD_SEND_TEXT_COMM_PLAYER = 0x0015;
 static const int16_t CMD_ANSWER_COMM_HAIL = 0x0016;
 static const int16_t CMD_SET_AUTO_REPAIR = 0x0017;
-static const int16_t CMD_SET_BEAM_FREQUENCY = 0x0018;
-static const int16_t CMD_SET_BEAM_SYSTEM_TARGET = 0x0019;
-static const int16_t CMD_SET_SHIELD_FREQUENCY = 0x001A;
 static const int16_t CMD_ADD_WAYPOINT = 0x001B;
 static const int16_t CMD_REMOVE_WAYPOINT = 0x001C;
 static const int16_t CMD_MOVE_WAYPOINT = 0x001D;
@@ -533,13 +493,11 @@ PlayerSpaceship::PlayerSpaceship()
     hull_damage_indicator = 0.0;
     comms_state = CS_Inactive;
     comms_open_delay = 0.0;
-    shield_calibration_delay = 0.0;
     auto_repair_enabled = false;
     auto_coolant_enabled = false;
     max_coolant = max_coolant_per_system;
     scan_probe_stock = max_scan_probes;
     alert_level = AL_Normal;
-    shields_active = false;
     control_code = "";
 
     setFactionId(1);
@@ -562,19 +520,15 @@ PlayerSpaceship::PlayerSpaceship()
     registerMemberReplication(&sonar_labels);
     registerMemberReplication(&sonar_names);
     registerMemberReplication(&energy_level, 0.1);
-    registerMemberReplication(&energy_shield_use_per_second, .5f);
     registerMemberReplication(&max_energy_level);
     registerMemberReplication(&main_screen_setting);
     registerMemberReplication(&main_screen_overlay);
     registerMemberReplication(&scanning_delay, 0.5);
     registerMemberReplication(&scanning_complexity);
     registerMemberReplication(&scanning_depth);
-    registerMemberReplication(&shields_active);
-    registerMemberReplication(&shield_calibration_delay, 0.5);
     registerMemberReplication(&auto_repair_enabled);
     registerMemberReplication(&max_coolant);
     registerMemberReplication(&auto_coolant_enabled);
-    registerMemberReplication(&beam_system_target);
     registerMemberReplication(&comms_state);
     registerMemberReplication(&comms_open_delay, 1.0);
     registerMemberReplication(&comms_reply_message);
@@ -658,13 +612,6 @@ void PlayerSpaceship::update(float delta)
     // If we're flashing the screen for hull damage, tick the fade-out.
     if (hull_damage_indicator > 0)
         hull_damage_indicator -= delta;
-
-    // If shields are calibrating, tick the calibration delay. Factor shield
-    // subsystem effectiveness when determining the tick rate.
-    if (shield_calibration_delay > 0)
-    {
-        shield_calibration_delay -= delta * (getSystemEffectiveness(SYS_FrontShield) + getSystemEffectiveness(SYS_RearShield)) / 2.0f;
-    }
 
     // Docking actions.
     if (docking_state == DS_Docked)
@@ -773,10 +720,6 @@ void PlayerSpaceship::update(float delta)
                 comms_state = CS_ChannelBroken;
         }
 
-        // Consume power if shields are enabled.
-        if (shields_active)
-            useEnergy(delta * getEnergyShieldUsePerSecond());
-
         // Consume power based on subsystem requests and state.
         energy_level += delta * getNetSystemEnergyUsage();
 
@@ -845,12 +788,6 @@ void PlayerSpaceship::update(float delta)
 
         if (energy_level < 0.0f)
             energy_level = 0.0f;
-
-        // If the ship has less than 10 energy, drop shields automatically.
-        if (energy_level < 10.0f)
-        {
-            shields_active = false;
-        }
 
         if (scanning_target)
         {
@@ -1147,11 +1084,7 @@ void PlayerSpaceship::applyTemplateValues()
 
 void PlayerSpaceship::takeHullDamage(float damage_amount, DamageInfo& info)
 {
-    // If taking non-EMP damage, light up the hull damage overlay.
-    if (info.type != DT_EMP)
-    {
-        hull_damage_indicator = 1.5;
-    }
+    hull_damage_indicator = 1.5;
 
     // Take hull damage like any other ship.
     SpaceShip::takeHullDamage(damage_amount, info);
@@ -1634,25 +1567,6 @@ void PlayerSpaceship::onReceiveClientCommand(int32_t client_id, sp::io::DataBuff
                 weapon_tube[tube_nr].fire(missile_target_angle);
         }
         break;
-    case CMD_SET_SHIELDS:
-        {
-            bool active;
-            packet >> active;
-
-            if (shield_calibration_delay <= 0.0f && active != shields_active)
-            {
-                shields_active = active;
-                if (active)
-                {
-                    playSoundOnMainScreen("sfx/shield_up.wav");
-                }
-                else
-                {
-                    playSoundOnMainScreen("sfx/shield_down.wav");
-                }
-            }
-        }
-        break;
     case CMD_SET_MAIN_SCREEN_SETTING:
         packet >> main_screen_setting;
         break;
@@ -1846,45 +1760,6 @@ void PlayerSpaceship::onReceiveClientCommand(int32_t client_id, sp::io::DataBuff
         break;
     case CMD_SET_AUTO_REPAIR:
         packet >> auto_repair_enabled;
-        break;
-    case CMD_SET_BEAM_FREQUENCY:
-        {
-            int32_t new_frequency;
-            packet >> new_frequency;
-            beam_frequency = new_frequency;
-            if (beam_frequency < 0)
-                beam_frequency = 0;
-            if (beam_frequency > SpaceShip::max_frequency)
-                beam_frequency = SpaceShip::max_frequency;
-        }
-        break;
-    case CMD_SET_BEAM_SYSTEM_TARGET:
-        {
-            ESystem system;
-            packet >> system;
-            beam_system_target = system;
-            if (beam_system_target < SYS_None)
-                beam_system_target = SYS_None;
-            if (beam_system_target > ESystem(int(SYS_COUNT) - 1))
-                beam_system_target = ESystem(int(SYS_COUNT) - 1);
-        }
-        break;
-    case CMD_SET_SHIELD_FREQUENCY:
-        if (shield_calibration_delay <= 0.0f)
-        {
-            int32_t new_frequency;
-            packet >> new_frequency;
-            if (new_frequency != shield_frequency)
-            {
-                shield_frequency = new_frequency;
-                shield_calibration_delay = shield_calibration_time;
-                shields_active = false;
-                if (shield_frequency < 0)
-                    shield_frequency = 0;
-                if (shield_frequency > SpaceShip::max_frequency)
-                    shield_frequency = SpaceShip::max_frequency;
-            }
-        }
         break;
     case CMD_ADD_WAYPOINT:
         {
@@ -2150,13 +2025,6 @@ void PlayerSpaceship::commandFireTubeAtTarget(int8_t tubeNumber, P<SpaceObject> 
   commandFireTube(tubeNumber, targetAngle);
 }
 
-void PlayerSpaceship::commandSetShields(bool enabled)
-{
-    sp::io::DataBuffer packet;
-    packet << CMD_SET_SHIELDS << enabled;
-    sendClientCommand(packet);
-}
-
 void PlayerSpaceship::commandMainScreenSetting(EMainScreenSetting mainScreen)
 {
     sp::io::DataBuffer packet;
@@ -2256,27 +2124,6 @@ void PlayerSpaceship::commandSetAutoRepair(bool enabled)
 {
     sp::io::DataBuffer packet;
     packet << CMD_SET_AUTO_REPAIR << enabled;
-    sendClientCommand(packet);
-}
-
-void PlayerSpaceship::commandSetBeamFrequency(int32_t frequency)
-{
-    sp::io::DataBuffer packet;
-    packet << CMD_SET_BEAM_FREQUENCY << frequency;
-    sendClientCommand(packet);
-}
-
-void PlayerSpaceship::commandSetBeamSystemTarget(ESystem system)
-{
-    sp::io::DataBuffer packet;
-    packet << CMD_SET_BEAM_SYSTEM_TARGET << system;
-    sendClientCommand(packet);
-}
-
-void PlayerSpaceship::commandSetShieldFrequency(int32_t frequency)
-{
-    sp::io::DataBuffer packet;
-    packet << CMD_SET_SHIELD_FREQUENCY << frequency;
     sendClientCommand(packet);
 }
 
@@ -2497,11 +2344,6 @@ string PlayerSpaceship::getExportLine()
                 result += ":setSystemPowerRate(\"" + getSystemName(system) + "\", " + string(getSystemPowerRate(system), 2) + ")";
             }
         }
-    }
-
-    if (std::fabs(getEnergyShieldUsePerSecond() - default_energy_shield_use_per_second) > std::numeric_limits<float>::epsilon())
-    {
-        result += ":setEnergyShieldUsePerSecond(" + string(getEnergyShieldUsePerSecond(), 2) + ")";
     }
 
     return result;

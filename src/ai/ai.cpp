@@ -14,8 +14,6 @@ ShipAI::ShipAI(CpuShip* owner)
     missile_fire_delay = 0.0;
 
     has_missiles = false;
-    has_beams = false;
-    beam_weapon_range = 0.0;
     weapon_direction = EWeaponDirection::Front;
 
     update_target_delay = 0.0;
@@ -64,7 +62,7 @@ void ShipAI::run(float delta)
     }
 
     //If we have a target and weapons, engage the target.
-    if (owner->getTarget() && (has_missiles || has_beams))
+    if (owner->getTarget() && has_missiles)
     {
         runAttack(owner->getTarget());
     }else{
@@ -90,22 +88,17 @@ void ShipAI::updateWeaponState(float delta)
     if (missile_fire_delay > 0.0f)
         missile_fire_delay -= delta;
 
-    //Update the weapon state, figure out which direction is our main attack vector. If we have missile and/or beam weapons, and what we should preferer.
+    // Find out whether we have missiles, which is the best one, and which way most of them point.
     has_missiles = false;
-    has_beams = false;
-    beam_weapon_range = 0;
     best_missile_type = MW_None;
 
     float tube_strength_per_direction[4] = {0, 0, 0, 0};
-    float beam_strength_per_direction[4] = {0, 0, 0, 0};
 
     //If we have weapon tubes, load them with torpedoes
     for(int n=0; n<owner->weapon_tube_count; n++)
     {
         WeaponTube& tube = owner->weapon_tube[n];
-        if (tube.isEmpty() && owner->weapon_storage[MW_EMP] > 0 && tube.canLoad(MW_EMP))
-            tube.startLoad(MW_EMP);
-        else if (tube.isEmpty() && owner->weapon_storage[MW_Nuke] > 0 && tube.canLoad(MW_Nuke))
+        if (tube.isEmpty() && owner->weapon_storage[MW_Nuke] > 0 && tube.canLoad(MW_Nuke))
             tube.startLoad(MW_Nuke);
         else if (tube.isEmpty() && owner->weapon_storage[MW_Homing] > 0 && tube.canLoad(MW_Homing))
             tube.startLoad(MW_Homing);
@@ -123,23 +116,8 @@ void ShipAI::updateWeaponState(float delta)
         }
     }
 
-    for(int n=0; n<max_beam_weapons; n++)
-    {
-        BeamWeapon& beam = owner->beam_weapons[n];
-        if (beam.getRange() > 0)
-        {
-            int index = getDirectionIndex(beam.getDirection(), beam.getArc());
-            if (index >= 0)
-            {
-                beam_strength_per_direction[index] += beam.getDamage() / beam.getCycleTime();
-            }
-        }
-    }
-
     int best_tube_index = -1;
     float best_tube_strenght = 0.0;
-    int best_beam_index = -1;
-    float best_beam_strenght = 0.0;
     for(int n=0; n<4; n++)
     {
         if (best_tube_strenght < tube_strength_per_direction[n])
@@ -147,32 +125,10 @@ void ShipAI::updateWeaponState(float delta)
             best_tube_index = n;
             best_tube_strenght = tube_strength_per_direction[n];
         }
-        if (best_beam_strenght < beam_strength_per_direction[n])
-        {
-            best_beam_index = n;
-            best_beam_strenght = beam_strength_per_direction[n];
-        }
     }
 
-    has_beams = best_beam_index > -1;
     has_missiles = best_tube_index > -1;
 
-    if (has_beams)
-    {
-        //Figure out our beam weapon range.
-        for(int n=0; n<max_beam_weapons; n++)
-        {
-            BeamWeapon& beam = owner->beam_weapons[n];
-            if (beam.getRange() > 0)
-            {
-                int index = getDirectionIndex(beam.getDirection(), beam.getArc());
-                if (index == best_beam_index)
-                {
-                    beam_weapon_range += beam.getRange() * (beam.getDamage() / beam.getCycleTime()) / beam_strength_per_direction[index];
-                }
-            }
-        }
-    }
     if (has_missiles)
     {
         float best_missile_strength = 0.0;
@@ -196,14 +152,7 @@ void ShipAI::updateWeaponState(float delta)
         }
     }
 
-    int direction_index = best_tube_index;
-    float* strength_per_direction = tube_strength_per_direction;
-    if (best_beam_strenght > best_tube_strenght)
-    {
-        direction_index = best_beam_index;
-        strength_per_direction = beam_strength_per_direction;
-    }
-    switch(direction_index)
+    switch(best_tube_index)
     {
     case -1:
     case 0:
@@ -211,9 +160,9 @@ void ShipAI::updateWeaponState(float delta)
         break;
     case 1:
     case 3:
-        if (fabs(strength_per_direction[1] - strength_per_direction[3]) < 1.0f)
+        if (fabs(tube_strength_per_direction[1] - tube_strength_per_direction[3]) < 1.0f)
             weapon_direction = EWeaponDirection::Side;
-        else if (direction_index == 1)
+        else if (best_tube_index == 1)
             weapon_direction = EWeaponDirection::Right;
         else
             weapon_direction = EWeaponDirection::Left;
@@ -359,7 +308,7 @@ void ShipAI::runOrders()
         // 1) we are looking for a target
         // 2) we ran out of missiles
         // 3) we have no weapons
-        if (has_missiles || has_beams)
+        if (has_missiles)
         {
             P<SpaceObject> new_target = findBestTarget(owner->getPosition(), relay_range);
             if (new_target)
@@ -492,8 +441,6 @@ void ShipAI::runAttack(P<SpaceObject> target)
     float attack_distance = 4000.0;
     if (has_missiles && best_missile_type == MW_HVLI)
         attack_distance = 2500.0;
-    if (has_beams)
-        attack_distance = beam_weapon_range * 0.7f;
 
     auto position_diff = target->getPosition() - owner->getPosition();
     float distance = glm::length(position_diff);
@@ -521,7 +468,7 @@ void ShipAI::runAttack(P<SpaceObject> target)
     }else{
         if (weapon_direction == EWeaponDirection::Side || weapon_direction == EWeaponDirection::Left || weapon_direction == EWeaponDirection::Right)
         {
-            //We have side beams, find out where we want to attack from.
+            //We have side tubes, find out where we want to attack from.
             auto target_position = target->getPosition();
             auto diff = target_position - owner->getPosition();
             float angle = vec2ToAngle(diff);
@@ -662,17 +609,6 @@ float ShipAI::targetScore(P<SpaceObject> target)
     if (distance < 5000 && has_missiles)
         score += 500;
 
-    if (distance < beam_weapon_range)
-    {
-        for(int n=0; n<max_beam_weapons; n++)
-        {
-            if (distance < owner->beam_weapons[n].getRange())
-            {
-                if (fabs(angleDifference(angle_difference, owner->beam_weapons[n].getDirection())) < owner->beam_weapons[n].getArc() / 2.0f)
-                    score += 1000;
-            }
-        }
-    }
     return score;
 }
 
@@ -760,11 +696,11 @@ float ShipAI::calculateFiringSolution(P<SpaceObject> target, int tube_index)
         return std::numeric_limits<float>::infinity();
     }
 
-    if (type == MW_Nuke || type == MW_EMP)
+    if (type == MW_Nuke)
     {
         auto target_position = target->getPosition();
 
-        //Check if we can sort of safely fire an Nuke/EMP. The target needs to be clear of friendly/neutrals.
+        //Check if we can sort of safely fire a nuke. The target needs to be clear of friendly/neutrals.
         float safety_radius = 1100;
         if (glm::length2(target_position - owner->getPosition()) < safety_radius*safety_radius)
             return std::numeric_limits<float>::infinity();

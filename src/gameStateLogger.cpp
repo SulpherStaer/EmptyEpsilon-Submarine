@@ -301,8 +301,6 @@ void GameStateLogger::writeObjectEntry(JSONGenerator& json, P<SpaceObject> obj)
 
 void GameStateLogger::writeShipEntry(JSONGenerator& json, P<SpaceShip> ship)
 {
-    bool has_beam_weapons = false;
-
     json.write("callsign", ship->getCallSign());
     json.write("faction", ship->getFaction());
     json.write("ship_type", ship->type_name);
@@ -316,15 +314,6 @@ void GameStateLogger::writeShipEntry(JSONGenerator& json, P<SpaceShip> ship)
             json.write("docking", ship->docking_target->getMultiplayerId());
         if (ship->docking_state == DS_Docked)
             json.write("docked", ship->docking_target->getMultiplayerId());
-    }
-    if (ship->shield_count > 0)
-    {
-        if (gameGlobalInfo->use_beam_shield_frequencies)
-            json.write("shield_frequency", ship->shield_frequency);
-        json.startArray("shields");
-        for(int n=0; n<ship->shield_count; n++)
-            json.arrayWrite(ship->shield_level[n]);
-        json.endArray();
     }
     if (ship->weapon_tube_count > 0)
     {
@@ -447,43 +436,6 @@ void GameStateLogger::writeShipEntry(JSONGenerator& json, P<SpaceShip> ship)
             }
             config.endArray();
         }
-        if (ship->shield_count > 0)
-        {
-            config.startArray("shields");
-            for(int n=0; n<ship->shield_count; n++)
-                json.arrayWrite(ship->shield_max[n]);
-            config.endArray();
-        }
-
-        has_beam_weapons = false;
-        for(int n=0; n<max_beam_weapons; n++)
-        {
-            if (ship->beam_weapons[n].getRange() > 0)
-            {
-                if (!has_beam_weapons)
-                    config.startArray("beams");
-                has_beam_weapons = true;
-                JSONGenerator beam = config.arrayCreateDict();
-                beam.write("arc", ship->beam_weapons[n].getArc());
-                beam.write("direction", ship->beam_weapons[n].getDirection());
-                beam.write("range", ship->beam_weapons[n].getRange());
-                beam.write("turret_arc", ship->beam_weapons[n].getTurretArc());
-                beam.write("turret_direction", ship->beam_weapons[n].getTurretDirection());
-                beam.write("damage", ship->beam_weapons[n].getDamage());
-                beam.write("cycle_time", ship->beam_weapons[n].getCycleTime());
-            }
-        }
-        if (has_beam_weapons)
-        {
-            config.endArray();
-        }
-    }
-    if (has_beam_weapons)
-    {
-        if (gameGlobalInfo->use_beam_shield_frequencies)
-            json.write("beam_frequency", ship->beam_frequency);
-        if (ship->beam_system_target != SYS_None)
-            json.write("beam_system_target", getSystemName(ship->beam_system_target));
     }
 }
 
@@ -493,23 +445,9 @@ void GameStateLogger::writeStationEntry(JSONGenerator& json, P<SpaceStation> sta
     json.write("faction", station->getFaction());
     json.write("station_type", station->type_name);
     json.write("hull", station->hull_strength);
-    if (station->shield_count > 0)
-    {
-        json.startArray("shields");
-        for(int n=0; n<station->shield_count; n++)
-            json.arrayWrite(station->shield_level[n]);
-        json.endArray();
-    }
     {
         JSONGenerator config = json.createDict("config");
         config.write("hull", station->hull_max);
-        if (station->shield_count > 0)
-        {
-            config.startArray("shields");
-            for(int n=0; n<station->shield_count; n++)
-                json.arrayWrite(station->shield_max[n]);
-            config.endArray();
-        }
     }
 }
 

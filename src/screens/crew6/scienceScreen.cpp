@@ -9,7 +9,6 @@
 #include "screenComponents/radarView.h"
 #include "screenComponents/rawScannerDataRadarOverlay.h"
 #include "screenComponents/scanTargetButton.h"
-#include "screenComponents/frequencyCurve.h"
 #include "screenComponents/scanningDialog.h"
 #include "screenComponents/databaseView.h"
 #include "screenComponents/alertOverlay.h"
@@ -112,9 +111,6 @@ ScienceScreen::ScienceScreen(GuiContainer* owner, ECrewPosition crew_position)
         }
     });
     info_type_button->setTextSize(20)->setPosition(0, 1, sp::Alignment::TopLeft)->setSize(50, 28);
-    info_shields = new GuiKeyValueDisplay(info_sidebar, "SCIENCE_SHIELDS", 0.4, tr("science", "Shields"), "");
-    info_shields->setSize(GuiElement::GuiSizeMax, 30);
-    info_shields->hide(); // Nothing underwater has shields.
     info_hull = new GuiKeyValueDisplay(info_sidebar, "SCIENCE_HULL", 0.4, tr("science", "Hull"), "");
     info_hull->setSize(GuiElement::GuiSizeMax, 30);
 
@@ -124,12 +120,6 @@ ScienceScreen::ScienceScreen(GuiContainer* owner, ECrewPosition crew_position)
     sidebar_pager = new GuiSelector(info_sidebar, "SIDEBAR_PAGER", [this](int index, string value) {});
     sidebar_pager->setSize(GuiElement::GuiSizeMax, 50)->hide();
 
-    // If the server uses frequencies, add the Tactical sidebar page.
-    if (gameGlobalInfo->use_beam_shield_frequencies)
-    {
-        sidebar_pager->addEntry(tr("scienceTab", "Tactical"), "Tactical");
-    }
-
     // Add sidebar page for systems.
     sidebar_pager->addEntry(tr("scienceTab", "Systems"), "Systems");
 
@@ -138,19 +128,6 @@ ScienceScreen::ScienceScreen(GuiContainer* owner, ECrewPosition crew_position)
 
     // Default the pager to the first item.
     sidebar_pager->setSelectionIndex(0);
-
-    // Prep and hide the frequency graphs.
-    info_shield_frequency = new GuiFrequencyCurve(info_sidebar, "SCIENCE_SHIELD_FREQUENCY", false, true);
-    info_shield_frequency->setSize(GuiElement::GuiSizeMax, 150);
-    info_beam_frequency = new GuiFrequencyCurve(info_sidebar, "SCIENCE_BEAM_FREQUENCY", true, false);
-    info_beam_frequency->setSize(GuiElement::GuiSizeMax, 150);
-
-    // Show shield and beam frequencies only if enabled by the server.
-    if (!gameGlobalInfo->use_beam_shield_frequencies)
-    {
-        info_shield_frequency->hide();
-        info_beam_frequency->hide();
-    }
 
     // List each system's status.
     for(int n = 0; n < SYS_COUNT; n++)
@@ -258,10 +235,7 @@ void ScienceScreen::onDraw(sp::RenderTarget& renderer)
     info_relspeed->setValue("-");
     info_faction->setValue("-");
     info_type->setValue("-");
-    info_shields->setValue("-");
     info_hull->setValue("-");
-    info_shield_frequency->setFrequency(-1)->hide();
-    info_beam_frequency->setFrequency(-1)->hide();
     info_description->hide();
     info_type_button->hide();
     sidebar_pager->hide();
@@ -328,14 +302,13 @@ void ScienceScreen::onDraw(sp::RenderTarget& renderer)
         // deeply we've scanned it.
         if (ship)
         {
-            // On a simple scan or deeper, show the faction, ship type, shields,
+            // On a simple scan or deeper, show the faction, ship type,
             // hull integrity, and database reference button.
             if (ship->getScannedStateFor(my_spaceship) >= SS_SimpleScan)
             {
                 info_faction->setValue(factionInfo[obj->getFactionId()]->getLocaleName());
                 info_type->setValue(ship->getTypeName());
                 info_type_button->show();
-                info_shields->setValue(ship->getShieldDataString());
                 info_hull->setValue(string(int(ceil(ship->getHull()))) + "/" + string(int(ceil(ship->getHullMax()))));
             }
 
@@ -346,23 +319,8 @@ void ScienceScreen::onDraw(sp::RenderTarget& renderer)
                 sidebar_pager->setVisible(sidebar_pager->entryCount() > 1);
 
                 // Check sidebar pager state.
-                if (sidebar_pager_selection == "Tactical")
+                if (sidebar_pager_selection == "Systems")
                 {
-                    info_shield_frequency->show();
-                    info_beam_frequency->show();
-
-                    for(int n = 0; n < SYS_COUNT; n++)
-                    {
-                        info_system[n]->hide();
-                    }
-
-                    info_description->hide();
-                }
-                else if (sidebar_pager_selection == "Systems")
-                {
-                    info_shield_frequency->hide();
-                    info_beam_frequency->hide();
-
                     for(int n = 0; n < SYS_COUNT; n++)
                     {
                         info_system[n]->setVisible(ship->hasSystem(ESystem(n)));
@@ -372,9 +330,6 @@ void ScienceScreen::onDraw(sp::RenderTarget& renderer)
                 }
                 else if (sidebar_pager_selection == "Description")
                 {
-                    info_shield_frequency->hide();
-                    info_beam_frequency->hide();
-
                     for(int n = 0; n < SYS_COUNT; n++)
                     {
                         info_system[n]->hide();
@@ -385,28 +340,6 @@ void ScienceScreen::onDraw(sp::RenderTarget& renderer)
                 else
                 {
                     LOG(WARNING) << "Invalid pager state: " << sidebar_pager_selection;
-                }
-
-                // If beam and shield frequencies are enabled on the server,
-                // populate their graphs.
-                if (gameGlobalInfo->use_beam_shield_frequencies)
-                {
-                    info_shield_frequency->setFrequency(ship->shield_frequency);
-                    info_beam_frequency->setFrequency(ship->beam_frequency);
-
-                    // Show on graph information that target has no shields instead of frequencies. 
-                    info_shield_frequency->setEnemyHasEquipment(ship->getShieldCount() > 0);
-
-                    // Show on graph information that target has no beams instad of frequencies. 
-                    bool has_beams = false;
-                    for(int n = 0; n < max_beam_weapons; n++)
-                    {
-                        if (ship->beam_weapons[n].getRange() > 0.0f) {
-                            has_beams = true;
-                            break;
-                        }
-                    }
-                    info_beam_frequency->setEnemyHasEquipment(has_beams);
                 }
 
                 // Show the status of each subsystem.
@@ -432,7 +365,6 @@ void ScienceScreen::onDraw(sp::RenderTarget& renderer)
             if (station)
             {
                 info_type->setValue(station->template_name);
-                info_shields->setValue(station->getShieldDataString());
                 info_hull->setValue(string(int(ceil(station->getHull()))) + "/" + string(int(ceil(station->getHullMax()))));
             }
         }

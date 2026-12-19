@@ -35,10 +35,6 @@ EngineeringScreen::EngineeringScreen(GuiContainer* owner, ECrewPosition crew_pos
     energy_display->setIcon("gui/icons/energy")->setTextSize(20)->setSize(240, 40);
     hull_display = new GuiKeyValueDisplay(stats, "HULL_DISPLAY", 0.45, tr("health","Hull"), "");
     hull_display->setIcon("gui/icons/hull")->setTextSize(20)->setSize(240, 40);
-    front_shield_display = new GuiKeyValueDisplay(stats, "SHIELDS_DISPLAY", 0.45, tr("shields", "Front"), "");
-    front_shield_display->setIcon("gui/icons/shields-fore")->setTextSize(20)->setSize(240, 40);
-    rear_shield_display = new GuiKeyValueDisplay(stats, "SHIELDS_DISPLAY", 0.45, tr("shields", "Rear"), "");
-    rear_shield_display->setIcon("gui/icons/shields-aft")->setTextSize(20)->setSize(240, 40);
     coolant_display = new GuiKeyValueDisplay(stats, "COOLANT_DISPLAY", 0.45, tr("total","Coolant"), "");
     coolant_display->setIcon("gui/icons/coolant")->setTextSize(20)->setSize(240, 40);
 
@@ -209,20 +205,6 @@ void EngineeringScreen::onDraw(sp::RenderTarget& renderer)
             hull_display->setColor(glm::u8vec4(255, 0, 0, 255));
         else
             hull_display->setColor(glm::u8vec4{255,255,255,255});
-        front_shield_display->setValue(string(my_spaceship->getShieldPercentage(0)) + "%");
-        if (my_spaceship->hasSystem(SYS_FrontShield))
-        {
-            front_shield_display->show();
-        } else {
-            front_shield_display->hide();
-        }
-        rear_shield_display->setValue(string(my_spaceship->getShieldPercentage(1)) + "%");
-        if (my_spaceship->hasSystem(SYS_RearShield))
-        {
-            rear_shield_display->show();
-        } else {
-            rear_shield_display->hide();
-        }
         coolant_display->setValue(toNearbyIntString(my_spaceship->max_coolant * 10) + "%");
 
         float total_coolant_used = 0.0f;
@@ -294,19 +276,6 @@ void EngineeringScreen::onDraw(sp::RenderTarget& renderer)
                     effectiveness = (1.0f + effectiveness) / 2.0f;
                 addSystemEffect(tr("Energy production"),  tr("{energy}/min").format({{"energy", string(effectiveness * - my_spaceship->getSystemPowerUserFactor(selected_system) * 60.0f, 1)}}));
                 break;
-            case SYS_BeamWeapons:
-                addSystemEffect(tr("Firing rate"), toNearbyIntString(effectiveness * 100) + "%");
-                // If the ship has a turret, also note that the rotation rate
-                // is affected.
-                for(int n = 0; n < max_beam_weapons; n++)
-                {
-                    if (my_spaceship->beam_weapons[n].getTurretArc() > 0)
-                    {
-                        addSystemEffect(tr("Engineer", "Turret rotation rate"), toNearbyIntString(effectiveness * 100) + "%");
-                        break;
-                    }
-                }
-                break;
             case SYS_MissileSystem:
                 addSystemEffect(tr("missile","Reload rate"), toNearbyIntString(effectiveness * 100) + "%");
                 break;
@@ -320,39 +289,11 @@ void EngineeringScreen::onDraw(sp::RenderTarget& renderer)
                 if (my_spaceship->combat_maneuver_boost_speed > 0.0f || my_spaceship->combat_maneuver_strafe_speed)
                     addSystemEffect(tr("Combat recharge rate"), toNearbyIntString(((my_spaceship->getSystemEffectiveness(SYS_Maneuver) + my_spaceship->getSystemEffectiveness(SYS_Impulse)) / 2.0f) * 100) + "%");
                 break;
-            case SYS_FrontShield:
-                if (gameGlobalInfo->use_beam_shield_frequencies)
-                    addSystemEffect(tr("shields","Calibration speed"), toNearbyIntString((my_spaceship->getSystemEffectiveness(SYS_FrontShield) + my_spaceship->getSystemEffectiveness(SYS_RearShield)) / 2.0f * 100) + "%");
-                addSystemEffect(tr("shields","Charge rate"), toNearbyIntString(effectiveness * 100) + "%");
-                {
-                    DamageInfo di;
-                    di.type = DT_Kinetic;
-                    float damage_negate = 1.0f - my_spaceship->getShieldDamageFactor(di, 0);
-                    if (damage_negate < 0.0f)
-                        addSystemEffect(tr("Extra damage"), toNearbyIntString(-damage_negate * 100) + "%");
-                    else
-                        addSystemEffect(tr("Damage negate"), toNearbyIntString(damage_negate * 100) + "%");
-                }
-                break;
             case SYS_HullCharger:
                 {
                     int minimum = int(std::lround(PlayerSpaceship::hull_charger_min_power * 100.0f));
                     addSystemEffect(tr("hullcharger", "Power needed"), string(minimum) + "%");
                     addSystemEffect(tr("hullcharger", "Charger"), my_spaceship->isHullChargerPowered() ? tr("hullcharger", "Ready") : tr("hullcharger", "Off"));
-                }
-                break;
-            case SYS_RearShield:
-                if (gameGlobalInfo->use_beam_shield_frequencies)
-                    addSystemEffect(tr("shields","Calibration speed"), toNearbyIntString((my_spaceship->getSystemEffectiveness(SYS_FrontShield) + my_spaceship->getSystemEffectiveness(SYS_RearShield)) / 2.0f * 100) + "%");
-                addSystemEffect(tr("shields","Charge rate"), toNearbyIntString(effectiveness * 100) + "%");
-                {
-                    DamageInfo di;
-                    di.type = DT_Kinetic;
-                    float damage_negate = 1.0f - my_spaceship->getShieldDamageFactor(di, my_spaceship->shield_count - 1);
-                    if (damage_negate < 0.0f)
-                        addSystemEffect(tr("Extra damage"), toNearbyIntString(-damage_negate * 100) + "%");
-                    else
-                        addSystemEffect(tr("Damage negate"), toNearbyIntString(damage_negate * 100) + "%");
                 }
                 break;
             default:

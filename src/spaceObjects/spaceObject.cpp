@@ -148,11 +148,11 @@ REGISTER_SCRIPT_CLASS_NO_CREATE(SpaceObject)
     /// Deals a specific amount of a specific type of damage to this SpaceObject.
     /// Requires a numeric value for the damage amount, and accepts an optional DamageInfo type.
     /// The optional DamageInfo parameter can be empty, which deals "energy" damage, or a string that indicates which type of damage to deal.
-    /// Valid damage types are "energy", "kinetic", and "emp".
-    /// If you specify a damage type, you can also optionally specify the location of the damage's origin, for instance to damage a specific shield segment on the target.
+    /// Valid damage types are "energy" and "kinetic".
+    /// If you specify a damage type, you can also optionally specify the location of the damage's origin.
     /// SpaceObjects by default do not implement damage, instead leaving it to be overridden by specialized subclasses.
     /// Examples:
-    /// obj:takeDamage(20, "emp", 1000, 0) -- deals 20 EMP damage as if it had originated from coordinates 1000,0
+    /// obj:takeDamage(20, "kinetic", 1000, 0) -- deals 20 kinetic damage as if it had originated from coordinates 1000,0
     /// obj:takeDamage(20) -- deals 20 energy damage
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, takeDamage);
     /// Sets this SpaceObject's description in unscanned and scanned states.
@@ -636,8 +636,6 @@ template<> void convert<EDamageType>::param(lua_State* L, int& idx, EDamageType&
         dt = DT_Energy;
     else if (str == "kinetic")
         dt = DT_Kinetic;
-    else if (str == "emp")
-        dt = DT_EMP;
 }
 
 // Define a script conversion function for the DamageInfo structure.
@@ -650,26 +648,12 @@ template<> void convert<DamageInfo>::param(lua_State* L, int& idx, DamageInfo& d
         di.type = DT_Energy;
     else if (str == "kinetic")
         di.type = DT_Kinetic;
-    else if (str == "emp")
-        di.type = DT_EMP;
 
     if (!lua_isnumber(L, idx))
         return;
 
     di.location.x = luaL_checknumber(L, idx++);
     di.location.y = luaL_checknumber(L, idx++);
-
-    if (lua_isnil(L, idx))
-        idx++;
-    else if (!lua_isnumber(L, idx))
-        return;
-    else
-        di.frequency = luaL_checkinteger(L, idx++);
-
-    if (!lua_isstring(L, idx))
-        return;
-
-    convert<ESystem>::param(L, idx, di.system_target);
 }
 
 template<> void convert<EScannedState>::param(lua_State* L, int& idx, EScannedState& ss)

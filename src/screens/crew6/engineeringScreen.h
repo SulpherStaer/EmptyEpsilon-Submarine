@@ -21,8 +21,6 @@ private:
 
     GuiKeyValueDisplay* energy_display;
     GuiKeyValueDisplay* hull_display;
-    GuiKeyValueDisplay* front_shield_display;
-    GuiKeyValueDisplay* rear_shield_display;
     GuiKeyValueDisplay* coolant_display;
     GuiSelfDestructButton* self_destruct_button;
     GuiLabel* power_label;

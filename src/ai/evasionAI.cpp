@@ -123,8 +123,6 @@ bool EvasionAI::evadeIfNecessary()
 // calculate how much of a threat an enemy ship is
 float EvasionAI::evasionDangerScore(P<SpaceShip> ship, float scan_radius)
 {
-    float enemy_max_beam_range = 0.0;
-    float enemy_beam_dps = 0.0;
     float enemy_missile_strength = 0.0;
 
     for(int n=0; n<ship->weapon_tube_count; n++)
@@ -136,19 +134,7 @@ float EvasionAI::evasionDangerScore(P<SpaceShip> ship, float scan_radius)
         }
     }
 
-    for(int n=0; n<max_beam_weapons; n++)
-    {
-        BeamWeapon& beam = ship->beam_weapons[n];
-        if (beam.getRange() > 0)
-        {
-            if (beam.getRange() > enemy_max_beam_range)
-                enemy_max_beam_range = beam.getRange();
-            if (beam.getCycleTime() > 0.0f)
-                enemy_beam_dps += beam.getDamage() / beam.getCycleTime();
-        }
-    }
-
-    if (enemy_missile_strength <= 0.0f && (enemy_beam_dps <= 0.0f || enemy_max_beam_range <= 0.0f))
+    if (enemy_missile_strength <= 0.0f)
     {
         // enemy is not a threat
         return 0.0;
@@ -156,19 +142,8 @@ float EvasionAI::evasionDangerScore(P<SpaceShip> ship, float scan_radius)
 
     auto position_difference = ship->getPosition() - owner->getPosition();
     float distance = glm::length(position_difference);
-    enemy_max_beam_range += ship->getRadius() + owner->getRadius();
 
-    float danger = 0.0;
-    if (enemy_missile_strength > 0.0f)
-    {
-        danger += enemy_missile_strength / 10.f * (scan_radius - std::max(distance, 5000.0f)) / (scan_radius - 4000.0f);
-    }
-
-    if (enemy_max_beam_range > 0.0f && distance < 4*enemy_max_beam_range)
-    {
-        // danger falls off the further we are away from beam range
-        danger += enemy_beam_dps * (4*enemy_max_beam_range - std::max(distance, enemy_max_beam_range)) / (3 * enemy_max_beam_range);
-    }
+    float danger = enemy_missile_strength / 10.f * (scan_radius - std::max(distance, 5000.0f)) / (scan_radius - 4000.0f);
 
     if (std::max(ship->getImpulseMaxSpeed().forward,ship->getImpulseMaxSpeed().reverse) 
             > std::max(owner->getImpulseMaxSpeed().forward, owner->getImpulseMaxSpeed().reverse))

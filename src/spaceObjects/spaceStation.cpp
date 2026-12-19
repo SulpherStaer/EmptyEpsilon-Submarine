@@ -39,10 +39,7 @@ void SpaceStation::drawOnRadar(sp::RenderTarget& renderer, glm::vec2 position, f
     float sprite_scale = scale * getRadius() * 1.5f / 32;
 
     if (!long_range)
-    {
         sprite_scale *= 0.7f;
-        drawShieldsOnRadar(renderer, position, scale, rotation, sprite_scale, true);
-    }
     sprite_scale = std::max(0.15f, sprite_scale);
     glm::u8vec4 color{255,255,255,255};
     if (factionInfo[getFactionId()])
@@ -91,16 +88,7 @@ void SpaceStation::destroyedByDamage(DamageInfo& info)
 
     if (info.instigator)
     {
-        float points = 0;
-        if (shield_count > 0)
-        {
-            for(int n=0; n<shield_count; n++)
-            {
-                points += shield_max[n] * 0.1f;
-            }
-            points /= shield_count;
-        }
-        points += hull_max * 0.1f;
+        float points = hull_max * 0.1f;
         if (isEnemy(info.instigator))
             info.instigator->addReputationPoints(points);
         else

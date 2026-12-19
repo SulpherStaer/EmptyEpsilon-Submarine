@@ -9,7 +9,7 @@
 #include "soundManager.h"
 #include "textureManager.h"
 
-/// An ElectricExplosionEffect is a visual electrical explosion used by EMP missiles.
+/// An ElectricExplosionEffect is a visual electrical explosion, shown when a player sub discharges its hull.
 /// This is a cosmetic effect and does not deal damage on its own.
 /// See also the ExplosionEffect class for conventional explosion effects.
 /// Example: elec_explosion = ElectricExplosionEffect():setPosition(500,5000):setSize(20):setOnRadar(true)

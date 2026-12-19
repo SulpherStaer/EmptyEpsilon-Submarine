@@ -13,10 +13,6 @@
 
 #include "screenComponents/missileTubeControls.h"
 #include "screenComponents/aimLock.h"
-#include "screenComponents/shieldsEnableButton.h"
-#include "screenComponents/beamFrequencySelector.h"
-#include "screenComponents/beamTargetSelector.h"
-#include "screenComponents/powerDamageIndicator.h"
 #include "screenComponents/hullBackground.h"
 
 #include "gui/gui2_keyvaluedisplay.h"
@@ -69,25 +65,11 @@ TacticalScreen::TacticalScreen(GuiContainer* owner)
     heading_display->setIcon("gui/icons/heading")->setTextSize(20)->setSize(240, 40);
     velocity_display = new GuiKeyValueDisplay(stats, "VELOCITY_DISPLAY", 0.45, tr("Speed"), "");
     velocity_display->setIcon("gui/icons/speed")->setTextSize(20)->setSize(240, 40);
-    shields_display = new GuiKeyValueDisplay(stats, "SHIELDS_DISPLAY", 0.45, tr("Shields"), "");
-    shields_display->setIcon("gui/icons/shields")->setTextSize(20)->setSize(240, 40);
 
     // Weapon tube loading controls in the bottom left corner.
     tube_controls = new GuiMissileTubeControls(this, "MISSILE_TUBES");
     tube_controls->setPosition(20, -20, sp::Alignment::BottomLeft);
     radar->enableTargetProjections(tube_controls);
-
-    // Beam controls beneath the radar.
-    beam_info_box = nullptr;
-    if (gameGlobalInfo->use_beam_shield_frequencies || gameGlobalInfo->use_system_damage)
-    {
-        beam_info_box = new GuiElement(this, "BEAM_INFO_BOX");
-        beam_info_box->setPosition(0, -20, sp::Alignment::BottomCenter)->setSize(500, 50);
-        (new GuiLabel(beam_info_box, "BEAM_INFO_LABEL", tr("Beams"), 30))->addBackground()->setPosition(0, 0, sp::Alignment::BottomLeft)->setSize(80, 50);
-        (new GuiBeamFrequencySelector(beam_info_box, "BEAM_FREQUENCY_SELECTOR"))->setPosition(80, 0, sp::Alignment::BottomLeft)->setSize(132, 50);
-        (new GuiPowerDamageIndicator(beam_info_box, "", SYS_BeamWeapons, sp::Alignment::CenterLeft))->setPosition(0, 0, sp::Alignment::BottomLeft)->setSize(212, 50);
-        (new GuiBeamTargetSelector(beam_info_box, "BEAM_TARGET_SELECTOR"))->setPosition(0, 0, sp::Alignment::BottomRight)->setSize(288, 50);
-    }
 
     // Weapon tube locking, and manual aiming controls.
     missile_aim = new AimLock(this, "MISSILE_AIM", radar, -90, 360 - 90, 0, [this](float value){
@@ -115,23 +97,6 @@ void TacticalScreen::onDraw(sp::RenderTarget& renderer)
         heading_display->setValue(string(my_spaceship->getHeading(), 1));
         float velocity = glm::length(my_spaceship->getVelocity()) / 1000 * 60;
         velocity_display->setValue(tr("{value} {unit}/min").format({{"value", string(velocity, 1)}, {"unit", DISTANCE_UNIT_1K}}));
-
-        if (beam_info_box)
-            beam_info_box->setVisible(my_spaceship->hasBeamWeapons());
-
-
-        string shields_value = string(my_spaceship->getShieldPercentage(0)) + "%";
-        if (my_spaceship->hasSystem(SYS_RearShield))
-        {
-            shields_value += " " + string(my_spaceship->getShieldPercentage(1)) + "%";
-        }
-        shields_display->setValue(shields_value);
-        if (my_spaceship->hasSystem(SYS_FrontShield) || my_spaceship->hasSystem(SYS_RearShield))
-        {
-            shields_display->show();
-        } else {
-            shields_display->hide();
-        }
 
         targets.set(my_spaceship->getTarget());
     }

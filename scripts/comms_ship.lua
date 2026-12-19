@@ -6,7 +6,7 @@
 -- @script comms_ship
 
 -- NOTE this could be imported
-local MISSILE_TYPES = {"Homing", "Nuke", "Mine", "EMP", "HVLI", "Decoy"}
+local MISSILE_TYPES = {"Homing", "Nuke", "Mine", "HVLI", "Decoy"}
 
 --- Main menu of communication.
 --
@@ -140,24 +140,12 @@ end
 
 --- Return status report of ship.
 --
--- Hull, Shields, Missiles.
+-- Hull, Missiles.
 --
 -- @tparam ShipTemplateBasedObject ship the ship
 -- @treturn string the report
 function getStatusReport(ship)
     local msg = string.format(_("shipAssist-comms", "Hull: %d%%\n"), math.floor(ship:getHull() / ship:getHullMax() * 100))
-
-    local shields = ship:getShieldCount()
-    if shields == 1 then
-        msg = msg .. string.format(_("shipAssist-comms", "Shield: %d%%\n"), math.floor(ship:getShieldLevel(0) / ship:getShieldMax(0) * 100))
-    elseif shields == 2 then
-        msg = msg .. string.format(_("shipAssist-comms", "Front Shield: %d%%\n"), math.floor(ship:getShieldLevel(0) / ship:getShieldMax(0) * 100))
-        msg = msg .. string.format(_("shipAssist-comms", "Rear Shield: %d%%\n"), math.floor(ship:getShieldLevel(1) / ship:getShieldMax(1) * 100))
-    else
-        for n = 0, shields - 1 do
-            msg = msg .. string.format(_("shipAssist-comms", "Shield %d: %d%%\n"), n, math.floor(ship:getShieldLevel(n) / ship:getShieldMax(n) * 100))
-        end
-    end
 
     for i, missile_type in ipairs(MISSILE_TYPES) do
         if ship:getWeaponStorageMax(missile_type) > 0 then

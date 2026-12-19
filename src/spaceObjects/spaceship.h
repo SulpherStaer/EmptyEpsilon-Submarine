@@ -7,7 +7,6 @@
 
 #include "shipTemplateBasedObject.h"
 #include "spaceStation.h"
-#include "spaceshipParts/beamWeapon.h"
 #include "spaceshipParts/weaponTube.h"
 #include "tween.h"
 
@@ -79,7 +78,6 @@ public:
 class SpaceShip : public ShipTemplateBasedObject
 {
 public:
-    constexpr static int max_frequency = 20;
     constexpr static float combat_maneuver_charge_time = 20.0f; /*< Amount of time it takes to fully charge the combat maneuver system */
     constexpr static float combat_maneuver_boost_max_time = 3.0f; /*< Amount of time we can boost with a fully charged combat maneuver system */
     constexpr static float combat_maneuver_strafe_max_time = 3.0f; /*< Amount of time we can strafe with a fully charged combat maneuver system */
@@ -152,18 +150,6 @@ public:
     int8_t weapon_tube_count;
     WeaponTube weapon_tube[max_weapon_tubes];
 
-    /*!
-     * [output] Frequency of beam weapons
-     */
-    int beam_frequency;
-    ESystem beam_system_target;
-    BeamWeapon beam_weapons[max_beam_weapons];
-
-    /**
-     * Frequency setting of the shields.
-     */
-    int shield_frequency;
-
     /// MultiplayerObjectID of the targeted object, or -1 when no target is selected.
     int32_t target_id;
 
@@ -176,7 +162,6 @@ public:
     virtual ~SpaceShip();
 
     virtual void draw3D() override;
-    virtual void draw3DTransparent() override;
     /*!
      * Get this ship's radar signature dynamically modified by the state of its
      * systems and current activity.
@@ -196,8 +181,6 @@ public:
     // Whether moving at this velocity takes the ship up into a seabed wall. A ship that starts inside rock can always
     // get out, because only rock higher than where it is now counts.
     bool isWallAhead(glm::vec2 velocity, float delta);
-    virtual float getShieldRechargeRate(int shield_index) override;
-    virtual float getShieldDamageFactor(DamageInfo& info, int shield_index) override;
 
     /*!
      * Check if the ship can be targeted.
@@ -212,7 +195,6 @@ public:
 
     /*!
      * Spaceship takes damage directly on hull.
-     * This is used when shields are down or by weapons that ignore shields.
      * \param damage_amount Damage to be delt.
      * \param info Information about damage type (usefull for damage reduction, etc)
      */
@@ -272,7 +254,6 @@ public:
      * Check if ship has certain system
      */
     bool hasSystem(ESystem system);
-    bool hasBeamWeapons();
     bool has_hull_charger = false;   // player subs only; set by their constructor on every machine
 
     /*!
@@ -352,77 +333,6 @@ public:
     void setSonarRange(float range) { sonar_range = range; }
     float getSonarRange() { return sonar_range; }
 
-    float getBeamWeaponArc(int index) { if (index < 0 || index >= max_beam_weapons) return 0.0; return beam_weapons[index].getArc(); }
-    float getBeamWeaponDirection(int index) { if (index < 0 || index >= max_beam_weapons) return 0.0; return beam_weapons[index].getDirection(); }
-    float getBeamWeaponRange(int index) { if (index < 0 || index >= max_beam_weapons) return 0.0; return beam_weapons[index].getRange(); }
-
-    float getBeamWeaponTurretArc(int index)
-    {
-        if (index < 0 || index >= max_beam_weapons)
-            return 0.0;
-        return beam_weapons[index].getTurretArc();
-    }
-
-    float getBeamWeaponTurretDirection(int index)
-    {
-        if (index < 0 || index >= max_beam_weapons)
-            return 0.0;
-        return beam_weapons[index].getTurretDirection();
-    }
-
-    float getBeamWeaponTurretRotationRate(int index)
-    {
-        if (index < 0 || index >= max_beam_weapons)
-            return 0.0;
-        return beam_weapons[index].getTurretRotationRate();
-    }
-
-    float getBeamWeaponCycleTime(int index) { if (index < 0 || index >= max_beam_weapons) return 0.0; return beam_weapons[index].getCycleTime(); }
-    float getBeamWeaponDamage(int index) { if (index < 0 || index >= max_beam_weapons) return 0.0; return beam_weapons[index].getDamage(); }
-    float getBeamWeaponEnergyPerFire(int index) { if (index < 0 || index >= max_beam_weapons) return 0.0; return beam_weapons[index].getEnergyPerFire(); }
-    float getBeamWeaponHeatPerFire(int index) { if (index < 0 || index >= max_beam_weapons) return 0.0; return beam_weapons[index].getHeatPerFire(); }
-
-    int getShieldsFrequency(){ return shield_frequency; }
-    void setShieldsFrequency(int freq) { if ((freq > SpaceShip::max_frequency) || (freq < 0)) return; shield_frequency = freq;}
-
-    int getBeamFrequency(){ return beam_frequency; }
-
-    void setBeamWeapon(int index, float arc, float direction, float range, float cycle_time, float damage)
-    {
-        if (index < 0 || index >= max_beam_weapons)
-            return;
-        beam_weapons[index].setArc(arc);
-        beam_weapons[index].setDirection(direction);
-        beam_weapons[index].setRange(range);
-        beam_weapons[index].setCycleTime(cycle_time);
-        beam_weapons[index].setDamage(damage);
-    }
-
-    void setBeamWeaponTurret(int index, float arc, float direction, float rotation_rate)
-    {
-        if (index < 0 || index >= max_beam_weapons)
-            return;
-        beam_weapons[index].setTurretArc(arc);
-        beam_weapons[index].setTurretDirection(direction);
-        beam_weapons[index].setTurretRotationRate(rotation_rate);
-    }
-
-    void setBeamWeaponTexture(int index, string texture)
-    {
-        if (index < 0 || index >= max_beam_weapons)
-            return;
-        beam_weapons[index].setBeamTexture(texture);
-    }
-
-    void setBeamWeaponEnergyPerFire(int index, float energy) { if (index < 0 || index >= max_beam_weapons) return; beam_weapons[index].setEnergyPerFire(energy); }
-    void setBeamWeaponHeatPerFire(int index, float heat) { if (index < 0 || index >= max_beam_weapons) return; beam_weapons[index].setHeatPerFire(heat); }
-    void setBeamWeaponArcColor(int index, float r, float g, float b, float fire_r, float fire_g, float fire_b) {
-        if (index < 0 || index >= max_beam_weapons) return;
-        beam_weapons[index].setArcColor(glm::u8vec4(r * 255, g * 255, b * 255, 128));
-        beam_weapons[index].setArcFireColor(glm::u8vec4(fire_r * 255, fire_g * 255, fire_b * 255, 255));
-    }
-    void setBeamWeaponDamageType(int index, EDamageType type) { if (index < 0 || index >= max_beam_weapons) return; beam_weapons[index].setDamageType(type); }
-
     void setWeaponTubeCount(int amount);
     int getWeaponTubeCount();
     EMissileWeapons getWeaponTubeLoadType(int index);
@@ -446,8 +356,6 @@ public:
     
 };
 
-float frequencyVsFrequencyDamageFactor(int beam_frequency, int shield_frequency);
-
 string getMissileWeaponName(EMissileWeapons missile);
 string getLocaleMissileWeaponName(EMissileWeapons missile);
 REGISTER_MULTIPLAYER_ENUM(EMissileWeapons);
@@ -458,6 +366,5 @@ REGISTER_MULTIPLAYER_ENUM(EDockingState);
 REGISTER_MULTIPLAYER_ENUM(DockStyle);
 REGISTER_MULTIPLAYER_ENUM(EScannedState);
 
-string frequencyToString(int frequency);
 
 #endif//SPACESHIP_H

@@ -80,7 +80,6 @@ GuiMissileTubeControls::GuiMissileTubeControls(GuiContainer* owner, string id)
     }
     load_type_rows[MW_Homing].button->setIcon("gui/icons/weapon-homing.png");
     load_type_rows[MW_Mine].button->setIcon("gui/icons/weapon-mine.png");
-    load_type_rows[MW_EMP].button->setIcon("gui/icons/weapon-emp.png");
     load_type_rows[MW_Nuke].button->setIcon("gui/icons/weapon-nuke.png");
     load_type_rows[MW_HVLI].button->setIcon("gui/icons/weapon-hvli.png");
     load_type_rows[MW_Decoy].button->setIcon("gui/icons/weapon-decoy.png");
@@ -154,8 +153,6 @@ void GuiMissileTubeControls::onUpdate()
         selectMissileWeapon(MW_Nuke);
     if (keys.weapons_select_mine.getDown())
         selectMissileWeapon(MW_Mine);
-    if (keys.weapons_select_emp.getDown())
-        selectMissileWeapon(MW_EMP);
     if (keys.weapons_select_hvli.getDown())
         selectMissileWeapon(MW_HVLI);
     if (keys.weapons_select_decoy.getDown())

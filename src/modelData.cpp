@@ -86,13 +86,6 @@ REGISTER_SCRIPT_CLASS(ModelData)
     /// Defaults to 0,0.
     /// Example: model:setCollisionBox(400, 400) -- sets the object's collision box to 0.4U by 0.4U
     REGISTER_SCRIPT_CLASS_FUNCTION(ModelData, setCollisionBox);
-    /// Adds a BeamEffect origin position to this ModelData.
-    /// If no origin positions are defined, this defaults to the model's origin (0,0,0).
-    /// If you view the model in Blender, these coordinate values are equivalent to -X,+Y,+Z.
-    /// Example:
-    /// -- Add a beam position at the given model X/Y/Z coordinates.
-    /// model:addBeamPosition(21,-28.2,-2)
-    REGISTER_SCRIPT_CLASS_FUNCTION(ModelData, addBeamPosition);
     /// Adds a WeaponTube origin position to this ModelData.
     /// If no origin positions are defined, this defaults to the model's origin (0,0,0).
     /// If you view the model in Blender, these coordinate values are equivalent to -X,+Y,+Z.
@@ -174,11 +167,6 @@ void ModelData::setCollisionBox(glm::vec2 collision_box)
     this->collision_box = collision_box;
 }
 
-void ModelData::addBeamPosition(glm::vec3 position)
-{
-    beam_position.push_back(position);
-}
-
 void ModelData::addTubePosition(glm::vec3 position)
 {
     tube_position.push_back(position);
@@ -209,20 +197,6 @@ void ModelData::setCollisionData(P<SpaceObject> object)
     object->setRadius(radius);
     if (collision_box.x > 0 && collision_box.y > 0)
         object->setCollisionBox(collision_box);
-}
-
-glm::vec3 ModelData::getBeamPosition(int index)
-{
-    if (index < 0 || index >= (int)beam_position.size())
-        return glm::vec3(0.0f, 0.0f, 0.0f);
-    return (beam_position[index] + mesh_offset) * scale;
-}
-
-glm::vec2 ModelData::getBeamPosition2D(int index)
-{
-    if (index < 0 || index >= (int)beam_position.size())
-        return glm::vec2(0.0f, 0.0f);
-    return glm::vec2(beam_position[index].x + mesh_offset.x, beam_position[index].y + mesh_offset.y) * scale;
 }
 
 glm::vec2 ModelData::getTubePosition2D(int index)

@@ -14,8 +14,6 @@ public:
     float engine_scale;
 
     void render(glm::vec2 position, float rotation, const glm::mat4& model_matrix);
-    void renderShield(const glm::mat4& model_matrix, float alpha);
-    void renderShield(const glm::mat4& model_matrix, float alpha, float angle);
 
     void setData(P<ModelData> data) { this->data = data; }
     void setData(string name);

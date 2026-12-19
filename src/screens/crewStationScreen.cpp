@@ -126,10 +126,7 @@ string CrewStationScreen::populateShortcutsList(ECrewPosition position)
 
         for (auto binding : sp::io::Keybinding::listAllByCategory(getCrewPositionName(weaponsOfficer)))
         {
-            if (binding->getLabel() != "Toggle shields")
-            {
-                ret += binding->getLabel() + ": " + binding->getHumanReadableKeyName(0) + "\n";
-            }
+            ret += binding->getLabel() + ": " + binding->getHumanReadableKeyName(0) + "\n";
         }
     }
     else if (position == engineeringAdvanced)
@@ -137,14 +134,6 @@ string CrewStationScreen::populateShortcutsList(ECrewPosition position)
         for (auto binding : sp::io::Keybinding::listAllByCategory(getCrewPositionName(engineering)))
         {
             ret += binding->getLabel() + ": " + binding->getHumanReadableKeyName(0) + "\n";
-        }
-
-        for (auto binding : sp::io::Keybinding::listAllByCategory(getCrewPositionName(weaponsOfficer)))
-        {
-            if (binding->getLabel() == "Toggle shields")
-            {
-                ret += binding->getLabel() + ": " + binding->getHumanReadableKeyName(0) + "\n";
-            }
         }
     }
     else if (position == singlePilot)

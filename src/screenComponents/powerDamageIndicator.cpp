@@ -19,12 +19,6 @@ void GuiPowerDamageIndicator::onDraw(sp::RenderTarget& renderer)
     float power = my_spaceship->systems[system].power_level;
     float health = my_spaceship->systems[system].health;
     float heat = my_spaceship->systems[system].heat_level;
-    if (system == SYS_FrontShield)
-    {
-        power = std::max(power, my_spaceship->systems[SYS_RearShield].power_level);
-        health = std::max(health, my_spaceship->systems[SYS_RearShield].health);
-        heat = std::max(heat, my_spaceship->systems[SYS_RearShield].heat_level);
-    }
     if (health <= 0.0f)
     {
         color = colorConfig.overlay_damaged;

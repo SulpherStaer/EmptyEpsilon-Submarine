@@ -230,16 +230,12 @@ ShipSelectionScreen::ShipSelectionScreen()
             gameGlobalInfo->scanning_complexity = EScanningComplexity(index);
         }))->setOptions({tr("scanning", "None (delay)"), tr("scanning", "Simple"), tr("scanning", "Normal"), tr("scanning", "Advanced")})->setSelectionIndex((int)gameGlobalInfo->scanning_complexity)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
-        // Frequency and system damage row.
+        // System damage row.
         row = new GuiElement(extra_settings, "");
         row->setSize(GuiElement::GuiSizeMax, 50)->setAttribute("layout", "horizontal");
-        (new GuiToggleButton(row, "GAME_FREQUENCIES_TOGGLE", tr("Beam/shield frequencies"), [](bool value) {
-            gameGlobalInfo->use_beam_shield_frequencies = value == 1;
-        }))->setValue(gameGlobalInfo->use_beam_shield_frequencies)->setSize(275, GuiElement::GuiSizeMax)->setPosition(0, 0, sp::Alignment::CenterLeft);
-
         (new GuiToggleButton(row, "GAME_SYS_DAMAGE_TOGGLE", tr("Per-system damage"), [](bool value) {
             gameGlobalInfo->use_system_damage = value == 1;
-        }))->setValue(gameGlobalInfo->use_system_damage)->setSize(275, GuiElement::GuiSizeMax)->setPosition(0, 0, sp::Alignment::CenterRight);
+        }))->setValue(gameGlobalInfo->use_system_damage)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
         auto close_button = new GuiButton(extra_settings_panel, "", tr("Close"), [this, extra_settings_panel](){
             extra_settings_panel->hide();
