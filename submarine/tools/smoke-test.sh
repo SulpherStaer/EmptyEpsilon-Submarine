@@ -51,6 +51,6 @@ for index, name in enumerate(names):
 sheet.save(f"{folder}/sheet.png")
 print(f"pictures: {folder}/sheet.png")
 EOF
-FOUND="$(grep -HinE 'error|warn|fail|not found|could not|cannot|unable|nil value|traceback|missing' "$OUT"/*.log | grep -v 'hardware.ini not found' | sort | uniq -c | sort -rn)"
+FOUND="$(grep -HinE 'error|warn|fail|not found|could not|cannot|unable|nil value|traceback|missing' "$OUT"/*.log | sort | uniq -c | sort -rn)"
 [ -z "$FOUND" ] || { head -80 <<< "$FOUND"; exit 1; }
 [ -z "$ALIVE" ]

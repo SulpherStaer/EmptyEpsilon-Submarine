@@ -61,7 +61,6 @@ public:
     ModelData();
 
     void setName(string name);
-    string getName();
     void setMesh(string mesh_name);
 
     void setTexture(string texture_name);

@@ -37,7 +37,6 @@
 
 #include "graphics/opengl.h"
 
-#include "hardware/hardwareController.h"
 
 #ifdef __APPLE__
 #include <CoreFoundation/CoreFoundation.h>
@@ -339,7 +338,6 @@ int main(int argc, char** argv)
         P<ScriptObject> shipTemplatesScript = new ScriptObject("shipTemplates.lua");
         if (shipTemplatesScript->getError() != "") exit(1);
         shipTemplatesScript->destroy();
-
     }
 
     // On Android this needs the 'record audio' permission, and a touchscreen has no way to use it.
@@ -348,10 +346,6 @@ int main(int argc, char** argv)
     nar->addKeyActivation(&keys.voice_all, 0);
     nar->addKeyActivation(&keys.voice_ship, 1);
 #endif
-
-    P<HardwareController> hardware_controller = new HardwareController();
-    hardware_controller->loadConfiguration(configuration_path + "/hardware.ini");
-
 
     if (PreferencesManager::get("server_scenario") == "")
         returnToMainMenu(defaultRenderLayer);

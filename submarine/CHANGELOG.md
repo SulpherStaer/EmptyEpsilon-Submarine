@@ -45,7 +45,7 @@ Update every computer in the game. On each one, also delete `keybindings.json`, 
 - Removed: the system names `"beamweapons"`, `"warp"`, `"jumpdrive"`, `"frontshield"` and `"rearshield"`, the weapon names `"EMP"`, `"Nuke"` and `"HVLI"`, and the damage type `"emp"`. A script that uses one gets no error: the system and weapon calls do nothing, and the damage counts as `"energy"`.
 - Changed: `setScanningParameters()` only sets whether an object can be scanned: it can if either value is above 0.
 - Fixed: `commandSetSystemPowerRequest()` and `commandSetSystemCoolantRequest()` with an unknown system name changed memory outside the list of systems.
-- Removed: the `Warp`, `Jumping`, `Jumped`, `ShieldsUp`, `ShieldsCalibrating`, `FrontShield`, `RearShield`, `Shield0` to `Shield7` `<system>Hacked` and `TubeFiring<number>` variables in `hardware.ini`.
+- Removed: control of DMX and Philips Hue lights. The game no longer reads `hardware.ini`.
 - Fixed: `mergeTables()` stopped with an error when one table had a table where the other had a plain value.
 - Fixed: `placeRandomObjects()` put the area in the wrong place when its width and height differ.
 - Fixed: `sectorToXY()` gave a place far to the south for sectors from "aa" to "az" in small letters, which are in the north.

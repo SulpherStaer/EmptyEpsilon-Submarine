@@ -127,11 +127,6 @@ void ModelData::setName(string name)
     data_map[name] = this;
 }
 
-string ModelData::getName()
-{
-    return name;
-}
-
 void ModelData::setMesh(string mesh_name)
 {
     this->mesh_name = mesh_name;

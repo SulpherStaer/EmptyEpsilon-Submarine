@@ -401,14 +401,6 @@ P<ShipTemplate> ShipTemplate::getTemplate(string name)
     return templateMap[name];
 }
 
-std::vector<string> ShipTemplate::getAllTemplateNames()
-{
-    std::vector<string> ret;
-    for(std::unordered_map<string, P<ShipTemplate> >::iterator i = templateMap.begin(); i != templateMap.end(); i++)
-        ret.push_back(i->first);
-    return ret;
-}
-
 std::vector<string> ShipTemplate::getTemplateNameList(TemplateType type)
 {
     std::vector<string> ret;

@@ -266,15 +266,6 @@ set(MAIN_SOURCES
     src/ai/aiFactory.cpp
     src/ai/evasionAI.cpp
     src/ai/missileVolleyAI.cpp
-    src/hardware/hardwareController.cpp
-    src/hardware/hardwareMappingEffects.cpp
-    src/hardware/serialDriver.cpp
-    src/hardware/devices/dmx512SerialDevice.cpp
-    src/hardware/devices/enttecDMXProDevice.cpp
-    src/hardware/devices/sACNDMXDevice.cpp
-    src/hardware/devices/uDMXDevice.cpp
-    src/hardware/devices/virtualOutputDevice.cpp
-    src/hardware/devices/philipsHueDevice.cpp
 
     src/ai/aiFactory.h
     src/ai/ai.h
@@ -295,16 +286,6 @@ set(MAIN_SOURCES
     src/GMActions.h
     src/GMMessage.h
     src/GMScriptCallback.h
-    src/hardware/devices/dmx512SerialDevice.h
-    src/hardware/devices/enttecDMXProDevice.h
-    src/hardware/devices/philipsHueDevice.h
-    src/hardware/devices/sACNDMXDevice.h
-    src/hardware/devices/uDMXDevice.h
-    src/hardware/devices/virtualOutputDevice.h
-    src/hardware/hardwareController.h
-    src/hardware/hardwareMappingEffects.h
-    src/hardware/hardwareOutputDevice.h
-    src/hardware/serialDriver.h
     src/httpScriptAccess.h
     src/main.h
     src/math/centerOfMass.h
