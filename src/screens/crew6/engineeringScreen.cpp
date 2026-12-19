@@ -128,14 +128,9 @@ EngineeringScreen::EngineeringScreen(GuiContainer* owner, ECrewPosition crew_pos
     (new GuiImage(coolant_remaining_bar, "COOLANT_ICON", "gui/icons/coolant"))->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
     system_rows[SYS_Reactor].button->setIcon("gui/icons/system_reactor");
-    system_rows[SYS_BeamWeapons].button->setIcon("gui/icons/system_beam");
     system_rows[SYS_MissileSystem].button->setIcon("gui/icons/system_missile");
     system_rows[SYS_Maneuver].button->setIcon("gui/icons/system_maneuver");
     system_rows[SYS_Impulse].button->setIcon("gui/icons/system_impulse");
-    system_rows[SYS_Warp].button->setIcon("gui/icons/system_warpdrive");
-    system_rows[SYS_JumpDrive].button->setIcon("gui/icons/system_jumpdrive");
-    system_rows[SYS_FrontShield].button->setIcon("gui/icons/shields-fore");
-    system_rows[SYS_RearShield].button->setIcon("gui/icons/shields-aft");
     system_rows[SYS_HullCharger].button->setIcon("gui/icons/energy");
 
     system_effects_container = new GuiElement(system_config_container, "");

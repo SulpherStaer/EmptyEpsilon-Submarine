@@ -38,7 +38,7 @@ For Lua people (WoW addons) who have never written C++. Every rule below comes f
 | Class | `HighCamelCase`. GUI widgets start with `Gui` | `GuiRadarView` (`src/screenComponents/radarView.h:11`), `ScienceScreen` |
 | Function / method | `lowCamelCase` | `getLongRangeRadarRange()`, `setRangeIndicatorStepSize()` |
 | Member variable | `snake_case` | `zoom_slider`, `previous_long_range_radar` (`src/screens/crew6/scienceScreen.h:36`) |
-| Enum type / values | `EThing` type. Values are either `PREFIX_Value` (global enums) or plain `HighCamelCase` (enums nested in a class) | `SYS_FrontShield`, `SS_FullScan`; nested: `GuiRadarView::ERadarStyle { Rectangular, Circular }` (`src/screenComponents/radarView.h:14`) |
+| Enum type / values | `EThing` type. Values are either `PREFIX_Value` (global enums) or plain `HighCamelCase` (enums nested in a class) | `SYS_HullCharger`, `SS_FullScan`; nested: `GuiRadarView::ERadarStyle { Rectangular, Circular }` (`src/screenComponents/radarView.h:14`) |
 | Files | `lowerCamelCase.cpp/.h`, matching the class | `radarView.cpp` -> `GuiRadarView`. The GUI base widgets use `gui2_xxx.cpp` (`src/gui/`) |
 | GUI IDs (string) | `UPPER_SNAKE` | `"SCIENCE_RADAR"`, `"BACKGROUND_GRADIENT"`. Many children pass `""` |
 | Network command constants | `CMD_UPPER_SNAKE` | `CMD_SCAN_OBJECT` (`src/spaceObjects/playerSpaceship.cpp:463`) |
@@ -182,7 +182,7 @@ ScienceScreen::ScienceScreen(GuiContainer* owner, ECrewPosition crew_position)
 ```cpp
 SpaceShip::SpaceShip(...)
 {
-    registerMemberReplication(&has_warp_drive);          // sent whenever it changes
+    registerMemberReplication(&docking_state);           // sent whenever it changes
     registerMemberReplication(&current_impulse, 0.5f);   // at most every 0.5 s (saves bandwidth)
 }
 ```

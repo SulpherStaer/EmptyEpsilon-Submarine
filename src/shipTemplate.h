@@ -16,14 +16,9 @@ enum ESystem
 {
     SYS_None = -1,
     SYS_Reactor = 0,
-    SYS_BeamWeapons,
     SYS_MissileSystem,
     SYS_Maneuver,
     SYS_Impulse,
-    SYS_Warp,
-    SYS_JumpDrive,
-    SYS_FrontShield,
-    SYS_RearShield,
     SYS_HullCharger,    // electrifies a player sub's hull (PlayerSpaceship::dischargeHull)
     SYS_COUNT
 };

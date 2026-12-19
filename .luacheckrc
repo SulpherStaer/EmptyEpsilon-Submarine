@@ -25,9 +25,9 @@ stds.ee_api = {
     read_globals = {
         -- Global functions (REGISTER_SCRIPT_FUNCTION[_NAMED]).
         "_", "addCommsReply", "addGMFunction", "addGMMessage", "allowNewPlayerShips",
-        "areBeamShieldFrequenciesUsed", "clearGMFunctions", "commsSwitchToGM", "destroyScript",
+        "clearGMFunctions", "commsSwitchToGM", "destroyScript",
         "fromJSON", "getActivePlayerShips", "getAllObjects", "getEEVersion", "getFactionInfo",
-        "getGMSelection", "getGameLanguage", "getHackingDifficulty", "getHackingGames",
+        "getGMSelection", "getGameLanguage",
         "getObjectsInRadius", "getPlayerShip", "getScanningComplexity", "getScenarioSetting",
         "getScenarioTime", "getScenarioVariation", "getScienceDatabases", "getScriptStorage",
         "getSectorName", "globalMessage", "irandom", "isLongRangeRadarAllowed",
@@ -40,12 +40,12 @@ stds.ee_api = {
         "seabedChannel", "seabedCheckpoint", "seabedClear", "seabedImage", "seabedImages", "seabedRestore",
         "seabedRidge", "seabedSaveImage", "seabedSeed", "seabedUndo",
         -- Object constructors / class tables (REGISTER_SCRIPT_[SUB]CLASS[_NO_CREATE]).
-        "Artifact", "Asteroid", "BeamEffect", "BlackHole", "CpuShip", "EMPMissile",
+        "Artifact", "Asteroid", "CpuShip", "Decoy",
         "ElectricExplosionEffect", "ExplosionEffect", "FactionInfo", "HVLI", "HomingMissile",
-        "Mine", "MissileWeapon", "ModelData", "Nebula", "Nuke", "Planet", "PlayerSpaceship",
+        "Mine", "MissileWeapon", "ModelData", "Nuke", "PlayerSpaceship",
         "ScanProbe", "ScienceDatabase", "Script", "ScriptStorage", "ShipTemplate",
         "ShipTemplateBasedObject", "SpaceObject", "SpaceShip", "SpaceStation", "SupplyDrop",
-        "TutorialGame", "VisualAsteroid", "WarpJammer", "WormHole", "Zone",
+        "Zone",
     },
 }
 

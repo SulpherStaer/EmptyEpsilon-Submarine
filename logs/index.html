@@ -385,19 +385,7 @@
                         var x = (entry["position"][0] - this._view_x) * this._zoom_scale + w / 2.0;
                         var y = (entry["position"][1] - this._view_y) * this._zoom_scale + h / 2.0;
 
-                        if (entry.type == "Nebula")
-                        {
-                            this.drawCircle(ctx, x, y, this._zoom_scale, "#202080", 0.3, 300)
-                        }
-                        else if (entry.type == "BlackHole")
-                        {
-                            this.drawCircle(ctx, x, y, this._zoom_scale, "#802020", 0.3, 300)
-                        }
-                        else if (entry.type == "WormHole")
-                        {
-                            this.drawCircle(ctx, x, y, this._zoom_scale, "#800080", 0.3, 300)
-                        }
-                        else if (entry.type == "Mine")
+                        if (entry.type == "Mine")
                         {
                             // Draw mine radius.
                             this.drawCircle(ctx, x, y, this._zoom_scale, "#808080", 0.3, 30)
@@ -413,10 +401,6 @@
                         {
                             this.drawShip(ctx, x, y, entry);
                         }
-                        else if (entry.type == "WarpJammer")
-                        {
-                            this.drawCircle(ctx, x, y, this._zoom_scale, "#C89664", 1.0, 4)
-                        }
                         else if (entry.type == "SupplyDrop")
                         {
                             this.drawCircle(ctx, x, y, this._zoom_scale, "#0FF", 1.0, 2);
@@ -428,10 +412,6 @@
                         else if (entry.type == "Asteroid")
                         {
                             this.drawCircle(ctx, x, y, this._zoom_scale, "#FFC864", 1.0, 1)
-                        }
-                        else if (entry.type == "Planet")
-                        {
-                            this.drawCircle(ctx, x, y, this._zoom_scale, "#00A", 1.0, Math.floor(entry["planet_radius"] / 20))
                         }
                         else if (entry.type == "ScanProbe")
                         {
@@ -445,10 +425,6 @@
                         {
                             this.drawSquare(ctx, x, y, this._zoom_scale, "#F40", 1.0, 1)
                         }
-                        else if (entry.type == "EMPMissile")
-                        {
-                            this.drawSquare(ctx, x, y, this._zoom_scale, "#0FF", 1.0, 1)
-                        }
                         else if (entry.type == "HomingMissile")
                         {
                             this.drawSquare(ctx, x, y, this._zoom_scale, "#FA0", 1.0, 1)
@@ -456,13 +432,6 @@
                         else if (entry.type == "HVLI")
                         {
                             this.drawSquare(ctx, x, y, this._zoom_scale, "#AAA", 1.0, 1)
-                        }
-                        else if (entry.type == "VisualAsteroid")
-                        {
-                        }
-                        else if (entry.type == "BeamEffect")
-                        {
-                            this.drawCircle(ctx, x, y, this._zoom_scale, "#A60", 0.5, 2)
                         }
                         else if (entry.type == "ExplosionEffect")
                         {
@@ -689,34 +658,6 @@
                     // Draw its callsign. Draw player callsigns brighter.
                     if (this.showCallsigns === true)
                         this.drawCallsign(ctx, x, y, this._zoom_scale, entry, "18", "B8", fillStyleMagnitude, 2);
-
-                    // Draw beam arcs if the object has them.
-                    if (typeof entry.config !== "undefined" && typeof entry.config.beams != "undefined")
-                    {
-                        for(var idx=0; idx<entry.config.beams.length; idx++)
-                        {
-                            var beam = entry.config.beams[idx];
-                            var a = entry.rotation + beam.direction;
-                            var r = beam.range * this._zoom_scale;
-                            var a1 = (a - beam.arc / 2.0) / 180.0 * Math.PI
-                            var a2 = (a + beam.arc / 2.0) / 180.0 * Math.PI
-                            var x1 = x + Math.cos(a1) * r;
-                            var y1 = y + Math.sin(a1) * r;
-                            var x2 = x + Math.cos(a2) * r;
-                            var y2 = y + Math.sin(a2) * r;
-                            ctx.beginPath();
-                            ctx.moveTo(x, y);
-                            ctx.lineTo(x1, y1);
-                            ctx.arc(x, y, r, a1, a2, false);
-                            ctx.lineTo(x2, y2);
-                            ctx.lineTo(x, y);
-
-                            ctx.globalAlpha = 0.5
-                            ctx.strokeStyle = "#F00";
-                            ctx.stroke();
-                            ctx.globalAlpha = 1.0
-                        }
-                    }
                 }
             };
 

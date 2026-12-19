@@ -22,7 +22,7 @@
 #include <SDL_assert.h>
 
 /// A SpaceShip is a ShipTemplateBasedObject controlled by either the AI (CpuShip) or players (PlayerSpaceship).
-/// It can carry and deploy weapons, dock with or carry docked ships, and move using impulse, jump, or warp drives.
+/// It can carry and deploy weapons, dock with or carry docked ships, and move using impulse engines.
 /// It's also subject to being moved by collision physics, unlike SpaceStations, which remain stationary.
 /// This is the parent class of CpuShip and PlayerSpaceship objects, which inherit all STBO and SpaceShip functions.
 /// Objects of this class can't be created by scripts, but its child classes can.
@@ -309,14 +309,9 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(SpaceShip, ShipTemplateBasedObject)
 
 std::array<float, SYS_COUNT> SpaceShip::default_system_power_factors{
     /*SYS_Reactor*/     -25.f,
-    /*SYS_BeamWeapons*/   3.f,
     /*SYS_MissileSystem*/ 1.f,
     /*SYS_Maneuver*/      2.f,
     /*SYS_Impulse*/       4.f,
-    /*SYS_Warp*/          5.f,
-    /*SYS_JumpDrive*/     5.f,
-    /*SYS_FrontShield*/   5.f,
-    /*SYS_RearShield*/    5.f,
     /*SYS_HullCharger*/   4.f,
 };
 
@@ -985,14 +980,16 @@ void SpaceShip::takeHullDamage(float damage_amount, DamageInfo& info)
 {
     if (gameGlobalInfo->use_system_damage)
     {
-        ESystem random_system = ESystem(irandom(0, SYS_COUNT - 1));
-        //Damage the system compared to the amount of hull damage you would do. If we have less hull strength you get more system damage.
-        float system_damage = (damage_amount / hull_max) * 3.0f;
-        if (info.type == DT_Energy)
-            system_damage *= 2.5f;
-        systems[random_system].health -= system_damage;
-        if (systems[random_system].health < -1.0f)
-            systems[random_system].health = -1.0f;
+        // Half of the hits miss every system.
+        int random_system = irandom(0, SYS_COUNT * 2 - 1);
+        if (random_system < SYS_COUNT)
+        {
+            //Damage the system compared to the amount of hull damage you would do. If we have less hull strength you get more system damage.
+            float system_damage = (damage_amount / hull_max) * 3.0f;
+            if (info.type == DT_Energy)
+                system_damage *= 2.5f;
+            systems[random_system].health = std::max(-1.0f, systems[random_system].health - system_damage);
+        }
     }
 
     ShipTemplateBasedObject::takeHullDamage(damage_amount, info);
@@ -1020,11 +1017,6 @@ bool SpaceShip::hasSystem(ESystem system)
     switch(system)
     {
     case SYS_None:
-    case SYS_Warp:
-    case SYS_JumpDrive:
-    case SYS_BeamWeapons:
-    case SYS_FrontShield:
-    case SYS_RearShield:
     case SYS_COUNT:
         return false;
     case SYS_MissileSystem:

@@ -181,9 +181,6 @@ void GuiShipRoom::onDraw(sp::RenderTarget& renderer)
         case SYS_Reactor:
             icon = "gui/icons/system_reactor.png";
             break;
-        case SYS_BeamWeapons:
-            icon = "gui/icons/system_beam";
-            break;
         case SYS_MissileSystem:
             icon = "gui/icons/system_missile";
             break;
@@ -193,17 +190,8 @@ void GuiShipRoom::onDraw(sp::RenderTarget& renderer)
         case SYS_Impulse:
             icon = "gui/icons/system_impulse";
             break;
-        case SYS_Warp:
-            icon = "gui/icons/system_warpdrive";
-            break;
-        case SYS_JumpDrive:
-            icon = "gui/icons/system_jumpdrive";
-            break;
-        case SYS_FrontShield:
-            icon = "gui/icons/shields-fore";
-            break;
-        case SYS_RearShield:
-            icon = "gui/icons/shields-aft";
+        case SYS_HullCharger:
+            icon = "gui/icons/energy";
             break;
         default:
             icon = "particle.png";

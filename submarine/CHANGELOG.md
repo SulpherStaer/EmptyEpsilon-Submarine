@@ -18,14 +18,27 @@ What changed in each release of the submarine version, newest first. Every compu
 - Added: decoys, launched from a torpedo tube. A torpedo that comes near an enemy decoy goes for it. The submarine carries 6.
 - Changed: computer-steered subs no longer fire at a target behind rock.
 
+### Engineering
+
+- Changed: keys 1 to 5 select the five systems, from top to bottom.
+
 ### Game master
 
 - Removed: the space factions. Left are Neutral, Navy, Enemy navy, Creatures and Hostile. In scripts they keep their names: "Independent", "Human Navy", "Kraylor", "Creatures" and "Hostile".
 - Changed: a supply drop gives torpedoes, decoys and energy.
 - Changed: asteroids have no 3D model. They still show on sonar and on the map.
 - Changed: the Lua console uses the Atkinson Hyperlegible font.
-- Fixed: a ship template made with `copy()` got the wrong arc and turn rate for its beam turrets.
 - Removed: nebulas, warp jammers and `VisualAsteroid`. A script that places one stops with an error.
+- Removed: warp and jump drives, beams, shields, hacking and the EMP torpedo, on every screen and in Tweak.
+
+### Scripts
+
+- Removed: every function for those. These stop a script with an error:
+  - names with `Beam`, `Shield`, `Warp`, `Jump`, `Hack` or `Frequency` in them, for example `setBeamWeapon`, `setShields`, `getShieldLevel`, `setWarpDrive`, `setJumpDrive` and `setCanHack`
+  - `setCloaking`
+  - the `BeamEffect` and `EMPMissile` objects
+- Removed: the system names `"beamweapons"`, `"warp"`, `"jumpdrive"`, `"frontshield"` and `"rearshield"`, the weapon name `"EMP"`, and the damage type `"emp"`. A script that uses one gets no error: the system and weapon calls do nothing, and the damage counts as `"energy"`.
+- Removed: the frequency and system that `takeDamage()` took after the position. It ignores them.
 
 ## 2026.12.19.1
 

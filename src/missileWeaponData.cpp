@@ -6,7 +6,6 @@ MissileWeaponData missile_data[MW_Count] =
     MissileWeaponData(200.0f, 10.f, 27.0f, glm::u8vec4(255, 200, 0, 255), 1200.0, "sfx/customFrontier/torpedo_launch.wav"),/*MW_Homing*/
     MissileWeaponData(200.0f, 10.f, 27.0f, glm::u8vec4(255, 100, 32, 255), 500.0, "sfx/customFrontier/torpedo_launch.wav"),/*MW_Nuke*/
     MissileWeaponData(100.0f,  0.f, 10.0f, glm::u8vec4(255, 255, 255, 255), 0.0, "sfx/missile_launch.wav"),/*MW_Mine, lifetime is used at time which the mine is ejecting from the ship*/
-    MissileWeaponData(200.0f, 10.f, 27.0f, glm::u8vec4(100, 32, 255, 255), 500.0, "sfx/customFrontier/torpedo_launch.wav"),/*MW_EMP*/
     MissileWeaponData(500.0f,  0.f, 13.5f, glm::u8vec4(200, 200, 200, 255), 0.0, "sfx/hvli_fire.wav"),/*MW_HVLI*/
     MissileWeaponData(60.0f, 20.0f, 40.0f, glm::u8vec4(80, 220, 255, 255), 0.0, "sfx/customFrontier/torpedo_launch.wav"),/*MW_Decoy, as fast and as loud as a sub*/
 };

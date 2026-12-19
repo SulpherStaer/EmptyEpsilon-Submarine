@@ -214,15 +214,10 @@ Keys::Keys() :
     //Engineering
     engineering_select_system{
         {"ENGINEERING_SELECT_SYSTEM_REACTOR", "1"},
-        {"ENGINEERING_SELECT_SYSTEM_BEAM_WEAPONS", "2"},
-        {"ENGINEERING_SELECT_SYSTEM_MISSILE", "3"},
-        {"ENGINEERING_SELECT_SYSTEM_MANEUVERING", "4"},
-        {"ENGINEERING_SELECT_SYSTEM_IMPULSE", "5"},
-        {"ENGINEERING_SELECT_SYSTEM_WARP", "6"},
-        {"ENGINEERING_SELECT_SYSTEM_JUMP_DRIVE", "7"},
-        {"ENGINEERING_SELECT_SYSTEM_FRONT_SHIELD", "8"},
-        {"ENGINEERING_SELECT_SYSTEM_READ_SHIELD", "9"},
-        {"ENGINEERING_SELECT_SYSTEM_HULL_CHARGER", "0"},
+        {"ENGINEERING_SELECT_SYSTEM_MISSILE", "2"},
+        {"ENGINEERING_SELECT_SYSTEM_MANEUVERING", "3"},
+        {"ENGINEERING_SELECT_SYSTEM_IMPULSE", "4"},
+        {"ENGINEERING_SELECT_SYSTEM_HULL_CHARGER", "5"},
     },
     engineering_set_power_000("ENGINEERING_POWER_000"),
     engineering_set_power_030("ENGINEERING_POWER_030"),
@@ -248,26 +243,16 @@ Keys::Keys() :
     engineering_self_destruct_cancel("ENGINEERING_SELF_DESTRUCT_CANCEL"),
     engineering_set_power_for_system{
         {"ENGINEERING_SET_SYSTEM_POWER_REACTOR"},
-        {"ENGINEERING_SET_SYSTEM_POWER_BEAM_WEAPONS"},
         {"ENGINEERING_SET_SYSTEM_POWER_MISSILE"},
         {"ENGINEERING_SET_SYSTEM_POWER_MANEUVERING"},
         {"ENGINEERING_SET_SYSTEM_POWER_IMPULSE"},
-        {"ENGINEERING_SET_SYSTEM_POWER_WARP"},
-        {"ENGINEERING_SET_SYSTEM_POWER_JUMP_DRIVE"},
-        {"ENGINEERING_SET_SYSTEM_POWER_FRONT_SHIELD"},
-        {"ENGINEERING_SET_SYSTEM_POWER_READ_SHIELD"},
         {"ENGINEERING_SET_SYSTEM_POWER_HULL_CHARGER"},
     },
     engineering_set_coolant_for_system{
         {"ENGINEERING_SET_SYSTEM_COOLANT_REACTOR"},
-        {"ENGINEERING_SET_SYSTEM_COOLANT_BEAM_WEAPONS"},
         {"ENGINEERING_SET_SYSTEM_COOLANT_MISSILE"},
         {"ENGINEERING_SET_SYSTEM_COOLANT_MANEUVERING"},
         {"ENGINEERING_SET_SYSTEM_COOLANT_IMPULSE"},
-        {"ENGINEERING_SET_SYSTEM_COOLANT_WARP"},
-        {"ENGINEERING_SET_SYSTEM_COOLANT_JUMP_DRIVE"},
-        {"ENGINEERING_SET_SYSTEM_COOLANT_FRONT_SHIELD"},
-        {"ENGINEERING_SET_SYSTEM_COOLANT_READ_SHIELD"},
         {"ENGINEERING_SET_SYSTEM_COOLANT_HULL_CHARGER"},
     },
 
@@ -368,14 +353,9 @@ void Keys::init()
 
     //Engineering
     engineering_select_system[SYS_Reactor].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Select reactor system"));
-    engineering_select_system[SYS_BeamWeapons].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Select beam weapon system"));
     engineering_select_system[SYS_MissileSystem].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Select missile weapon system"));
     engineering_select_system[SYS_Maneuver].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Select maneuvering system"));
     engineering_select_system[SYS_Impulse].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Select impulse system"));
-    engineering_select_system[SYS_Warp].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Select warp system"));
-    engineering_select_system[SYS_JumpDrive].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Select jump drive system"));
-    engineering_select_system[SYS_FrontShield].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Select front shields system"));
-    engineering_select_system[SYS_RearShield].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Select rear shields system"));
     engineering_select_system[SYS_HullCharger].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Select hull charger system"));
     engineering_set_power_000.setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set system power to 0%"));
     engineering_set_power_030.setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set system power to 30%"));
@@ -401,25 +381,15 @@ void Keys::init()
     engineering_self_destruct_cancel.setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Cancel self-destruct"));
 
     engineering_set_power_for_system[SYS_Reactor].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set reactor power (joystick)"));
-    engineering_set_power_for_system[SYS_BeamWeapons].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set beam weapon power (joystick)"));
     engineering_set_power_for_system[SYS_MissileSystem].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set missile weapon power (joystick)"));
     engineering_set_power_for_system[SYS_Maneuver].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set maneuvering power (joystick)"));
     engineering_set_power_for_system[SYS_Impulse].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set impulse power (joystick)"));
-    engineering_set_power_for_system[SYS_Warp].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set warp power (joystick)"));
-    engineering_set_power_for_system[SYS_JumpDrive].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set jump drive power (joystick)"));
-    engineering_set_power_for_system[SYS_FrontShield].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set front shields power (joystick)"));
-    engineering_set_power_for_system[SYS_RearShield].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set rear shields power (joystick)"));
     engineering_set_power_for_system[SYS_HullCharger].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set hull charger power (joystick)"));
 
     engineering_set_coolant_for_system[SYS_Reactor].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set reactor coolant (joystick)"));
-    engineering_set_coolant_for_system[SYS_BeamWeapons].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set beam weapon coolant (joystick)"));
     engineering_set_coolant_for_system[SYS_MissileSystem].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set missile weapon coolant (joystick)"));
     engineering_set_coolant_for_system[SYS_Maneuver].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set maneuvering coolant (joystick)"));
     engineering_set_coolant_for_system[SYS_Impulse].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set impulse coolant (joystick)"));
-    engineering_set_coolant_for_system[SYS_Warp].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set warp coolant (joystick)"));
-    engineering_set_coolant_for_system[SYS_JumpDrive].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set jump drive coolant (joystick)"));
-    engineering_set_coolant_for_system[SYS_FrontShield].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set front shields coolant (joystick)"));
-    engineering_set_coolant_for_system[SYS_RearShield].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set rear shields coolant (joystick)"));
     engineering_set_coolant_for_system[SYS_HullCharger].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Set hull charger coolant (joystick)"));
 
     relay_alert_level_none.setLabel(tr("hotkey_menu", "Relay"), tr("hotkey_Relay", "Alert level: Normal"));
