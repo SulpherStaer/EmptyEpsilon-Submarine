@@ -11,6 +11,10 @@ STAGE="$BUILD/stage"
 GCC_DLLS="/usr/lib/gcc/i686-w64-mingw32/$(ls /usr/lib/gcc/i686-w64-mingw32 | grep posix | sort -V | tail -1)"
 NAME="EmptyEpsilon-Submarine-$(git -C "$REPO" rev-parse --short HEAD)-windows"
 
+mkdir -p "$BUILD"
+exec 9< "$BUILD"
+flock -n 9 || { echo "Another build is using $BUILD. Wait for it to finish." >&2; exit 1; }
+
 cmake -S "$REPO" -B "$BUILD" -G Ninja \
     -DCMAKE_TOOLCHAIN_FILE="$REPO/cmake/mingw.toolchain" \
     -DSERIOUS_PROTON_DIR="$ROOT/src-SeriousProton" \

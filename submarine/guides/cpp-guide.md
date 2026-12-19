@@ -257,16 +257,12 @@ Configure and build were tested on this machine (Linux Mint 22.3, GCC 13.3, CMak
 sudo apt install build-essential cmake ninja-build libsdl2-dev libfreetype-dev libglm-dev python3
 
 cd /mnt/data/Projects/EmptyEpsilon
-cmake -S src-EmptyEpsilon -B build -G Ninja \
-      -DSERIOUS_PROTON_DIR=$PWD/src-SeriousProton \
-      -DCMAKE_BUILD_TYPE=RelWithDebInfo \
-      -DCMAKE_PROJECT_EmptyEpsilon_INCLUDE=$PWD/src-EmptyEpsilon/submarine/version.cmake   # pins the network version
-cmake --build build -j8          # first build: ~485 steps, several minutes; after that only changed files
+src-EmptyEpsilon/submarine/tools/build.sh     # first build: several minutes; after that only changed files
 
 cd src-EmptyEpsilon && ../build/EmptyEpsilon    # run from the source dir: resources/ is a relative path (src/main.cpp:192)
 ```
-- `SERIOUS_PROTON_DIR` defaults to `../SeriousProton` (`CMakeLists.txt:47`). Our folder is named `src-SeriousProton`, so the flag is **required**. Use an absolute path.
-- **Pin the version, or builds will not connect.** By default `VERSION_NUMBER` is the **build date** (`CMakeLists.txt:31-33`, `cmake/config.h.in`). Server and client refuse each other on a mismatch (`SP src/multiplayer_client.cpp:113-117`, `SP src/multiplayer_server.cpp:250-263`). `submarine/version.cmake` pins it. **Raise it when a replicated field changes:** those fields are sent by index (`SP src/multiplayer_server.cpp:183`), so a client with the same number but other fields connects and misreads the data. Every machine must run the same build, never the stock release.
-- Fast iteration: `cmake --build build` recompiles only what changed. Editing a widely included header (`spaceObject.h`, `playerSpaceship.h`) recompiles most of the game.
+- `SERIOUS_PROTON_DIR` defaults to `../SeriousProton` (`CMakeLists.txt:47`). Our folder is named `src-SeriousProton`, so the flag is **required**; `build.sh` sets it. Use an absolute path.
+- **Pin the version, or builds will not connect.** By default `VERSION_NUMBER` is the **build date** (`CMakeLists.txt:31-33`, `cmake/config.h.in`). Server and client refuse each other on a mismatch (`SP src/multiplayer_client.cpp:113-117`, `SP src/multiplayer_server.cpp:250-263`). `submarine/version.cmake` pins it, and `build.sh` passes it in. **Raise it when a replicated field changes:** those fields are sent by index (`SP src/multiplayer_server.cpp:183`), so a client with the same number but other fields connects and misreads the data. Every machine must run the same build, never the stock release.
+- Fast iteration: `build.sh` recompiles only what changed. Editing a widely included header (`spaceObject.h`, `playerSpaceship.h`) recompiles most of the game.
 - Lua scenario files (`scripts/`) are **not** compiled. Edit them and restart the scenario.
 - Upstream build docs: README.md "Build from source" points to the wiki (https://github.com/daid/EmptyEpsilon/wiki/Build). The wiki was not checked for this guide, and pages written after the ECS switch may list different steps.

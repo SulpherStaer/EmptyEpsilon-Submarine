@@ -6,6 +6,9 @@ set -eu
 REPO="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 ROOT="$(dirname "$(dirname "$(git -C "$REPO" rev-parse --path-format=absolute --git-common-dir)")")"
 BUILD="$ROOT/build-dead"
+mkdir -p "$BUILD"
+exec 9< "$BUILD"
+flock -n 9 || { echo "Another build is using $BUILD. Wait for it to finish." >&2; exit 1; }
 
 cmake -Wno-deprecated -S "$REPO" -B "$BUILD" -G Ninja -DSERIOUS_PROTON_DIR="$ROOT/src-SeriousProton" \
     -DCMAKE_PROJECT_EmptyEpsilon_INCLUDE="$REPO/submarine/version.cmake" -DCMAKE_BUILD_TYPE=Debug \

@@ -55,7 +55,7 @@ case "$FILE" in
         OUT="$(cd "$ROOT/build" && eval "$CMD" 2>&1)"
         [ -n "$OUT" ] && add "compiler (syntax check):"$'\n'"$(printf '%s\n' "$OUT" | head -40)"
     else
-        add "no compile command found for $FILE; run 'cmake --build build' to check it"
+        add "no compile command found for $FILE; run submarine/tools/build.sh to check it"
     fi
     ;;
 esac
