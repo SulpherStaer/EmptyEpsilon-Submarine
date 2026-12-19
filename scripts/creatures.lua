@@ -524,6 +524,7 @@ local function ram(creature, prey)
     if prey.typeName == "PlayerSpaceship" then
         local sound = pickRecording(prey, RAM_SOUND, RAM_SOUNDS)
         prey:playPitchedSoundOnMainScreen(sound, 100, random(RAM_PITCH[1], RAM_PITCH[2]))
+        prey:lightCollisionLamp()
     end
     if damage > 0 then
         prey:takeDamage(damage, "kinetic", x, y)    -- last: it can destroy the sub

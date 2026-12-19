@@ -95,10 +95,7 @@ SinglePilotScreen::SinglePilotScreen(GuiContainer* owner)
             my_spaceship->commandSetSonarRange(value.toFloat());
     });
     range_selector->setSize(GuiElement::GuiSizeMax, 50);
-    (new GuiButton(status, "PING", tr("sonar", "Ping"), []() {
-        if (my_spaceship)
-            my_spaceship->commandSonarPing();
-    }))->setSize(GuiElement::GuiSizeMax, 50);
+    (new GuiPingButton(status, "PING"))->setSize(GuiElement::GuiSizeMax, 50);
     cover_legend = new GuiLabel(status, "COVER_LEGEND", tr("singlepilot", "Blue: rock hides you from it"), 18);
     cover_legend->setSize(GuiElement::GuiSizeMax, 30);
 

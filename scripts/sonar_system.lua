@@ -4,7 +4,8 @@
 -- Usage: require("sonar_system.lua"), then enableSonarSystem(ship)
 -- for each sub, and call updateSonar(delta) from the scenario's update(delta).
 
-local SONAR_PING_INTERVAL = 12          -- seconds between automatic pings while active sonar is on
+-- An automatic ping waits this many cooldowns after the last ping, so Sonar can ping in between.
+local AUTO_PING_COOLDOWNS = 2
 local SONAR_STATION = "Science"
 
 local sonarShips = {}
@@ -18,7 +19,7 @@ local function refreshSonarButton(ship)
     local caption = ship.sonar_active and _("sonar", "Active Sonar: ON") or _("sonar", "Active Sonar: OFF")
     ship:addCustomButton(SONAR_STATION, "active_sonar", caption, function()
         ship.sonar_active = not ship.sonar_active
-        ship.sonar_timer = 0
+        ship.sonar_timer = ship:getSonarPingCooldown()
         refreshSonarButton(ship)
     end)
 end
@@ -30,6 +31,7 @@ function enableSonarSystem(ship)
     ship.sonar_enabled = true
     ship.sonar_active = false
     ship.sonar_timer = 0
+    ship.sonar_ping_count = ship:getSonarPingCount()
     table.insert(sonarShips, ship)
     refreshSonarButton(ship)
 end
@@ -39,10 +41,13 @@ function updateSonar(delta)
         local ship = sonarShips[index]
         if not ship:isValid() then
             table.remove(sonarShips, index)
-        elseif ship.sonar_active then
+        else
             ship.sonar_timer = ship.sonar_timer - delta
-            if ship.sonar_timer <= 0 then
-                ship.sonar_timer = SONAR_PING_INTERVAL
+            if ship:getSonarPingCount() ~= ship.sonar_ping_count then
+                ship.sonar_ping_count = ship:getSonarPingCount()
+                ship.sonar_timer = AUTO_PING_COOLDOWNS * ship:getSonarPingCooldown()
+            end
+            if ship.sonar_active and ship.sonar_timer <= 0 then
                 ship:sonarPing()
             end
         end

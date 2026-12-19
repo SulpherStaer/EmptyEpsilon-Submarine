@@ -37,10 +37,7 @@ SonarScreen::SonarScreen(GuiContainer* owner, ECrewPosition crew_position)
     sonar = (new GuiSonarView(this, "SONAR_VIEW"))->enableMarking()->showEngineEchoes();
     sonar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, GuiElement::GuiSizeMax);
 
-    (new GuiButton(this, "SONAR_PING", tr("sonar", "Ping"), []() {
-        if (my_spaceship)
-            my_spaceship->commandSonarPing();
-    }))->setPosition(-20, 120, sp::Alignment::TopRight)->setSize(250, 50);
+    (new GuiPingButton(this, "SONAR_PING"))->setPosition(-20, 120, sp::Alignment::TopRight)->setSize(250, 50);
 
     // Range mode, like real sonar frequencies: Detailed is sharp, Wide reaches farther but blurs (same sample count per ping).
     range_selector = createSonarRangeSelector(this, "SONAR_RANGE_MODE", [](int index, string value) {

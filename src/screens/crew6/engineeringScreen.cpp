@@ -34,10 +34,16 @@ EngineeringScreen::EngineeringScreen(GuiContainer* owner, ECrewPosition crew_pos
     energy_display->setIcon("gui/icons/energy")->setTextSize(20)->setSize(240, 40);
     hull_display = new GuiKeyValueDisplay(stats, "HULL_DISPLAY", 0.45, tr("health","Hull"), "");
     hull_display->setIcon("gui/icons/hull")->setTextSize(20)->setSize(240, 40);
-    wall_contact_light = new GuiImage(hull_display, "WALL_CONTACT", "radar/blip.png");
-    wall_contact_light->setPosition(-10, 0, sp::Alignment::CenterRight)->setSize(22, 22);
     coolant_display = new GuiKeyValueDisplay(stats, "COOLANT_DISPLAY", 0.45, tr("total","Coolant"), "");
     coolant_display->setIcon("gui/icons/coolant")->setTextSize(20)->setSize(240, 40);
+
+    GuiPanel* collision_box = new GuiPanel(this, "COLLISION_BOX");
+    collision_box->setPosition(20, 240, sp::Alignment::TopLeft)->setSize(240, 210);
+    GuiImage* lamp_ring = new GuiImage(collision_box, "COLLISION_LAMP_RING", "gui/widget/rimGauge.png");
+    lamp_ring->setColor(steelColor())->setPosition(0, 10, sp::Alignment::TopCenter)->setSize(150, 150);
+    collision_lamp = new GuiImage(lamp_ring, "COLLISION_LAMP", "gui/widget/lamp.png");
+    collision_lamp->setPosition(0, 0, sp::Alignment::Center)->setSize(106, 106);
+    (new GuiLabel(collision_box, "COLLISION_LABEL", tr("Engineer", "COLLISION"), 30))->setPosition(0, -10, sp::Alignment::BottomCenter)->setSize(240, 40);
 
     self_destruct_button = new GuiSelfDestructButton(this, "SELF_DESTRUCT");
     self_destruct_button->setPosition(20, 20, sp::Alignment::TopLeft)->setSize(240, 100)->setVisible(my_spaceship && my_spaceship->getCanSelfDestruct());
@@ -196,7 +202,7 @@ void EngineeringScreen::onDraw(sp::RenderTarget& renderer)
         else
             energy_display->setColor(glm::u8vec4{255,255,255,255});
         hull_display->setValue(toNearbyIntString(100.0f * my_spaceship->hull_strength / my_spaceship->hull_max) + "%");
-        wall_contact_light->setColor(my_spaceship->wall_contact_timer > 0.0f ? glm::u8vec4(255, 170, 50, 255) : glm::u8vec4(60, 50, 40, 255));
+        collision_lamp->setColor(my_spaceship->collision_lamp_timer > 0.0f ? glm::u8vec4(255, 150, 30, 255) : glm::u8vec4(60, 45, 30, 255));
         if (my_spaceship->hull_strength < my_spaceship->hull_max / 4.0f)
             hull_display->setColor(glm::u8vec4(255, 0, 0, 255));
         else

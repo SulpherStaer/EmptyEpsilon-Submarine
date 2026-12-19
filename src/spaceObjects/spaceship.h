@@ -243,7 +243,10 @@ public:
     static constexpr float sonar_wide = 3000.0f;
     float sonar_range;          // the range the next ping uses (the Sonar station's Detailed / Wide)
     float sonar_ping_range;     // the range of the last ping
-    void sonarPing() { sonar_ping_range = sonar_range; sonar_ping_count++; }
+    static constexpr float sonar_ping_rest = 20.0f;         // seconds from a ping until the crew can send the next
+    float sonar_ping_cooldown = 0.0f;                       // seconds left of it
+    void sonarPing() { sonar_ping_range = sonar_range; sonar_ping_count++; sonar_ping_cooldown = sonar_ping_rest; }
+    float getSonarPingCooldown() { return sonar_ping_cooldown; }
     float getSonarPingRange() { return sonar_ping_range; }
     static constexpr float ping_carry = 1.5f;               // times its range: heard farther than it shows anything, so both sides can hide
     static constexpr float call_heard_range = sonar_wide;   // a whale's, so a Wide ping shows what it was

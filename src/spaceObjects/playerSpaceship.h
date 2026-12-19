@@ -86,11 +86,20 @@ public:
 
     // Seconds left of the red flash on every station
     float hull_damage_indicator;
-    // Seconds that Engineering's hull contact light stays on after hitting a seabed wall
-    float wall_contact_timer = 0.0f;
+    // Seconds that Engineering's collision lamp stays on
+    float collision_lamp_timer = 0.0f;
+    void lightCollisionLamp() { collision_lamp_timer = 3.0f; }
+    float wall_contact_timer = 0.0f;    // seconds until touching a seabed wall counts as a new hit
     float ram_contact_timer = 0.0f;     // seconds until touching something counts as a new hit
     int last_collision_sound = 0;       // server only
-    void playCollisionSound();
+    int last_creak_sound = 0;           // server only
+    static constexpr float full_hull_stress = 1.0f;
+    float hull_stress = 0.0f;           // server only
+    void stressHull();
+    float creak_pause = 0.0f;           // server only: seconds without creaks
+    float groan_timer = 180.0f;         // server only: seconds until the hull creaks for no reason
+    float previous_impulse = 0.0f;      // server only
+    void playHullSound(string name, int& last_recording, float volume);
     // Hull capacitor, 0 to 1, and whether Weapons is charging it
     float hull_charge = 0.0f;
     bool hull_charging = false;
@@ -110,6 +119,7 @@ private:
     void updateHullCharge(float delta);
     void dischargeHull();
     void stopAtWalls(float delta);
+    void updateHullStress(float delta);
     virtual void collide(Collisionable* target, float force) override;
     void setSonarLabel(int32_t object_id, int32_t label);
     void setSonarName(int32_t object_id, string name);

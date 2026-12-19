@@ -8,11 +8,12 @@ creature-leviathan-*.wav: made from "The Bloop", recorded by NOAA in 1997 (their
 
 creature-kraken-*.wav: made from "Elephant-Grognement.aif" by roubignolle (cut, muffled, amplified, and slowed down or sped up for this project) -- https://freesound.org/s/35142/ -- License: Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
 
-creature-ram*.wav and hull-collision*.wav: mixed for this project from these recordings -- License: Creative Commons 0
+creature-ram*.wav, hull-collision*.wav and hull-creak*.wav: mixed for this project from these recordings -- License: Creative Commons 0
     "G17-14-Several Big Metal Hits.wav" by craigsmith -- https://freesound.org/s/438160/
     "BangingOilTank.wav" by klakmart -- https://freesound.org/s/108264/
-    "Bending Metal" by NachtmahrTV -- https://freesound.org/s/556714/ (creature-ram*.wav)
-    "Deep Metal Hull Scrape.mp3" by belanhud -- https://freesound.org/s/543627/ (hull-collision*.wav)
+    "Bending Metal" by NachtmahrTV -- https://freesound.org/s/556714/ (creature-ram*.wav, hull-creak-2.wav and hull-creak-4.wav)
+    "Deep Metal Hull Scrape.mp3" by belanhud -- https://freesound.org/s/543627/ (hull-collision*.wav and hull-creak*.wav)
+    "Metallic groan long.wav" by Crinkem -- https://freesound.org/s/481787/ (hull-creak.wav, hull-creak-3.wav and hull-creak-5.wav)
 
 the other creature-*.wav: placeholders generated for this project, to be replaced -- License: Creative Commons 0
 hull-pulse.wav: generated for this project -- License: Creative Commons 0

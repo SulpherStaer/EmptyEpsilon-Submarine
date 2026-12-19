@@ -1,6 +1,7 @@
 #ifndef SONAR_VIEW_H
 #define SONAR_VIEW_H
 
+#include "gui/gui2_button.h"
 #include "gui/gui2_element.h"
 #include "gui/gui2_selector.h"
 #include "screenComponents/sonarMemory.h"
@@ -148,6 +149,14 @@ string headingText(float heading);
 
 // Detailed / Wide, the same on every station; the callback gets the range as its value.
 GuiSelector* createSonarRangeSelector(GuiContainer* owner, const string& id, GuiEntryList::func_t callback);
+
+// The button that sends a ping. It counts down the seconds until the next one.
+class GuiPingButton : public GuiButton
+{
+public:
+    GuiPingButton(GuiContainer* owner, const string& id);
+    virtual void onDraw(sp::RenderTarget& renderer) override;
+};
 
 // What each contact colour means, in two columns. Goes in a top corner of every station with a scope.
 class GuiContactLegend : public GuiElement

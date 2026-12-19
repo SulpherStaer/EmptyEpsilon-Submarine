@@ -212,6 +212,9 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     /// As playSoundOnMainScreen, at another pitch: 1 is unchanged, lower is deeper and slower.
     /// Example: player:playPitchedSoundOnMainScreen("sfx/explosion.wav", 100, 0.8)
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, playPitchedSoundOnMainScreen);
+    /// Lights the collision lamp on this ship's Engineering station for a moment.
+    /// Example: player:lightCollisionLamp()
+    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, lightCollisionLamp);
     /// Commands this PlayerSpaceship to change its Main Screen view to the given setting.
     /// Example: player:commandMainScreenSetting("tactical") -- command setting the main screen view to tactical radar
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandMainScreenSetting);
@@ -479,7 +482,7 @@ PlayerSpaceship::PlayerSpaceship()
     registerMemberReplication(&can_self_destruct);
     registerMemberReplication(&can_launch_probe);
     registerMemberReplication(&hull_damage_indicator, 0.5);
-    registerMemberReplication(&wall_contact_timer, 0.5f);
+    registerMemberReplication(&collision_lamp_timer, 0.5f);
     registerMemberReplication(&hull_charge, 0.1f);
     registerMemberReplication(&hull_charging);
     registerMemberReplication(&hull_discharge_count);
@@ -794,6 +797,8 @@ void PlayerSpaceship::update(float delta)
         dropOldSonarLabels();
     }
     stopAtWalls(delta);
+    if (game_server)
+        updateHullStress(delta);
 
     if (energy_level > max_energy_level)
         energy_level = max_energy_level;
@@ -934,13 +939,43 @@ bool PlayerSpaceship::isRamming(P<SpaceObject> other)
     return docking_state == DS_NotDocking && getRamSpeed(other) >= slowest_ram;
 }
 
-// One of the recordings hull-collision.wav and hull-collision-2.wav onwards, each in turn.
-void PlayerSpaceship::playCollisionSound()
+// One of the recordings <name>.wav and <name>-2.wav onwards, each in turn.
+void PlayerSpaceship::playHullSound(string name, int& last_recording, float volume)
 {
     const int recordings = 5;
-    last_collision_sound = last_collision_sound % recordings + 1;
-    string ending = last_collision_sound > 1 ? "-" + string(last_collision_sound) : string("");
-    playPitchedSoundOnMainScreen("sfx/customFrontier/hull-collision" + ending + ".wav", 100.0f, random(0.85f, 1.1f));
+    last_recording = last_recording % recordings + 1;
+    string ending = last_recording > 1 ? "-" + string(last_recording) : string("");
+    playPitchedSoundOnMainScreen("sfx/customFrontier/" + name + ending + ".wav", volume, random(0.85f, 1.1f));
+}
+
+// After a hit the hull can creak a moment later.
+void PlayerSpaceship::stressHull()
+{
+    hull_stress = full_hull_stress;
+    creak_pause = std::max(creak_pause, random(2.0f, 5.0f));    // not through the sound of the hit itself
+}
+
+// The hull creaks shortly after a big change of speed, a long or fast turn, or a hit, and now and then by itself.
+// Balance is a first guess.
+void PlayerSpaceship::updateHullStress(float delta)
+{
+    const float creak_stress = 0.5f;            // changing speed by half the top speed is enough
+    const float full_stress_turn = 60.0f;       // degrees that add as much stress as going from stop to full speed
+    const float stress_drain = 0.05f;           // per second, so slow turns and small changes never add up
+    hull_stress += std::abs(current_impulse - previous_impulse);
+    hull_stress += (std::abs(getAngularVelocity()) / full_stress_turn - stress_drain) * delta;
+    hull_stress = std::clamp(hull_stress, 0.0f, full_hull_stress);
+    previous_impulse = current_impulse;
+    creak_pause -= delta;
+    groan_timer -= delta;
+    const bool is_stressed = creak_pause <= 0.0f && hull_stress >= creak_stress;
+    if (!is_stressed && groan_timer > 0.0f)
+        return;
+
+    playHullSound("hull-creak", last_creak_sound, 70.0f);
+    hull_stress = 0.0f;
+    creak_pause = random(20.0f, 45.0f);     // a hull that creaks all the time sounds badly built
+    groan_timer = random(180.0f, 360.0f);
 }
 
 // Balance is a first guess.
@@ -960,7 +995,8 @@ void PlayerSpaceship::collide(Collisionable* target, float force)
     float damage = full_speed_damage * std::min(1.0f, getRamSpeed(other) / impulse_max_speed);
     glm::vec2 hit_position = other->nearestHullPoint(getPosition());
     current_impulse *= 0.1f;
-    playCollisionSound();
+    lightCollisionLamp();
+    playHullSound("hull-collision", last_collision_sound, 100.0f);
     DamageInfo hit(this, DT_Kinetic, hit_position);
     DamageInfo recoil(nullptr, DT_Kinetic, hit_position);
     bool soft = isCreature(other);
@@ -971,6 +1007,8 @@ void PlayerSpaceship::collide(Collisionable* target, float force)
 // Seabed walls stop a player sub dead, without damage. CPU ships slide along them (CpuShip::slideAlongWalls).
 void PlayerSpaceship::stopAtWalls(float delta)
 {
+    if (collision_lamp_timer > 0.0f)
+        collision_lamp_timer -= delta;
     if (wall_contact_timer > 0.0f)
         wall_contact_timer -= delta;
     if (ram_contact_timer > 0.0f)
@@ -984,8 +1022,10 @@ void PlayerSpaceship::stopAtWalls(float delta)
     if (game_server && wall_contact_timer <= 0.0f)
     {
         wall_contact_timer = 3.0f;
+        lightCollisionLamp();
         makeBang(passive_loud_bang);
-        playCollisionSound();
+        playHullSound("hull-collision", last_collision_sound, 100.0f);
+        stressHull();
     }
 }
 
@@ -1009,6 +1049,7 @@ void PlayerSpaceship::applyTemplateValues()
 void PlayerSpaceship::takeHullDamage(float damage_amount, DamageInfo& info)
 {
     hull_damage_indicator = 1.5;
+    stressHull();
 
     SpaceShip::takeHullDamage(damage_amount, info);
 }
@@ -1380,7 +1421,8 @@ void PlayerSpaceship::onReceiveClientCommand(int32_t client_id, sp::io::DataBuff
         packet >> target_rotation;
         break;
     case CMD_SONAR_PING:
-        sonarPing();
+        if (sonar_ping_cooldown <= 0.0f)
+            sonarPing();
         break;
     case CMD_SET_SONAR_RANGE:
         {

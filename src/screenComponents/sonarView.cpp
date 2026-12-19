@@ -263,6 +263,22 @@ string headingText(float heading)
     return string(float(std::lround(heading * 10.0f) % 3600) / 10.0f, 1);
 }
 
+GuiPingButton::GuiPingButton(GuiContainer* owner, const string& id)
+: GuiButton(owner, id, tr("sonar", "Ping"), []() {
+    if (my_spaceship)
+        my_spaceship->commandSonarPing();
+})
+{
+}
+
+void GuiPingButton::onDraw(sp::RenderTarget& renderer)
+{
+    int seconds = my_spaceship ? int(std::ceil(my_spaceship->getSonarPingCooldown())) : 0;
+    setEnable(seconds == 0);
+    setText(seconds == 0 ? tr("sonar", "Ping") : tr("sonar", "Ping ({seconds})").format({{"seconds", string(seconds)}}));
+    GuiButton::onDraw(renderer);
+}
+
 GuiSelector* createSonarRangeSelector(GuiContainer* owner, const string& id, GuiEntryList::func_t callback)
 {
     GuiSelector* selector = new GuiSelector(owner, id, callback);

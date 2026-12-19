@@ -2,6 +2,15 @@
 
 What changed in each release of the submarine version, newest first. Every computer in a game needs the same release. It leaves out changes to EmptyEpsilon itself.
 
+## 2026.12.19.6
+
+Update every computer in the game, and unzip it into a new, empty folder. Copy your own scenarios and the folder `resources/seabeds` over from the old one.
+
+- Added: the hull creaks when you stress it: after a big change of speed, a long or fast turn, a hit or a bump. Once every few minutes it groans by itself. Not often, and a little different each time.
+- Changed: Engineering has a panel with a large COLLISION lamp instead of the small light in the Hull readout. It lights for a moment when you hit a rock, ram something or get rammed.
+- Changed: after a ping, the next one has to wait 20 seconds. The Ping button counts down.
+- Changed: the automatic active sonar pings every 40 seconds instead of every 12, so Sonar can ping by hand in between.
+
 ## 2026.12.19.5
 
 Update every computer in the game, and unzip it into a new, empty folder. Copy your own scenarios and the folder `resources/seabeds` over from the old one.
