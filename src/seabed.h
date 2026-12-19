@@ -72,6 +72,8 @@ public:
 // is ignored, because a contact may sit against it or start in it. Maps leave out boulders.
 bool seabedLineOfSight(int32_t seed, const std::vector<float>& features, glm::vec2 origin, glm::vec2 target, float top_height,
     float clearance, bool boulders = true);
+// How much of an echo is left at this distance, for a ping of this range.
+inline float seabedFalloff(float distance, float range) { return 1.0f - 0.35f * distance / range; }
 // One ping's echoes on a polar grid around origin: returns[bearing * bin_count + bin], 0 (none) to 1 (a wall at
 // the sub's depth). Bearing i points at angle i * 360 / bearing_count degrees (0 = +x, turning towards +y); bin n
 // sits at distance (n + 1) * range / bin_count. Rock hidden behind a nearer rise is in acoustic shadow and returns 0.

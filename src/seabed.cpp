@@ -581,7 +581,7 @@ std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& fe
             previous_height = height;
             uint32_t sample = uint32_t(bearing) * 4099u + uint32_t(bin);
             float grain = latticeValue(speckle_seed, int32_t(sample), 1);
-            float falloff = 1.0f - 0.35f * distance / range;
+            float falloff = seabedFalloff(distance, range);
 
             // A floating object echoes from the bins it fills, if the terrain does not hide it.
             bool object_echo = false;

@@ -31,6 +31,7 @@ static constexpr float position_error = 0.03f;      // echo offset as a fraction
 // (at the sub's own depth they would fall far beyond it). Purely visual; the game stays one 2D plane.
 static constexpr float contact_height = 0.42f;      // seabed heights, in seabedSonarReturns
 static constexpr float terrain_pixels_per_bin = 2.6f; // seabed sample spacing on screen: fine speckle, bounded count
+static constexpr float terrain_min_cell = 1.5f;     // pixels, the smallest seabed sample
 // Smallest sizes on screen, so a contact keeps its shape on the longest range.
 static constexpr float blob_min_size = 8.0f;            // pixels, half of anything without a picture
 static constexpr float own_shape_min_size = 30.0f;       // pixels; a smaller own sub shows as a dot with a line ahead
@@ -585,13 +586,23 @@ void GuiSonarView::drawTerrain(sp::RenderTarget& renderer, glm::vec2 center, flo
 {
     glm::vec2 origin = my_spaceship->getPosition();
     auto drawSample = [this, &renderer, center, scale, radius, origin](glm::vec2 world, float strength, float size) {
-        float cell = std::max(size * scale, 1.5f);
+        float cell = std::max(size * scale, terrain_min_cell);
         glm::vec2 position = center + (world - origin) * scale;
         if (glm::length(position - center) <= radius - cell * 0.5f)
             renderer.fillRect(sp::Rect(position.x - cell * 0.5f, position.y - cell * 0.5f, cell, cell), seabedReturnColor(strength, palette));
     };
-    for(const SonarTerrain::Sample& sample : terrain.getShown())
-        drawSample(sample.position, sample.strength, sample.size);
+    for(const auto& layer : terrain.getShown())
+    {
+        // On a longer range the samples of a fine layer are smaller than the smallest cell, so a part of them fills the
+        // floor. The grain in the strength picks them, so it is the same part in every frame.
+        const float share = std::min(1.0f, layer.first * scale / terrain_min_cell);
+        const uint32_t one_in = uint32_t(1.0f / (share * share));
+        for(const SonarTerrain::Sample& sample : layer.second)
+        {
+            if (one_in < 2 || uint32_t(sample.strength * 1.0e6f) % one_in == 0)
+                drawSample(sample.position, sample.strength, sample.size);
+        }
+    }
 }
 
 // What the hull touches is felt, so its picture moves along without a ping.
