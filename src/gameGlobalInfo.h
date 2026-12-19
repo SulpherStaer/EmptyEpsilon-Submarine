@@ -27,12 +27,6 @@ enum EScanningComplexity
     SC_Normal,
     SC_Advanced,
 };
-enum EHackingGames
-{
-    HG_Mine,
-    HG_Lights,
-    HG_All
-};
 
 class GameGlobalInfo : public MultiplayerObject, public Updatable
 {
@@ -90,9 +84,6 @@ public:
     int restoreSeabed();
     string getSeabedExport();               // Lua lines that build this seabed again
     EScanningComplexity scanning_complexity;
-    //Hacking difficulty ranges from 0 to 3
-    int hacking_difficulty;
-    EHackingGames hacking_games;
     bool use_beam_shield_frequencies;
     bool use_system_damage;
     bool allow_main_screen_tactical_radar;
@@ -150,9 +141,7 @@ string getSectorName(glm::vec2 position);
 glm::vec2 sectorToXY(string sectorName);
 
 REGISTER_MULTIPLAYER_ENUM(EScanningComplexity);
-REGISTER_MULTIPLAYER_ENUM(EHackingGames);
 
 template<> int convert<EScanningComplexity>::returnType(lua_State* L, EScanningComplexity complexity);
-template<> int convert<EHackingGames>::returnType(lua_State* L, EHackingGames games);
 
 #endif//GAME_GLOBAL_INFO_H

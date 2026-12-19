@@ -8,7 +8,6 @@ template:setRepairCrewCount(0) -- no rooms yet, so no repair crew can walk anywh
 template:setSpeed(60, 8, 40)
 template:setJumpDrive(false)
 template:setCanScan(false)
-template:setCanHack(false)
 template:setCanLaunchProbe(false)
 --template:setLongRangeRadarRange(1000)
 template:setShortRangeRadarRange(1000)

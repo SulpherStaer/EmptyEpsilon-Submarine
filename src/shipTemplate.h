@@ -100,7 +100,6 @@ public:
     bool restocks_scan_probes;
     bool restocks_missiles_docked;
     bool can_scan = true;
-    bool can_hack = true;
     bool can_dock = true;
     bool can_combat_maneuver = true;
     bool can_self_destruct = true;
@@ -149,7 +148,6 @@ public:
     void setRestocksScanProbes(bool enabled);
     void setRestocksMissilesDocked(bool enabled);
     void setCanScan(bool enabled) { can_scan = enabled; }
-    void setCanHack(bool enabled) { can_hack = enabled; }
     void setCanDock(bool enabled) { can_dock = enabled; }
     void setCanCombatManeuver(bool enabled) { can_combat_maneuver = enabled; }
     void setCanSelfDestruct(bool enabled) { can_self_destruct = enabled; }

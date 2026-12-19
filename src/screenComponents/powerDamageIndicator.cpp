@@ -19,13 +19,11 @@ void GuiPowerDamageIndicator::onDraw(sp::RenderTarget& renderer)
     float power = my_spaceship->systems[system].power_level;
     float health = my_spaceship->systems[system].health;
     float heat = my_spaceship->systems[system].heat_level;
-    float hacked_level = my_spaceship->systems[system].hacked_level;
     if (system == SYS_FrontShield)
     {
         power = std::max(power, my_spaceship->systems[SYS_RearShield].power_level);
         health = std::max(health, my_spaceship->systems[SYS_RearShield].health);
         heat = std::max(heat, my_spaceship->systems[SYS_RearShield].heat_level);
-        hacked_level = std::max(hacked_level, my_spaceship->systems[SYS_RearShield].hacked_level);
     }
     if (health <= 0.0f)
     {
@@ -47,10 +45,6 @@ void GuiPowerDamageIndicator::onDraw(sp::RenderTarget& renderer)
     {
         color = colorConfig.overlay_overheating;
         display_text = tr("systems", "OVERHEATING");
-    }else if (hacked_level > 0.1f)
-    {
-        color = colorConfig.overlay_hacked;
-        display_text = tr("systems", "HACKED");
     }else{
         return;
     }

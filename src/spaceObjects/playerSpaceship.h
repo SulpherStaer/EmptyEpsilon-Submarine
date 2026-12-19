@@ -160,8 +160,6 @@ public:
     // state
     int scanning_depth = 0;
 
-    // Capable of hacking a target
-    bool can_hack = true;
     // Capable of docking with a target
     bool can_dock = true;
     // Capable of combat maneuvers
@@ -233,8 +231,6 @@ public:
 
     void setCanScan(bool enabled) { can_scan = enabled; }
     bool getCanScan() { return can_scan; }
-    void setCanHack(bool enabled) { can_hack = enabled; }
-    bool getCanHack() { return can_hack; }
     void setCanDock(bool enabled) { can_dock = enabled; }
     bool getCanDock() { return can_dock; }
     void setCanCombatManeuver(bool enabled) { can_combat_maneuver = enabled; }
@@ -315,7 +311,6 @@ public:
     void commandScanDone();
     void commandScanCancel();
     void commandSetAlertLevel(EAlertLevel level);
-    void commandHackingFinished(P<SpaceObject> target, string target_system);
     void commandCustomFunction(string name);
 
     virtual void onReceiveServerCommand(sp::io::DataBuffer& packet) override;

@@ -133,21 +133,11 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(SpaceShip, ShipTemplateBasedObject)
     /// Returns whether this SpaceShip has the given system.
     /// Example: ship:hasSystem("impulse") -- returns true if the ship has impulse drive
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, hasSystem);
-    /// Returns the hacked level for the given system on this SpaceShip.
-    /// Returns a value between 0.0 (unhacked) and 1.0 (fully hacked).
-    /// Example: ship:getSystemHackedLevel("impulse")
-    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getSystemHackedLevel);
-    /// Sets the hacked level for the given system on this SpaceShip.
-    /// Valid range is 0.0 (unhacked) to 1.0 (fully hacked).
-    /// Example: ship:setSystemHackedLevel("impulse",0.5) -- sets the ship's impulse drive to half hacked
-    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setSystemHackedLevel);
     /// Returns the given system's health on this SpaceShip.
-    /// System health is related to damage, and is separate from its hacked level.
     /// Returns a value between 0.0 (fully disabled) and 1.0 (undamaged).
     /// Example: ship:getSystemHealth("impulse")
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, getSystemHealth);
     /// Sets the given system's health on this SpaceShip.
-    /// System health is related to damage, and is separate from its hacked level.
     /// Valid range is 0.0 (fully disabled) and 1.0 (undamaged).
     /// Example: ship:setSystemHealth("impulse",0.5) -- sets the ship's impulse drive to half damaged
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setSystemHealth);
@@ -556,12 +546,10 @@ SpaceShip::SpaceShip(string multiplayerClassName, float multiplayer_significant_
         systems[n].coolant_request = 0.0f;
         systems[n].heat_level = 0.0f;
         systems[n].heat_rate_per_second = ShipSystem::default_heat_rate_per_second;
-        systems[n].hacked_level = 0.0f;
         systems[n].power_factor = default_system_power_factors[n];
 
         registerMemberReplication(&systems[n].health, 0.1f);
         registerMemberReplication(&systems[n].health_max, 0.1f);
-        registerMemberReplication(&systems[n].hacked_level, 0.1f);
     }
 
     for(int n = 0; n < max_beam_weapons; n++)
@@ -1231,7 +1219,6 @@ void SpaceShip::update(float delta)
 
     for(int n=0; n<SYS_COUNT; n++)
     {
-        systems[n].hacked_level = std::max(0.0f, systems[n].hacked_level - delta / unhack_time);
         systems[n].health = std::min(systems[n].health,systems[n].health_max);
     }
 
@@ -1513,40 +1500,6 @@ bool SpaceShip::isFullyScannedByFaction(int faction_id)
     return getScannedStateForFaction(faction_id) >= SS_FullScan;
 }
 
-bool SpaceShip::canBeHackedBy(P<SpaceObject> other)
-{
-    return (!(this->isFriendly(other)) && this->isFriendOrFoeIdentifiedBy(other)) ;
-}
-
-std::vector<std::pair<ESystem, float>> SpaceShip::getHackingTargets()
-{
-    std::vector<std::pair<ESystem, float>> results;
-    for(unsigned int n=0; n<SYS_COUNT; n++)
-    {
-        if (n != SYS_Reactor && hasSystem(ESystem(n)))
-        {
-            results.emplace_back(ESystem(n), systems[n].hacked_level);
-        }
-    }
-    return results;
-}
-
-void SpaceShip::hackFinished(P<SpaceObject> source, string target)
-{
-    for(unsigned int n=0; n<SYS_COUNT; n++)
-    {
-        if (hasSystem(ESystem(n)))
-        {
-            if (target == getSystemName(ESystem(n)))
-            {
-                systems[n].hacked_level = std::min(1.0f, systems[n].hacked_level + 0.5f);
-                return;
-            }
-        }
-    }
-    LOG(WARNING) << "Unknown hacked target: " << target;
-}
-
 float SpaceShip::getShieldDamageFactor(DamageInfo& info, int shield_index)
 {
     float frequency_damage_factor = 1.f;
@@ -1685,9 +1638,6 @@ bool SpaceShip::hasSystem(ESystem system)
 float SpaceShip::getSystemEffectiveness(ESystem system)
 {
     float power = systems[system].power_level;
-
-    // Substract the hacking from the power, making double hacked systems run at 25% efficiency.
-    power = std::max(0.0f, power - systems[system].hacked_level * 0.75f);
 
     // Degrade all systems except the reactor once energy level drops below 10.
     if (system != SYS_Reactor)

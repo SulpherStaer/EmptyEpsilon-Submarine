@@ -9,7 +9,6 @@
 #include "screenComponents/openCommsButton.h"
 #include "screenComponents/commsOverlay.h"
 #include "screenComponents/shipsLogControl.h"
-#include "screenComponents/hackingDialog.h"
 #include "screenComponents/customShipFunctions.h"
 #include "screenComponents/alertLevelButton.h"
 
@@ -94,16 +93,6 @@ RelayScreen::RelayScreen(GuiContainer* owner, bool allow_comms)
         (new GuiOpenCommsButton(option_buttons, "OPEN_COMMS_BUTTON", tr("Link to Comms"), &targets))->setSize(GuiElement::GuiSizeMax, 50);
 
 
-    // Hack target
-    hack_target_button = new GuiButton(option_buttons, "HACK_TARGET", tr("Start hacking"), [this](){
-        P<SpaceObject> target = targets.get();
-        if (my_spaceship && target && target->canBeHackedBy(my_spaceship))
-        {
-            hacking_dialog->open(target);
-        }
-    });
-    hack_target_button->setSize(GuiElement::GuiSizeMax, 50);
-
     // Link probe to science button.
     link_to_science_button = new GuiToggleButton(option_buttons, "LINK_TO_SCIENCE", tr("Link to Science"), [this](bool value){
         if (value)
@@ -145,8 +134,6 @@ RelayScreen::RelayScreen(GuiContainer* owner, bool allow_comms)
     (new GuiAlertLevelSelect(this, ""))->setPosition(-20, -70, sp::Alignment::BottomRight)->setSize(300, GuiElement::GuiSizeMax)->setAttribute("layout", "verticalbottom");
 
     (new GuiCustomShipFunctions(this, relayOfficer, ""))->setPosition(-20, 240, sp::Alignment::TopRight)->setSize(250, GuiElement::GuiSizeMax);
-
-    hacking_dialog = new GuiHackingDialog(this, "");
 
     if (allow_comms)
     {
@@ -190,14 +177,7 @@ void RelayScreen::onDraw(sp::RenderTarget& renderer)
             link_to_science_button->setValue(false);
             link_to_science_button->disable();
         }
-        if (my_spaceship && obj->canBeHackedBy(my_spaceship))
-        {
-            hack_target_button->enable();
-        }else{
-            hack_target_button->disable();
-        }
     }else{
-        hack_target_button->disable();
         link_to_science_button->disable();
         link_to_science_button->setValue(false);
     }
@@ -207,7 +187,6 @@ void RelayScreen::onDraw(sp::RenderTarget& renderer)
         launch_probe_button->setVisible(my_spaceship->getCanLaunchProbe());
         launch_probe_button->setEnable(my_spaceship->scan_probe_stock > 0);
         link_to_science_button->setVisible(my_spaceship->getCanLaunchProbe());
-        hack_target_button->setVisible(my_spaceship->getCanHack());
 
         // Update mission clock
         info_clock->setValue(gameGlobalInfo->getMissionTime());

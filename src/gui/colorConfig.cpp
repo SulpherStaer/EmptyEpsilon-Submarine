@@ -41,7 +41,6 @@ void ColorConfig::load()
     DEF_COLOR(log_receive_neutral);
     DEF_WIDGETCOLORSET(textbox);
     DEF_COLOR(overlay_damaged);
-    DEF_COLOR(overlay_hacked);
     DEF_COLOR(overlay_no_power);
     DEF_COLOR(overlay_low_energy);
     DEF_COLOR(overlay_low_power);

@@ -196,9 +196,6 @@ void RepairCrew::update(float delta)
                 ship->systems[system].health += repair_per_second * delta;
                 if (ship->systems[system].health > 1.0f)
                     ship->systems[system].health = 1.0;
-                ship->systems[system].hacked_level -= repair_per_second * delta;
-                if (ship->systems[system].hacked_level < 0.0f)
-                    ship->systems[system].hacked_level = 0.0;
             }
             if (ship->auto_repair_enabled && pos == target_position && (system == SYS_None || !ship->hasSystem(system) || ship->systems[system].health >= ship->systems[system].health_max))
             {

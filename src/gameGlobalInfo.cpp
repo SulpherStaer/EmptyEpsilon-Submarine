@@ -36,8 +36,6 @@ GameGlobalInfo::GameGlobalInfo()
 
     global_message_timeout = 0.0;
     scanning_complexity = SC_Normal;
-    hacking_difficulty = 2;
-    hacking_games = HG_All;
     use_beam_shield_frequencies = false;
     use_system_damage = true;
     allow_main_screen_tactical_radar = true;
@@ -49,8 +47,6 @@ GameGlobalInfo::GameGlobalInfo()
     intercept_all_comms_to_gm = false;
 
     registerMemberReplication(&scanning_complexity);
-    registerMemberReplication(&hacking_difficulty);
-    registerMemberReplication(&hacking_games);
     registerMemberReplication(&global_message);
     registerMemberReplication(&global_message_timeout, 1.0);
     registerMemberReplication(&banner_string);
@@ -1006,48 +1002,6 @@ static int getScanningComplexity(lua_State* L)
 /// Returns the running scenario's scanning complexity setting.
 /// Example: getScanningComplexity() -- returns "normal" by default
 REGISTER_SCRIPT_FUNCTION(getScanningComplexity);
-
-static int getHackingDifficulty(lua_State* L)
-{
-    lua_pushinteger(L, gameGlobalInfo->hacking_difficulty);
-    return 1;
-}
-/// int getHackingDifficulty()
-/// Returns the running scenario's hacking difficulty setting.
-/// The returned value is an integer between 0 and 3:
-/// 0 = Simple
-/// 1 = Normal
-/// 2 = Difficult (default)
-/// 3 = Fiendish 
-/// Example: getHackingDifficulty() -- returns 2 by default
-REGISTER_SCRIPT_FUNCTION(getHackingDifficulty);
-
-template<> int convert<EHackingGames>::returnType(lua_State* L, EHackingGames game)
-{
-    switch(game)
-    {
-    case HG_Mine:
-        lua_pushstring(L, "mines");
-        return 1;
-    case HG_Lights:
-        lua_pushstring(L, "lights");
-        return 1;
-    case HG_All:
-        lua_pushstring(L, "all");
-        return 1;
-    default:
-        return 0;
-    }
-}
-
-static int getHackingGames(lua_State* L)
-{
-    return convert<EHackingGames>::returnType(L, gameGlobalInfo->hacking_games);
-}
-/// EHackingGames getHackingGames()
-/// Returns the running scenario's hacking difficulty setting.
-/// Example: getHackingGames() -- returns "all" by default
-REGISTER_SCRIPT_FUNCTION(getHackingGames);
 
 static int areBeamShieldFrequenciesUsed(lua_State* L)
 {

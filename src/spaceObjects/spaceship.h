@@ -60,7 +60,6 @@ public:
     float heat_level; //0.0-1.0, system will damage at 1.0
     float coolant_level; //0.0-10.0
     float coolant_request;
-    float hacked_level; //0.0-1.0
     float power_factor;
     float coolant_rate_per_second{};
     float heat_rate_per_second{};
@@ -92,7 +91,6 @@ public:
     constexpr static float heat_per_combat_maneuver_boost = 0.2f;
     constexpr static float heat_per_combat_maneuver_strafe = 0.2f;
     constexpr static float heat_per_warp = 0.02f;
-    constexpr static float unhack_time = 180.0f; //It takes this amount of time to go from 100% hacked to 0% hacked for systems.
 
     float energy_level;
     float max_energy_level;
@@ -314,9 +312,6 @@ public:
     bool isFriendOrFoeIdentifiedByFaction(int faction_id);
     bool isFullyScannedByFaction(int faction_id);
 
-    virtual bool canBeHackedBy(P<SpaceObject> other) override;
-    virtual std::vector<std::pair<ESystem, float> > getHackingTargets() override;
-    virtual void hackFinished(P<SpaceObject> source, string target) override;
 
     /*!
      * Check if ship has certain system
@@ -349,8 +344,6 @@ public:
     void setMaxEnergy(float amount) { if (amount > 0.0f) { max_energy_level = amount;} }
     float getEnergy() { return energy_level; }
     void setEnergy(float amount) { if ( (amount > 0.0f) && (amount <= max_energy_level)) { energy_level = amount; } }
-    float getSystemHackedLevel(ESystem system) { if (system >= SYS_COUNT) return 0.0; if (system <= SYS_None) return 0.0; return systems[system].hacked_level; }
-    void setSystemHackedLevel(ESystem system, float hacked_level) { if (system >= SYS_COUNT) return; if (system <= SYS_None) return; systems[system].hacked_level = std::min(1.0f, std::max(0.0f, hacked_level)); }
     float getSystemHealth(ESystem system) { if (system >= SYS_COUNT) return 0.0; if (system <= SYS_None) return 0.0; return systems[system].health; }
     void setSystemHealth(ESystem system, float health) { if (system >= SYS_COUNT) return; if (system <= SYS_None) return; systems[system].health = std::min(1.0f, std::max(-1.0f, health)); }
     float getSystemHealthMax(ESystem system) { if (system >= SYS_COUNT) return 0.0; if (system <= SYS_None) return 0.0; return systems[system].health_max; }

@@ -266,12 +266,8 @@ set(MAIN_SOURCES
     src/screenComponents/databaseView.cpp
     src/screenComponents/shipsLogControl.cpp
     src/screenComponents/onScreenKeyboard.cpp
-    src/screenComponents/hackingDialog.cpp
     src/screenComponents/customShipFunctions.cpp
     src/screenComponents/scrollingBanner.cpp
-    src/screenComponents/lightsOut.cpp
-    src/screenComponents/miniGame.cpp
-    src/screenComponents/mineSweeper.cpp
     src/screenComponents/impulseSound.cpp
     src/spaceObjects/missiles/missileWeapon.cpp
     src/spaceObjects/missiles/decoy.cpp
@@ -378,17 +374,13 @@ set(MAIN_SOURCES
     src/screenComponents/dockingButton.h
     src/screenComponents/frequencyCurve.h
     src/screenComponents/globalMessage.h
-    src/screenComponents/hackingDialog.h
     src/screenComponents/helpOverlay.h
     src/screenComponents/impulseControls.h
     src/screenComponents/impulseSound.h
     src/screenComponents/indicatorOverlays.h
     src/screenComponents/jumpControls.h
     src/screenComponents/jumpIndicator.h
-    src/screenComponents/lightsOut.h
     src/screenComponents/mainScreenControls.h
-    src/screenComponents/mineSweeper.h
-    src/screenComponents/miniGame.h
     src/screenComponents/hullBackground.h
     src/screenComponents/missileTubeControls.h
     src/screenComponents/noiseOverlay.h

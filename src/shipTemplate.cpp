@@ -276,10 +276,6 @@ REGISTER_SCRIPT_CLASS(ShipTemplate)
     /// Defaults to true.
     /// Example: template:setCanScan(false)
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setCanScan);
-    /// Defines whether hacking features appear on related crew screens in PlayerSpaceships created from this ShipTemplate.
-    /// Defaults to true.
-    /// Example: template:setCanHack(false)
-    REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setCanHack);
     /// Defines whether the "Request Docking" button appears on related crew screens in PlayerSpaceships created from this ShipTemplate.
     /// Defaults to true.
     /// Example: template:setCanDock(false)
@@ -734,7 +730,6 @@ P<ShipTemplate> ShipTemplate::copy(string new_name)
     result->repair_crew_count = repair_crew_count;
 
     result->can_scan = can_scan;
-    result->can_hack = can_hack;
     result->can_dock = can_dock;
     result->can_combat_maneuver = can_combat_maneuver;
     result->can_self_destruct = can_self_destruct;

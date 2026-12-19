@@ -33,7 +33,6 @@ public:
     WidgetColorSet textbox;
 
     glm::u8vec4 overlay_damaged;
-    glm::u8vec4 overlay_hacked;
     glm::u8vec4 overlay_no_power;
     glm::u8vec4 overlay_low_energy;
     glm::u8vec4 overlay_low_power;

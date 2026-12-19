@@ -421,12 +421,6 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     /// Returns whether scanning features appear on related crew screens in this PlayerSpaceship.
     /// Example: player:getCanScan()
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, getCanScan);
-    /// Defines whether hacking features appear on related crew screens in thisPlayerSpaceship.
-    /// Example: player:setCanHack(true)
-    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, setCanHack);
-    /// Returns whether hacking features appear on related crew screens in this PlayerSpaceship.
-    /// Example: player:getCanHack()
-    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, getCanHack);
     /// Defines whether the "Request Docking" button appears on related crew screens in this PlayerSpaceship.
     /// This doesn't override any docking class restrictions set on a target SpaceShip.
     /// Example: player:setCanDock(true)
@@ -509,7 +503,6 @@ static const int16_t CMD_SET_ALERT_LEVEL = 0x0024;
 static const int16_t CMD_SET_SCIENCE_LINK = 0x0025;
 static const int16_t CMD_ABORT_DOCK = 0x0026;
 static const int16_t CMD_SET_MAIN_SCREEN_OVERLAY = 0x0027;
-static const int16_t CMD_HACKING_FINISHED = 0x0028;
 static const int16_t CMD_CUSTOM_FUNCTION = 0x0029;
 static const int16_t CMD_SONAR_PING = 0x002B;
 static const int16_t CMD_SET_SONAR_RANGE = 0x002C;
@@ -576,7 +569,6 @@ PlayerSpaceship::PlayerSpaceship()
 
     updateMemberReplicationUpdateDelay(&target_rotation, 0.1);
     registerMemberReplication(&can_scan);
-    registerMemberReplication(&can_hack);
     registerMemberReplication(&can_dock);
     registerMemberReplication(&can_combat_maneuver);
     registerMemberReplication(&can_self_destruct);
@@ -1177,7 +1169,6 @@ void PlayerSpaceship::applyTemplateValues()
 
     // Set the ship's capabilities.
     can_scan = ship_template->can_scan;
-    can_hack = ship_template->can_hack;
     can_dock = ship_template->can_dock;
     can_combat_maneuver = ship_template->can_combat_maneuver;
     can_self_destruct = ship_template->can_self_destruct;
@@ -2078,16 +2069,6 @@ void PlayerSpaceship::onReceiveClientCommand(int32_t client_id, sp::io::DataBuff
             }
         }
         break;
-    case CMD_HACKING_FINISHED:
-        {
-            int32_t id;
-            string target_system;
-            packet >> id >> target_system;
-            P<SpaceObject> obj = game_server->getObjectById(id);
-            if (obj)
-                obj->hackFinished(this, target_system);
-        }
-        break;
     case CMD_CUSTOM_FUNCTION:
         {
             string name;
@@ -2453,15 +2434,6 @@ void PlayerSpaceship::commandSetAlertLevel(EAlertLevel level)
     sendClientCommand(packet);
 }
 
-void PlayerSpaceship::commandHackingFinished(P<SpaceObject> target, string target_system)
-{
-    sp::io::DataBuffer packet;
-    packet << CMD_HACKING_FINISHED;
-    packet << target->getMultiplayerId();
-    packet << target_system;
-    sendClientCommand(packet);
-}
-
 void PlayerSpaceship::commandCustomFunction(string name)
 {
     sp::io::DataBuffer packet;
@@ -2549,8 +2521,6 @@ string PlayerSpaceship::getExportLine()
         result += ":setLongRangeRadarRange(" + string(getLongRangeRadarRange(), 0) + ")";
     if (can_scan != ship_template->can_scan)
         result += ":setCanScan(" + string(can_scan, true) + ")";
-    if (can_hack != ship_template->can_hack)
-        result += ":setCanHack(" + string(can_hack, true) + ")";
     if (can_dock != ship_template->can_dock)
         result += ":setCanDock(" + string(can_dock, true) + ")";
     if (can_combat_maneuver != ship_template->can_combat_maneuver)

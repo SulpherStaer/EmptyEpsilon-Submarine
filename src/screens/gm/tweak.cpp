@@ -1138,12 +1138,6 @@ GuiShipTweakPlayer2::GuiShipTweakPlayer2(GuiContainer* owner)
     });
     can_scan->setSize(GuiElement::GuiSizeMax, 40);
 
-    // Can hack bool
-    can_hack = new GuiToggleButton(right_col, "", tr("button", "Can hack"), [this](bool value) {
-        target->setCanHack(value);
-    });
-    can_hack->setSize(GuiElement::GuiSizeMax, 40);
-
     // Can dock bool
     can_dock = new GuiToggleButton(right_col, "", tr("button", "Can dock"), [this](bool value) {
         target->setCanDock(value);
@@ -1186,7 +1180,6 @@ void GuiShipTweakPlayer2::onDraw(sp::RenderTarget& renderer)
     max_scan_probes_slider->setValue(target->getMaxScanProbeCount());
     scan_probes_slider->setValue(target->getScanProbeCount());
     can_scan->setValue(target->getCanScan());
-    can_hack->setValue(target->getCanHack());
     can_dock->setValue(target->getCanDock());
     can_combat_maneuver->setValue(target->getCanCombatManeuver());
     can_self_destruct->setValue(target->getCanSelfDestruct());
