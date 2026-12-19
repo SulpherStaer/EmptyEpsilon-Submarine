@@ -56,8 +56,9 @@ ScreenMainScreen::ScreenMainScreen(RenderLayer* render_layer)
         display->setTextSize(20)->setSize(GuiElement::GuiSizeMax, 40);
         return display;
     };
+    new GuiContactLegend(instruments);
     GuiElement* sub_column = new GuiElement(instruments, "SUB_READOUTS");
-    sub_column->setPosition(20, 20, sp::Alignment::TopLeft)->setSize(250, 80)->setAttribute("layout", "vertical");
+    sub_column->setPosition(20, 85, sp::Alignment::TopLeft)->setSize(250, 80)->setAttribute("layout", "vertical");
     heading_display = addReadout(sub_column, "HEADING", tr("Heading"));
     speed_display = addReadout(sub_column, "SPEED", tr("Speed"));
     wall_contact_label = new GuiLabel(instruments, "WALL_CONTACT", tr("helms", "HULL CONTACT"), 50);
@@ -99,7 +100,7 @@ void ScreenMainScreen::updateInstruments()
 {
     heading_display->setValue(string(int(std::lround(my_spaceship->getHeading())) % 360));
     speed_display->setValue(tr("{value} {unit}/min").format({{"value", string(glm::length(my_spaceship->getVelocity()) / 1000.0f * 60.0f, 1)}, {"unit", DISTANCE_UNIT_1K}}));
-    waypoint_radar->setDistance(my_spaceship->getSonarPingRange());
+    waypoint_radar->setDistance(sonar_view->getRange());
     wall_contact_label->setVisible(std::fmod(my_spaceship->wall_contact_timer, 0.5f) > 0.2f);
 
 }

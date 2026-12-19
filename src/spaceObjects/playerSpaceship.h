@@ -98,13 +98,16 @@ public:
     float jump_indicator;
     // Seconds left of the "hull contact" alarm after hitting a seabed wall
     float wall_contact_timer = 0.0f;
+    float ram_contact_timer = 0.0f;     // seconds until touching something counts as a new hit
     // Hull capacitor, 0 to 1, and whether Weapons is charging it
     float hull_charge = 0.0f;
     bool hull_charging = false;
     // Every client and creatures.lua watch this counter, like the sonar ping count
     int32_t hull_discharge_count = 0;
-    // What the Sonar station labelled each contact: pairs of object id and EContactClass
+    // The type the Sonar station picked for each contact: pairs of object id and EContactClass
     std::vector<int32_t> sonar_labels;
+    // The names it typed: pairs of object id and name
+    std::vector<string> sonar_names;
     // Time in seconds it takes to recalibrate shields
     float shield_calibration_delay;
     // Ship automation features, mostly for single-person ships like fighters
@@ -119,7 +122,9 @@ private:
     void updateHullCharge(float delta);
     void dischargeHull();
     void stopAtWalls(float delta);
+    virtual void collide(Collisionable* target, float force) override;
     void setSonarLabel(int32_t object_id, int32_t label);
+    void setSonarName(int32_t object_id, string name);
     void dropOldSonarLabels();
 
     bool on_new_player_ship_called=false;
@@ -267,7 +272,8 @@ public:
     void commandTurnSpeed(float turnSpeed);
     void commandSonarPing();
     void commandSetSonarRange(float range);
-    void commandSetSonarLabel(P<SpaceObject> contact, EContactClass label);    // Unknown clears it
+    void commandSetSonarLabel(P<SpaceObject> contact, EContactClass label);
+    void commandSetSonarName(P<SpaceObject> contact, string name);      // "" removes it
     void commandChargeHull(bool active);
     void commandDischargeHull();
     void commandImpulse(float target);
@@ -339,10 +345,14 @@ public:
     bool isHullChargerPowered();
     float getHullCharge() { return hull_charge; }
     EContactClass getSonarLabel(int32_t object_id);
+    string getSonarName(int32_t object_id);     // "" when Sonar typed none
     int getHullDischargeCount() { return hull_discharge_count; }
 
     // Ship update functions
     virtual void update(float delta) override;
+    // Whether this sub's engines, not the other's movement, carry it into the other.
+    bool isRamming(P<SpaceObject> other);
+    float getRamSpeed(P<SpaceObject> other);
     virtual bool useEnergy(float amount) override;
     virtual void addHeat(ESystem system, float amount) override;
 

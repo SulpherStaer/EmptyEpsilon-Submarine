@@ -4,7 +4,7 @@ A creature's radar trace image is its shape. The same picture is the creature's 
 
 ## Drawing one
 
-- **Size:** a square PNG; 32 x 32 is what the radar traces use. The sonar reads it as a 12 x 12 grid, so details smaller than about 3 pixels are lost.
+- **Size:** a square PNG; 32 x 32 is what the radar traces use. The sonar draws it from a 32 x 32 grid and casts the shadow from a 12 x 12 one, so details smaller than about 3 pixels have no shadow of their own.
 - **Facing:** the head points **right**. The image is turned with the creature, so the right edge is the way it swims.
 - **Straight:** draw the body straight. While a creature swims, the sonar bends it in a wave from head to tail, stronger the faster it goes, caught in a new bend each ping. A stopped or frozen creature lies straight.
 - **Scale:** the image spans the creature's diameter (twice its model radius, see below). Fill the square, with a pixel or two of margin.
@@ -23,28 +23,27 @@ The start of the file name picks how the sonar draws the body on top of the shar
 | `creature_fish` | a few bright sparks per fish in the picture; no shadow |
 | `creature_leviathan` | the shape blurred past its outline |
 | `creature_tentacle` | a kraken's arm tip: the plain shape, plus the arm reaching back to the nearest kraken body |
-| `creature_whale` | exactly like a submarine: the picture `sub.png` (see "The whale" below) |
 | any other `creature_` name | the plain shape |
 
 Any other name (a ship's trace) is drawn as a normal sonar contact with the same shape and shadow. Whatever the look, a creature's picture is fixed when the ping ring passes it and stays as it is until the next ping reaches it.
 
 ## Changing a creature's size
 
-A creature's size is its **radius** in `scripts/model_data_customFrontier.lua`, in the `CREATURE_RADII` list. It sets both the size on sonar and the size in collisions. The picture doesn't matter: it is stretched to fit.
+A creature's size is in `scripts/model_data_customFrontier.lua`, in the `CREATURES` list. The **radius** is the size on sonar; the picture is stretched to fit. The **box** (length, width) is what a sub or torpedo hits, so keep it around the body in the picture. Without a box, the creature is hit as a circle of its radius.
 
 | Creature | Name in the list | Radius |
 |---|---|---|
-| Player sub, to compare | (`testsub`, higher up in the file) | 70 |
+| Player sub, to compare | (`testsub`, higher up in the file) | 140 |
 | Kraken's arm tip | `creature_tentacle` | 80 |
-| Jellyfish | `creature_jellyfish` | 80 |
-| Whale | `creature_whale` | 80 |
+| Jellyfish | `creature_jellyfish` | 140 |
+| Whale | `creature_whale` | 140 |
 | Fish school | `creature_fish` | 150 |
 | Shark | `creature_shark` | 150 |
 | Manta ray | `creature_manta` | 150 |
-| Leviathan | `creature_leviathan` | 250 |
+| Leviathan | `creature_leviathan` | 500 |
 | Kraken's body | `creature_kraken` | 450 |
 
-The radius is half the creature's width, so the leviathan is 500 across, about 3.5 times the sub. To make it half as big, change `creature_leviathan = 250` to `creature_leviathan = 125`.
+The radius is half the creature's width, so the leviathan is 1000 across, about 3.5 times the sub. To make it half as big, halve all three numbers: `creature_leviathan = {radius = 250, box = {450, 125}}`.
 
 - **Restart** the game after saving. Make the same change on every computer that plays.
 - **Nothing else to change:** ramming, visits and the electrified hull measure from the edge of the creature, so they follow its size.
@@ -54,7 +53,7 @@ The radius is half the creature's width, so the leviathan is 500 across, about 3
 
 | Creature | Speed (a sub does 60) | Hull, in large torpedoes | By itself | When hostile |
 |---|---|---|---|---|
-| Fish school | 50 | 1 | wanders | rams |
+| Fish school | 50 | 1 | wanders | never hostile |
 | Shark | 80 | 1 | wanders | rams |
 | Leviathan | 30 | 6 | wanders | rams |
 | Kraken | 40 | 3 | lies in wait; wanders if its order is Roaming, as when you create one | rams, and so do its arms |
@@ -64,6 +63,7 @@ The radius is half the creature's width, so the leviathan is 500 across, about 3
 
 - **Neutral by default.** A creature never attacks by itself. To make one attack, select it and press "Creatures: fight", or give it the "Hostile" faction. To make it stop, give it the "Creatures" faction, or press flight or freeze.
 - **Hunting:** a hostile creature goes for the nearest player sub within 3000 (`HUNT_RANGE`) and gives up once the sub is 4000 away (`LOSE_RANGE`). With a right-click on a sub or another ship it goes for that one, at any distance. It leaves stations alone.
+- **No bumping by accident:** only a creature that is hostile can bump into a sub. Any other one swims over or under it. A player sub can ram any creature by driving into it.
 - **Ramming** is the only attack: it charges, hits with a thud, swims off and charges again. A hit does 1% of the sub's full hull, and also damages one random system a little if the game has system damage on.
 - **Ram damage per creature:** select one or more creatures that can ram, and two buttons appear at the bottom of your button list: "Ram 1%: more" and "Ram 1%: less". The number is the current value ("1-5%" if the selected ones differ). Selecting a kraken's body changes its arms too. The value for new creatures is `RAM_PERCENT`.
 - **Shot while neutral:** it flees until no sub is within 6 km, stays neutral, and settles down where it ended up. A kraken flees as a whole, also when it loses an arm.
@@ -77,7 +77,7 @@ Where a name is in `CAPITALS`, it is a number at the top of `scripts/creatures.l
 
 ## The whale
 
-On the sonar a whale can't be told from a submarine: the same picture, the same size, the same "?". Only the way it moves gives it away. It comes to the sub, swims beside it, sings once it is close, and leaves again. The GM's map shows its own picture.
+On the sonar a whale is easily taken for a submarine: it is as long and as wide, and it doesn't bend while it swims. Only small signs give it away: the fluke at its tail, its flippers, and the way it moves. It comes to the sub, swims beside it, sings once it is close, and leaves again. When you redraw `creature_whale.png`, keep the body as large as the hull in `sub.png`.
 
 - **Keep the sizes alike:** a whale that is much larger than the sub (`testsub`) is easy to recognise.
 - **Single Pilot** names every contact by itself, so the whale fools nobody there.
@@ -95,8 +95,8 @@ All of them are placeholders in `resources/sfx/customFrontier/`. To replace one,
 
 | Name | passive | attack | death |
 |---|---|---|---|
-| `fish`, `shark`, `kraken`, `leviathan` | yes | yes | yes |
-| `manta`, `whale` | yes | - | yes |
+| `shark`, `kraken`, `leviathan` | yes | yes | yes |
+| `fish`, `manta`, `whale` | yes | - | yes |
 | `jellyfish` | - | - | yes |
 
 The dying sound is meant to make the crew feel bad. The sub that fired the torpedo hears it in full at any distance, other subs within 5000 hear it softer. A hostile creature dies without it, and so does a creature that you delete. Losing an arm doesn't play it either, only the kraken's body does.
@@ -112,7 +112,7 @@ eel:setHull(20)
 eel:setSpeed(70, 25, 40, 0)    -- speed, turning, acceleration, and 0: it can't swim backwards
 ```
 
-The last argument of `creatureTemplate` names both the model and the radar trace (`<name>.png`). The model only sets the size. Add its radius in world units to the creature list in `scripts/model_data_customFrontier.lua`, e.g. `creature_eel = 120` (keep lines under 120 characters; wrap the table if needed). Don't give it a weapon: creatures ram.
+The last argument of `creatureTemplate` names both the model and the radar trace (`<name>.png`). The model only sets the size. Add it in world units to the `CREATURES` list in `scripts/model_data_customFrontier.lua`, e.g. `creature_eel = {radius = 120, box = {218, 30}},`. Don't give it a weapon: creatures ram.
 
 Then, in `scripts/creatures.lua`, add a line to `CREATURE_KINDS`, so that one the GM creates under another faction still becomes a creature. `["Eel"] = {}` is enough for a silent creature that wanders and can be made hostile. The comment above the list explains the options (`peaceful`, `visits`, `drifts`, `lurks`, `sound`). One with a `sound` needs its files: passive, attack (unless it is `peaceful`) and death. With `silent = true` only death.
 

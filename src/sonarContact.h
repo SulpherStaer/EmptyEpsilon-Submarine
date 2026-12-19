@@ -5,17 +5,24 @@
 #include "spaceObjects/spaceObject.h"
 
 // What the crew takes a sonar contact for. Every scope uses these functions, so all stations show the same thing.
-// Torpedoes and the own side's vehicles, bases and mines are recognised by themselves. Anything else is Unknown until
-// the Sonar station labels it (PlayerSpaceship::commandSetSonarLabel), and the label counts even when it is wrong.
+// Torpedoes and the own side's vehicles, bases and mines are recognised by themselves. Anything else is Undiscovered,
+// an echo in the seabed's colours, until the Sonar station picks a type (PlayerSpaceship::commandSetSonarLabel), and
+// that counts even when it is wrong. The type only shows as the contact's colour. Text appears on a scope only where Sonar typed a name.
 enum class EContactClass : int32_t
 {
+    Undiscovered,
     Unknown,
     Creature,
     Vehicle,
     Structure,
     Mine,
+    Hostile,    // the last one Sonar can pick
     Torpedo
 };
+
+// What Sonar can pick, in the order the stations show it.
+static constexpr EContactClass contact_types[] = {EContactClass::Unknown, EContactClass::Hostile, EContactClass::Creature,
+    EContactClass::Vehicle, EContactClass::Structure, EContactClass::Mine};
 
 static constexpr float kraken_mouth = 0.75f;    // how far in front of its centre a kraken's arms grow, as a fraction of its radius
 
@@ -30,16 +37,16 @@ string sonarTrace(P<SpaceObject> obj);              // the picture a ping shows 
 
 EContactClass trueContactClass(P<SpaceObject> obj); // what it really is
 EContactClass contactClass(P<SpaceObject> obj);     // what the crew takes it for
-bool isIdentified(P<SpaceObject> obj);
 string contactClassName(EContactClass contact_class);
-string contactName(P<SpaceObject> obj);             // the label; the own side's contacts by their type
+string contactName(P<SpaceObject> obj);             // the type in words; the own side's contacts by their template
 
 // Whether rock leaves the sound path between a sonar and something at target clear.
 bool sonarSees(glm::vec2 sonar, glm::vec2 target, float target_radius);
 
 glm::u8vec4 contactColor(EContactClass contact_class);
-// The outline around a contact: each class has its own form, so colour is not the only cue. size: half its width in pixels.
-void drawContactMarker(sp::RenderTarget& renderer, EContactClass contact_class, glm::vec2 position, float size);
+// Half the size in pixels of a contact's picture, on the scopes and on the GM's map: true to size, so pictures touch when
+// hulls do. Only a speck too small to see is enlarged.
+float contactPixels(float radius, float scale);
 // Text with a dark edge, readable over any terrain.
 void drawContactLabel(sp::RenderTarget& renderer, glm::vec2 position, string text, float size, sp::Font* font, glm::u8vec4 color);
 

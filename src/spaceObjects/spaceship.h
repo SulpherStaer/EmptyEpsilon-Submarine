@@ -418,10 +418,17 @@ public:
      }
     float getJumpDriveCharge() { return jump_drive_charge; }
 
+    // Only an attacking creature can bump into a vehicle. Any other one swims over or under it, unless a player sub rams it.
+    bool isBeingRammed();
+    void updateCollisionFilter();
+    string filtered_template;       // a new template makes a new collision body, without the filter
+    uint16_t filtered_category = 0;
+    uint16_t filtered_mask = 0;
+
     // Sonar: every client watches this counter and starts its own ping ring when it changes.
     int32_t sonar_ping_count;
     float sonar_range;          // the range the next ping uses (the Sonar station's Short / Medium / Long)
-    float sonar_ping_range;     // the range of the last ping; every scope draws at this scale
+    float sonar_ping_range;     // the range of the last ping
     void sonarPing() { sonar_ping_range = sonar_range; sonar_ping_count++; }
     float getSonarPingRange() { return sonar_ping_range; }
     int getSonarPingCount() { return sonar_ping_count; }

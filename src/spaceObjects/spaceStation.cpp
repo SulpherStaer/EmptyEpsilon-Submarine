@@ -56,7 +56,8 @@ void SpaceStation::drawOnRadar(sp::RenderTarget& renderer, glm::vec2 position, f
         else
             color = glm::u8vec4(128, 128, 255, 255);
     }
-    renderer.drawRotatedSprite(radar_trace, position, sprite_scale * 32, getRotation() - rotation, color);
+    float size = my_spaceship ? sprite_scale * 32 : contactPixels(getRadius(), scale) * 2.0f;
+    renderer.drawRotatedSprite(radar_trace, position, size, getRotation() - rotation, color);
 }
 
 // Flat things on the floor, far below the depth the subs are at: subs and torpedoes pass over them.

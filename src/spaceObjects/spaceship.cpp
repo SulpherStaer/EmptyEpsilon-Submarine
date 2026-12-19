@@ -950,7 +950,10 @@ void SpaceShip::drawOnRadar(sp::RenderTarget& renderer, glm::vec2 position, floa
         if (factionInfo[getFactionId()])
             color = factionInfo[getFactionId()]->getGMColor();
     }
-    renderer.drawRotatedSprite(object_sprite, position, long_range ? 22.f : 32.f, contactHeading(this) - rotation, color);
+    float size = long_range ? 22.0f : 32.0f;
+    if (!my_spaceship)
+        size = contactPixels(getRadius(), scale) * 2.0f;    // the GM sees it as large as the players do
+    renderer.drawRotatedSprite(object_sprite, position, size, contactHeading(this) - rotation, color);
 }
 
 void SpaceShip::drawOnGMRadar(sp::RenderTarget& renderer, glm::vec2 position, float scale, float rotation, bool long_range)
@@ -984,7 +987,9 @@ void SpaceShip::update(float delta)
             setCollisionRadius(0);
         else if (ship_template)
             ship_template->setCollisionData(this);
+        filtered_template = "";
     }
+    updateCollisionFilter();
 
     if (game_server)
     {
@@ -1302,6 +1307,46 @@ DockStyle SpaceShip::canBeDockedBy(P<SpaceObject> obj)
     if (ship_template->internal_dock_classes.count(ship->ship_template->getSubClass()) > 0)
         return DockStyle::Internal;
     return DockStyle::None;
+}
+
+static constexpr uint16_t vehicle_bit = 0x0002;     // Box2D collision category of everything that isn't a creature
+
+// A player sub is about to drive into this ship, or pushes on after a hit. One that is already over or under it stays there.
+bool SpaceShip::isBeingRammed()
+{
+    const float reach = 100.0f;
+    const float touching = 5.0f;
+    const bool solid = (filtered_mask & vehicle_bit) != 0;
+    for(int index = 0; index < GameGlobalInfo::max_player_ships; index++)
+    {
+        P<PlayerSpaceship> sub = gameGlobalInfo->getPlayerShip(index);
+        if (!sub)
+            continue;
+        float gap = getGapTo(sub);
+        if (gap < reach && (gap > 0.0f || solid) && sub->isRamming(this))
+            return true;
+        if (gap < touching && solid && sub->getRamSpeed(this) > 0.0f)
+            return true;
+    }
+    return false;
+}
+
+void SpaceShip::updateCollisionFilter()
+{
+    const uint16_t other_bit = 0x0001;      // Box2D's default, what everything but a vehicle has
+    const uint16_t all_bits = 0xFFFF;
+    P<FactionInfo> faction = factionInfo[getFactionId()];
+    bool creature = isCreature(this);
+    bool passing = creature && !(faction && faction->getName() == "Hostile")    // HOSTILE_FACTION in scripts/creatures.lua
+        && !isBeingRammed();
+    const uint16_t category = creature ? other_bit : vehicle_bit;
+    const uint16_t mask = passing ? uint16_t(all_bits & ~vehicle_bit) : all_bits;
+    if (filtered_template == template_name && filtered_category == category && filtered_mask == mask)
+        return;
+    filtered_template = template_name;
+    filtered_category = category;
+    filtered_mask = mask;
+    setCollisionFilter(category, mask);
 }
 
 void SpaceShip::collide(Collisionable* other, float force)

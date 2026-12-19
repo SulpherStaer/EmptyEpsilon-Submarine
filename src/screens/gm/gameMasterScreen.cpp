@@ -5,6 +5,7 @@
 #include "objectCreationView.h"
 #include "globalMessageEntryView.h"
 #include "tweak.h"
+#include "mapEditor.h"
 #include "clipboard.h"
 #include "chatDialog.h"
 #include "spaceObjects/cpuShip.h"
@@ -19,49 +20,7 @@
 #include "gui/gui2_label.h"
 #include "gui/gui2_keyvaluedisplay.h"
 #include "gui/gui2_textentry.h"
-#include "seabed.h"
 #include <algorithm>
-
-// Draws the selected wall over the GM's map: its centre line, and a ring as wide as the rock at every bend.
-class GuiWallHighlight : public GuiElement
-{
-    GuiRadarView* radar;
-    GameMasterScreen* screen;
-public:
-    GuiWallHighlight(GuiRadarView* radar, GameMasterScreen* screen)
-    : GuiElement(radar, "WALL_HIGHLIGHT"), radar(radar), screen(screen)
-    {
-        setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
-    }
-
-    virtual void onDraw(sp::RenderTarget& renderer) override
-    {
-        const std::vector<float>& wall = screen->getSelectedWall();
-        if (wall.empty())
-            return;
-        const glm::u8vec4 color(255, 230, 80, 255);
-        float pixels_per_unit = std::min(radar->getRect().size.x, radar->getRect().size.y) * 0.5f / radar->getDistance();
-        std::vector<glm::vec2> line;
-        for(size_t point = 3; point + 1 < wall.size(); point += 2)
-        {
-            line.push_back(radar->worldToScreen(glm::vec2(wall[point], wall[point + 1])));
-            renderer.drawCircleOutline(line.back(), std::max(wall[1] * 0.6f * pixels_per_unit, 4.0f), 2.0f, color);
-        }
-        renderer.drawLine(line, color);
-    }
-};
-
-// Where the same wall is in the seabed now, or features.size() when it is gone.
-static size_t findWall(const std::vector<float>& features, const std::vector<float>& wall)
-{
-    for(size_t begin = 0, end = seabedFeatureEnd(features, 0); end != begin; begin = end, end = seabedFeatureEnd(features, begin))
-    {
-        auto feature = features.begin() + std::ptrdiff_t(begin);
-        if (end - begin == wall.size() && std::equal(wall.begin(), wall.end(), feature))
-            return begin;
-    }
-    return features.size();
-}
 
 GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
 : GuiCanvas(render_layer), click_and_drag_state(CD_None)
@@ -78,9 +37,13 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
     box_selection_overlay->layout.fill_height = false;
     box_selection_overlay->layout.fill_width = false;
     box_selection_overlay->hide();
-    new GuiWallHighlight(main_radar, this);
+    map_editor = new GuiMapEditor(main_radar, [this]() { setEditingMap(false); });
+    map_editor->hide();
 
-    pause_button = new GuiToggleButton(this, "PAUSE_BUTTON", tr("button", "Pause"), [](bool value) {
+    menu = new GuiElement(this, "GM_MENU");
+    menu->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+
+    pause_button = new GuiToggleButton(menu, "PAUSE_BUTTON", tr("button", "Pause"), [](bool value) {
         if (!value)
             engine->setGameSpeed(1.0f);
         else
@@ -88,12 +51,12 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
     });
     pause_button->setValue(engine->getGameSpeed() == 0.0f)->setPosition(20, 20, sp::Alignment::TopLeft)->setSize(250, 50);
 
-    intercept_comms_button = new GuiToggleButton(this, "INTERCEPT_COMMS_BUTTON", tr("button", "Intercept all comms"), [](bool value) {
+    intercept_comms_button = new GuiToggleButton(menu, "INTERCEPT_COMMS_BUTTON", tr("button", "Intercept all comms"), [](bool value) {
         gameGlobalInfo->intercept_all_comms_to_gm = value;
     });
     intercept_comms_button->setValue(gameGlobalInfo->intercept_all_comms_to_gm)->setTextSize(20)->setPosition(300, 20, sp::Alignment::TopLeft)->setSize(200, 25);
 
-    faction_selector = new GuiSelector(this, "FACTION_SELECTOR", [this](int index, string value) {
+    faction_selector = new GuiSelector(menu, "FACTION_SELECTOR", [this](int index, string value) {
         for(P<SpaceObject> obj : targets.getTargets())
         {
             obj->setFactionId(index);
@@ -104,12 +67,12 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
             faction_selector->addEntry(info->getLocaleName(), info->getName());
     faction_selector->setPosition(20, 70, sp::Alignment::TopLeft)->setSize(250, 50);
 
-    global_message_button = new GuiButton(this, "GLOBAL_MESSAGE_BUTTON", tr("button", "Global message"), [this]() {
+    global_message_button = new GuiButton(menu, "GLOBAL_MESSAGE_BUTTON", tr("button", "Global message"), [this]() {
         global_message_entry->show();
     });
     global_message_button->setPosition(20, -20, sp::Alignment::BottomLeft)->setSize(250, 50);
 
-    player_ship_selector = new GuiSelector(this, "PLAYER_SHIP_SELECTOR", [this](int index, string value) {
+    player_ship_selector = new GuiSelector(menu, "PLAYER_SHIP_SELECTOR", [this](int index, string value) {
         P<SpaceObject> ship = gameGlobalInfo->getPlayerShip(value.toInt());
         if (ship)
             target = ship;
@@ -118,7 +81,7 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
     });
     player_ship_selector->setPosition(270, -20, sp::Alignment::BottomLeft)->setSize(350, 50);
 
-    create_button = new GuiButton(this, "CREATE_OBJECT_BUTTON", tr("button", "Create..."), [this]() {
+    create_button = new GuiButton(menu, "CREATE_OBJECT_BUTTON", tr("button", "Create..."), [this]() {
         object_creation_view->show();
     });
     create_button->setPosition(20, -70, sp::Alignment::BottomLeft)->setSize(250, 50);
@@ -128,17 +91,17 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
     });
     copy_scenario_button->setTextSize(20)->setPosition(-20, -20, sp::Alignment::BottomRight)->setSize(125, 25);
 
-    copy_selected_button = new GuiButton(this, "COPY_SELECTED_BUTTON", tr("button", "Copy selected"), [this]() {
+    copy_selected_button = new GuiButton(menu, "COPY_SELECTED_BUTTON", tr("button", "Copy selected"), [this]() {
         copyToClipboard(true);
     });
     copy_selected_button->setTextSize(20)->setPosition(-20, -45, sp::Alignment::BottomRight)->setSize(125, 25);
 
-    cancel_action_button = new GuiButton(this, "CANCEL_CREATE_BUTTON", tr("button", "Cancel"), []() {
+    cancel_action_button = new GuiButton(menu, "CANCEL_CREATE_BUTTON", tr("button", "Cancel"), []() {
         gameGlobalInfo->on_gm_click = nullptr;
     });
     cancel_action_button->setPosition(20, -70, sp::Alignment::BottomLeft)->setSize(250, 50)->hide();
 
-    tweak_button = new GuiButton(this, "TWEAK_OBJECT", tr("button", "Tweak"), [this]() {
+    tweak_button = new GuiButton(menu, "TWEAK_OBJECT", tr("button", "Tweak"), [this]() {
         for(P<SpaceObject> obj : targets.getTargets())
         {
             if (P<PlayerSpaceship>(obj))
@@ -172,7 +135,7 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
     });
     tweak_button->setPosition(20, -120, sp::Alignment::BottomLeft)->setSize(250, 50)->hide();
 
-    player_comms_hail = new GuiButton(this, "HAIL_PLAYER", tr("button", "Hail ship"), [this]() {
+    player_comms_hail = new GuiButton(menu, "HAIL_PLAYER", tr("button", "Hail ship"), [this]() {
         for(P<SpaceObject> obj : targets.getTargets())
         {
             if (P<PlayerSpaceship>(obj))
@@ -184,27 +147,13 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
     });
     player_comms_hail->setPosition(20, -170, sp::Alignment::BottomLeft)->setSize(250, 50)->hide();
 
-    // In the place of the object buttons: a wall is never selected together with objects.
-    copy_wall_button = new GuiButton(this, "COPY_WALL", tr("button", "Copy wall"), [this]() {
-        copied_wall = selected_wall;
-    });
-    copy_wall_button->setPosition(20, -120, sp::Alignment::BottomLeft)->setSize(250, 50)->hide();
-    delete_wall_button = new GuiButton(this, "DELETE_WALL", tr("button", "Delete wall"), [this]() {
-        deleteSelectedWall();
-    });
-    delete_wall_button->setPosition(20, -170, sp::Alignment::BottomLeft)->setSize(250, 50)->hide();
-    paste_wall_button = new GuiButton(this, "PASTE_WALL", tr("button", "Paste wall at click"), [this]() {
-        gameGlobalInfo->on_gm_click = [this](glm::vec2 position) { pasteWall(position); };
-    });
-    paste_wall_button->setPosition(20, -220, sp::Alignment::BottomLeft)->setSize(250, 50)->hide();
-
     info_layout = new GuiElement(this, "INFO_LAYOUT");
     info_layout->setPosition(-20, 20, sp::Alignment::TopRight)->setSize(300, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
 
     info_clock = new GuiKeyValueDisplay(info_layout, "INFO_CLOCK", 0.5, tr("Clock"), "");
     info_clock->setSize(GuiElement::GuiSizeMax, 30);
 
-    gm_script_options = new GuiListbox(this, "GM_SCRIPT_OPTIONS", [this](int index, string value)
+    gm_script_options = new GuiListbox(menu, "GM_SCRIPT_OPTIONS", [this](int index, string value)
     {
         gm_script_options->setSelectionIndex(-1);
         int n = 0;
@@ -219,7 +168,9 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
             n++;
         }
     });
-    gm_script_options->setPosition(20, 130, sp::Alignment::TopLeft)->setSize(250, 500);
+    gm_script_options->setPosition(20, 190, sp::Alignment::TopLeft)->setSize(250, 440);
+
+    (new GuiButton(menu, "EDIT_MAP_BUTTON", tr("button", "Edit map"), [this]() { setEditingMap(true); }))->setPosition(20, 130, sp::Alignment::TopLeft)->setSize(250, 50);
 
     order_layout = new GuiElement(this, "ORDER_LAYOUT");
     order_layout->setPosition(-20, -90, sp::Alignment::BottomRight)->setSize(300, GuiElement::GuiSizeMax)->setAttribute("layout", "verticalbottom");
@@ -292,7 +243,7 @@ GameMasterScreen::~GameMasterScreen()
 {
     if (!gameGlobalInfo)
         return;
-    gameGlobalInfo->on_gm_click = nullptr;  // a paste in progress points at this screen
+    gameGlobalInfo->on_gm_click = nullptr;
     gameGlobalInfo->gm_dragging = false;
 }
 
@@ -320,7 +271,8 @@ void GameMasterScreen::update(float delta)
             if (obj)
                 obj->destroy();
         }
-        deleteSelectedWall();
+        if (map_editor->isVisible())
+            map_editor->deleteSelected();
     }
     if (keys.gm_clipboardcopy.getDown())
     {
@@ -329,8 +281,15 @@ void GameMasterScreen::update(float delta)
 
     if (keys.escape.getDown())
     {
-        destroy();
-        returnToShipSelection(getRenderLayer());
+        if (map_editor->isVisible())
+        {
+            setEditingMap(false);
+        }
+        else
+        {
+            destroy();
+            returnToShipSelection(getRenderLayer());
+        }
     }
     if (keys.pause.getDown())
     {
@@ -344,12 +303,6 @@ void GameMasterScreen::update(float delta)
     }
 
     gameGlobalInfo->gm_dragging = click_and_drag_state == CD_DragObjects;
-    if (findWall(gameGlobalInfo->seabed_features, selected_wall) == gameGlobalInfo->seabed_features.size())
-        selected_wall.clear();      // undone, cleared or redrawn
-    copy_wall_button->setVisible(!selected_wall.empty());
-    delete_wall_button->setVisible(!selected_wall.empty());
-    paste_wall_button->setVisible(!copied_wall.empty() && !gameGlobalInfo->on_gm_click);
-
     bool has_object = false;
     bool has_cpu_ship = false;
     bool has_player_ship = false;
@@ -484,6 +437,29 @@ void GameMasterScreen::update(float delta)
     }
 }
 
+// World units between a click and a hull it still hits: an icon's smallest half size (contactPixels), as hulls can be
+// smaller than their icons.
+float GameMasterScreen::clickReach()
+{
+    return main_radar->getDistance() / 450 * 13;
+}
+
+// The one whose hull is nearest; of several under the click, the one whose centre is.
+static P<SpaceObject> nearestTo(glm::vec2 position, PVector<SpaceObject>& objects)
+{
+    P<SpaceObject> nearest;
+    std::pair<float, float> nearest_distance;
+    foreach(SpaceObject, obj, objects)
+    {
+        std::pair<float, float> distance(glm::distance(position, obj->nearestHullPoint(position)), glm::distance(position, obj->getPosition()));
+        if (nearest && distance >= nearest_distance)
+            continue;
+        nearest = obj;
+        nearest_distance = distance;
+    }
+    return nearest;
+}
+
 void GameMasterScreen::onMouseDown(sp::io::Pointer::Button button, glm::vec2 position)
 {
     if (click_and_drag_state != CD_None)
@@ -554,17 +530,14 @@ void GameMasterScreen::onMouseUp(glm::vec2 position)
         {
             //Right click
             bool shift_down = SDL_GetModState() & KMOD_SHIFT;
-            P<SpaceObject> target;
-            PVector<Collisionable> list = CollisionManager::queryArea(position, position);
+            PVector<SpaceObject> clickable;
+            PVector<Collisionable> list = CollisionManager::queryArea(position - clickReach(), position + clickReach());
             foreach(Collisionable, collisionable, list)
             {
-                P<SpaceObject> space_object = collisionable;
-                if (space_object)
-                {
-                    if (!target || glm::length(position - space_object->getPosition()) < glm::length(position - target->getPosition()))
-                        target = space_object;
-                }
+                if (!P<Zone>(collisionable))
+                    clickable.push_back(collisionable);
             }
+            P<SpaceObject> target = nearestTo(position, clickable);
 
             glm::vec2 upper_bound(-std::numeric_limits<float>::max(), -std::numeric_limits<float>::max());
             glm::vec2 lower_bound(std::numeric_limits<float>::max(), std::numeric_limits<float>::max());
@@ -614,7 +587,9 @@ void GameMasterScreen::onMouseUp(glm::vec2 position)
             bool shift_down = SDL_GetModState() & KMOD_SHIFT;
             bool ctrl_down = SDL_GetModState() & KMOD_CTRL;
             bool alt_down = SDL_GetModState() & KMOD_ALT;
-            PVector<Collisionable> objects = CollisionManager::queryArea(drag_start_position, position);
+            const bool is_click = glm::length(main_radar->worldToScreen(drag_start_position) - main_radar->worldToScreen(position)) < 10.0f;
+            const float reach = is_click ? clickReach() : 0.0f;
+            PVector<Collisionable> objects = CollisionManager::queryArea(glm::min(drag_start_position, position) - reach, glm::max(drag_start_position, position) + reach);
             PVector<SpaceObject> space_objects;
             foreach(Collisionable, c, objects)
             {
@@ -626,6 +601,12 @@ void GameMasterScreen::onMouseUp(glm::vec2 position)
                     continue;
                 space_objects.push_back(c);
             }
+            if (is_click && space_objects.size() > 1)
+            {
+                P<SpaceObject> clicked = nearestTo(position, space_objects);
+                space_objects.clear();
+                space_objects.push_back(clicked);
+            }
             if (shift_down)
             {
                 foreach(SpaceObject, s, space_objects)
@@ -636,12 +617,6 @@ void GameMasterScreen::onMouseUp(glm::vec2 position)
                 targets.set(space_objects);
             }
 
-
-            // A click that hits no object can pick the wall under it; dragging a box never does.
-            selected_wall.clear();
-            float drag_pixels = glm::length(main_radar->worldToScreen(drag_start_position) - main_radar->worldToScreen(position));
-            if (targets.getTargets().empty() && drag_pixels < 10.0f)
-                selectWall(position);
 
             if (space_objects.size() > 0)
                 faction_selector->setSelectionIndex(space_objects[0]->getFactionId());
@@ -659,46 +634,15 @@ PVector<SpaceObject> GameMasterScreen::getSelection()
     return targets.getTargets();
 }
 
-void GameMasterScreen::selectWall(glm::vec2 position)
+void GameMasterScreen::setEditingMap(bool editing)
 {
-    const std::vector<float>& features = gameGlobalInfo->seabed_features;
-    float margin = main_radar->getDistance() / 450 * 5;    // about 5 pixels, so a thin wall can be hit from far out
-    size_t begin = seabedWallAt(features, position, margin);
-    if (begin < features.size())
-        selected_wall.assign(features.begin() + std::ptrdiff_t(begin), features.begin() + std::ptrdiff_t(seabedFeatureEnd(features, begin)));
-}
-
-void GameMasterScreen::deleteSelectedWall()
-{
-    std::vector<float>& features = gameGlobalInfo->seabed_features;
-    size_t begin = findWall(features, selected_wall);
-    if (begin == features.size())
-        return;
-    gameGlobalInfo->checkpointSeabed();
-    auto wall = features.begin() + std::ptrdiff_t(begin);
-    features.erase(wall, wall + std::ptrdiff_t(selected_wall.size()));
-    selected_wall.clear();
-}
-
-// Puts the copied wall with the middle of its extent at this position.
-void GameMasterScreen::pasteWall(glm::vec2 position)
-{
-    glm::vec2 low(copied_wall[3], copied_wall[4]);
-    glm::vec2 high = low;
-    for(size_t point = 5; point + 1 < copied_wall.size(); point += 2)
-    {
-        low = glm::min(low, glm::vec2(copied_wall[point], copied_wall[point + 1]));
-        high = glm::max(high, glm::vec2(copied_wall[point], copied_wall[point + 1]));
-    }
-    glm::vec2 offset = position - (low + high) * 0.5f;
-    std::vector<float> wall = copied_wall;
-    for(size_t point = 3; point + 1 < wall.size(); point += 2)
-    {
-        wall[point] += offset.x;
-        wall[point + 1] += offset.y;
-    }
-    gameGlobalInfo->checkpointSeabed();
-    gameGlobalInfo->seabed_features.insert(gameGlobalInfo->seabed_features.end(), wall.begin(), wall.end());
+    targets.clear();
+    gameGlobalInfo->on_gm_click = nullptr;
+    object_creation_view->hide();
+    menu->setVisible(!editing);
+    map_editor->setVisible(editing);
+    if (editing)
+        map_editor->open();
 }
 
 void GameMasterScreen::copyToClipboard(bool selected_only)

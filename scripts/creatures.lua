@@ -6,8 +6,9 @@
 -- A hostile creature hunts player subs within HUNT_RANGE and rams them: it charges, hits for a percentage of the
 -- sub's full hull (the GM's "Ram" buttons), swims off and charges again. Back to "Creatures" makes it stop, and
 -- so does a sub that electrifies its hull (shockCreatures): every creature in reach turns neutral and flees.
--- Jellyfish, mantas and whales are peaceful: they never turn hostile. Mantas and whales visit a sub that comes close;
--- jellyfish drift in the wake of whatever moves past them. Killing a creature that isn't hostile makes a sad sound.
+-- Fish, jellyfish, mantas and whales are peaceful: they never turn hostile. Mantas and whales visit a sub that comes
+-- close; jellyfish drift in the wake of whatever moves past them. Killing a creature that isn't hostile makes a sad
+-- sound.
 --
 -- The GM's buttons: fight, flight (swim away from the nearest sub) and freeze (stop dead, so passive sonar no longer
 -- hears it). A GM right-click order ends them; a hostile creature hunts again once it has carried that order out.
@@ -35,12 +36,12 @@ local SOUND_FOLDER = "sfx/customFrontier/"
 --   silent:   it only has the dying sound
 --   peaceful: never turns hostile, so it never attacks (and needs no attack sound)
 --   visits:   comes to swim beside a sub that gets close, then goes home
---   coy:      sings only beside the sub it visits: farther off the sonar shows it as a submarine (sonarTrace in
---             src/sonarContact.cpp), and its song would give it away
+--   coy:      sings only beside the sub it visits: farther off it passes for a submarine on the sonar, and its song
+--             would give it away
 --   drifts:   goes where the water pushes it instead of wandering
 --   lurks:    stays where it is while its order is Idle, instead of wandering
 local CREATURE_KINDS = {
-    ["Fish school"] = {sound = "creature-fish"},
+    ["Fish school"] = {sound = "creature-fish", peaceful = true},
     ["Shark"] = {sound = "creature-shark"},
     ["Kraken"] = {sound = "creature-kraken", lurks = true},
     ["Kraken tentacle"] = {sound = "creature-kraken"},
@@ -75,7 +76,7 @@ local BACK_OFF_LIMIT = 30       -- seconds after which it charges again anyway: 
 -- An electrified hull reaches a creature this far from the sub, or one this close to touching it if that is more.
 local SHOCK_RANGE = 300         -- as PlayerSpaceship::hull_discharge_range
 local SHOCK_GAP = 80
-local SHOCK_SEARCH = 1000       -- beyond the reach to the largest creature (the kraken's body: 450 + 70 + 80)
+local SHOCK_SEARCH = 1000       -- beyond the reach to the largest creature (the leviathan: 500 + 140 + 80)
 
 -- Visits by mantas and whales
 local VISIT_RANGE = 1500        -- a sub this close gets a visit

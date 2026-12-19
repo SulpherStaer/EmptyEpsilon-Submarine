@@ -5,6 +5,7 @@
 #include "spaceObjects/playerSpaceship.h"
 
 #include "screenComponents/sonarView.h"
+#include "screenComponents/contactTrace.h"
 #include "screenComponents/alertOverlay.h"
 #include "screenComponents/customShipFunctions.h"
 
@@ -12,14 +13,12 @@
 #include "gui/gui2_keyvaluedisplay.h"
 #include "gui/gui2_label.h"
 #include "gui/gui2_selector.h"
+#include "gui/gui2_textentry.h"
 #include "gui/gui2_togglebutton.h"
-#include <algorithm>
 #include <cmath>
 
-static constexpr float listen_interval = 5.0f;      // seconds between updates of what passive sonar hears, so the text holds still
+static constexpr float listen_interval = 5.0f;      // seconds between checks of what passive sonar hears, so the markers don't flicker
 static constexpr float pulse_show_time = 8.0f;      // seconds another sub's pulse stays on screen
-static constexpr size_t heard_rows = 4;
-static constexpr float distance_step = 500.0f;      // passive sonar only guesses the distance, in metres
 static constexpr int heading_step = 5;              // degrees
 
 static string headingTo(glm::vec2 position)
@@ -42,13 +41,10 @@ SonarScreen::SonarScreen(GuiContainer* owner, ECrewPosition crew_position)
     }))->setPosition(-20, 120, sp::Alignment::TopRight)->setSize(250, 50);
 
     // Range mode, like real sonar frequencies: short is sharp, long reaches far but blurs (same sample count per ping).
-    range_selector = new GuiSelector(this, "SONAR_RANGE_MODE", [](int index, string value) {
+    range_selector = createSonarRangeSelector(this, "SONAR_RANGE_MODE", [](int index, string value) {
         if (my_spaceship)
             my_spaceship->commandSetSonarRange(value.toFloat());
     });
-    range_selector->addEntry(tr("sonar", "Short"), "2000");
-    range_selector->addEntry(tr("sonar", "Medium"), "6000");
-    range_selector->addEntry(tr("sonar", "Long"), "18000");
     range_selector->setPosition(-20, 60, sp::Alignment::TopRight)->setSize(250, 50);
 
     range_display = new GuiKeyValueDisplay(this, "SONAR_RANGE", 0.4, tr("sonar", "Range"), "");
@@ -57,32 +53,42 @@ SonarScreen::SonarScreen(GuiContainer* owner, ECrewPosition crew_position)
     // Lua custom buttons for this station (the scenario's sonar toggles) still land here.
     (new GuiCustomShipFunctions(this, crew_position, ""))->setPosition(-20, 240, sp::Alignment::TopRight)->setSize(250, GuiElement::GuiSizeMax);
 
+    new GuiContactLegend(this);
+
     GuiElement* identify = new GuiElement(this, "IDENTIFY");
-    identify->setPosition(20, -20, sp::Alignment::BottomLeft)->setSize(240, 240);
+    identify->setPosition(20, -20, sp::Alignment::BottomLeft)->setSize(240, 285);
     contact_label = new GuiLabel(identify, "IDENTIFY_CONTACT", "", 20);
-    contact_label->addBackground()->setPosition(0, 0, sp::Alignment::TopLeft)->setSize(GuiElement::GuiSizeMax, 45);
-    for(EContactClass contact_class : {EContactClass::Creature, EContactClass::Vehicle, EContactClass::Structure, EContactClass::Mine})
+    contact_label->setPosition(0, 0, sp::Alignment::TopLeft)->setSize(GuiElement::GuiSizeMax, 40);
+    for(EContactClass contact_class : contact_types)
     {
         int index = int(class_buttons.size());
         GuiToggleButton* button = new GuiToggleButton(identify, "IDENTIFY_" + string(index), contactClassName(contact_class), [this, contact_class](bool value) {
             labelMarked(value ? contact_class : EContactClass::Unknown);
         });
-        button->setTextSize(20)->setPosition(float(index % 2) * 120.0f, 50.0f + float(index / 2) * 70.0f, sp::Alignment::TopLeft)->setSize(120, 70);
+        button->setTextSize(20)->setPosition(float(index % 2) * 120.0f, 45.0f + float(index / 2) * 60.0f, sp::Alignment::TopLeft)->setSize(120, 60);
         class_buttons.emplace_back(contact_class, button);
     }
-    clear_button = new GuiButton(identify, "IDENTIFY_CLEAR", tr("sonar", "Clear label"), [this]() { labelMarked(EContactClass::Unknown); });
-    clear_button->setTextSize(24)->setPosition(0, 190, sp::Alignment::TopLeft)->setSize(GuiElement::GuiSizeMax, 50);
+    trace_button = new GuiButton(identify, "IDENTIFY_TRACE", tr("sonar", "Identify"), [this]() {
+        trace->open();
+    });
+    trace_button->setPosition(0, 45, sp::Alignment::TopLeft)->setSize(GuiElement::GuiSizeMax, 60);
+    name_caption = new GuiLabel(identify, "IDENTIFY_NAME_CAPTION", tr("sonar", "Name"), 20);
+    name_caption->setPosition(0, 240, sp::Alignment::TopLeft)->setSize(60, 45);
+    name_entry = new GuiTextEntry(identify, "IDENTIFY_NAME", "");
+    name_entry->setTextSize(24)->callback([this](string text) {
+        if (my_spaceship)
+            my_spaceship->commandSetSonarName(named, text);
+    });
+    name_entry->setPosition(60, 240, sp::Alignment::TopLeft)->setSize(180, 45);
 
     GuiElement* passive = new GuiElement(this, "PASSIVE");
     passive->setPosition(-20, -20, sp::Alignment::BottomRight)->setSize(430, 180)->setAttribute("layout", "verticalbottom");
-    for(size_t row = 0; row < heard_rows; row++)
-    {
-        GuiLabel* label = new GuiLabel(passive, "HEARD_" + string(int(row)), "", 20);
-        label->addBackground()->setSize(GuiElement::GuiSizeMax, 33)->hide();
-        heard_labels.push_back(label);
-    }
     pulse_label = new GuiLabel(passive, "PULSE", "", 24);
     pulse_label->setColor(glm::u8vec4(255, 90, 70, 255))->addBackground()->setSize(GuiElement::GuiSizeMax, 45)->hide();
+
+    trace = new GuiContactTrace(this, sonar, [this]() {     // last, so it covers the station
+        labelMarked(EContactClass::Unknown);
+    });
 }
 
 void SonarScreen::labelMarked(EContactClass contact_class)
@@ -94,18 +100,33 @@ void SonarScreen::labelMarked(EContactClass contact_class)
 void SonarScreen::updateIdentify()
 {
     P<SpaceObject> contact = sonar->getMarked();
-    // Torpedoes and the own side are recognised without a label.
-    bool can_label = contact && (!isIdentified(contact) || my_spaceship->getSonarLabel(contact->getMultiplayerId()) != EContactClass::Unknown);
-    EContactClass current = contact ? contactClass(contact) : EContactClass::Unknown;
+    EContactClass current = contact ? contactClass(contact) : EContactClass::Undiscovered;
+    // Torpedoes and the own side are recognised without Sonar.
+    bool can_label = contact && current == my_spaceship->getSonarLabel(contact->getMultiplayerId());
+    if (named != contact)
+    {
+        named = contact;
+        name_entry->setText(contact ? my_spaceship->getSonarName(contact->getMultiplayerId()) : string(""));
+    }
+    const bool to_trace = contact && current == EContactClass::Undiscovered;
+    if (!to_trace)
+        trace->hide();
+    trace_button->setVisible(to_trace);
+    name_caption->setVisible(!to_trace);
+    name_entry->setVisible(!to_trace)->setEnable(contact && current != EContactClass::Torpedo);
     if (!contact)
-        contact_label->setText(tr("sonar", "Tap or circle a contact"));
+        contact_label->setText(tr("sonar", "Tap a contact"));
+    else if (to_trace)
+        contact_label->setText(tr("sonar", "Unidentified contact"));
     else if (current == EContactClass::Unknown)
         contact_label->setText(tr("sonar", "What is it?"));
     else
         contact_label->setText(contactName(contact));
     for(auto& entry : class_buttons)
+    {
         entry.second->setValue(can_label && entry.first == current)->setEnable(can_label);
-    clear_button->setEnable(can_label && current != EContactClass::Unknown);
+        entry.second->setVisible(!to_trace);
+    }
 }
 
 void SonarScreen::listenForPulses()
@@ -129,7 +150,7 @@ void SonarScreen::listenForPulses()
     pulse_label->setVisible(now - pulse_time < pulse_show_time);
 }
 
-// The loudest moving things that stand out from the own noise. Torpedoes have their own warning on the scope.
+// The moving things that stand out from the own noise. Torpedoes have their own warning on the scope.
 void SonarScreen::listenForNoise()
 {
     float now = engine->getElapsedTime();
@@ -139,26 +160,15 @@ void SonarScreen::listenForNoise()
 
     glm::vec2 origin = my_spaceship->getPosition();
     float own_speed = glm::length(my_spaceship->getVelocity());
-    std::vector<std::pair<float, glm::vec2>> heard;     // loudness, position
+    std::vector<P<SpaceObject>> heard;
     foreach(SpaceObject, obj, space_object_list)
     {
         if (obj == my_spaceship || trueContactClass(obj) == EContactClass::Torpedo || isKrakenArm(obj))
             continue;
-        float speed = glm::length(obj->getVelocity());
-        float distance = glm::length(obj->getPosition() - origin);
-        if (passiveHeard(speed, distance, own_speed))
-            heard.emplace_back(passiveLoudness(speed, distance), obj->getPosition());
+        if (passiveHeard(glm::length(obj->getVelocity()), glm::length(obj->getPosition() - origin), own_speed))
+            heard.push_back(obj);
     }
-    std::sort(heard.begin(), heard.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
-    for(size_t row = 0; row < heard_labels.size(); row++)
-    {
-        heard_labels[row]->setVisible(row < heard.size());
-        if (row >= heard.size())
-            continue;
-        float steps = std::max(std::round(glm::length(heard[row].second - origin) / distance_step), 1.0f);
-        heard_labels[row]->setText(tr("sonar", "Something detected {distance} m away, heading {heading}").format({
-            {"distance", string(int(steps * distance_step))}, {"heading", headingTo(heard[row].second)}}));
-    }
+    sonar->setHeard(heard);
 }
 
 void SonarScreen::onUpdate()

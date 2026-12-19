@@ -18,75 +18,22 @@ static void check(bool passed, const char* what)
     }
 }
 
-// How many samples of water within seabed_map_reach can't be reached from the largest piece of it.
-static int cutOffWater(int32_t seed, const std::vector<float>& features, float spacing)
-{
-    const int side = int(seabed_map_reach * 2.0f / spacing) + 1;
-    std::vector<bool> water;
-    for(int cell = 0; cell < side * side; cell++)
-        water.push_back(seabedHeight(seed, features, glm::vec2(float(cell % side), float(cell / side)) * spacing - seabed_map_reach, false) < seabed_listener_height);
-    size_t total = 0;
-    size_t largest = 0;
-    for(int start = 0; start < side * side; start++)
-    {
-        std::vector<int> piece;
-        auto visit = [&](int cell) {
-            if (!water[size_t(cell)])
-                return;
-            water[size_t(cell)] = false;
-            piece.push_back(cell);
-        };
-        visit(start);
-        for(size_t index = 0; index < piece.size(); index++)
-        {
-            int cell = piece[index];
-            if (cell % side > 0)
-                visit(cell - 1);
-            if (cell % side < side - 1)
-                visit(cell + 1);
-            if (cell >= side)
-                visit(cell - side);
-            if (cell < side * (side - 1))
-                visit(cell + side);
-        }
-        total += piece.size();
-        largest = std::max(largest, piece.size());
-    }
-    return int(total - largest);
-}
-
-// Generated seabeds: all water in one piece, rock left as cover, and a way out for what starts inside rock.
-static void checkConnections()
+// A generated seabed never blocks a sub. Around a placed wall, what starts in rock finds open water.
+static void checkPassable()
 {
     const std::vector<float> none;
+    std::vector<float> wall;
+    seabedAddFeature(wall, seabed_ridge, 1200.0f, {{-3000.0f, 0.0f}, {3000.0f, 0.0f}});
     for(int32_t seed : {1, 2, 42, 12345, 777777, 31337, 987654321, 2000000000})
     {
-        auto start = std::chrono::steady_clock::now();
-        std::vector<float> channels = seabedConnections(seed);
-        double milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
-        // Twice as fine as the sampling that placed the channels. The few spots it may still find are dips in a rock's
-        // top narrower than a sub is long.
-        int before = cutOffWater(seed, none, 62.5f);
-        int after = cutOffWater(seed, channels, 62.5f);
-        int rock = 0;
-        int rescued = 0;
-        for(int step = 0; step < 2000; step++)
-        {
-            glm::vec2 point(float(step % 50) * 2300.0f - 57000.0f, float(step / 50) * 2900.0f - 57000.0f);
-            if (seabedHeight(seed, channels, point, false) < seabed_listener_height)
-                continue;
-            rock++;
-            glm::vec2 open = seabedNearestWater(seed, channels, point, 70.0f);
-            rescued += seabedHeight(seed, channels, open, false) < seabed_listener_height ? 1 : 0;
-        }
-        std::printf("seed %d: %d channels in %.0f ms, cut-off water %d -> %d samples, %.0f%% rock\n", seed, int(channels.size() / 7),
-            milliseconds, before, after, rock / 20.0);
-        check(before > 1000 && after <= 20, "a generated seabed's water is all connected");
-        check(rock > 100, "a generated seabed keeps rock as cover");
-        check(rescued == rock, "everything that starts in rock finds open water");
-        check(channels == seabedConnections(seed), "the same seed gives the same channels");
+        float highest = 0.0f;
+        for(int step = 0; step < 1000000; step++)
+            highest = std::max(highest, seabedHeight(seed, none, glm::vec2(float(step % 1000), float(step / 1000)) * 250.0f - 125000.0f, false));
+        check(highest < seabed_listener_height, "a generated seabed has nothing that blocks a sub");
+        check(highest > 0.7f, "a generated seabed still has high ground");
+        glm::vec2 open = seabedNearestWater(seed, wall, glm::vec2(0.0f, 0.0f), 70.0f);
+        check(open != glm::vec2(0.0f, 0.0f) && seabedHeight(seed, wall, open, false) < seabed_listener_height, "what starts in a wall finds open water");
     }
-    check(seabedConnections(0).empty(), "a flat seabed needs no channels");
     glm::vec2 open_water(1234.0f, 567.0f);
     check(seabedNearestWater(0, none, open_water, 70.0f) == open_water, "what is in open water stays where it is");
 }
@@ -113,10 +60,10 @@ static void checkImage(const char* png_path)
 {
     const int32_t seed = 42;
     const int side = 800;
-    std::vector<float> features = seabedConnections(seed);
+    std::vector<float> features;
     seabedAddFeature(features, seabed_ridge, 600.0f, {{-20000.0f, -20000.0f}, {10000.0f, -5000.0f}});
     std::vector<uint8_t> picture = seabedDrawImage(seed, features, side);
-    std::vector<uint32_t> packed = seabedPackImage(picture, side, side, seabed_map_reach * 2.0f);
+    std::vector<uint32_t> packed = seabedPackImage(picture, side, side, seabed_map_reach * 2.0f, seed);
     check(packed.size() * 4 < 200000, "a packed picture stays light");
     int32_t image_seed = seabedUseImage(packed);
     check(image_seed < 0, "a picture gets a seed of its own");
@@ -136,11 +83,21 @@ static void checkImage(const char* png_path)
         wall_holds = wall_holds && seabedHeight(image_seed, none, glm::vec2(-20000.0f + 300.0f * float(step), -20000.0f + 150.0f * float(step)), false) >= seabed_listener_height;
     check(wall_holds, "a drawn wall has no gaps in the picture");
 
+    // Past the picture the generated seabed goes on, without a step at the edge.
+    float biggest_difference = 0.0f;
+    for(int step = 0; step < 2000; step++)
+    {
+        glm::vec2 point(50000.0f + 50.0f * float(step), -9000.0f + 7.0f * float(step));
+        biggest_difference = std::max(biggest_difference, std::abs(seabedHeight(image_seed, none, point, false) - seabedHeight(seed, none, point, false)));
+    }
+    std::printf("seabed picture: at most %.3f off around its edge and beyond\n", double(biggest_difference));
+    check(biggest_difference < 0.1f, "a saved seabed carries on past the edge of its picture");
+
     // Two pixels side by side, black and white, over 1000 units: deep on the left, rock on the right.
-    int32_t two = seabedUseImage(seabedPackImage({0, 255}, 2, 1, 1000.0f));
+    int32_t two = seabedUseImage(seabedPackImage({0, 255}, 2, 1, 1000.0f, 0));
     check(seabedHeight(two, none, glm::vec2(-400.0f, 0.0f), false) == 0.0f && seabedHeight(two, none, glm::vec2(400.0f, 0.0f), false) == 1.0f,
         "black is deep and white is rock");
-    check(seabedUseImage({}) == 0 && seabedUseImage({1u, 100u, 100u, 1000u, 0u}) == 0, "a broken picture is refused");
+    check(seabedUseImage({}) == 0 && seabedUseImage({1u, 100u, 100u, 1000u, 0u, 0u}) == 0, "a broken picture is refused");
 
     if (png_path)
     {
@@ -202,7 +159,7 @@ int main(int argument_count, char** arguments)
     check(seabedCellHeight(seed, features, cell) == seabedHeight(seed, features, waypoint), "the cache matches the exact height");
     check(seabedCellHeight(seed, none, cell) == seabedHeight(seed, none, waypoint), "the cache rebuilds when features change");
 
-    // Sonar returns, on scenario 91's seamount: a flat floor (seed 0) with a round hill at 9000, 0.
+    // Sonar returns, on a seamount: a flat floor (seed 0) with a round hill at 9000, 0.
     std::vector<float> seamount;
     seabedAddFeature(seamount, seabed_ridge, 4000.0f, {{9000.0f, 0.0f}});
     const int bins = 160;
@@ -293,7 +250,7 @@ int main(int argument_count, char** arguments)
     }
     check(most_boulder > 0.005f, "the chart height leaves boulders out");
 
-    checkConnections();
+    checkPassable();
     checkWallAt();
     checkImage(argument_count > 1 ? arguments[1] : nullptr);
 

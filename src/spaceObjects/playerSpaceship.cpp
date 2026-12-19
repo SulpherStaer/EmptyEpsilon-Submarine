@@ -8,6 +8,7 @@
 #include "main.h"
 #include "preferenceManager.h"
 #include "soundManager.h"
+#include "sonarContact.h"
 #include "random.h"
 
 #include "scriptInterface.h"
@@ -516,6 +517,7 @@ static const int16_t CMD_SET_SONAR_RANGE = 0x002C;
 static const int16_t CMD_CHARGE_HULL = 0x002D;
 static const int16_t CMD_DISCHARGE_HULL = 0x002E;
 static const int16_t CMD_SET_SONAR_LABEL = 0x002F;
+static const int16_t CMD_SET_SONAR_NAME = 0x0030;
 
 string alertLevelToString(EAlertLevel level)
 {
@@ -587,6 +589,7 @@ PlayerSpaceship::PlayerSpaceship()
     registerMemberReplication(&hull_charging);
     registerMemberReplication(&hull_discharge_count);
     registerMemberReplication(&sonar_labels);
+    registerMemberReplication(&sonar_names);
     registerMemberReplication(&energy_level, 0.1);
     registerMemberReplication(&energy_warp_per_second, .5f);
     registerMemberReplication(&energy_shield_use_per_second, .5f);
@@ -1004,14 +1007,14 @@ EContactClass PlayerSpaceship::getSonarLabel(int32_t object_id)
         if (sonar_labels[index] == object_id)
             return EContactClass(sonar_labels[index + 1]);
     }
-    return EContactClass::Unknown;
+    return EContactClass::Undiscovered;
 }
 
 // From a client command, so both values are checked.
 void PlayerSpaceship::setSonarLabel(int32_t object_id, int32_t label)
 {
     P<SpaceObject> contact = game_server->getObjectById(object_id);
-    if (!contact || contact == this || label < int32_t(EContactClass::Unknown) || label > int32_t(EContactClass::Mine))
+    if (!contact || contact == this || label < int32_t(EContactClass::Unknown) || label > int32_t(EContactClass::Hostile))
         return;
     for(size_t index = 0; index + 1 < sonar_labels.size(); index += 2)
     {
@@ -1021,10 +1024,36 @@ void PlayerSpaceship::setSonarLabel(int32_t object_id, int32_t label)
             break;
         }
     }
-    if (label != int32_t(EContactClass::Unknown))
-        sonar_labels.insert(sonar_labels.end(), {object_id, label});
-    else if (target_id == object_id)
-        target_id = -1;     // Weapons can only aim at what Sonar has labelled
+    sonar_labels.insert(sonar_labels.end(), {object_id, label});
+}
+
+string PlayerSpaceship::getSonarName(int32_t object_id)
+{
+    for(size_t index = 0; index + 1 < sonar_names.size(); index += 2)
+    {
+        if (sonar_names[index].toInt() == object_id)
+            return sonar_names[index + 1];
+    }
+    return "";
+}
+
+// From a client command, so both values are checked.
+void PlayerSpaceship::setSonarName(int32_t object_id, string name)
+{
+    const int longest_name = 20;
+    if (!P<SpaceObject>(game_server->getObjectById(object_id)))
+        return;
+    for(size_t index = 0; index + 1 < sonar_names.size(); index += 2)
+    {
+        if (sonar_names[index].toInt() == object_id)
+        {
+            sonar_names.erase(sonar_names.begin() + int(index), sonar_names.begin() + int(index) + 2);
+            break;
+        }
+    }
+    name = name.substr(0, longest_name).strip();
+    if (name != "")
+        sonar_names.insert(sonar_names.end(), {string(object_id), name});
 }
 
 void PlayerSpaceship::dropOldSonarLabels()
@@ -1035,6 +1064,13 @@ void PlayerSpaceship::dropOldSonarLabels()
             index += 2;
         else
             sonar_labels.erase(sonar_labels.begin() + int(index), sonar_labels.begin() + int(index) + 2);
+    }
+    for(size_t index = 0; index + 1 < sonar_names.size();)
+    {
+        if (game_server->getObjectById(sonar_names[index].toInt()))
+            index += 2;
+        else
+            sonar_names.erase(sonar_names.begin() + int(index), sonar_names.begin() + int(index) + 2);
     }
 }
 
@@ -1065,11 +1101,56 @@ void PlayerSpaceship::dischargeHull()
     }
 }
 
+// How fast this sub's own engines bring it closer to the other.
+float PlayerSpaceship::getRamSpeed(P<SpaceObject> other)
+{
+    glm::vec2 offset = other->nearestHullPoint(getPosition()) - getPosition();
+    float distance = glm::length(offset);
+    if (distance <= 0.0f)
+        return 0.0f;
+    float top_speed = current_impulse < 0.0f ? impulse_max_reverse_speed : impulse_max_speed;
+    glm::vec2 own_motion = vec2FromAngle(getRotation()) * (current_impulse * top_speed * getSystemEffectiveness(SYS_Impulse));
+    return glm::dot(own_motion, offset / distance);
+}
+
+bool PlayerSpaceship::isRamming(P<SpaceObject> other)
+{
+    const float slowest_ram = 15.0f;    // a quarter of the sub's top speed; anything slower is a nudge
+    return docking_state == DS_NotDocking && getRamSpeed(other) >= slowest_ram;
+}
+
+// Balance is a first guess.
+void PlayerSpaceship::collide(Collisionable* target, float force)
+{
+    SpaceShip::collide(target, force);
+    P<ShipTemplateBasedObject> other = P<Collisionable>(target);
+    if (!game_server || !other || force <= 0.0f)    // no force: something the sub passes over
+        return;
+    bool new_contact = ram_contact_timer <= 0.0f;
+    ram_contact_timer = 1.0f;
+    if (!new_contact || !isRamming(other))
+        return;
+
+    const float full_speed_damage = 10.0f;
+    const float creature_damage = 1.0f;     // to the sub: a creature is soft
+    float damage = full_speed_damage * std::min(1.0f, getRamSpeed(other) / impulse_max_speed);
+    glm::vec2 hit_position = other->nearestHullPoint(getPosition());
+    current_impulse *= 0.1f;
+    playSoundOnMainScreen("sfx/customFrontier/hull-collision.wav");
+    DamageInfo hit(this, DT_Kinetic, hit_position);
+    DamageInfo recoil(nullptr, DT_Kinetic, hit_position);
+    bool soft = isCreature(other);
+    other->takeDamage(damage, hit);
+    takeDamage(soft ? std::min(damage, creature_damage) : damage, recoil);
+}
+
 // Seabed walls stop a player sub dead, without damage. CPU ships slide along them (CpuShip::slideAlongWalls).
 void PlayerSpaceship::stopAtWalls(float delta)
 {
     if (wall_contact_timer > 0.0f)
         wall_contact_timer -= delta;
+    if (ram_contact_timer > 0.0f)
+        ram_contact_timer -= delta;
     if (!isWallAhead(getVelocity(), delta))
         return;
 
@@ -1555,6 +1636,14 @@ void PlayerSpaceship::onReceiveClientCommand(int32_t client_id, sp::io::DataBuff
             int32_t object_id, label;
             packet >> object_id >> label;
             setSonarLabel(object_id, label);
+        }
+        break;
+    case CMD_SET_SONAR_NAME:
+        {
+            int32_t object_id;
+            string name;
+            packet >> object_id >> name;
+            setSonarName(object_id, name);
         }
         break;
     case CMD_CHARGE_HULL:
@@ -2067,6 +2156,15 @@ void PlayerSpaceship::commandSetSonarLabel(P<SpaceObject> contact, EContactClass
         return;
     sp::io::DataBuffer packet;
     packet << CMD_SET_SONAR_LABEL << contact->getMultiplayerId() << int32_t(label);
+    sendClientCommand(packet);
+}
+
+void PlayerSpaceship::commandSetSonarName(P<SpaceObject> contact, string name)
+{
+    if (!contact)
+        return;
+    sp::io::DataBuffer packet;
+    packet << CMD_SET_SONAR_NAME << contact->getMultiplayerId() << name;
     sendClientCommand(packet);
 }
 

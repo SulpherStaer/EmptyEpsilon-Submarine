@@ -3,6 +3,8 @@
 #include "gameGlobalInfo.h"
 #include "preferenceManager.h"
 
+#include <algorithm>
+#include <limits>
 #include <glm/ext/matrix_transform.hpp>
 
 #include "scriptInterface.h"
@@ -44,6 +46,9 @@ REGISTER_SCRIPT_CLASS_NO_CREATE(SpaceObject)
     /// Returns this SpaceObject's rotational velocity within 2D space, in degrees per second.
     /// Example: obj:getAngularVelocity()
     REGISTER_SCRIPT_CLASS_FUNCTION(Collisionable, getAngularVelocity);
+    /// Returns the distance between the edges of this SpaceObject and another one, 0 when they overlap.
+    /// Example: if obj:getGapTo(player) < 20 then print("Bump!") end
+    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, getGapTo);
     /// Sets the faction to which this SpaceObject belongs, by faction name.
     /// Factions are defined by the FactionInfo class, and default factions are defined in scripts/factionInfo.lua.
     /// Requires a faction name string.
@@ -277,6 +282,82 @@ void SpaceObject::destroy()
 {
     on_destroyed.call<void>(P<SpaceObject>(this));
     MultiplayerObject::destroy();
+}
+
+static std::vector<glm::vec2> worldHull(const SpaceObject& object)
+{
+    std::vector<glm::vec2> hull = object.getCollisionShape();
+    for(glm::vec2& point : hull)
+        point = object.toWorldSpace(point);
+    if (hull.empty())
+        hull.push_back(object.getPosition());
+    return hull;
+}
+
+static glm::vec2 nearestOnEdge(glm::vec2 position, glm::vec2 from, glm::vec2 to)
+{
+    glm::vec2 edge = to - from;
+    float length_squared = glm::dot(edge, edge);
+    float along = length_squared > 0.0f ? std::clamp(glm::dot(position - from, edge) / length_squared, 0.0f, 1.0f) : 0.0f;
+    return from + edge * along;
+}
+
+static glm::vec2 nearestOnHull(glm::vec2 position, const std::vector<glm::vec2>& hull)
+{
+    glm::vec2 nearest = hull.front();
+    for(size_t index = 0; index < hull.size(); index++)
+    {
+        glm::vec2 point = nearestOnEdge(position, hull[index], hull[(index + 1) % hull.size()]);
+        if (glm::distance(position, point) < glm::distance(position, nearest))
+            nearest = point;
+    }
+    return nearest;
+}
+
+// Both hulls are convex, so they are apart only if one of their edges has the other hull entirely on its far side.
+static bool hullsOverlap(const std::vector<glm::vec2>& first, const std::vector<glm::vec2>& second)
+{
+    for(const std::vector<glm::vec2>* edges : {&first, &second})
+    {
+        for(size_t index = 0; index < edges->size(); index++)
+        {
+            glm::vec2 edge = (*edges)[(index + 1) % edges->size()] - (*edges)[index];
+            glm::vec2 axis(-edge.y, edge.x);
+            auto reach = [axis](const std::vector<glm::vec2>& hull) {
+                glm::vec2 low_high(std::numeric_limits<float>::max(), std::numeric_limits<float>::lowest());
+                for(glm::vec2 point : hull)
+                    low_high = {std::min(low_high.x, glm::dot(axis, point)), std::max(low_high.y, glm::dot(axis, point))};
+                return low_high;
+            };
+            glm::vec2 one = reach(first);
+            glm::vec2 other = reach(second);
+            if (one.y < other.x || other.y < one.x)
+                return false;
+        }
+    }
+    return true;
+}
+
+float SpaceObject::getGapTo(P<SpaceObject> other)
+{
+    float gap = std::numeric_limits<float>::max();
+    if (!other)
+        return gap;
+    const std::vector<glm::vec2> own_hull = worldHull(*this);
+    const std::vector<glm::vec2> other_hull = worldHull(**other);
+    if (hullsOverlap(own_hull, other_hull))
+        return 0.0f;
+    for(glm::vec2 point : own_hull)
+        gap = std::min(gap, glm::distance(point, nearestOnHull(point, other_hull)));
+    for(glm::vec2 point : other_hull)
+        gap = std::min(gap, glm::distance(point, nearestOnHull(point, own_hull)));
+    return gap;
+}
+
+glm::vec2 SpaceObject::nearestHullPoint(glm::vec2 position)
+{
+    const std::vector<glm::vec2> hull = worldHull(*this);
+    return hullsOverlap({position}, hull) ? position : nearestOnHull(position, hull);
 }
 
 bool SpaceObject::canBeTargetedBy(P<SpaceObject> other)

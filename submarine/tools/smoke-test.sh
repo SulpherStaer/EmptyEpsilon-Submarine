@@ -7,7 +7,7 @@
 set -u
 SELF="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 ROOT="$(dirname "$(dirname "$(git -C "$SELF" rev-parse --path-format=absolute --git-common-dir)")")"
-REPO="${1:-$SELF}"; SECS="${2:-25}"; SCEN="${3:-scenario_92_showboat.lua}"; shift 3 2>/dev/null || shift $#
+REPO="${1:-$SELF}"; SECS="${2:-25}"; SCEN="${3:-scenario_90_submarine.lua}"; shift 3 2>/dev/null || shift $#
 POS=("$@"); [ ${#POS[@]} -eq 0 ] && POS=(1 2 3 4 5 8 9 16)
 BIN="$ROOT/build/EmptyEpsilon"
 OUT="$(mktemp -d)"   # logs stay here for reading; separate HOME per process keeps your real EE options untouched

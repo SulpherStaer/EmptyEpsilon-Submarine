@@ -7,7 +7,7 @@ What is still to do. Decisions are in `DESIGN.md`; how things work is in the gui
 - **Sounds:** all `creature-*.wav` and `hull-pulse.wav` are placeholders; a file with the same name replaces one.
 - **Sound licence:** confirm where `sonar-ping.wav` and `passive-ping.wav` come from (`resources/sfx/customFrontier/License.txt`).
 - **Balance:** ramming, hunting range, mines, visits and the kraken are first guesses. The constants are at the top of `scripts/creatures.lua` and in `src/spaceObjects/mine.h`.
-- **Enemy sub in the GM's Create list:** it only offers subs for a crew. A computer-steered one needs a scenario line (`CpuShip():setTemplate("Test Sub")`), as in scenario 92.
+- **Enemy sub in the GM's Create list:** it only offers subs for a crew. A computer-steered one needs a scenario line (`CpuShip():setTemplate("Test Sub")`).
 - **Evil Aquila / Eos island:** dropped for now; placing a base is enough.
 
 ## Open
@@ -22,5 +22,5 @@ What is still to do. Decisions are in `DESIGN.md`; how things work is in the gui
 - **MSVC:** Not tested. The Windows build comes from mingw (`submarine/tools/build-windows.sh`).
 - **Translations:** new texts are not in the `.po` files; run the locale update.
 - **Themes:** a PC keeps one theme when switching stations, and some EE images have blue-grey baked in.
-- **Stills tool:** `seabed_render` has scenario 91's shapes copied in; update it when that map changes.
+- **Stills tool:** `seabed_render` draws a fixed test map of its own, not a scenario.
 - **Kept upstream content, not reviewed:** `Asteroids.pack`, `comms_ship.lua`, `science_db.lua` and the space factions.

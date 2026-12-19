@@ -1,4 +1,4 @@
-// Offline still of one sonar ping on scenario_91_seabed_test.lua's map, beside the top-down truth; no engine or GUI.
+// Offline still of one sonar ping on a fixed test map, beside the top-down truth; no engine or GUI.
 // Build: cmake --build <build> --target seabed_render
 // Run:   <build>/seabed_render <x> <y> [range] [seed] > still.ppm   (then e.g. convert still.ppm still.png)
 //        seed 0 (default) is the test map; any other seed is that random seabed without the test map's shapes.
@@ -38,7 +38,7 @@ int main(int argument_count, char** arguments)
             seed = int32_t(std::atoi(arguments[4]));
     }
 
-    // shortcut: a copy of scenario_91_seabed_test.lua's shapes; read them from the scenario if more maps need stills.
+    // The test map: walls, a seamount at 9000, 0 and a wreck.
     std::vector<float> features;
     seabedAddFeature(features, seabed_ridge, 1500.0f, {{-8000.0f, -6000.0f}, {8000.0f, -6000.0f}});
     seabedAddFeature(features, seabed_ridge, 4000.0f, {{9000.0f, 0.0f}});
@@ -56,7 +56,7 @@ int main(int argument_count, char** arguments)
     };
     if (seed != 0)
     {
-        features = seabedConnections(seed);
+        features.clear();
         objects.clear();
     }
 

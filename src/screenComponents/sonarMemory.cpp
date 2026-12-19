@@ -355,11 +355,11 @@ void SonarMemoryLayer::draw(sp::RenderTarget& renderer, glm::vec2 center, float 
             P<ShipTemplateBasedObject> ship = contact.object;
             renderer.drawRotatedSprite(ship ? ship->radar_trace : "radar/probe.png", position, vehicle_size, contact.rotation,
                 glm::u8vec4(color.r, color.g, color.b, contact.followed ? 255 : 130));
-        }else{
-            drawContactMarker(renderer, trueContactClass(contact.object), position, 8.0f);
-            if (contact.followed)
-                renderer.fillCircle(position, 5.0f, color);
         }
+        else if (contact.followed)
+            renderer.fillCircle(position, 6.0f, color);
+        else
+            renderer.drawCircleOutline(position, 7.0f, 2.0f, color);
         if (contact.object == target)
             renderer.drawCircleOutline(position, edge + 3.0f, 3.0f, glm::u8vec4(255, 255, 255, 255));
         drawContactLabel(renderer, position + glm::vec2(0.0f, edge + 8.0f), plotName(contact.object), 20, bold_font, color);

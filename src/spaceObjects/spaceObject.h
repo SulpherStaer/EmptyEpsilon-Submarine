@@ -133,6 +133,8 @@ public:
 
     float getRadius() const { return object_radius; }
     void setRadius(float radius) { object_radius = radius; setCollisionRadius(radius); }
+    float getGapTo(P<SpaceObject> other);               // between the edges of both collision shapes, 0 when they overlap
+    glm::vec2 nearestHullPoint(glm::vec2 position);     // position itself when it is inside the collision shape
 
     bool hasWeight() { return has_weight; }
 

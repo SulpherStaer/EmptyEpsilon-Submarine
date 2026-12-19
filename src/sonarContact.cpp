@@ -1,5 +1,6 @@
 #include <i18n.h>
 #include "sonarContact.h"
+#include <algorithm>
 #include "main.h"
 #include "gameGlobalInfo.h"
 #include "playerInfo.h"
@@ -9,7 +10,6 @@
 #include "spaceObjects/playerSpaceship.h"
 #include "spaceObjects/scanProbe.h"
 #include "spaceObjects/missiles/missileWeapon.h"
-#include <vector>
 
 static constexpr float arm_link_range = 2500.0f;    // the leash (ARM_LENGTH in scripts/creatures.lua) plus margin for an arm swinging back
 static constexpr float sonar_clearance = 300.0f;    // rock this close to a contact's edge doesn't hide it
@@ -35,13 +35,10 @@ bool isKrakenBody(P<SpaceObject> obj)
     return hasTrace(obj, "radar/creature_kraken");
 }
 
-// A whale returns a sub's echo, so only the way it moves gives it away. The GM's map shows its own radar trace.
 string sonarTrace(P<SpaceObject> obj)
 {
     P<ShipTemplateBasedObject> ship = obj;
-    if (!ship)
-        return "";
-    return hasTrace(obj, "radar/creature_whale") ? string("radar/sub.png") : ship->radar_trace;
+    return ship ? ship->radar_trace : string("");
 }
 
 // shortcut: nearest body heuristic, two krakens touching can cross-link; upgrade with a replicated owner id if that happens
@@ -105,11 +102,6 @@ EContactClass contactClass(P<SpaceObject> obj)
     return my_spaceship->getSonarLabel(contact->getMultiplayerId());
 }
 
-bool isIdentified(P<SpaceObject> obj)
-{
-    return contactClass(obj) != EContactClass::Unknown;
-}
-
 string contactClassName(EContactClass contact_class)
 {
     switch(contact_class)
@@ -118,7 +110,9 @@ string contactClassName(EContactClass contact_class)
     case EContactClass::Vehicle: return tr("sonar", "Vehicle");
     case EContactClass::Structure: return tr("sonar", "Structure");
     case EContactClass::Mine: return tr("sonar", "Mine");
+    case EContactClass::Hostile: return tr("sonar", "Hostile");
     case EContactClass::Torpedo: return tr("sonar", "Torpedo");
+    case EContactClass::Undiscovered:
     case EContactClass::Unknown: break;
     }
     return tr("sonar", "Unknown");
@@ -138,67 +132,27 @@ bool sonarSees(glm::vec2 sonar, glm::vec2 target, float target_radius)
         seabed_listener_height * seabed_relief, target_radius + sonar_clearance);
 }
 
-// Magenta, cyan, blue and violet: none of them occurs in the seabed colours of any scope (seabedReturnColor).
+float contactPixels(float radius, float scale)
+{
+    const float smallest = my_spaceship ? 3.0f : 13.0f;     // the GM has to find and click things, from much farther out
+    return std::max(radius * scale, smallest);
+}
+
+// White, magenta, cyan, blue, violet and lime: apart from the seabed colours of every scope (seabedReturnColor).
 glm::u8vec4 contactColor(EContactClass contact_class)
 {
     switch(contact_class)
     {
     case EContactClass::Creature: return {40, 210, 255, 255};
     case EContactClass::Vehicle: return {60, 110, 255, 255};
-    case EContactClass::Structure:
-    case EContactClass::Mine: return {185, 110, 255, 255};
-    case EContactClass::Torpedo: return {255, 255, 255, 255};
+    case EContactClass::Structure: return {185, 110, 255, 255};
+    case EContactClass::Mine: return {150, 255, 40, 255};
+    case EContactClass::Hostile:
+    case EContactClass::Torpedo: return {255, 60, 200, 255};
+    case EContactClass::Undiscovered:
     case EContactClass::Unknown: break;
     }
-    return {255, 60, 200, 255};
-}
-
-static void drawOutline(sp::RenderTarget& renderer, const std::vector<glm::vec2>& corners, float thickness, glm::u8vec4 color)
-{
-    for(size_t index = 0; index < corners.size(); index++)
-    {
-        glm::vec2 from = corners[index];
-        glm::vec2 to = corners[(index + 1) % corners.size()];
-        glm::vec2 along = glm::normalize(to - from) * thickness * 0.5f;
-        glm::vec2 side(-along.y, along.x);
-        renderer.drawTriangleStrip({from - along + side, from - along - side, to + along + side, to + along - side}, color);
-    }
-}
-
-void drawContactMarker(sp::RenderTarget& renderer, EContactClass contact_class, glm::vec2 position, float size)
-{
-    const glm::u8vec4 dark(0, 0, 0, 200);
-    const glm::u8vec4 color = contactColor(contact_class);
-    std::vector<glm::vec2> corners;
-    switch(contact_class)
-    {
-    case EContactClass::Unknown:
-        corners = {{0.0f, -1.3f}, {1.3f, 0.0f}, {0.0f, 1.3f}, {-1.3f, 0.0f}};
-        break;
-    case EContactClass::Vehicle:
-        corners = {{0.0f, -1.7f}, {1.5f, 0.9f}, {-1.5f, 0.9f}};
-        break;
-    case EContactClass::Structure:
-        corners = {{-1.0f, -1.0f}, {1.0f, -1.0f}, {1.0f, 1.0f}, {-1.0f, 1.0f}};
-        break;
-    case EContactClass::Mine:
-        for(int spike = 0; spike < 8; spike++)
-        {
-            glm::vec2 direction = vec2FromAngle(float(spike) * 45.0f);
-            drawOutline(renderer, {position + direction * size, position + direction * (size + 7.0f)}, 5.0f, dark);
-            drawOutline(renderer, {position + direction * size, position + direction * (size + 7.0f)}, 2.5f, color);
-        }
-        [[fallthrough]];
-    case EContactClass::Creature:
-    case EContactClass::Torpedo:
-        renderer.drawCircleOutline(position, size + 1.0f, 5.0f, dark);
-        renderer.drawCircleOutline(position, size, 2.5f, color);
-        return;
-    }
-    for(glm::vec2& corner : corners)
-        corner = position + corner * size;
-    drawOutline(renderer, corners, 5.0f, dark);
-    drawOutline(renderer, corners, 2.5f, color);
+    return {255, 255, 255, 255};
 }
 
 void drawContactLabel(sp::RenderTarget& renderer, glm::vec2 position, string text, float size, sp::Font* font, glm::u8vec4 color)

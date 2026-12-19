@@ -7,29 +7,37 @@ model:setName("testsub")
 model:setMesh("mesh/CustomSub/Sub1.obj")
 model:setTexture("mesh/CustomSub/Submersive_Atlas.png")
 model:setRenderOffset(-4.26, -2.37, -1.21)
-model:setScale(15)
-model:setRadius(70)
-model:setCollisionBox(130, 70)
+model:setScale(30)
+model:setRadius(140)
+model:setCollisionBox(266, 114)
 
 -- Sea creatures have no mesh: nothing shows them in 3D, the sonar draws them (src/screenComponents/sonarView.cpp).
--- The radius sets their size on sonar and in collisions.
-local CREATURE_RADII = {
-    creature_fish = 150, creature_shark = 150, creature_kraken = 450, creature_tentacle = 80, creature_leviathan = 250,
-    creature_jellyfish = 80, creature_manta = 150, creature_whale = 80
+-- The radius is half the size of the picture on sonar. The box is what subs and torpedoes run into, so it follows the
+-- drawn shape; without one it is a circle of that radius.
+local CREATURES = {
+    creature_fish = {radius = 150},
+    creature_shark = {radius = 150, box = {270, 100}},
+    creature_kraken = {radius = 450, box = {860, 600}},
+    creature_tentacle = {radius = 80},
+    creature_leviathan = {radius = 500, box = {900, 250}},
+    creature_jellyfish = {radius = 140, box = {226, 140}},
+    creature_manta = {radius = 150, box = {190, 260}},
+    creature_whale = {radius = 140, box = {266, 114}}
 }
-for name, radius in pairs(CREATURE_RADII) do
-    ModelData():setName(name):setRadius(radius)
-end
 
--- Structures have no mesh either. The radius is half the size of the radar trace image on sonar; the box is what
--- subs and torpedoes run into, so it follows the drawn shape.
+-- Structures have no mesh either. Their radius and box work the same way.
 local STRUCTURES = {
     structure_wreck = {radius = 180, box = {340, 80}},
-    structure_container = {radius = 50, box = {90, 40}},
+    structure_container = {radius = 90, box = {158, 79}},
     structure_base = {radius = 350, box = {560, 560}},
     structure_entrance = {radius = 150, box = {140, 260}},
     structure_pipeline = {radius = 400, box = {800, 60}}
 }
-for name, structure in pairs(STRUCTURES) do
-    ModelData():setName(name):setRadius(structure.radius):setCollisionBox(structure.box[1], structure.box[2])
+for _, group in ipairs({CREATURES, STRUCTURES}) do
+    for name, size in pairs(group) do
+        local shape = ModelData():setName(name):setRadius(size.radius)
+        if size.box then
+            shape:setCollisionBox(size.box[1], size.box[2])
+        end
+    end
 end

@@ -6,7 +6,7 @@
 #include <cmath>
 #include <vector>
 
-// Passive sonar maths for the Sonar station's text and Single Pilot, GUI-free so submarine/tools/passive_sonar_check.cpp can test it.
+// Passive sonar maths for the Sonar station's rim markers and Single Pilot, GUI-free so submarine/tools/passive_sonar_check.cpp can test it.
 // Passive only listens: a source gives a bearing and a loudness; the Sonar station estimates a rounded distance from it.
 static constexpr float passive_reference_speed = 60.0f;   // world units per second that count as loudness 1 (the Test Sub's full impulse)
 static constexpr float passive_half_distance = 8000.0f;   // a source sounds half as loud this far away

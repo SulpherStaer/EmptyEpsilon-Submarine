@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Starts a local test game: a headless server plus Sonar and Helms windows side by side at 1600x900.
-# Usage: submarine/tools/run-test.sh [scenario file]   (default: scenario_91_seabed_test.lua)
+# Usage: submarine/tools/run-test.sh [scenario file]   (default: scenario_90_submarine.lua)
 # Close either window or press Ctrl-C here to stop everything.
 set -u
-SCENARIO="${1:-scenario_91_seabed_test.lua}"
+SCENARIO="${1:-scenario_90_submarine.lua}"
 REPO="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 ROOT="$(dirname "$(dirname "$(git -C "$REPO" rev-parse --path-format=absolute --git-common-dir)")")"
 BINARY="$ROOT/build/EmptyEpsilon"

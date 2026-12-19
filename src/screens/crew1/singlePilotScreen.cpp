@@ -71,6 +71,8 @@ SinglePilotScreen::SinglePilotScreen(GuiContainer* owner)
         steer, nullptr
     );
 
+    (new GuiContactLegend(this))->setPosition(20, 395, sp::Alignment::TopLeft);    // the top corners are taken
+
     // Left: moving.
     GuiElement* engine_layout = new GuiElement(this, "ENGINE_LAYOUT");
     engine_layout->setPosition(20, 80, sp::Alignment::TopLeft)->setSize(100, 300)->setAttribute("layout", "horizontal");
@@ -100,13 +102,10 @@ SinglePilotScreen::SinglePilotScreen(GuiContainer* owner)
     hull_display = new GuiKeyValueDisplay(status, "HULL", 0.35f, tr("singlepilot", "Hull"), "");
     for(GuiKeyValueDisplay* display : {noise_display, cover_display, speed_display, hull_display})
         display->setTextSize(20)->setSize(GuiElement::GuiSizeMax, 40);
-    range_selector = new GuiSelector(status, "RANGE", [](int index, string value) {
+    range_selector = createSonarRangeSelector(status, "RANGE", [](int index, string value) {
         if (my_spaceship)
             my_spaceship->commandSetSonarRange(value.toFloat());
     });
-    range_selector->addEntry(tr("sonar", "Short"), "2000");
-    range_selector->addEntry(tr("sonar", "Medium"), "6000");
-    range_selector->addEntry(tr("sonar", "Long"), "18000");
     range_selector->setSize(GuiElement::GuiSizeMax, 50);
     (new GuiButton(status, "PING", tr("sonar", "Ping"), []() {
         if (my_spaceship)

@@ -70,7 +70,7 @@ Run `submarine/tools/check.sh <file>` to apply it, plus the other checks.
   - `Setting[Key]: description`, with options written `Key[Option]: text` and `Key[Option|Default]`; read them with `getScenarioSetting("Key")` (`EE src/gameGlobalInfo.cpp:523-536`)
   - `Variation[Name]`
 
-  See `scripts/scenario_92_showboat.lua` for the header lines; upstream's `scenario_03_waves.lua:6-9` (tag EE-2024.12.08) has a Setting example.
+  See `scripts/scenario_90_submarine.lua` for the header lines; upstream's `scenario_03_waves.lua:6-9` (tag EE-2024.12.08) has a Setting example.
 - Load order (`SP src/scriptInterface.cpp:226-284`):
   1. The whole file runs top to bottom.
   2. Then the global `init()` is called, if it exists (`:270`).

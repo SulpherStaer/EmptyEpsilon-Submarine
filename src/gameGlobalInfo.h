@@ -44,7 +44,6 @@ class GameGlobalInfo : public MultiplayerObject, public Updatable
         int32_t seed;
         std::vector<float> features;
         std::vector<uint32_t> image;
-        size_t connections;
         string image_name;
     };
     std::vector<SeabedStep> seabed_steps;
@@ -75,14 +74,12 @@ public:
     int32_t seabed_seed;
     std::vector<float> seabed_features;
     std::vector<uint32_t> seabed_image;     // the picture seabed_seed stands for, if any (seabedPackImage)
-    // Server only. How many of seabed_features' floats, at the front, are the generated seabed's own connecting channels:
-    // the seed brings them back, so clearing, undoing and exporting leave them alone.
-    size_t seabed_connections = 0;
     string seabed_image_name;               // server only
     bool gm_dragging = false;               // server only: the GM is dragging objects, which may cross rock on the way
     bool isSeabedWall(glm::vec2 position);     // rock at the sub's depth; boulders don't count
     // All of these are for the server only.
     void setSeabedSeed(int32_t seed);
+    int32_t getGeneratedSeabed();           // the seed in use; with a picture, the one for the seabed around it
     // Pictures live in the seabeds folder of any resources folder. Loading returns false if the file can't be read.
     static std::vector<string> findSeabedImages();
     bool loadSeabedImage(string name, float width);

@@ -75,15 +75,6 @@ RelayScreen::RelayScreen(GuiContainer* owner, bool allow_comms)
     if (my_spaceship)
         radar->setViewPosition(my_spaceship->getPosition());
 
-    auto sidebar = new GuiElement(this, "SIDE_BAR");
-    sidebar->setPosition(-20, 150, sp::Alignment::TopRight)->setSize(250, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
-
-    info_callsign = new GuiKeyValueDisplay(sidebar, "SCIENCE_CALLSIGN", 0.4, tr("Callsign"), "");
-    info_callsign->setSize(GuiElement::GuiSizeMax, 30);
-
-    info_faction = new GuiKeyValueDisplay(sidebar, "SCIENCE_FACTION", 0.4, tr("Faction"), "");
-    info_faction->setSize(GuiElement::GuiSizeMax, 30);
-
     zoom_slider = new GuiSlider(this, "ZOOM_SLIDER", 50000.0f, 6250.0f, 50000.0f, [this](float value) {
         zoom_label->setText(tr("Zoom: {zoom}x").format({{"zoom", string(50000.0f / value, 1.0f)}}));
         radar->setDistance(value);
@@ -147,10 +138,6 @@ RelayScreen::RelayScreen(GuiContainer* owner, bool allow_comms)
     });
     launch_probe_button->setSize(GuiElement::GuiSizeMax, 50)->setVisible(my_spaceship && my_spaceship->getCanLaunchProbe());
 
-    // Reputation display.
-    info_reputation = new GuiKeyValueDisplay(option_buttons, "INFO_REPUTATION", 0.4f, tr("Reputation") + ":", "");
-    info_reputation->setSize(GuiElement::GuiSizeMax, 40);
-
     // Scenario clock display.
     info_clock = new GuiKeyValueDisplay(option_buttons, "INFO_CLOCK", 0.4f, tr("Clock") + ":", "");
     info_clock->setSize(GuiElement::GuiSizeMax, 40);
@@ -188,28 +175,10 @@ void RelayScreen::onDraw(sp::RenderTarget& renderer)
 
     GuiOverlay::onDraw(renderer);
 
-    info_faction->setValue("-");
-
     if (targets.get())
     {
         P<SpaceObject> obj = targets.get();
-        P<SpaceShip> ship = obj;
-        P<SpaceStation> station = obj;
         P<ScanProbe> probe = obj;
-
-        info_callsign->setValue(obj->getCallSign());
-
-        if (factionInfo[obj->getFactionId()]) {
-            if (ship)
-            {
-                if (ship->getScannedStateFor(my_spaceship) >= SS_SimpleScan)
-                {
-                    info_faction->setValue(factionInfo[obj->getFactionId()]->getLocaleName());
-                }
-            }else{
-                info_faction->setValue(factionInfo[obj->getFactionId()]->getLocaleName());
-            }
-        }
 
         if (probe && my_spaceship && probe->owner_id == my_spaceship->getMultiplayerId() && probe->canBeTargetedBy(my_spaceship))
         {
@@ -231,7 +200,6 @@ void RelayScreen::onDraw(sp::RenderTarget& renderer)
         hack_target_button->disable();
         link_to_science_button->disable();
         link_to_science_button->setValue(false);
-        info_callsign->setValue("-");
     }
     if (my_spaceship)
     {
@@ -240,8 +208,6 @@ void RelayScreen::onDraw(sp::RenderTarget& renderer)
         launch_probe_button->setEnable(my_spaceship->scan_probe_stock > 0);
         link_to_science_button->setVisible(my_spaceship->getCanLaunchProbe());
         hack_target_button->setVisible(my_spaceship->getCanHack());
-
-        info_reputation->setValue(string(my_spaceship->getReputationPoints(), 0));
 
         // Update mission clock
         info_clock->setValue(gameGlobalInfo->getMissionTime());

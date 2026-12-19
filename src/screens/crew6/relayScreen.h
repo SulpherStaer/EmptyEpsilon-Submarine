@@ -28,10 +28,6 @@ private:
     int drag_waypoint_index;
     GuiRadarView* radar;
 
-    GuiKeyValueDisplay* info_callsign;
-    GuiKeyValueDisplay* info_faction;
-
-    GuiKeyValueDisplay* info_reputation;
     GuiKeyValueDisplay* info_clock;
     GuiElement* option_buttons;
     GuiButton* hack_target_button;

@@ -38,18 +38,25 @@ WeaponsScreen::WeaponsScreen(GuiContainer* owner)
 
     // The sonar is the picture; EE's radar on top of it only adds the heading ring and aim arcs.
     // 8 px larger than the radar because the compact sonar keeps a 4 px rim, so both use the same scale.
-    sonar = (new GuiSonarView(this, "WEAPONS_SONAR"))->setPalette(ESonarPalette::Red)->compact()->enableTargetRing();
+    sonar = (new GuiSonarView(this, "WEAPONS_SONAR"))->setPalette(ESonarPalette::Red)->compact()->showTarget();
     sonar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 808);
     radar = new GuiRadarView(this, "HELMS_RADAR", 20000.0f, nullptr);
     radar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 800);
     radar->overlayOnly(sonar->headingColor())->setBackgroundAlpha(0)->shortRange()->enableHeadingIndicators()->setStyle(GuiRadarView::Circular);
     radar->setCallbacks(
         [this](sp::io::Pointer::Button button, glm::vec2 position) {
-            // About 20 px around the click, whatever the sonar range. Only what Sonar has identified can be aimed at.
+            // About 20 px around the click, whatever the sonar range.
             if (my_spaceship)
-                my_spaceship->commandSetTarget(sonar->contactAt(position, radar->getDistance() / 20.0f, true));
+                my_spaceship->commandSetTarget(sonar->contactAt(position, radar->getDistance() / 20.0f));
         }, nullptr, nullptr
     );
+
+    createSonarRangeSelector(this, "WEAPONS_RANGE", [this](int index, string value) {
+        sonar->setRange(value.toFloat());
+    })->setPosition(-20, 70, sp::Alignment::TopRight)->setSize(250, 50);
+    sonar->setRange(6000.0f);   // the selector starts on Medium
+
+    new GuiContactLegend(this);
 
     missile_aim = new AimLock(this, "MISSILE_AIM", radar, -90, 360 - 90, 0, [this](float value){
         tube_controls->setMissileTargetAngle(value);
@@ -122,7 +129,7 @@ void WeaponsScreen::onDraw(sp::RenderTarget& renderer)
 {
     if (my_spaceship)
     {
-        radar->setDistance(my_spaceship->getSonarPingRange());
+        radar->setDistance(sonar->getRange());
         energy_display->setValue(string(int(my_spaceship->energy_level)));
         if (beam_info_box)
             beam_info_box->setVisible(my_spaceship->hasBeamWeapons());
@@ -165,7 +172,7 @@ void WeaponsScreen::onUpdate()
         {
             if (!(enemies_only ? keys.weapons_enemy_next_target : keys.weapons_next_target).getDown())
                 continue;
-            P<SpaceObject> target = sonar->nextContact(my_spaceship->getTarget(), enemies_only);
+            P<SpaceObject> target = sonar->nextTarget(my_spaceship->getTarget(), enemies_only);
             if (target)
                 my_spaceship->commandSetTarget(target);
         }

@@ -8,6 +8,7 @@ class GuiKeyValueDisplay;
 class GuiLabel;
 class GuiRadarView;
 class GuiCombatManeuver;
+class GuiSonarView;
 
 class HelmsScreen : public GuiOverlay
 {
@@ -22,6 +23,7 @@ private:
     GuiLabel* heading_hint;
     GuiLabel* wall_contact_label;
     GuiCombatManeuver* combat_maneuver;
+    GuiSonarView* sonar;
     GuiRadarView* radar;
 public:
     HelmsScreen(GuiContainer* owner);

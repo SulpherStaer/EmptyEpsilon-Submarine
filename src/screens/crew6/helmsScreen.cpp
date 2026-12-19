@@ -33,7 +33,7 @@ HelmsScreen::HelmsScreen(GuiContainer* owner)
 
     // The sonar is the picture; EE's radar on top of it only adds the heading ring, waypoints and click-to-steer.
     // 8 px larger than the radar because the compact sonar keeps a 4 px rim, so both use the same scale.
-    GuiSonarView* sonar = (new GuiSonarView(this, "HELMS_SONAR"))->setPalette(ESonarPalette::SeaGreen)->compact()->enableMineRings();
+    sonar = (new GuiSonarView(this, "HELMS_SONAR"))->setPalette(ESonarPalette::SeaGreen)->compact()->enableMineRings();
     sonar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 808);
     radar = new GuiRadarView(this, "HELMS_RADAR", 20000.0f, nullptr);
 
@@ -71,6 +71,13 @@ HelmsScreen::HelmsScreen(GuiContainer* owner)
         }
     );
 
+    createSonarRangeSelector(this, "HELMS_RANGE", [this](int index, string value) {
+        sonar->setRange(value.toFloat());
+    })->setPosition(-20, 70, sp::Alignment::TopRight)->setSize(250, 50);
+    sonar->setRange(6000.0f);   // the selector starts on Medium
+
+    new GuiContactLegend(this);
+
     heading_hint = new GuiLabel(this, "HEADING_HINT", "", 30);
     heading_hint->setAlignment(sp::Alignment::Center)->setSize(0, 0);
 
@@ -98,7 +105,7 @@ void HelmsScreen::onDraw(sp::RenderTarget& renderer)
     if (my_spaceship)
     {
         energy_display->setValue(string(int(my_spaceship->energy_level)));
-        radar->setDistance(my_spaceship->getSonarPingRange());
+        radar->setDistance(sonar->getRange());
         // Blinks until the alarm runs out.
         wall_contact_label->setVisible(std::fmod(my_spaceship->wall_contact_timer, 0.5f) > 0.2f);
         heading_display->setValue(string(my_spaceship->getHeading(), 1));

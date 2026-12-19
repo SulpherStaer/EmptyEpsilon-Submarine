@@ -1,5 +1,4 @@
 #include <i18n.h>
-#include <limits>
 
 #include "ai/aiFactory.h"
 #include "ai/ai.h"
@@ -96,9 +95,6 @@ REGISTER_SCRIPT_SUBCLASS(CpuShip, SpaceShip)
     /// Returns this CpuShip's radius, which is its ModelData's.
     /// Example: radius = ship:getRadius()
     REGISTER_SCRIPT_CLASS_FUNCTION(CpuShip, getRadius);
-    /// Returns the distance between the edges of this CpuShip and another object, taking both as circles.
-    /// Example: if ship:getGapTo(player) < 20 then print("Bump!") end
-    REGISTER_SCRIPT_CLASS_FUNCTION(CpuShip, getGapTo);
     /// Returns this CpuShip's current orders.
     /// Example: ship_orders = ship:getOrder()
     REGISTER_SCRIPT_CLASS_FUNCTION(CpuShip, getOrder);
@@ -224,13 +220,6 @@ void CpuShip::applyTemplateValues()
 void CpuShip::setAI(string new_ai)
 {
     new_ai_name = new_ai;
-}
-
-float CpuShip::getGapTo(P<SpaceObject> other)
-{
-    if (!other)
-        return std::numeric_limits<float>::max();
-    return glm::length(other->getPosition() - getPosition()) - getRadius() - other->getRadius();
 }
 
 void CpuShip::orderIdle()

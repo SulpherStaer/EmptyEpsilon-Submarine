@@ -216,6 +216,7 @@ set(MAIN_SOURCES
     src/screens/extra/commsScreen.cpp
     src/screens/extra/shipLogScreen.cpp
     src/screens/gm/gameMasterScreen.cpp
+    src/screens/gm/mapEditor.cpp
     src/screens/gm/objectCreationView.cpp
     src/screens/gm/globalMessageEntryView.cpp
     src/screens/gm/chatDialog.cpp
@@ -243,6 +244,7 @@ set(MAIN_SOURCES
     src/screenComponents/beamFrequencySelector.cpp
     src/screenComponents/radarView.cpp
     src/screenComponents/sonarView.cpp
+    src/screenComponents/contactTrace.cpp
     src/screenComponents/sonarMemory.cpp
     src/screenComponents/rawScannerDataRadarOverlay.cpp
     src/screenComponents/scanTargetButton.cpp
@@ -394,6 +396,7 @@ set(MAIN_SOURCES
     src/screenComponents/powerDamageIndicator.h
     src/screenComponents/radarView.h
     src/screenComponents/sonarView.h
+    src/screenComponents/contactTrace.h
     src/screenComponents/sonarMemory.h
     src/screenComponents/rawScannerDataRadarOverlay.h
     src/screenComponents/rotatingModelView.h
@@ -433,6 +436,7 @@ set(MAIN_SOURCES
     src/screens/extra/shipLogScreen.h
     src/screens/gm/chatDialog.h
     src/screens/gm/gameMasterScreen.h
+    src/screens/gm/mapEditor.h
     src/screens/gm/globalMessageEntryView.h
     src/screens/gm/objectCreationView.h
     src/screens/gm/tweak.h
