@@ -392,14 +392,10 @@ int main(int argc, char** argv)
 
     PreferencesManager::set("music_volume", soundManager->getMusicVolume());
     PreferencesManager::set("sound_volume", soundManager->getMasterSoundVolume());
-    PreferencesManager::set("engine_volume", PreferencesManager::get("engine_volume", "50"));
 
     // 2: on the main screen only
     if (PreferencesManager::get("music_enabled").empty())
         PreferencesManager::set("music_enabled", "2");
-
-    if (PreferencesManager::get("engine_enabled").empty())
-        PreferencesManager::set("engine_enabled", "2");
 
     if (PreferencesManager::get("headless") == "")
     {

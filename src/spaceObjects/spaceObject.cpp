@@ -525,21 +525,21 @@ PVector<SpaceObject> SpaceObject::getObjectsInRange(float range)
 
 void SpaceObject::setReputationPoints(float amount)
 {
-    if (gameGlobalInfo->reputation_points.size() < faction_id)
+    if (gameGlobalInfo->reputation_points.size() <= faction_id)
         return;
     gameGlobalInfo->reputation_points[faction_id] = amount;
 }
 
 int SpaceObject::getReputationPoints()
 {
-    if (gameGlobalInfo->reputation_points.size() < faction_id)
+    if (gameGlobalInfo->reputation_points.size() <= faction_id)
         return 0;
     return gameGlobalInfo->reputation_points[faction_id];
 }
 
 bool SpaceObject::takeReputationPoints(float amount)
 {
-    if (gameGlobalInfo->reputation_points.size() < faction_id)
+    if (gameGlobalInfo->reputation_points.size() <= faction_id)
         return false;
      if (gameGlobalInfo->reputation_points[faction_id] < amount)
         return false;
@@ -554,7 +554,7 @@ void SpaceObject::removeReputationPoints(float amount)
 
 void SpaceObject::addReputationPoints(float amount)
 {
-    if (gameGlobalInfo->reputation_points.size() < faction_id)
+    if (gameGlobalInfo->reputation_points.size() <= faction_id)
         return;
     gameGlobalInfo->reputation_points[faction_id] += amount;
     if (gameGlobalInfo->reputation_points[faction_id] < 0.0f)

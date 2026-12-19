@@ -48,6 +48,9 @@ Update every computer in the game. On each one, also delete `keybindings.json`, 
 - Removed: the `Warp`, `Jumping`, `Jumped`, `ShieldsUp`, `ShieldsCalibrating`, `FrontShield`, `RearShield`, `Shield0` to `Shield7` `<system>Hacked` and `TubeFiring<number>` variables in `hardware.ini`.
 - Fixed: `mergeTables()` stopped with an error when one table had a table where the other had a plain value.
 - Fixed: `placeRandomObjects()` put the area in the wrong place when its width and height differ.
+- Fixed: `sectorToXY()` gave a place far to the south for sectors from "aa" to "az" in small letters, which are in the north.
+- Fixed: a sub with the order `orderFlyFormation()` sailed on at full speed when it had to turn left. It now waits until it has turned.
+- Fixed: a sub with the AI "fighter" aimed every torpedo as if it came from its first tube.
 - Changed: `require("perlin_noise.lua")` returns the generator instead of making a global `perlin`.
 - Removed: the frequency and system that `takeDamage()` took after the position. It ignores them.
 

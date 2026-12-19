@@ -143,7 +143,7 @@ Rules:
 
 ### 3.1 Finding functions
 
-- Generate the reference: `python3 compile_script_docs.py /tmp/script_reference.html` (run from `src-EmptyEpsilon`; also built by CMake, `EE CMakeLists.txt:625-631`). Tested: it works, with a few harmless "Failed to find parameters" lines. It is generated from the `///` comments above each registration.
+- Generate the reference: `python3 compile_script_docs.py /tmp/script_reference.html` (run from `src-EmptyEpsilon`; also built by CMake, `EE CMakeLists.txt:625-631`). It is generated from the `///` comments above each registration.
 - Search the C++ directly. `grep -rn "REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship" src/` gives the method list, and `grep -rn "REGISTER_SCRIPT_FUNCTION" src/` the globals. The C++ signature tells you argument types: a `std::optional<int>` argument is optional, and `ECrewPosition` is a string.
 - Class hierarchy (the `REGISTER_SCRIPT_SUBCLASS(T, BASE)` lines): `SpaceObject` > `ShipTemplateBasedObject` > `SpaceShip` > `CpuShip` / `PlayerSpaceship`. **Custom buttons and info exist only on `PlayerSpaceship`.**
 

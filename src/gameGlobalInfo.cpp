@@ -333,7 +333,7 @@ glm::vec2 sectorToXY(string sector)
         catch(const std::exception& e){
             return glm::vec2(0,0);
         }
-        if(a1 > char('a')){
+        if(a1 >= char('a')){
             // Case with two lowercase letters (zz10) counting down towards the North
             y = (((char('z') - a1) * 26) + (char('z') - a2 + 6)) * -sector_size; // 6 is the offset from F5 to zz5
         }else{

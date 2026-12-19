@@ -2,7 +2,6 @@
 #include "scanProbe.h"
 #include "explosionEffect.h"
 #include "main.h"
-#include "random.h"
 
 #include "scriptInterface.h"
 
@@ -72,25 +71,6 @@ ScanProbe::ScanProbe()
 
     // Give the probe a small electrical radar signature.
     setRadarSignatureInfo(0.0, 0.2, 0.0);
-
-    // Randomly select a probe model.
-    switch(irandom(1, 3))
-    {
-        case 1:
-        {
-            model_info.setData("SensorBuoyMKI");
-            break;
-        }
-        case 2:
-        {
-            model_info.setData("SensorBuoyMKII");
-            break;
-        }
-        default:
-        {
-            model_info.setData("SensorBuoyMKIII");
-        }
-    }
 
     // Assign a generic callsign.
     setCallSign(string(getMultiplayerId()) + "P");

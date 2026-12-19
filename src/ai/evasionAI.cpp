@@ -84,7 +84,7 @@ bool EvasionAI::evadeIfNecessary()
         if (!ship || !owner->isEnemy(ship))
             continue;
         float score = evasionDangerScore(ship, scan_radius);
-        if (score == std::numeric_limits<float>::min())
+        if (score <= 0.0f)
             continue;
 
         auto vec = position - ship->getPosition();

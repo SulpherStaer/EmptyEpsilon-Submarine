@@ -481,7 +481,7 @@ void ShipAI::flyFormation(P<SpaceObject> target, glm::vec2 offset)
         }
         else if (distance > r)
         {
-            float angle_diff = angleDifference(owner->target_rotation, owner->getRotation());
+            float angle_diff = fabs(angleDifference(owner->target_rotation, owner->getRotation()));
             if (angle_diff > 10.0f)
                 owner->setImpulseRequest(0.0f);
             else if (angle_diff > 5.0f)

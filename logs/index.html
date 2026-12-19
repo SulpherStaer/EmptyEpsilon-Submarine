@@ -380,8 +380,8 @@
 
                         if (entry.type == "Mine")
                         {
-                            // Mine radius
-                            this.drawCircle(ctx, x, y, this._zoom_scale, "#808080", 0.3, 30)
+                            // Blast range: 33 * 100 / 3 is 1100 across
+                            this.drawCircle(ctx, x, y, this._zoom_scale, "#808080", 0.3, 33)
 
                             this.drawCircle(ctx, x, y, this._zoom_scale, "#FFF", 1.0, 1)
                         }
@@ -531,14 +531,10 @@
                         return "#" + lowColor + highColor + lowColor;
                     else if (faction == "Independent")
                         return "#" + lowColor + lowColor + highColor;
-                    else if (faction == "Arlenians")
-                        return "#" + highColor + lowColor + "0";
-                    else if (faction == "Exuari")
-                        return "#" + highColor + "0" + lowColor;
-                    else if (faction == "Ghosts")
-                        return "#" + highColor + highColor + highColor;
-                    else if (faction == "Ktlitans") // Very close to Human Navy
-                        return "#" + lowColor + highColor + "0";
+                    else if (faction == "Creatures")
+                        return "#" + lowColor + highColor + highColor;
+                    else if (faction == "Hostile")
+                        return "#" + highColor + lowColor + highColor;
                     else
                         return "#" + highColor + lowColor + lowColor;
                 }

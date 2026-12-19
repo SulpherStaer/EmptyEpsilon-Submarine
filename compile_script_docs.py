@@ -250,7 +250,7 @@ class DocumentationGenerator(object):
                 for line in f:
                     if line.startswith("#"):
                         continue
-                    res = re.search("([a-zA-Z0-9 \:\<\>_,]+) +([a-zA-Z0-9]+)::([a-zA-Z0-9]+)\(([^\)]*)\)", line)
+                    res = re.search(r"([a-zA-Z0-9 \:\<\>_,]+) +([a-zA-Z0-9]+)::([a-zA-Z0-9]+)\(([^\)]*)\)", line)
                     if res != None:
                         self._function_info.append(
                             (res.group(1), res.group(2), res.group(3), res.group(4))
@@ -260,7 +260,7 @@ class DocumentationGenerator(object):
                         current_class = res.group(1)
                     if current_class is not None:
                         res = re.search(
-                            "^ *([a-zA-Z0-9 \:\<\>_,]+) +([a-zA-Z0-9]+)\(([^\)]*)\)", line
+                            r"^ *([a-zA-Z0-9 \:\<\>_,]+) +([a-zA-Z0-9]+)\(([^\)]*)\)", line
                         )
                         if res != None and res.group(2) != "" and res.group(1) != "return":
                             self._function_info.append(
@@ -280,25 +280,25 @@ class DocumentationGenerator(object):
                         description += "\n"
                     description += res.group(1)
                     continue
-                res = re.search("REGISTER_SCRIPT_CLASS\(([^\)]*)\)", line)
+                res = re.search(r"REGISTER_SCRIPT_CLASS\(([^\)]*)\)", line)
                 if res != None:
                     current_class = ScriptClass(res.group(1).strip())
                     current_class.description = description
                     self._definitions.append(current_class)
-                res = re.search("REGISTER_SCRIPT_CLASS_NO_CREATE\(([^\)]*)\)", line)
+                res = re.search(r"REGISTER_SCRIPT_CLASS_NO_CREATE\(([^\)]*)\)", line)
                 if res != None:
                     current_class = ScriptClass(res.group(1).strip())
                     current_class.create = False
                     current_class.description = description
                     self._definitions.append(current_class)
-                res = re.search("REGISTER_SCRIPT_SUBCLASS\(([^,]*),([^\)]*)\)", line)
+                res = re.search(r"REGISTER_SCRIPT_SUBCLASS\(([^,]*),([^\)]*)\)", line)
                 if res != None:
                     current_class = ScriptClass(res.group(1).strip())
                     current_class.parent_name = res.group(2).strip()
                     current_class.description = description
                     self._definitions.append(current_class)
                 res = re.search(
-                    "REGISTER_SCRIPT_SUBCLASS_NO_CREATE\(([^,]*),([^\)]*)\)", line
+                    r"REGISTER_SCRIPT_SUBCLASS_NO_CREATE\(([^,]*),([^\)]*)\)", line
                 )
                 if res != None:
                     current_class = ScriptClass(res.group(1).strip())
@@ -308,19 +308,19 @@ class DocumentationGenerator(object):
                     self._definitions.append(current_class)
 
                 res = re.search(
-                    "REGISTER_SCRIPT_CLASS_FUNCTION\(([^,]*),([^\)]*)\)", line
+                    r"REGISTER_SCRIPT_CLASS_FUNCTION\(([^,]*),([^\)]*)\)", line
                 )
                 if res != None:
                     func = current_class.addFunction(res.group(2).strip())
                     func.description = description
                     func.origin_class = res.group(1).strip()
                 res = re.search(
-                    "REGISTER_SCRIPT_CLASS_CALLBACK\(([^,]*),([^\)]*)\)", line
+                    r"REGISTER_SCRIPT_CLASS_CALLBACK\(([^,]*),([^\)]*)\)", line
                 )
                 if res != None:
                     current_class.addCallback(res.group(2).strip())
 
-                res = re.search("REGISTER_SCRIPT_FUNCTION\(([^\)]*)\)", line)
+                res = re.search(r"REGISTER_SCRIPT_FUNCTION\(([^\)]*)\)", line)
                 if res != None:
                     current_class = None
                     name = res.group(1).strip()
@@ -334,7 +334,7 @@ class DocumentationGenerator(object):
                     else:
                         first_line = description
                         description = ""
-                    res_first = re.search("([a-zA-Z0-9 \:\<\>_,]+) " + name + " *\(([^\)]*)\)", first_line)
+                    res_first = re.search(r"([a-zA-Z0-9 \:\<\>_,]+) " + name + r" *\(([^\)]*)\)", first_line)
                     if res_first is None:
                         raise Exception("Lua function `%s` has no parameter description in its comment.\nTry adding "
                                         "`/// return_type %s (parameters)` as the first line of the description before\n"
@@ -638,6 +638,7 @@ if __name__ == "__main__":
     dg = DocumentationGenerator()
     dg.addDirectory("src")
     dg.addDirectory("../SeriousProton/src")
+    dg.addDirectory("../src-SeriousProton/src")
     dg.readFunctionInfo()
     dg.readScriptDefinitions()
     dg.linkFunctions()
