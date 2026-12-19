@@ -9,27 +9,19 @@ static constexpr float terrain_threshold = 0.02f;   // weaker returns are as dar
 
 void SonarTerrain::clear()
 {
-    old.clear();
-    latest.clear();
+    shown.clear();
+    travelling.clear();
 }
 
-// Puts the latest ping's samples with the older ones and keeps the total bounded. A scope can't show two samples in one
+// Keeps the number of samples bounded. A scope can't show two samples in one
 // of its own cells, so of samples finer than that (from a shorter range) one per cell stays. With the sweep, the scope
 // then draws about one sample per cell. Samples elsewhere on the map count towards sample_limit; past it the oldest go.
-void SonarTerrain::storeLatest(float cell)
+void SonarTerrain::thinOut(float cell)
 {
-    for(const Sample& sample : latest)
-    {
-        if (sample.distance > swept_to)
-            break;      // a ping that the next one cut short never got there
-        old.push_back(sample);
-    }
-    latest.clear();
-
     std::unordered_set<uint64_t> taken;
     std::vector<Sample> kept;
-    kept.reserve(std::min(old.size(), sample_limit));
-    for(auto sample = old.rbegin(); sample != old.rend() && kept.size() < sample_limit; ++sample)
+    kept.reserve(std::min(shown.size(), sample_limit));
+    for(auto sample = shown.rbegin(); sample != shown.rend() && kept.size() < sample_limit; ++sample)
     {
         if (sample->size < cell * 0.9f)
         {
@@ -41,19 +33,22 @@ void SonarTerrain::storeLatest(float cell)
         kept.push_back(*sample);
     }
     std::reverse(kept.begin(), kept.end());
-    old = std::move(kept);
+    shown = std::move(kept);
 }
 
-void SonarTerrain::ping(int32_t seed, const std::vector<float>& features, glm::vec2 ping_origin, float range, int bin_count,
-    uint32_t speckle_seed, const std::vector<SeabedObject>& objects)
+void SonarTerrain::ping(uint32_t number, int32_t seed, const std::vector<float>& features, glm::vec2 origin, float range, int bin_count,
+    const std::vector<SeabedObject>& objects)
 {
     const int bearing_count = bin_count * 9 / 2;
-    origin = ping_origin;
-    bin_size = range / float(bin_count);
-    storeLatest(bin_size);
-    swept_to = 0.0f;
+    const float bin_size = range / float(bin_count);
+    thinOut(bin_size);
+    Ping ping;
+    ping.number = number;
+    ping.origin = origin;
+    ping.range = range;
+    ping.bin_size = bin_size;
 
-    std::vector<float> returns = seabedSonarReturns(seed, features, origin, range, bearing_count, bin_count, speckle_seed, objects);
+    std::vector<float> returns = seabedSonarReturns(seed, features, origin, range, bearing_count, bin_count, number, objects);
     for(int bin = 0; bin < bin_count; bin++)
     {
         float distance = float(bin + 1) * bin_size;
@@ -66,15 +61,15 @@ void SonarTerrain::ping(int32_t seed, const std::vector<float>& features, glm::v
             if (strength < terrain_threshold)
                 continue;
             float angle = float(bearing) * full_turn / float(bearing_count);
-            latest.push_back(Sample{origin + glm::vec2(std::cos(angle), std::sin(angle)) * distance, distance, strength, std::max(bin_size, arc)});
+            ping.samples.push_back(Sample{origin + glm::vec2(std::cos(angle), std::sin(angle)) * distance, distance, strength, std::max(bin_size, arc), number});
         }
     }
 
-    lit.resize(returns.size());
+    ping.lit.resize(returns.size());
     for(size_t index = 0; index < returns.size(); index++)
-        lit[index] = returns[index] > 0.0f;     // only a shadow returns nothing at all
+        ping.lit[index] = returns[index] > 0.0f;     // only a shadow returns nothing at all
     // A floating contact's own shadow counts as swept, or older floor would show through it.
-    shadow_start.assign(size_t(bearing_count), range * 2.0f);
+    ping.shadow_start.assign(size_t(bearing_count), range * 2.0f);
     for(const SeabedObject& object : objects)
     {
         glm::vec2 offset = object.position - origin;
@@ -83,25 +78,34 @@ void SonarTerrain::ping(int32_t seed, const std::vector<float>& features, glm::v
         int middle = int(std::lround(std::atan2(offset.y, offset.x) / full_turn * float(bearing_count)));
         for(int step = -half_width; step <= half_width; step++)
         {
-            float& start = shadow_start[size_t(((middle + step) % bearing_count + bearing_count) % bearing_count)];
+            float& start = ping.shadow_start[size_t(((middle + step) % bearing_count + bearing_count) % bearing_count)];
             start = std::min(start, distance - object.radius);
         }
     }
+    travelling.push_back(std::move(ping));
 }
 
-void SonarTerrain::sweep(float from, float to)
+void SonarTerrain::sweep(uint32_t number, float to)
 {
-    swept_to = to;
-    old.erase(std::remove_if(old.begin(), old.end(), [this, from, to](const Sample& sample) {
-        float distance = glm::length(sample.position - origin);
-        return distance > from && distance <= to && reaches(sample.position, distance);
-    }), old.end());
+    auto ping = std::find_if(travelling.begin(), travelling.end(), [number](const Ping& other) { return other.number == number; });
+    if (ping == travelling.end())
+        return;
+    shown.erase(std::remove_if(shown.begin(), shown.end(), [&ping, to](const Sample& sample) {
+        if (sample.ping >= ping->number)
+            return false;
+        float distance = glm::length(sample.position - ping->origin);
+        return distance > ping->swept_to && distance <= to && ping->reaches(sample.position, distance);
+    }), shown.end());
+    const bool done = to >= ping->range;
+    while(ping->shown_count < ping->samples.size() && (done || ping->samples[ping->shown_count].distance <= to))
+        shown.push_back(ping->samples[ping->shown_count++]);
+    ping->swept_to = to;
+    if (done)
+        travelling.erase(ping);
 }
 
-bool SonarTerrain::reaches(glm::vec2 position, float distance) const
+bool SonarTerrain::Ping::reaches(glm::vec2 position, float distance) const
 {
-    if (lit.empty())
-        return false;
     int bearing_count = int(shadow_start.size());
     int bin_count = int(lit.size()) / bearing_count;
     int turned = int(std::lround(std::atan2(position.y - origin.y, position.x - origin.x) / full_turn * float(bearing_count)));

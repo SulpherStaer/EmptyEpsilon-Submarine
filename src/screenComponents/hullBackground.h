@@ -13,6 +13,9 @@ public:
     virtual void onDraw(sp::RenderTarget& renderer) override;
 };
 
+// The tint for a steel picture: steel under a lamp in the colour of the theme's background.
+glm::u8vec4 steelColor();
+
 // The bolted steel ring around a round scope of this radius, with a lit inner edge.
 void drawBezel(sp::RenderTarget& renderer, glm::vec2 center, float radius, glm::u8vec4 lamp);
 

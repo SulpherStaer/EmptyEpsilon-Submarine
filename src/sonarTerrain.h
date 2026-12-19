@@ -16,28 +16,38 @@ public:
         float distance;     // from its ping's origin
         float strength;     // 0..1, see seabedSonarReturns
         float size;         // world units across
+        uint32_t ping;      // the number of its ping
     };
     static constexpr size_t sample_limit = 150000;
 
     void clear();
-    void ping(int32_t seed, const std::vector<float>& features, glm::vec2 origin, float range, int bin_count,
-        uint32_t speckle_seed, const std::vector<SeabedObject>& objects);
-    // The latest ping's ring went from one distance to the next.
-    void sweep(float from, float to);
-    const std::vector<Sample>& getOld() const { return old; }           // of earlier pings
-    const std::vector<Sample>& getLatest() const { return latest; }     // nearest first; a sample shows once the ring reaches it
+    // A later ping has a higher number. Its ring can start while earlier ones still travel.
+    void ping(uint32_t number, int32_t seed, const std::vector<float>& features, glm::vec2 origin, float range, int bin_count,
+        const std::vector<SeabedObject>& objects);
+    // This ping's ring has come this far. Sweep the earlier pings first.
+    void sweep(uint32_t number, float to);
+    const std::vector<Sample>& getShown() const { return shown; }       // what the rings have passed, oldest first
 private:
-    void storeLatest(float cell);
-    bool reaches(glm::vec2 position, float distance) const;
+    class Ping
+    {
+    public:
+        bool reaches(glm::vec2 position, float distance) const;
 
-    std::vector<Sample> old;        // oldest first
-    std::vector<Sample> latest;
-    // What the latest ping can reach, on the polar grid its samples came from.
-    glm::vec2 origin{0.0f, 0.0f};
-    float bin_size = 0.0f;
-    float swept_to = 0.0f;
-    std::vector<bool> lit;              // bearing by bearing: no shadow there
-    std::vector<float> shadow_start;    // per bearing, the distance where a floating contact's shadow starts
+        uint32_t number;
+        glm::vec2 origin;
+        float range;
+        float bin_size;
+        float swept_to = 0.0f;
+        std::vector<Sample> samples;        // nearest first
+        size_t shown_count = 0;             // the first so many samples are in SonarTerrain::shown
+        // What it can reach, on the polar grid its samples came from.
+        std::vector<bool> lit;              // bearing by bearing: no shadow there
+        std::vector<float> shadow_start;    // per bearing, the distance where a floating contact's shadow starts
+    };
+    void thinOut(float cell);
+
+    std::vector<Sample> shown;
+    std::vector<Ping> travelling;
 };
 
 #endif//SONAR_TERRAIN_H

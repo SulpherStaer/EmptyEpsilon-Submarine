@@ -33,6 +33,7 @@ static constexpr float contact_height = 0.42f;      // seabed heights, in seabed
 static constexpr float terrain_pixels_per_bin = 2.6f; // seabed sample spacing on screen: fine speckle, bounded count
 // Smallest sizes on screen, so a contact keeps its shape on the longest range.
 static constexpr float blob_min_size = 8.0f;            // pixels, half of anything without a picture
+static constexpr float own_shape_min_size = 30.0f;       // pixels; a smaller own sub shows as a dot with a line ahead
 static constexpr float torpedo_size = 26.0f;            // pixels, at every range
 static constexpr float dark_edge = 2.0f;                // pixels around a contact
 static constexpr float selected_edge = 4.0f;            // pixels, the outside of the white edge
@@ -57,7 +58,8 @@ static constexpr int arm_disc_limit = 24;           // discs per arm, overlappin
 static constexpr float torpedo_warning_range = 2500.0f; // an incoming torpedo is heard this close: 25 s for a large one
 // Passive sonar markers on the rim.
 static constexpr float heard_distance_step = 500.0f;     // passive sonar only guesses the distance
-static constexpr float heard_text_spacing = 9.0f;        // degrees between two distances, so they stay readable
+static constexpr float heard_text_spacing = 7.0f;        // degrees between two gauges, so they don't overlap
+static constexpr float gauge_size = 54.0f;               // pixels, the shadow around it included
 
 static constexpr float discharge_flash_time = 1.0f; // seconds the electrified hull's ring glows
 
@@ -243,8 +245,7 @@ static void armDiscs(glm::vec2 start, float body_radius, glm::vec2 tip, float ti
 }
 
 GuiSonarView::GuiSonarView(GuiContainer* owner, string id)
-: GuiElement(owner, id), last_ping_count(-1), ping_start_time(0.0f), previous_ring_distance(0.0f),
-  ping_active(false), show_bearing_labels(true)
+: GuiElement(owner, id), last_ping_count(-1), show_bearing_labels(true)
 {
 }
 
@@ -261,19 +262,22 @@ GuiSelector* createSonarRangeSelector(GuiContainer* owner, const string& id, Gui
 GuiContactLegend::GuiContactLegend(GuiContainer* owner)
 : GuiElement(owner, "CONTACT_LEGEND")
 {
-    setPosition(20, 15, sp::Alignment::TopLeft)->setSize(240, 60);
+    setPosition(20, 8, sp::Alignment::TopLeft)->setSize(240, 74);
 }
 
 void GuiContactLegend::onDraw(sp::RenderTarget& renderer)
 {
-    const glm::vec2 cell(rect.size.x / 2.0f, rect.size.y / 3.0f);
-    const auto& back = theme->getStyle("label.back")->get(State::Normal);
-    renderer.drawStretchedHV(sp::Rect(rect.position.x - 4.0f, rect.position.y - 4.0f, rect.size.x + 8.0f, rect.size.y + 8.0f), 12.0f, back.texture, back.color);
+    const glm::vec2 bolts(24.0f, 7.0f);    // room for the bolts in the corners of the plate
+    const glm::vec2 cell((rect.size.x - bolts.x * 2.0f) / 2.0f, (rect.size.y - bolts.y * 2.0f) / 3.0f);
+    const auto& plate = theme->getStyle("panel")->get(State::Normal);
+    renderer.drawStretchedHV(rect, plate.size, plate.texture, plate.color);
     int index = 0;
     for(EContactClass contact_type : contact_types)
     {
-        glm::vec2 corner = rect.position + glm::vec2(float(index % 2), float(index / 2)) * cell;
-        renderer.fillRect(sp::Rect(corner.x + 6.0f, corner.y + 4.0f, 12.0f, 12.0f), contactColor(contact_type));
+        glm::vec2 corner = rect.position + bolts + glm::vec2(float(index % 2), float(index / 2)) * cell;
+        glm::vec2 lamp = corner + glm::vec2(10.0f, cell.y / 2.0f);
+        renderer.drawSprite("gui/widget/rimGauge.png", lamp, 21.0f, steelColor());
+        renderer.drawSprite("gui/widget/lamp.png", lamp, 15.0f, contactColor(contact_type));
         renderer.drawText(sp::Rect(corner.x + 26.0f, corner.y, cell.x - 26.0f, cell.y), contactClassName(contact_type),
             sp::Alignment::CenterLeft, 16, main_font, glm::u8vec4(255, 255, 255, 255));
         index++;
@@ -310,21 +314,21 @@ void GuiSonarView::onDraw(sp::RenderTarget& renderer)
         terrain.clear();
         echoes.clear();
         last_ping_count = -1;
-        ping_active = false;
+        rings.clear();
         marked = nullptr;
         memory = SonarMemoryLayer();
         last_discharge_count = -1;
     }
     if (my_spaceship)
     {
-        updatePing(my_spaceship->getSonarPingRange(), radius);
+        updatePings(radius);
         float range = getRange();
         if (!show_memory)
         {
             drawTerrain(renderer, center, radius / range, radius);
         }else{
             memory.update(engine->getElapsedTime(), range);
-            memory.drawFloor(renderer, center, radius / range, radius, (engine->getElapsedTime() - ping_start_time) * sound_speed);
+            memory.drawFloor(renderer, center, radius / range, radius);
             memory.drawCover(renderer, center, radius / range, radius);
         }
         shown_scale = radius / range;
@@ -332,8 +336,8 @@ void GuiSonarView::onDraw(sp::RenderTarget& renderer)
             drawEchoes(renderer, center, shown_scale, radius);
         drawOwnTorpedoes(renderer, center, radius / range, radius);
         drawHullDischarge(renderer, center, radius / range, radius);
-        if (ping_active)
-            drawPingRing(renderer, center, (engine->getElapsedTime() - ping_start_time) * sound_speed * radius / range, radius);
+        for(const Ring& ring : rings)
+            drawPingRing(renderer, center, ring.distance * radius / range, radius);
     }
     drawBezel(renderer, center, radius, scope_palettes[int(palette)].phosphor);
     drawScope(renderer, center, radius);
@@ -458,55 +462,59 @@ void GuiSonarView::drawCrtEffects(sp::RenderTarget& renderer, glm::vec2 center, 
         renderer.drawCircleOutline(center, radius - n * 4.0f, 4.0f, glm::u8vec4(0, 0, 0, uint8_t(16 * (8 - n))));
 }
 
-void GuiSonarView::updatePing(float range, float radius)
+void GuiSonarView::updatePings(float radius)
 {
     float now = engine->getElapsedTime();
     if (my_spaceship->getSonarPingCount() != last_ping_count)
     {
         // The first frame only syncs the counter, so opening a station does not replay an old ping.
-        if (last_ping_count >= 0)
-        {
-            ping_active = true;
-            ping_start_time = now;
-            previous_ring_distance = 0.0f;
-            if (show_memory)
-                memory.ping(my_spaceship->getPosition(), range);
-            else
-                sampleTerrain(my_spaceship->getPosition(), range, now, radius);
-        }
+        bool is_new = last_ping_count >= 0;
         last_ping_count = my_spaceship->getSonarPingCount();
+        if (is_new)
+        {
+            rings.push_back(Ring{last_ping_count, now, my_spaceship->getSonarPingRange()});
+            if (show_memory)
+                memory.ping(last_ping_count, my_spaceship->getPosition(), rings.back().range);
+            else
+                sampleTerrain(rings.back(), my_spaceship->getPosition(), radius);
+        }
     }
-    if (!ping_active)
-        return;
+    for(Ring& ring : rings)
+        moveRing(ring, now);
+    rings.erase(std::remove_if(rings.begin(), rings.end(), [](const Ring& ring) { return ring.distance >= ring.range; }), rings.end());
+}
 
-    float ring_distance = (now - ping_start_time) * sound_speed;
+// Shows what the ring passed since the latest frame.
+void GuiSonarView::moveRing(Ring& ring, float now)
+{
+    const float reached = std::min((now - ring.start_time) * sound_speed, ring.range);
     glm::vec2 origin = my_spaceship->getPosition();
     if (show_memory)
-        memory.ringPassed(origin, previous_ring_distance, std::min(ring_distance, range), ping_start_time);
+        memory.ringPassed(ring.number, origin, ring.distance, reached, ring.start_time);
     else
-        sweepOldMarks(origin, previous_ring_distance, std::min(ring_distance, range));
+        sweepOldMarks(ring, origin, reached);
     foreach(SpaceObject, obj, space_object_list)
     {
         if (obj == my_spaceship || !returnsEcho(obj))
             continue;
         float distance = glm::length(obj->getPosition() - origin);
-        if (distance > previous_ring_distance && distance <= ring_distance && distance <= range)
+        if (distance > ring.distance && distance <= reached)
         {
             if (!sonarSees(origin, obj->getPosition(), obj->getRadius()))
                 continue;
-            uint32_t seed = echoSeed(obj, last_ping_count);
+            uint32_t seed = echoSeed(obj, ring.number);
             glm::vec2 error = echoError(seed, distance);
             if (show_memory)
             {
-                memory.echo(obj, obj->getPosition() + error, now);
+                memory.echo(obj, obj->getPosition() + error, ring.start_time);
                 continue;
             }
             EEchoLook look = echoLook(obj);
-            auto wave = swim_waves.find(obj->getMultiplayerId());    // the bend its shadow was cast with
-            glm::vec2 swim = wave != swim_waves.end() ? wave->second : glm::vec2(0.0f, 0.0f);
+            auto wave = ring.swim_waves.find(obj->getMultiplayerId());    // the bend its shadow was cast with
+            glm::vec2 swim = wave != ring.swim_waves.end() ? wave->second : glm::vec2(0.0f, 0.0f);
             // A contact that answers again has one mark: the newest.
             echoes.erase(std::remove_if(echoes.begin(), echoes.end(), [&obj](const Echo& echo) { return echo.object == obj; }), echoes.end());
-            echoes.push_back(Echo{obj, obj->getPosition() + error, obj->getRadius(), now, seed, EContactClass::Undiscovered, look,
+            echoes.push_back(Echo{obj, obj->getPosition() + error, obj->getRadius(), ring.start_time, seed, EContactClass::Undiscovered, look,
                 contactHeading(obj), sonarTrace(obj), swim, {}});
             // The arm runs from where the body's own echo lands (its error, too) to this tip, so it stays attached.
             P<SpaceObject> body;
@@ -514,27 +522,25 @@ void GuiSonarView::updatePing(float range, float radius)
                 body = krakenBodyFor(obj);
             if (body)
             {
-                glm::vec2 body_echo = body->getPosition() + echoError(echoSeed(body, last_ping_count), glm::length(body->getPosition() - origin));
+                glm::vec2 body_echo = body->getPosition() + echoError(echoSeed(body, ring.number), glm::length(body->getPosition() - origin));
                 armDiscs(krakenMouth(body, body_echo), body->getRadius(), echoes.back().position, obj->getRadius(), seed, swim, echoes.back().arm);
             }
         }
     }
-    previous_ring_distance = ring_distance;
-    if (ring_distance > range)
-        ping_active = false;
+    ring.distance = reached;
 }
 
 // A mark stays until a newer ping's ring sweeps its spot: in range, and with no rock between.
-void GuiSonarView::sweepOldMarks(glm::vec2 origin, float from, float to)
+void GuiSonarView::sweepOldMarks(const Ring& ring, glm::vec2 origin, float to)
 {
-    terrain.sweep(from, to);
-    echoes.erase(std::remove_if(echoes.begin(), echoes.end(), [this, origin, from, to](const Echo& echo) {
+    terrain.sweep(uint32_t(ring.number), to);
+    echoes.erase(std::remove_if(echoes.begin(), echoes.end(), [&ring, origin, to](const Echo& echo) {
         float distance = glm::length(echo.position - origin);
-        return echo.time < ping_start_time && distance > from && distance <= to && sonarSees(origin, echo.position, 0.0f);
+        return echo.time < ring.start_time && distance > ring.distance && distance <= to && sonarSees(origin, echo.position, 0.0f);
     }), echoes.end());
 }
 
-void GuiSonarView::sampleTerrain(glm::vec2 origin, float range, float now, float radius)
+void GuiSonarView::sampleTerrain(Ring& ring, glm::vec2 origin, float radius)
 {
     if (!gameGlobalInfo)
         return;
@@ -544,36 +550,35 @@ void GuiSonarView::sampleTerrain(glm::vec2 origin, float range, float now, float
     // Anything with a radar trace takes that image's shape (traceShape), as a shadow only: drawShape paints the body on
     // top. Anything else is one sphere.
     // Everything a creature shows is decided now and stays frozen until the next ping.
-    swim_waves.clear();
     std::vector<SeabedObject> objects;
     foreach(SpaceObject, obj, space_object_list)
     {
-        if (obj == my_spaceship || !returnsEcho(obj) || glm::length(obj->getPosition() - origin) > range + obj->getRadius())
+        if (obj == my_spaceship || !returnsEcho(obj) || glm::length(obj->getPosition() - origin) > ring.range + obj->getRadius())
             continue;
         EEchoLook look = echoLook(obj);
         bool swims = sonarTrace(obj).find("radar/creature_") == 0
             && sonarTrace(obj).find("radar/creature_whale") != 0;   // a whale stays straight: it has to pass for a sub
         if (swims)
-            swim_waves[obj->getMultiplayerId()] = swimWave(obj, now);
+            ring.swim_waves[obj->getMultiplayerId()] = swimWave(obj, ring.start_time);
         if (look == EEchoLook::Fish)
             continue;   // a school is too loose to cast a shadow
         P<SpaceObject> body;
         if (look == EEchoLook::Tentacle)
             body = krakenBodyFor(obj);
-        if (body)   // the arm's shadow; the seed is the one its echo gets when the ring passes (updatePing)
+        if (body)   // the arm's shadow; the seed is the one its echo gets when the ring passes (moveRing)
             armDiscs(krakenMouth(body, body->getPosition()), body->getRadius(), obj->getPosition(), obj->getRadius(),
-                echoSeed(obj, my_spaceship->getSonarPingCount()), swim_waves[obj->getMultiplayerId()], objects);
+                echoSeed(obj, ring.number), ring.swim_waves[obj->getMultiplayerId()], objects);
         P<ShipTemplateBasedObject> traced = obj;
         const std::vector<ShapeCell>* shape = traced ? &traceShape(sonarTrace(obj), shadow_grid) : nullptr;
         if (shape && !shape->empty())
         {
             shapeDiscs(*shape, obj->getPosition(), contactHeading(obj), obj->getRadius(), swims ? creature_height : contact_height,
-                false, swims ? swim_waves[obj->getMultiplayerId()] : glm::vec2(0.0f, 0.0f), objects);
+                false, swims ? ring.swim_waves[obj->getMultiplayerId()] : glm::vec2(0.0f, 0.0f), objects);
         }else{
             objects.push_back(SeabedObject{obj->getPosition(), obj->getRadius(), contact_height});
         }
     }
-    terrain.ping(gameGlobalInfo->seabed_seed, gameGlobalInfo->seabed_features, origin, range, bin_count, uint32_t(last_ping_count), objects);
+    terrain.ping(uint32_t(ring.number), gameGlobalInfo->seabed_seed, gameGlobalInfo->seabed_features, origin, ring.range, bin_count, objects);
 }
 
 void GuiSonarView::drawTerrain(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius)
@@ -585,15 +590,8 @@ void GuiSonarView::drawTerrain(sp::RenderTarget& renderer, glm::vec2 center, flo
         if (glm::length(position - center) <= radius - cell * 0.5f)
             renderer.fillRect(sp::Rect(position.x - cell * 0.5f, position.y - cell * 0.5f, cell, cell), seabedReturnColor(strength, palette));
     };
-    for(const SonarTerrain::Sample& sample : terrain.getOld())
+    for(const SonarTerrain::Sample& sample : terrain.getShown())
         drawSample(sample.position, sample.strength, sample.size);
-    float ring = (engine->getElapsedTime() - ping_start_time) * sound_speed;
-    for(const SonarTerrain::Sample& sample : terrain.getLatest())
-    {
-        if (sample.distance > ring)
-            break;
-        drawSample(sample.position, sample.strength, sample.size);
-    }
 }
 
 // What the hull touches is felt, so its picture moves along without a ping.
@@ -833,7 +831,7 @@ void GuiSonarView::drawShape(sp::RenderTarget& renderer, const Echo& echo, glm::
     }
 }
 
-// An arrow on the rim follows the bearing of everything passive sonar hears, with a rough distance beside it.
+// A gauge on the steel ring for everything passive sonar hears: its pointer shows the bearing, its window a rough distance.
 void GuiSonarView::drawHeard(sp::RenderTarget& renderer, glm::vec2 center, float radius)
 {
     if (!my_spaceship)
@@ -851,12 +849,15 @@ void GuiSonarView::drawHeard(sp::RenderTarget& renderer, glm::vec2 center, float
     float text_bearing = -heard_text_spacing;
     for(const auto& mark : marks)
     {
-        renderer.drawRotatedSprite("gui/widget/SelectorArrow.png", center + vec2FromAngle(mark.first - 90.0f) * (radius - 10.0f), 26.0f, mark.first + 90.0f, color);
         text_bearing = std::max(mark.first, text_bearing + heard_text_spacing);
         heard_texts.push_back(text_bearing);
-        glm::vec2 label = center + vec2FromAngle(text_bearing - 90.0f) * (radius + 18.0f);
+        glm::vec2 gauge = center + vec2FromAngle(text_bearing - 90.0f) * radius * (1.0f + bezel_width) / 2.0f;
+        // A gauge that had to make room still points at the true bearing.
+        glm::vec2 tip = center + vec2FromAngle(mark.first - 90.0f) * (radius - 26.0f);
+        renderer.drawRotatedSprite("gui/widget/rimPointer.png", gauge, glm::length(tip - gauge) * 2.0f, vec2ToAngle(tip - gauge), color);
+        renderer.drawSprite("gui/widget/rimGauge.png", gauge, gauge_size, steelColor());
         float distance = std::max(std::round(mark.second / heard_distance_step), 1.0f) * heard_distance_step;
-        drawContactLabel(renderer, label, string(distance / 1000.0f, 1) + DISTANCE_UNIT_1K, 18, bold_font, color);
+        renderer.drawText(sp::Rect(gauge.x, gauge.y, 0, 0), string(distance / 1000.0f, 1) + DISTANCE_UNIT_1K, sp::Alignment::Center, 17, bold_font, color);
     }
 }
 
@@ -887,7 +888,23 @@ void GuiSonarView::drawScope(sp::RenderTarget& renderer, glm::vec2 center, float
     {
         float heading = my_spaceship->getRotation();
         float own_size = contactPixels(my_spaceship->getRadius(), shown_scale) * 2.0f;    // as large as another sub's echo
-        renderer.drawRotatedSprite(my_spaceship->radar_trace, center, own_size + dark_edge * 2.0f, heading, glm::u8vec4(0, 0, 0, 255));
-        renderer.drawRotatedSprite(my_spaceship->radar_trace, center, own_size, heading, scope_palettes[int(palette)].phosphor);
+        const glm::u8vec4 phosphor = scope_palettes[int(palette)].phosphor;
+        if (own_size < own_shape_min_size)
+        {
+            // Brighter than the seabed and with a dark edge, or it gets lost in a strong echo.
+            const glm::vec2 ahead = vec2FromAngle(heading);
+            const glm::vec2 side(-ahead.y, ahead.x);
+            auto dotAndLine = [&](float edge, glm::u8vec4 color) {
+                const glm::vec2 half = side * (1.5f + edge);
+                const glm::vec2 end = center + ahead * (30.0f + edge);
+                renderer.drawTriangleStrip({center + half, center - half, end + half, end - half}, color);
+                renderer.fillCircle(center, 6.0f + edge, color);
+            };
+            dotAndLine(dark_edge, glm::u8vec4(0, 0, 0, 255));
+            dotAndLine(0.0f, scope_palettes[int(palette)].ring);
+        }else{
+            renderer.drawRotatedSprite(my_spaceship->radar_trace, center, own_size + dark_edge * 2.0f, heading, glm::u8vec4(0, 0, 0, 255));
+            renderer.drawRotatedSprite(my_spaceship->radar_trace, center, own_size, heading, phosphor);
+        }
     }
 }

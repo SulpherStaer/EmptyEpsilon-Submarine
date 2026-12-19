@@ -52,14 +52,14 @@ static bool isHeard(P<SpaceObject> obj)
         glm::length(my_spaceship->getVelocity()));
 }
 
-void SonarMemoryLayer::echo(P<SpaceObject> obj, glm::vec2 position, float now)
+void SonarMemoryLayer::echo(P<SpaceObject> obj, glm::vec2 position, float ping_start)
 {
-    contacts[obj->getMultiplayerId()] = Contact{obj, position, obj->getRotation(), position - obj->getPosition(), now, false};
+    contacts[obj->getMultiplayerId()] = Contact{obj, position, obj->getRotation(), position - obj->getPosition(), ping_start, false};
 }
 
-void SonarMemoryLayer::ping(glm::vec2 origin, float range)
+void SonarMemoryLayer::ping(int32_t number, glm::vec2 origin, float range)
 {
-    pings.push_back(Ping{origin, range});
+    pings.push_back(Ping{number, origin, range});
 }
 
 // Works the pings a tile hasn't had yet into it, as far as the budget goes.
@@ -98,7 +98,7 @@ void SonarMemoryLayer::fillTile(FloorTile& tile, glm::vec2 corner, float cell, i
     }
 }
 
-void SonarMemoryLayer::drawFloor(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius, float ring)
+void SonarMemoryLayer::drawFloor(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius)
 {
     if (!gameGlobalInfo)
         return;
@@ -136,15 +136,18 @@ void SonarMemoryLayer::drawFloor(sp::RenderTarget& renderer, glm::vec2 center, f
                 if (glm::length(position + size * 0.5f - center) > radius - size * 0.7f)
                     continue;
                 int32_t seen_by = tile.seen_by[index];
-                bool seen = seen_by >= 0 && (size_t(seen_by) + 1 < pings.size() || glm::length(world - pings.back().origin) <= ring);
+                bool seen = seen_by >= 0 && glm::length(world - pings[size_t(seen_by)].origin) <= pings[size_t(seen_by)].reached;
                 renderer.fillRect(sp::Rect(position.x, position.y, size, size), (seen ? floor_shades : floor_dim_shades)[tile.band[index]]);
             }
         }
     }
 }
 
-void SonarMemoryLayer::ringPassed(glm::vec2 origin, float from, float to, float ping_start)
+void SonarMemoryLayer::ringPassed(int32_t number, glm::vec2 origin, float from, float to, float ping_start)
 {
+    auto ping = std::find_if(pings.rbegin(), pings.rend(), [number](const Ping& other) { return other.number == number; });
+    if (ping != pings.rend())
+        ping->reached = to < ping->range ? to : ping->range * 2.0f;     // done: also the corners of cells at the edge
     for(auto it = contacts.begin(); it != contacts.end();)
     {
         const Contact& contact = it->second;

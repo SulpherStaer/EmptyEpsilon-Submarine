@@ -10,6 +10,9 @@ Update every computer in the game. On each one, also delete `keybindings.json`, 
 
 - Changed: every station and menu has a steel hull behind it, in the station's colour, and every sonar scope sits in a bolted steel ring. Buttons and panels match. The picture is `resources/gui/background/hull.png`; it replaces `crosses.png`.
 - Changed: Sonar's scope is in the middle of the screen.
+- Changed: on Sonar, what passive sonar hears is a small gauge on the steel ring, with a pointer. The colour list is a steel plate with lamps, on every station that has one.
+- Fixed: a ping no longer stops the one before it. Every ping sends its own ring, also when you click fast.
+- Changed: on the Medium and Long ranges your own submarine is a dot with a line that points ahead. On Short it keeps its shape.
 - Changed: the 3D views show dark water instead of stars.
 - Changed: "Lock" on Weapons is under the range selector. With it off, you aim with a slider on the steel ring.
 - Changed: the key settings and options use the names Sonar, Navigation and Propulsion, like the stations. The scan keys are under Operations, the only station that uses them.

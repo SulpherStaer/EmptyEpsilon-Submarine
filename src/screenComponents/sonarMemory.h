@@ -21,14 +21,14 @@ public:
         Exposed
     };
 
-    void echo(P<SpaceObject> obj, glm::vec2 position, float now);
+    void echo(P<SpaceObject> obj, glm::vec2 position, float ping_start);
     // The ping ring went over this band: a contact remembered there that didn't echo has left.
-    void ringPassed(glm::vec2 origin, float from, float to, float ping_start);
-    void ping(glm::vec2 origin, float range);
+    void ringPassed(int32_t number, glm::vec2 origin, float from, float to, float ping_start);
+    void ping(int32_t number, glm::vec2 origin, float range);
     void update(float now, float range);
     // The seabed in flat shades from low to high: full colour where a ping has seen it, dim where it is only known from
-    // the chart. ring is how far the latest ping has come.
-    void drawFloor(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius, float ring);
+    // the chart.
+    void drawFloor(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius);
     void drawCover(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius);
     void draw(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius, float now);
 
@@ -61,8 +61,10 @@ private:
     class Ping
     {
     public:
+        int32_t number;     // the sub's ping count
         glm::vec2 origin;
         float range;
+        float reached = 0.0f;   // how far its ring has come
     };
     class FloorTile
     {

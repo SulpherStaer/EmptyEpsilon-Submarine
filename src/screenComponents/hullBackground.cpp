@@ -7,8 +7,7 @@ static constexpr float hull_tile = 900.0f;      // a tile is as high as the scre
 static constexpr float bezel_reach = 1.16f;     // scope radii from the centre to the edge of the picture, its shadow included
 static constexpr float lamp_strength = 0.35f;   // 0: grey steel, 1: steel in the theme's colour
 
-// Steel under a lamp in the colour of the theme's background.
-static glm::u8vec4 steelColor()
+glm::u8vec4 steelColor()
 {
     const glm::u8vec4 theme = colorConfig.background;
     const float brightest = float(std::max({theme.r, theme.g, theme.b, uint8_t(1)}));

@@ -209,6 +209,38 @@ def dial():
     save("widget/dial_button.png", 0.46 * light(height, 0.55, 0.4) * (1.0 - line) * block + line, np.maximum(block, cast))
 
 
+def gauge():
+    """A round window in a steel ring, clamped on the ring around a scope. The game writes a distance in it."""
+    size = 192
+    y, x = (np.mgrid[0:size, 0:size] + 0.5 - size / 2.0) / (size / 2.0)
+    radius = np.hypot(x, y)
+    rim = smooth(0.74, 0.77, radius)
+    height = smooth(0.74, 0.80, radius) * 7.0 - smooth(0.84, 0.90, radius) * 9.0
+    glass = 0.035 + 0.05 * smooth(0.0, 0.75, y)
+    grey = 0.50 * light(height, 0.55, 0.6) * rim + glass * (1.0 - rim)
+    save("widget/rimGauge.png", grey, np.maximum(1.0 - smooth(0.88, 0.90, radius), (1.0 - smooth(0.82, 1.0, radius)) * 0.7))
+
+
+def pointer():
+    """The needle of a gauge. It points right, from the middle of the picture to its edge; the gauge covers its start."""
+    size = 192
+    y, x = (np.mgrid[0:size, 0:size] + 0.5 - size / 2.0) / (size / 2.0)
+    edge = np.abs(y) - (0.94 - x) * 0.34        # below zero is inside
+    ahead = smooth(0.0, 0.02, x)
+    blade = 1.0 - smooth(-0.015, 0.015, edge)
+    grey = np.where(y < 0.0, 1.0, 0.72) * blade     # two faces, with a ridge between them
+    save("widget/rimPointer.png", grey, (1.0 - smooth(0.03, 0.08, edge)) * ahead * 0.95)
+
+
+def lamp():
+    """A small lit lens, drawn in the colour it stands for."""
+    size = 64
+    y, x = (np.mgrid[0:size, 0:size] + 0.5 - size / 2.0) / (size / 2.0)
+    radius = np.hypot(x, y)
+    grey = 1.0 - 0.35 * smooth(0.45, 0.95, radius)
+    save("widget/lamp.png", grey, 1.0 - smooth(0.90, 0.96, radius))
+
+
 def shade():
     """The corners of the room, where the lamps don't reach: black, drawn over the hull and stretched to the screen."""
     size = 256
@@ -227,6 +259,9 @@ plate("ButtonBackground.hover.png", 0.13, 0.75, 0.6)
 plate("ButtonBackground.disabled.png", 0.09, 0.17, 0.22)
 plate("ButtonBackground.active.png", 0.80, 1.0, 0.5)
 plate("SelectorBackground.png", 0.07, 0.28, 0.4)
+gauge()
+pointer()
+lamp()
 window("KeyValueBackground.png", 0.06, 0.34)
 window("LabelBackground.png", 0.06, 0.34)
 window("ProgressbarBackground.png", 0.05, 0.34)

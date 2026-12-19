@@ -31,7 +31,7 @@ private:
         P<SpaceObject> object;  // null once it is destroyed
         glm::vec2 position;
         float radius;
-        float time;
+        float time;         // when its ping started
         uint32_t seed;
         EContactClass contact_class;
         EEchoLook look;
@@ -43,11 +43,18 @@ private:
     std::vector<Echo> echoes;
     SonarTerrain terrain;
     P<PlayerSpaceship> scope_ship;          // whose echoes these are
-    std::map<int32_t, glm::vec2> swim_waves;    // per creature id, decided at the latest ping
+    // A ping on its way out. Several can travel at once.
+    class Ring
+    {
+    public:
+        int32_t number;         // the sub's ping count
+        float start_time;
+        float range;
+        float distance = 0.0f;  // how far it was in the latest frame
+        std::map<int32_t, glm::vec2> swim_waves{};  // per creature id, decided at the ping
+    };
+    std::vector<Ring> rings;    // oldest first, so farthest out first
     int32_t last_ping_count;
-    float ping_start_time;
-    float previous_ring_distance;
-    bool ping_active;
     bool show_bearing_labels;
     bool show_numbers = true;
     bool show_target = false;
@@ -96,10 +103,11 @@ public:
     GuiSonarView* enableMemory() { show_memory = true; return this; }
     SonarMemoryLayer& getMemory() { return memory; }
 private:
-    void updatePing(float range, float radius);
+    void updatePings(float radius);
+    void moveRing(Ring& ring, float now);
     static std::vector<SeabedObject> echoDiscs(const Echo& echo);
-    void sweepOldMarks(glm::vec2 origin, float from, float to);
-    void sampleTerrain(glm::vec2 origin, float range, float now, float radius);
+    void sweepOldMarks(const Ring& ring, glm::vec2 origin, float to);
+    void sampleTerrain(Ring& ring, glm::vec2 origin, float radius);
     void drawTerrain(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius);
     void drawScope(sp::RenderTarget& renderer, glm::vec2 center, float radius);
     void drawEchoes(sp::RenderTarget& renderer, glm::vec2 center, float scale, float radius);
