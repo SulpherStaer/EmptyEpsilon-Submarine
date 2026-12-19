@@ -39,8 +39,6 @@ REGISTER_SCRIPT_SUBCLASS(Artifact, SpaceObject)
     /// Passes the artifact and colliding PlayerSpaceship to the called function.
     /// Example: artifact:onPickUp(function(artifact, player) print("Artifact retrieved") end)
     REGISTER_SCRIPT_CLASS_FUNCTION(Artifact, onPickUp);
-    /// Alias of Artifact:onPickUp().
-    REGISTER_SCRIPT_CLASS_FUNCTION(Artifact, onPickup);
     /// Sets how fast the artifact rotates, in degrees per second. Defaults to 0.0, no rotation.
     /// Example: artifact:setSpin(0.5)
     REGISTER_SCRIPT_CLASS_FUNCTION(Artifact, setSpin);

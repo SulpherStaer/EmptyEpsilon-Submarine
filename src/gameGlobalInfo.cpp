@@ -804,19 +804,6 @@ static int getAllObjects(lua_State* L)
 /// Example: getAllObjects()
 REGISTER_SCRIPT_FUNCTION(getAllObjects);
 
-static int getScenarioVariation(lua_State* L)
-{
-    if (gameGlobalInfo->scenario_settings.find("variation") != gameGlobalInfo->scenario_settings.end())
-        lua_pushstring(L, gameGlobalInfo->scenario_settings["variation"].c_str());
-    else
-        lua_pushstring(L, "None");
-    return 1;
-}
-/// string getScenarioVariation()
-/// [DEPRECATED]
-/// As getScenarioSetting("variation").
-REGISTER_SCRIPT_FUNCTION(getScenarioVariation);
-
 static int getScenarioSetting(lua_State* L)
 {
     auto key = luaL_checkstring(L, 1);
@@ -846,25 +833,23 @@ REGISTER_SCRIPT_FUNCTION(getGameLanguage);
 class ScenarioChanger : public Updatable
 {
 public:
-    ScenarioChanger(string script_name, const std::unordered_map<string, string>& settings)
-    : script_name(script_name), settings(settings)
+    ScenarioChanger(string script_name)
+    : script_name(script_name)
     {
     }
 
     virtual void update(float delta) override
     {
-        gameGlobalInfo->startScenario(script_name, settings);
+        gameGlobalInfo->startScenario(script_name, {});
         destroy();
     }
 private:
     string script_name;
-    std::unordered_map<string, string> settings;
 };
 
 static int setScenario(lua_State* L)
 {
     string script_name = luaL_checkstring(L, 1);
-    string variation = luaL_optstring(L, 2, "");
 
     if (script_name == "")
     {
@@ -872,21 +857,13 @@ static int setScenario(lua_State* L)
         return 1;
     }
 
-    if (variation != "")
-    {
-        LOG(WARNING) << "LUA: DEPRECATED setScenario() called with scenario variation. Passing the value as the \"variation\" scenario setting instead.";
-        new ScenarioChanger(script_name, {{"variation", variation}});
-    }
-    else
-    {
-        new ScenarioChanger(script_name, {{}});
-    }
+    new ScenarioChanger(script_name);
 
     // The running scenario may have called this, and startScenario destroys its Lua state.
     // So ScenarioChanger starts the new scenario from the update loop.
     return 0;
 }
-/// void setScenario(string script_name, std::optional<string> variation_name)
+/// void setScenario(string script_name)
 /// Launches the given scenario, even if another scenario is running.
 /// Paths are relative to the scripts/ directory.
 /// Example: setScenario("scenario_90_submarine.lua") -- launches the scenario at scripts/scenario_90_submarine.lua

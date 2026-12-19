@@ -83,19 +83,6 @@ void ScenarioInfo::addKeyValue(string key, string value)
     {
         categories.push_back(value);
     }
-    else if (key.lower() == "variation" && additional != "")
-    {
-        if (!addSettingOption("variation", additional, value))
-        {
-            Setting setting;
-            setting.key = "variation";
-            setting.key_localized = "variation";
-            setting.description = "Select a scenario variation";
-            setting.options.push_back({"None", "None", ""});
-            settings.push_back(setting);
-            addSettingOption("variation", additional, value);
-        }
-    }
     else if (key.lower() == "setting" && additional != "")
     {
         Setting setting;

@@ -92,14 +92,15 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(ShipTemplateBasedObject, SpaceObject)
     /// Example: stbo:getLongRangeRadarRange()
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, getLongRangeRadarRange);
     /// Sets this STBO's long-range radar range.
-    /// PlayerSpaceships use this range on the operations screen's radar.
+    /// PlayerSpaceships use this range on the science and operations screens' radar.
     /// AI orders of CpuShips use this range to detect potential targets.
     /// Example: stbo:setLongRangeRadarRange(20000) -- sets the long-range radar range to 20U
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, setLongRangeRadarRange);
     /// Returns this STBO's short-range radar range.
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, getShortRangeRadarRange);
     /// Sets this STBO's short-range radar range.
-    /// PlayerSpaceships use this range on the tactical screen's radar.
+    /// PlayerSpaceships use this range on the helms, weapons, tactical and single pilot screens' radar,
+    /// and for the area that friendly ships and stations share on the relay screen.
     /// AI orders of CpuShips use this range to decide when to disengage pursuit of fleeing targets.
     /// Example: stbo:setShortRangeRadarRange(4000) -- sets the short-range radar range to 4U
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, setShortRangeRadarRange);

@@ -42,9 +42,12 @@ Update every computer in the game. On each one, also delete `keybindings.json`, 
   - `setCloaking`, `setCombatManeuver`, `setCanCombatManeuver`, `getCanCombatManeuver` and `commandCombatManeuverBoost`
   - `getScanningComplexity`, `scanningComplexity` and `scanningChannelDepth`
   - the `BeamEffect`, `EMPMissile`, `Nuke` and `HVLI` objects
-- Removed: five outdated functions. A script that calls one stops with an error:
+- Removed: outdated functions. A script that calls one stops with an error:
   - `isScanned`, `isFullyScanned` and `isFriendOrFoeIdentified`: use the same name with `By` or `ByFaction` after it
   - `setShipTemplate` (use `setTemplate`) and `addEngineEmitor` (use `addEngineEmitter`)
+  - `getScenarioVariation` (use `getScenarioSetting`) and `onPickup` of an artifact (use `onPickUp`)
+- Removed: `Variation[...]` in a scenario's first lines, and the second argument of `setScenario()`. Use `Setting[...]`.
+- Removed: the name `player` in comms scripts. Use `comms_source`.
 - Removed: the system names `"beamweapons"`, `"warp"`, `"jumpdrive"`, `"frontshield"` and `"rearshield"`, the weapon names `"EMP"`, `"Nuke"` and `"HVLI"`, and the damage type `"emp"`. A script that uses one gets no error: the system and weapon calls do nothing, and the damage counts as `"energy"`.
 - Changed: `setScanningParameters()` only sets whether an object can be scanned: it can if either value is above 0.
 - Fixed: `commandSetSystemPowerRequest()` and `commandSetSystemCoolantRequest()` with an unknown system name changed memory outside the list of systems.

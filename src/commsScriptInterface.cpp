@@ -63,7 +63,6 @@ REGISTER_SCRIPT_FUNCTION(setCommsMessage);
 ///   setCommsMessage("Hello, friend!")
 ///   addCommsReply("Can you send a supply drop?", function(comms_source, comms_target) ... end) -- runs the given function when selected
 ///   ...
-/// Deprecated: In a comms script, `player` can also be used for `comms_source`.
 REGISTER_SCRIPT_FUNCTION(addCommsReply);
 /// void commsSwitchToGM()
 /// Switches a PlayerSpaceship communications dialogue from a comms script/function to interactive chat with the GM.
@@ -94,8 +93,6 @@ bool CommsScriptInterface::openCommChannel(P<PlayerSpaceship> ship, P<SpaceObjec
     if (script_name != "")
     {
         scriptObject = new ScriptObject();
-        // consider "player" deprecated, but keep it for a long time
-        scriptObject->registerObject(ship, "player");
         scriptObject->registerObject(ship, "comms_source");
         scriptObject->registerObject(target, "comms_target");
         scriptObject->run(script_name);

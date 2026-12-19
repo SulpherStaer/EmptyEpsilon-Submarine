@@ -341,21 +341,6 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     ///     print("Probe " .. probe:getCallSign() .. " unlinked from Science on ship " .. player:getCallSign())
     /// end)
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, onProbeUnlink);
-    /// Returns this PlayerSpaceship's long-range radar range.
-    /// Example: player:getLongRangeRadarRange()
-    REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, getLongRangeRadarRange);
-    /// Returns this PlayerSpaceship's short-range radar range.
-    /// Example: player:getShortRangeRadarRange()
-    REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, getShortRangeRadarRange);
-    /// Sets this PlayerSpaceship's long-range radar range.
-    /// PlayerSpaceships use this range on the science and operations screens' radar.
-    /// Example: player:setLongRangeRadarRange(30000) -- sets the ship's long-range radar range to 30U
-    REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, setLongRangeRadarRange);
-    /// Sets this PlayerSpaceship's short-range radar range.
-    /// PlayerSpaceships use this range on the helms, weapons, and single pilot screens' radar.
-    /// This also defines the shared radar radius on the relay screen for friendly ships and stations.
-    /// Example: player:setShortRangeRadarRange(5000) -- sets the ship's short-range radar range to 5U
-    REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplateBasedObject, setShortRangeRadarRange);
     /// Defines whether scanning features appear on related crew screens in this PlayerSpaceship.
     /// Example: player:setCanScan(true)
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, setCanScan);

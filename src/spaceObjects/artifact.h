@@ -36,8 +36,6 @@ public:
     void setRadarTraceColor(int r, int g, int b) { radar_trace_color = glm::u8vec4(r, g, b, 255); }
 
     void onPickUp(ScriptSimpleCallback callback);
-    // Consistent naming workaround
-    void onPickup(ScriptSimpleCallback callback) { onPickUp(callback); }
     void onCollision(ScriptSimpleCallback callback);
     void onPlayerCollision(ScriptSimpleCallback callback);
 
