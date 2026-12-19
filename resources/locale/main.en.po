@@ -653,12 +653,6 @@ msgstr ""
 msgid "Speed"
 msgstr ""
 
-#: src/screens/mainScreen.cpp:63 src/screens/crew6/helmsScreen.cpp:73
-#: src/screens/crew1/singlePilotScreen.cpp:205
-msgctxt "helms"
-msgid "HULL CONTACT"
-msgstr ""
-
 #: src/screens/mainScreen.cpp:76 src/gui/hotkeyConfig.cpp:270
 #: src/gui/hotkeyConfig.cpp:271 src/gui/hotkeyConfig.cpp:272
 #: src/gui/hotkeyConfig.cpp:273 src/gui/hotkeyConfig.cpp:274

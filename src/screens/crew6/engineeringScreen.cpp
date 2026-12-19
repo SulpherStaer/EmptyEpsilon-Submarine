@@ -34,6 +34,8 @@ EngineeringScreen::EngineeringScreen(GuiContainer* owner, ECrewPosition crew_pos
     energy_display->setIcon("gui/icons/energy")->setTextSize(20)->setSize(240, 40);
     hull_display = new GuiKeyValueDisplay(stats, "HULL_DISPLAY", 0.45, tr("health","Hull"), "");
     hull_display->setIcon("gui/icons/hull")->setTextSize(20)->setSize(240, 40);
+    wall_contact_light = new GuiImage(hull_display, "WALL_CONTACT", "radar/blip.png");
+    wall_contact_light->setPosition(-10, 0, sp::Alignment::CenterRight)->setSize(22, 22);
     coolant_display = new GuiKeyValueDisplay(stats, "COOLANT_DISPLAY", 0.45, tr("total","Coolant"), "");
     coolant_display->setIcon("gui/icons/coolant")->setTextSize(20)->setSize(240, 40);
 
@@ -194,6 +196,7 @@ void EngineeringScreen::onDraw(sp::RenderTarget& renderer)
         else
             energy_display->setColor(glm::u8vec4{255,255,255,255});
         hull_display->setValue(toNearbyIntString(100.0f * my_spaceship->hull_strength / my_spaceship->hull_max) + "%");
+        wall_contact_light->setColor(my_spaceship->wall_contact_timer > 0.0f ? glm::u8vec4(255, 170, 50, 255) : glm::u8vec4(60, 50, 40, 255));
         if (my_spaceship->hull_strength < my_spaceship->hull_max / 4.0f)
             hull_display->setColor(glm::u8vec4(255, 0, 0, 255));
         else
@@ -253,9 +256,11 @@ void EngineeringScreen::onDraw(sp::RenderTarget& renderer)
             ShipSystem& system = my_spaceship->systems[selected_system];
             power_label->setText(tr("slider", "Power: {current_level}% / {requested}%").format({{"current_level", toNearbyIntString(system.power_level * 100)}, {"requested", toNearbyIntString(system.power_request * 100)}}));
             power_slider->setValue(system.power_request);
+            power_slider->setFill(system.power_level, glm::u8vec4(192, 192, 32, 128));
             coolant_label->setText(tr("slider", "Coolant: {current_level}% / {requested}%").format({{"current_level", toNearbyIntString(system.coolant_level / PlayerSpaceship::max_coolant_per_system * 100)}, {"requested", toNearbyIntString(std::min(system.coolant_request, my_spaceship->max_coolant) / PlayerSpaceship::max_coolant_per_system * 100)}}));
             coolant_slider->setEnable(!my_spaceship->auto_coolant_enabled);
             coolant_slider->setValue(std::min(system.coolant_request, my_spaceship->max_coolant));
+            coolant_slider->setFill(system.coolant_level, glm::u8vec4(32, 128, 128, 128));
 
             system_effects_index = 0;
             float effectiveness = my_spaceship->getSystemEffectiveness(selected_system);

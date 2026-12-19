@@ -21,6 +21,7 @@ private:
 
     GuiKeyValueDisplay* energy_display;
     GuiKeyValueDisplay* hull_display;
+    GuiImage* wall_contact_light;   // the only sign on any screen that the hull touched a seabed wall
     GuiKeyValueDisplay* coolant_display;
     GuiSelfDestructButton* self_destruct_button;
     GuiLabel* power_label;

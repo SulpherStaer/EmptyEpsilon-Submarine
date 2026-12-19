@@ -86,9 +86,11 @@ public:
 
     // Seconds left of the red flash on every station
     float hull_damage_indicator;
-    // Seconds left of the "hull contact" alarm after hitting a seabed wall
+    // Seconds that Engineering's hull contact light stays on after hitting a seabed wall
     float wall_contact_timer = 0.0f;
     float ram_contact_timer = 0.0f;     // seconds until touching something counts as a new hit
+    int last_collision_sound = 0;       // server only
+    void playCollisionSound();
     // Hull capacitor, 0 to 1, and whether Weapons is charging it
     float hull_charge = 0.0f;
     bool hull_charging = false;

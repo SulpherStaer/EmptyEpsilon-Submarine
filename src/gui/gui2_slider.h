@@ -1,6 +1,7 @@
 #ifndef GUI2_SLIDER_H
 #define GUI2_SLIDER_H
 
+#include <optional>
 #include "gui2_element.h"
 #include "gui2_label.h"
 
@@ -42,7 +43,10 @@ protected:
     };
     std::vector<TSnapPoint> snap_points;
     GuiLabel* overlay_label;
+    std::optional<float> fill_value;
+    glm::u8vec4 fill_color{};
     const GuiThemeStyle* tick_style;
+    const GuiThemeStyle* fill_style;
 public:
     GuiSlider(GuiContainer* owner, string id, float min_value, float max_value, float start_value, func_t func);
 
@@ -55,6 +59,9 @@ public:
     GuiSlider* clearSnapValues();
     GuiSlider* addSnapValue(float value, float range);
     GuiSlider* addOverlay();
+    // Fills the slider like a progress bar up to a value of its own, which the knob can be ahead of.
+    // shortcut: upright sliders only, add the other direction when a flat one needs it
+    GuiSlider* setFill(float value, glm::u8vec4 color);
 };
 
 class GuiSlider2D : public GuiElement

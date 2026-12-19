@@ -112,6 +112,7 @@ GuiSlider::GuiSlider(GuiContainer* owner, string id, float min_value, float max_
 {
     overlay_label = nullptr;
     tick_style = theme->getStyle("slider.tick");
+    fill_style = theme->getStyle("progressbar.front");
 }
 
 void GuiSlider::onDraw(sp::RenderTarget& renderer)
@@ -137,6 +138,16 @@ void GuiSlider::onDraw(sp::RenderTarget& renderer)
         renderer.drawSprite(front.texture, glm::vec2(x + rect.size.y * 0.5f, rect.position.y + rect.size.y * 0.5f), rect.size.y, front.color);
     }else{
         float y;
+        if (fill_value)
+        {
+            // From the knob's centre at the bottom to its centre at the fill's value.
+            const auto& fill = fill_style->get(getState());
+            float length = (rect.size.y - rect.size.x) * (*fill_value - max_value) / (min_value - max_value);
+            sp::Rect filled = rect;
+            filled.position.y = rect.position.y + rect.size.y - rect.size.x * 0.5f - length;
+            filled.size.y = length;
+            renderer.drawStretchedHVClipped(rect, filled, fill.size, fill.texture, fill_color);
+        }
         for(TSnapPoint& point : snap_points)
         {
             y = rect.position.y + (rect.size.y - rect.size.x) * (point.value - min_value) / (max_value - min_value);
@@ -211,6 +222,13 @@ GuiSlider* GuiSlider::addSnapValue(float value, float range)
     snap_points.emplace_back();
     snap_points.back().value = value;
     snap_points.back().range = range;
+    return this;
+}
+
+GuiSlider* GuiSlider::setFill(float value, glm::u8vec4 color)
+{
+    fill_value = value;
+    fill_color = color;
     return this;
 }
 

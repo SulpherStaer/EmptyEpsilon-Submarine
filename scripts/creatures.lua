@@ -34,6 +34,7 @@ local SOUND_FOLDER = "sfx/customFrontier/"
 --             while one attacks, <sound>-death.wav when one that isn't hostile is killed. Replace the files to change
 --             a sound; without this it is silent.
 --   varies:   each time its sound is higher or deeper (SOUND_PITCH), so one recording doesn't get stale
+--   attacks:  how many attack sounds it has, if more than one: the others are <sound>-attack-2.wav, -3 and so on
 --   carries:  its call is heard up to FAR_SOUND_RANGE, whatever else is near
 --   silent:   it only has the dying sound
 --   peaceful: never turns hostile, so it never attacks (and needs no attack sound)
@@ -48,8 +49,8 @@ local SOUND_FOLDER = "sfx/customFrontier/"
 local CREATURE_KINDS = {
     ["Fish school"] = {sound = "creature-fish", peaceful = true},
     ["Shark"] = {sound = "creature-shark", wary = true},
-    ["Kraken"] = {sound = "creature-kraken", lurks = true},
-    ["Kraken tentacle"] = {sound = "creature-kraken"},
+    ["Kraken"] = {sound = "creature-kraken", varies = true, attacks = 4, lurks = true},
+    ["Kraken tentacle"] = {sound = "creature-kraken", varies = true, attacks = 4},
     ["Leviathan"] = {sound = "creature-leviathan", varies = true, carries = true},
     ["Jellyfish"] = {sound = "creature-jellyfish", silent = true, peaceful = true, drifts = true},
     ["Manta ray"] = {sound = "creature-manta", peaceful = true, visits = true},
@@ -69,7 +70,9 @@ local HUNT_RANGE = 3000         -- a hostile creature notices a player sub this 
 local LOSE_RANGE = 4000         -- and gives up once it is this far away
 local RAM_PERCENT = 1           -- damage per hit, in percent of the sub's full hull, until the GM changes it
 local RAM_STEPS = {0, 0.5, 1, 2, 3, 5, 10, 15, 20, 30, 50}  -- what the GM's "Ram" buttons step through
-local RAM_SOUND = SOUND_FOLDER .. "creature-ram.wav"
+local RAM_SOUND = SOUND_FOLDER .. "creature-ram"     -- .wav, and -2.wav up to -<RAM_SOUNDS>.wav
+local RAM_SOUNDS = 5
+local RAM_PITCH = {0.85, 1.1}
 -- What has a hull to ram: player subs, and what the GM orders a creature to attack.
 local RAMMABLE = {PlayerSpaceship = true, CpuShip = true, SpaceStation = true}
 local RAM_MARGIN = 20           -- a hit counts from this much water between creature and sub
@@ -110,7 +113,7 @@ local PASSIVE_SOUND_INTERVAL = 30   -- seconds
 local FAR_SOUND_RANGE = 9000
 local FAINTEST_FAR_SOUND = 50       -- volume in percent at that distance: it has to carry over the engine
 local ATTACK_SOUND_RANGE = 1200
-local ATTACK_SOUND_INTERVAL = 8     -- seconds
+local ATTACK_SOUND_PAUSE = {7, 14}  -- shortest and longest time in seconds between two attack sounds
 local SOUND_PITCH = {0.65, 1.2}     -- lowest and highest; 1 is as recorded, lower is also slower
 local FAINTEST_SOUND = 15           -- volume in percent at the edge of the range
 
@@ -498,6 +501,15 @@ local function isBackingOff(creature)
         or (creature:getOrder() ~= IDLE and now < creature.ram_ready_at + BACK_OFF_LIMIT))
 end
 
+-- One of a sound's recordings (name.wav, name-2.wav and so on): each in turn, so a repeat is as far off as it can be.
+local function pickRecording(ship, name, count)
+    local heard = ship.creature_heard_recordings or {}
+    local pick = (heard[name] or irandom(1, count)) % count + 1
+    heard[name] = pick
+    ship.creature_heard_recordings = heard
+    return name .. (pick > 1 and "-" .. pick or "") .. ".wav"
+end
+
 local function ram(creature, prey)
     if creature.kraken_body and creature.creature_mode ~= "fight" then
         creature.ram_prey = nil     -- one hit ends a lash; the arm drifts off to a new spot
@@ -510,7 +522,8 @@ local function ram(creature, prey)
     creature.rammed_at = getScenarioTime()
     local damage = prey:getHullMax() * (creature.ram_percent or RAM_PERCENT) / 100
     if prey.typeName == "PlayerSpaceship" then
-        prey:playSoundOnMainScreen(RAM_SOUND, 100)
+        local sound = pickRecording(prey, RAM_SOUND, RAM_SOUNDS)
+        prey:playPitchedSoundOnMainScreen(sound, 100, random(RAM_PITCH[1], RAM_PITCH[2]))
     end
     if damage > 0 then
         prey:takeDamage(damage, "kinetic", x, y)    -- last: it can destroy the sub
@@ -1126,12 +1139,14 @@ local function isAudible(creature)
     return kind.sound ~= nil and not kind.silent
 end
 
--- The sound of the nearest creature within range that has one and passes the test, how loud it is and at what pitch.
+-- The sound of the nearest creature within range that has one and passes the test, how loud it is, at what pitch,
+-- and how many attack sounds that creature has.
 local function nearestSound(ship, range, test)
     local x, y = ship:getPosition()
     local nearby = getObjectsInRadius(x, y, range)
     local sound = nil
     local pitch = 1
+    local attacks = 1
     local nearestDistance = math.huge
     for index = 1, #nearby do
         local object = nearby[index]
@@ -1139,10 +1154,11 @@ local function nearestSound(ship, range, test)
             and distance(object, ship) < nearestDistance then
             sound = SOUND_FOLDER .. kindOf(object).sound
             pitch = kindOf(object).varies and random(SOUND_PITCH[1], SOUND_PITCH[2]) or 1
+            attacks = kindOf(object).attacks or 1
             nearestDistance = distance(object, ship)
         end
     end
-    return sound, loudness(nearestDistance, range), pitch
+    return sound, loudness(nearestDistance, range), pitch, attacks
 end
 
 local function isCalling(creature)
@@ -1154,10 +1170,10 @@ end
 local function playCreatureSounds(ship)
     local now = getScenarioTime()
     if now >= (ship.creature_attack_sound_at or 0) then
-        local sound, volume, pitch = nearestSound(ship, ATTACK_SOUND_RANGE, isAttacking)
+        local sound, volume, pitch, attacks = nearestSound(ship, ATTACK_SOUND_RANGE, isAttacking)
         if sound then
-            ship:playPitchedSoundOnMainScreen(sound .. "-attack.wav", volume, pitch)
-            ship.creature_attack_sound_at = now + ATTACK_SOUND_INTERVAL
+            ship:playPitchedSoundOnMainScreen(pickRecording(ship, sound .. "-attack", attacks), volume, pitch)
+            ship.creature_attack_sound_at = now + random(ATTACK_SOUND_PAUSE[1], ATTACK_SOUND_PAUSE[2])
             ship.creature_passive_sound_at = now + PASSIVE_SOUND_INTERVAL
         end
     end

@@ -4,7 +4,15 @@ Torpedo launch underwater.wav by jobro -- https://freesound.org/s/35530/ -- Lice
 
 sonar-ping.wav and passive-ping.wav: supplied for this project, same length and format as "Sonar ping" by nicorico_120 -- https://freesound.org/s/808185/ -- License: Creative Commons 0. That they are edited versions of that recording is not confirmed.
 
-creature-leviathan-passive.wav: "The Bloop", recorded by NOAA in 1997 (their version sped up 16 times; cut, cleaned, slowed down 4 times and amplified for this project) -- https://www.pmel.noaa.gov/acoustics/sounds/bloop.html -- License: public domain
+creature-leviathan-*.wav: made from "The Bloop", recorded by NOAA in 1997 (their version sped up 16 times; cut, cleaned, slowed down, muffled and amplified for this project) -- https://www.pmel.noaa.gov/acoustics/sounds/bloop.html -- License: public domain
 
-the other creature-*.wav and hull-collision.wav: placeholders generated for this project, to be replaced -- License: Creative Commons 0
+creature-kraken-*.wav: made from "Elephant-Grognement.aif" by roubignolle (cut, muffled, amplified, and slowed down or sped up for this project) -- https://freesound.org/s/35142/ -- License: Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+
+creature-ram*.wav and hull-collision*.wav: mixed for this project from these recordings -- License: Creative Commons 0
+    "G17-14-Several Big Metal Hits.wav" by craigsmith -- https://freesound.org/s/438160/
+    "BangingOilTank.wav" by klakmart -- https://freesound.org/s/108264/
+    "Bending Metal" by NachtmahrTV -- https://freesound.org/s/556714/ (creature-ram*.wav)
+    "Deep Metal Hull Scrape.mp3" by belanhud -- https://freesound.org/s/543627/ (hull-collision*.wav)
+
+the other creature-*.wav: placeholders generated for this project, to be replaced -- License: Creative Commons 0
 hull-pulse.wav: generated for this project -- License: Creative Commons 0

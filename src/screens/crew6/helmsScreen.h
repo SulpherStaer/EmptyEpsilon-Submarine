@@ -17,7 +17,6 @@ private:
     GuiKeyValueDisplay* heading_display;
     GuiKeyValueDisplay* velocity_display;
     GuiLabel* heading_hint;
-    GuiLabel* wall_contact_label;
     GuiSonarView* sonar;
     GuiRadarView* radar;
 public:

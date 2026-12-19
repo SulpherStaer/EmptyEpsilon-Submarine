@@ -1,5 +1,4 @@
 #include <i18n.h>
-#include <cmath>
 #include "playerInfo.h"
 #include "spaceObjects/playerSpaceship.h"
 #include "helmsScreen.h"
@@ -70,9 +69,6 @@ HelmsScreen::HelmsScreen(GuiContainer* owner)
     heading_hint = new GuiLabel(this, "HEADING_HINT", "", 30);
     heading_hint->setAlignment(sp::Alignment::Center)->setSize(0, 0);
 
-    wall_contact_label = new GuiLabel(this, "WALL_CONTACT", tr("helms", "HULL CONTACT"), 50);
-    wall_contact_label->addBackground()->setPosition(0, 150, sp::Alignment::TopCenter)->setSize(450, 80)->hide();
-
     energy_display = new GuiKeyValueDisplay(this, "ENERGY_DISPLAY", 0.45, tr("Energy"), "");
     energy_display->setIcon("gui/icons/energy")->setTextSize(20)->setPosition(20, 100, sp::Alignment::TopLeft)->setSize(240, 40);
     heading_display = new GuiKeyValueDisplay(this, "HEADING_DISPLAY", 0.45, tr("Heading"), "");
@@ -93,8 +89,6 @@ void HelmsScreen::onDraw(sp::RenderTarget& renderer)
     {
         energy_display->setValue(string(int(my_spaceship->energy_level)));
         radar->setDistance(sonar->getRange());
-        // Blinks until the alarm runs out.
-        wall_contact_label->setVisible(std::fmod(my_spaceship->wall_contact_timer, 0.5f) > 0.2f);
         heading_display->setValue(string(my_spaceship->getHeading(), 1));
         float velocity = glm::length(my_spaceship->getVelocity()) / 1000 * 60;
         velocity_display->setValue(tr("{value} {unit}/min").format({{"value", string(velocity, 1)}, {"unit", DISTANCE_UNIT_1K}}));

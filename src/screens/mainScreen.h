@@ -11,7 +11,6 @@ class GuiViewportMainScreen;
 class GuiRadarView;
 class GuiSonarView;
 class GuiKeyValueDisplay;
-class GuiLabel;
 class GuiCommsOverlay;
 class GuiHelpOverlay;
 class ImpulseSound;
@@ -30,7 +29,6 @@ private:
     GuiElement* instruments;    // the sonar with the sub's heading and speed beside it
     GuiSonarView* sonar_view;
     GuiRadarView* waypoint_radar;
-    GuiLabel* wall_contact_label;
     GuiKeyValueDisplay* heading_display;
     GuiKeyValueDisplay* speed_display;
     GuiCommsOverlay* onscreen_comms;

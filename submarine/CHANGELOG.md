@@ -2,6 +2,16 @@
 
 What changed in each release of the submarine version, newest first. Every computer in a game needs the same release. It leaves out changes to EmptyEpsilon itself.
 
+## 2026.12.19.5
+
+Update every computer in the game, and unzip it into a new, empty folder. Copy your own scenarios and the folder `resources/seabeds` over from the old one.
+
+- Changed: the kraken has a deep, rumbling call, and new sounds when it attacks and dies. Its attack sounds vary.
+- Changed: a ram, and hitting a rock, sound like heavy metal from inside the submarine, a little different each time.
+- Changed: hitting a rock no longer shows HULL CONTACT or a red flash. You hear it, and an orange light in the Hull readout on Engineering comes on for a moment.
+- Added: the big Power and Coolant sliders on Engineering fill up to the level the system has reached.
+- Changed: the leviathan has new sounds when it attacks and dies, made from its call.
+
 ## 2026.12.19.4
 
 Update every computer in the game, and unzip it into a new, empty folder. Copy your own scenarios and the folder `resources/seabeds` over from the old one.

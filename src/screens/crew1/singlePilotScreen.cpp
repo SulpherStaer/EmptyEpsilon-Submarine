@@ -170,13 +170,11 @@ void SinglePilotScreen::onDraw(sp::RenderTarget& renderer)
 void SinglePilotScreen::updateAlert()
 {
     const bool pinged = engine->getElapsedTime() - sonar->getMemory().getPingTime() < SonarMemoryLayer::ping_alert_time;
-    if (my_spaceship->wall_contact_timer > 0.0f)
-        alert_label->setText(tr("helms", "HULL CONTACT"))->setColor(glm::u8vec4(255, 190, 90, 255));
-    else if (pinged && sonar->getMemory().wasSeen())
+    if (pinged && sonar->getMemory().wasSeen())
         alert_label->setText(tr("singlepilot", "{name} PINGED: IT SEES YOU").format({{"name", sonar->getMemory().getPinger().upper()}}))->setColor(glm::u8vec4(255, 90, 70, 255));
     else
         alert_label->setText(tr("singlepilot", "{name} pinged: you stayed hidden").format({{"name", sonar->getMemory().getPinger()}}))->setColor(glm::u8vec4(130, 255, 160, 255));
-    alert_label->setVisible(my_spaceship->wall_contact_timer > 0.0f || pinged);
+    alert_label->setVisible(pinged);
 }
 
 void SinglePilotScreen::onUpdate()

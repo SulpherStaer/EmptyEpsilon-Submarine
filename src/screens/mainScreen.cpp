@@ -21,7 +21,6 @@
 #include "gui/gui2_panel.h"
 #include "gui/gui2_overlay.h"
 #include "gui/gui2_keyvaluedisplay.h"
-#include "gui/gui2_label.h"
 #include <cmath>
 
 #include <i18n.h>
@@ -60,8 +59,6 @@ ScreenMainScreen::ScreenMainScreen(RenderLayer* render_layer)
     sub_column->setPosition(20, 85, sp::Alignment::TopLeft)->setSize(250, 80)->setAttribute("layout", "vertical");
     heading_display = addReadout(sub_column, "HEADING", tr("Heading"));
     speed_display = addReadout(sub_column, "SPEED", tr("Speed"));
-    wall_contact_label = new GuiLabel(instruments, "WALL_CONTACT", tr("helms", "HULL CONTACT"), 50);
-    wall_contact_label->addBackground()->setPosition(0, 150, sp::Alignment::TopCenter)->setSize(450, 80)->hide();
     onscreen_comms = new GuiCommsOverlay(this);
     onscreen_comms->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)->setVisible(false);
 
@@ -98,8 +95,6 @@ void ScreenMainScreen::updateInstruments()
     heading_display->setValue(string(int(std::lround(my_spaceship->getHeading())) % 360));
     speed_display->setValue(tr("{value} {unit}/min").format({{"value", string(glm::length(my_spaceship->getVelocity()) / 1000.0f * 60.0f, 1)}, {"unit", DISTANCE_UNIT_1K}}));
     waypoint_radar->setDistance(sonar_view->getRange());
-    wall_contact_label->setVisible(std::fmod(my_spaceship->wall_contact_timer, 0.5f) > 0.2f);
-
 }
 
 void ScreenMainScreen::destroy()

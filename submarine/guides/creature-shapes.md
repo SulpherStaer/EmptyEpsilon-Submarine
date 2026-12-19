@@ -84,13 +84,13 @@ On the sonar a whale is easily taken for a submarine: it is as long and as wide,
 
 ## Sounds
 
-All of them are placeholders in `resources/sfx/customFrontier/`. To replace one, put your own file there under the same name.
+They are in `resources/sfx/customFrontier/`. The ram, kraken and leviathan sounds are made from real recordings; the others are placeholders. To replace one, put your own file there under the same name.
 
 | File | When |
 |---|---|
-| `creature-ram.wav` | a creature hits the sub |
+| `creature-ram.wav`, `creature-ram-2.wav` to `-5.wav` | a creature hits the sub: the five take turns |
 | `creature-<name>-passive.wav` | now and then while one is within 2500; for the manta also when a visit starts. The whale only sings beside the sub it visits |
-| `creature-<name>-attack.wav` | while a hostile one is hunting within 1200 |
+| `creature-<name>-attack.wav` | while a hostile one is hunting within 1200. The kraken has three more, `-attack-2.wav` to `-attack-4.wav`, and the four take turns |
 | `creature-<name>-death.wav` | one that is not hostile is killed |
 
 | Name | passive | attack | death |

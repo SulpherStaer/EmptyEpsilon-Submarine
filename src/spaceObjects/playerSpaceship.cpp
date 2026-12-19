@@ -934,6 +934,15 @@ bool PlayerSpaceship::isRamming(P<SpaceObject> other)
     return docking_state == DS_NotDocking && getRamSpeed(other) >= slowest_ram;
 }
 
+// One of the recordings hull-collision.wav and hull-collision-2.wav onwards, each in turn.
+void PlayerSpaceship::playCollisionSound()
+{
+    const int recordings = 5;
+    last_collision_sound = last_collision_sound % recordings + 1;
+    string ending = last_collision_sound > 1 ? "-" + string(last_collision_sound) : string("");
+    playPitchedSoundOnMainScreen("sfx/customFrontier/hull-collision" + ending + ".wav", 100.0f, random(0.85f, 1.1f));
+}
+
 // Balance is a first guess.
 void PlayerSpaceship::collide(Collisionable* target, float force)
 {
@@ -951,7 +960,7 @@ void PlayerSpaceship::collide(Collisionable* target, float force)
     float damage = full_speed_damage * std::min(1.0f, getRamSpeed(other) / impulse_max_speed);
     glm::vec2 hit_position = other->nearestHullPoint(getPosition());
     current_impulse *= 0.1f;
-    playSoundOnMainScreen("sfx/customFrontier/hull-collision.wav");
+    playCollisionSound();
     DamageInfo hit(this, DT_Kinetic, hit_position);
     DamageInfo recoil(nullptr, DT_Kinetic, hit_position);
     bool soft = isCreature(other);
@@ -976,8 +985,7 @@ void PlayerSpaceship::stopAtWalls(float delta)
     {
         wall_contact_timer = 3.0f;
         makeBang(passive_loud_bang);
-        hull_damage_indicator = 1.5f;   // the red flash on every station; the hull takes no damage
-        playSoundOnMainScreen("sfx/customFrontier/hull-collision.wav");
+        playCollisionSound();
     }
 }
 
