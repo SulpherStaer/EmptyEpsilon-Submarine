@@ -245,14 +245,11 @@ set(MAIN_SOURCES
     src/screenComponents/snapSlider.cpp
     src/screenComponents/indicatorOverlays.cpp
     src/screenComponents/openCommsButton.cpp
-    src/screenComponents/combatManeuver.cpp
     src/screenComponents/rotatingModelView.cpp
     src/screenComponents/shipDestroyedPopup.cpp
     src/screenComponents/targetsContainer.cpp
     src/screenComponents/globalMessage.cpp
     src/screenComponents/commsOverlay.cpp
-    src/screenComponents/scanningDialog.cpp
-    src/screenComponents/signalQualityIndicator.cpp
     src/screenComponents/mainScreenControls.cpp
     src/screenComponents/databaseView.cpp
     src/screenComponents/shipsLogControl.cpp
@@ -263,8 +260,6 @@ set(MAIN_SOURCES
     src/spaceObjects/missiles/missileWeapon.cpp
     src/spaceObjects/missiles/decoy.cpp
     src/spaceObjects/missiles/homingMissile.cpp
-    src/spaceObjects/missiles/hvli.cpp
-    src/spaceObjects/missiles/nuke.cpp
     src/spaceObjects/spaceStation.cpp
     src/spaceObjects/spaceship.cpp
     src/spaceObjects/spaceObject.cpp
@@ -352,7 +347,6 @@ set(MAIN_SOURCES
     src/screenComponents/aimLock.h
     src/screenComponents/alertLevelButton.h
     src/screenComponents/alertOverlay.h
-    src/screenComponents/combatManeuver.h
     src/screenComponents/commsOverlay.h
     src/screenComponents/customShipFunctions.h
     src/screenComponents/databaseView.h
@@ -375,7 +369,6 @@ set(MAIN_SOURCES
     src/screenComponents/sonarMemory.h
     src/screenComponents/rawScannerDataRadarOverlay.h
     src/screenComponents/rotatingModelView.h
-    src/screenComponents/scanningDialog.h
     src/screenComponents/scanTargetButton.h
     src/screenComponents/scrollingBanner.h
     src/screenComponents/selfDestructButton.h
@@ -384,7 +377,6 @@ set(MAIN_SOURCES
     src/screenComponents/shipDestroyedPopup.h
     src/screenComponents/shipInternalView.h
     src/screenComponents/shipsLogControl.h
-    src/screenComponents/signalQualityIndicator.h
     src/screenComponents/snapSlider.h
     src/screenComponents/targetsContainer.h
     src/screenComponents/viewport3d.h
@@ -427,9 +419,7 @@ set(MAIN_SOURCES
     src/spaceObjects/mine.h
     src/spaceObjects/missiles/decoy.h
     src/spaceObjects/missiles/homingMissile.h
-    src/spaceObjects/missiles/hvli.h
     src/spaceObjects/missiles/missileWeapon.h
-    src/spaceObjects/missiles/nuke.h
     src/spaceObjects/playerSpaceship.h
     src/spaceObjects/scanProbe.h
     src/spaceObjects/shipTemplateBasedObject.h

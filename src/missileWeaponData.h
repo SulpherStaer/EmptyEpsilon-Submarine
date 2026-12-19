@@ -9,9 +9,7 @@ enum EMissileWeapons
 {
     MW_None = -1,
     MW_Homing = 0,
-    MW_Nuke,
     MW_Mine,
-    MW_HVLI,
     MW_Decoy,
     MW_Count
 };

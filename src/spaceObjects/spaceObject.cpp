@@ -195,16 +195,11 @@ REGISTER_SCRIPT_CLASS_NO_CREATE(SpaceObject)
     /// Returns this SpaceObject's biological radar signature value.
     /// Example: obj:getRadarSignatureBiological()
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, getRadarSignatureBiological);
-    /// Sets this SpaceObject's scanning complexity (number of bars in the scanning minigame) and depth (number of scanning minigames to complete until fully scanned), respectively.
+    /// Defines whether this SpaceObject can be scanned: it can if either value is above 0. The values have no other effect.
+    /// SpaceShips can always be scanned.
     /// Setting this also clears the object's scanned state.
-    /// Example: obj:setScanningParameters(2, 3)
+    /// Example: obj:setScanningParameters(1, 1)
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, setScanningParameters);
-    /// Returns the scanning complexity for the given SpaceObject.
-    /// Example: obj:scanningComplexity(obj)
-    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, scanningComplexity);
-    /// Returns the maximum scanning depth for the given SpaceObject.
-    /// Example: obj:scanningChannelDepth(obj)
-    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceObject, scanningChannelDepth);
     /// Defines whether all factions consider this SpaceObject as having been scanned.
     /// Only SpaceShip objects are created in an unscanned state. Other SpaceObjects are created as fully scanned.
     /// If false, all factions treat this object as unscanned.
@@ -242,9 +237,6 @@ SpaceObject::SpaceObject(float collision_range, string multiplayer_name, float m
     space_object_list.push_back(this);
     faction_id = 0;
 
-    scanning_complexity_value = 0;
-    scanning_depth_value = 0;
-
     registerMemberReplication(&callsign);
     registerMemberReplication(&faction_id);
     registerMemberReplication(&scanned_by_faction);
@@ -255,8 +247,7 @@ SpaceObject::SpaceObject(float collision_range, string multiplayer_name, float m
     registerMemberReplication(&radar_signature.gravity);
     registerMemberReplication(&radar_signature.electrical);
     registerMemberReplication(&radar_signature.biological);
-    registerMemberReplication(&scanning_complexity_value);
-    registerMemberReplication(&scanning_depth_value);
+    registerMemberReplication(&can_be_scanned);
     registerCollisionableReplication(multiplayer_significant_range);
 }
 
@@ -378,13 +369,7 @@ bool SpaceObject::canBeSelectedBy(P<SpaceObject> other)
 
 bool SpaceObject::canBeScannedBy(P<SpaceObject> other)
 {
-    if (getScannedStateFor(other) == SS_FullScan)
-        return false;
-    if (scanning_complexity_value > 0)
-        return true;
-    if (scanning_depth_value > 0)
-        return true;
-    return false;
+    return can_be_scanned && getScannedStateFor(other) != SS_FullScan;
 }
 
 EScannedState SpaceObject::getScannedStateFor(P<SpaceObject> other)
@@ -468,9 +453,7 @@ void SpaceObject::scannedBy(P<SpaceObject> other)
 
 void SpaceObject::setScanningParameters(int complexity, int depth)
 {
-    scanning_complexity_value = std::min(4, std::max(0, complexity));
-    scanning_depth_value = std::max(0, depth);
-
+    can_be_scanned = complexity > 0 || depth > 0;
     scanned_by_faction.clear();
 }
 

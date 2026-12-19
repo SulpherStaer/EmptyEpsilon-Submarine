@@ -88,9 +88,8 @@ void ShipAI::updateWeaponState(float delta)
     if (missile_fire_delay > 0.0f)
         missile_fire_delay -= delta;
 
-    // Find out whether we have missiles, which is the best one, and which way most of them point.
+    // Find out whether we have missiles, and which way most of them point.
     has_missiles = false;
-    best_missile_type = MW_None;
 
     float tube_strength_per_direction[4] = {0, 0, 0, 0};
 
@@ -98,12 +97,8 @@ void ShipAI::updateWeaponState(float delta)
     for(int n=0; n<owner->weapon_tube_count; n++)
     {
         WeaponTube& tube = owner->weapon_tube[n];
-        if (tube.isEmpty() && owner->weapon_storage[MW_Nuke] > 0 && tube.canLoad(MW_Nuke))
-            tube.startLoad(MW_Nuke);
-        else if (tube.isEmpty() && owner->weapon_storage[MW_Homing] > 0 && tube.canLoad(MW_Homing))
+        if (tube.isEmpty() && owner->weapon_storage[MW_Homing] > 0 && tube.canLoad(MW_Homing))
             tube.startLoad(MW_Homing);
-        else if (tube.isEmpty() && owner->weapon_storage[MW_HVLI] > 0 && tube.canLoad(MW_HVLI))
-            tube.startLoad(MW_HVLI);
 
         //When the tube is loading or loaded, add the relative strenght of this tube to the direction of this tube.
         if (tube.isLoading() || tube.isLoaded())
@@ -128,29 +123,6 @@ void ShipAI::updateWeaponState(float delta)
     }
 
     has_missiles = best_tube_index > -1;
-
-    if (has_missiles)
-    {
-        float best_missile_strength = 0.0;
-        for(int n=0; n<owner->weapon_tube_count; n++)
-        {
-            WeaponTube& tube = owner->weapon_tube[n];
-            if (tube.isLoading() || tube.isLoaded())
-            {
-                int index = getDirectionIndex(tube.getDirection(), 90);
-                if (index == best_tube_index)
-                {
-                    EMissileWeapons type = tube.getLoadType();
-                    float strenght = getMissileWeaponStrength(type);
-                    if (strenght > best_missile_strength)
-                    {
-                        best_missile_strength = strenght;
-                        best_missile_type = type;
-                    }
-                }
-            }
-        }
-    }
 
     switch(best_tube_index)
     {
@@ -439,8 +411,6 @@ void ShipAI::runOrders()
 void ShipAI::runAttack(P<SpaceObject> target)
 {
     float attack_distance = 4000.0;
-    if (has_missiles && best_missile_type == MW_HVLI)
-        attack_distance = 2500.0;
 
     auto position_diff = target->getPosition() - owner->getPosition();
     float distance = glm::length(position_diff);
@@ -647,8 +617,6 @@ float ShipAI::calculateFiringSolution(P<SpaceObject> target, int tube_index)
         return std::numeric_limits<float>::infinity();
     }
 
-    EMissileWeapons type = owner->weapon_tube[tube_index].getLoadType();
-
     // Search if a non-enemy ship might be damaged by a missile attack on a
     // line of fire within our short-range radar range.
     auto target_position = target->getPosition();
@@ -670,50 +638,6 @@ float ShipAI::calculateFiringSolution(P<SpaceObject> target, int tube_index)
             const float angle_from_heading_to_target = std::abs(angleDifference(heading_to_obj, target_angle));
             if(angle_from_heading_to_target < search_angle){
               return std::numeric_limits<float>::infinity();
-            }
-        }
-    }
-
-    if (type == MW_HVLI)    //Custom HVLI targeting for AI, as the calculate firing solution
-    {
-        const MissileWeaponData& data = MissileWeaponData::getDataFor(type);
-
-        auto target_position = target->getPosition();
-        float target_angle = vec2ToAngle(target_position - owner->getPosition());
-        float fire_angle = owner->getRotation() + owner->weapon_tube[tube_index].getDirection();
-
-        //HVLI missiles do not home or turn. So use a different targeting mechanism.
-        float angle_diff = angleDifference(target_angle, fire_angle);
-
-        //Target is moving. Estimate where he will be when the missile hits.
-        float fly_time = target_distance / data.speed;
-        target_position += target->getVelocity() * fly_time;
-
-        //If our "error" of hitting is less then double the radius of the target, fire.
-        if (std::abs(angle_diff) < 80.0f && target_distance * glm::degrees(tanf(fabs(angle_diff))) < target->getRadius() * 2.0f)
-            return fire_angle;
-
-        return std::numeric_limits<float>::infinity();
-    }
-
-    if (type == MW_Nuke)
-    {
-        auto target_position = target->getPosition();
-
-        //Check if we can sort of safely fire a nuke. The target needs to be clear of friendly/neutrals.
-        float safety_radius = 1100;
-        if (glm::length2(target_position - owner->getPosition()) < safety_radius*safety_radius)
-            return std::numeric_limits<float>::infinity();
-        PVector<Collisionable> object_list = CollisionManager::queryArea(target->getPosition() - glm::vec2(safety_radius, safety_radius), target->getPosition() + glm::vec2(safety_radius, safety_radius));
-        foreach(Collisionable, c, object_list)
-        {
-            P<SpaceObject> obj = c;
-            if (obj && !obj->isEnemy(owner) && (P<SpaceShip>(obj) || P<SpaceStation>(obj)))
-            {
-                if (glm::length(obj->getPosition() - owner->getPosition()) < safety_radius - obj->getRadius())
-                {
-                    return std::numeric_limits<float>::infinity();
-                }
             }
         }
     }

@@ -31,14 +31,14 @@ EEHttpServer::EEHttpServer(int port, string static_file_path)
 
         Syntax: /get.lua?dictionaryKey=functionName("arguments)
 
-        Example Getter: /get.lua?hull=getHull()&nukes=getWeaponStorage("nuke")
+        Example Getter: /get.lua?hull=getHull()&decoys=getWeaponStorage("decoy")
         Creates the following LUA-code:
 
         object = getPlayerShip(-1)
         if object == nil then return {error = "No valid object"} end
-        return {hull = object:getHull(), nukes = object:getWeaponStorage("nuke"), }
+        return {hull = object:getHull(), decoys = object:getWeaponStorage("decoy"), }
 
-        Returns: {hull = 100, nukes = 42}
+        Returns: {hull = 100, decoys = 6}
         */
         if (!gameGlobalInfo)
         {

@@ -35,7 +35,6 @@ GameGlobalInfo::GameGlobalInfo()
     }
 
     global_message_timeout = 0.0;
-    scanning_complexity = SC_Normal;
     use_system_damage = true;
     allow_main_screen_tactical_radar = true;
     allow_main_screen_long_range_radar = true;
@@ -45,7 +44,6 @@ GameGlobalInfo::GameGlobalInfo()
 
     intercept_all_comms_to_gm = false;
 
-    registerMemberReplication(&scanning_complexity);
     registerMemberReplication(&global_message);
     registerMemberReplication(&global_message_timeout, 1.0);
     registerMemberReplication(&banner_string);
@@ -970,36 +968,6 @@ static int playSoundFile(lua_State* L)
 /// The sound is played only on the server, and not on any clients.
 /// Example: playSoundFile("sfx/explosion.wav")
 REGISTER_SCRIPT_FUNCTION(playSoundFile);
-
-template<> int convert<EScanningComplexity>::returnType(lua_State* L, EScanningComplexity complexity)
-{
-    switch(complexity)
-    {
-    case SC_None:
-        lua_pushstring(L, "none");
-        return 1;
-    case SC_Simple:
-        lua_pushstring(L, "simple");
-        return 1;
-    case SC_Normal:
-        lua_pushstring(L, "normal");
-        return 1;
-    case SC_Advanced:
-        lua_pushstring(L, "advanced");
-        return 1;
-    default:
-        return 0;
-    }
-}
-
-static int getScanningComplexity(lua_State* L)
-{
-    return convert<EScanningComplexity>::returnType(L, gameGlobalInfo->scanning_complexity);
-}
-/// EScanningComplexity getScanningComplexity()
-/// Returns the running scenario's scanning complexity setting.
-/// Example: getScanningComplexity() -- returns "normal" by default
-REGISTER_SCRIPT_FUNCTION(getScanningComplexity);
 
 static int isPerSystemDamageUsed(lua_State* L)
 {

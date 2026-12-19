@@ -201,8 +201,6 @@ private:
     GuiSlider* reputation_point_slider;
     GuiSlider* energy_level_slider;
     GuiSlider* max_energy_level_slider;
-    GuiSlider* combat_maneuver_boost_speed_slider;
-    GuiSlider* combat_maneuver_strafe_speed_slider;
     GuiLabel* position_count;
     GuiKeyValueDisplay* position[max_crew_positions];
 public:
@@ -224,7 +222,6 @@ private:
     GuiSlider* scan_probes_slider;
     GuiToggleButton* can_scan;
     GuiToggleButton* can_dock;
-    GuiToggleButton* can_combat_maneuver;
     GuiToggleButton* can_self_destruct;
     GuiToggleButton* can_launch_probe;
     GuiToggleButton* auto_coolant_enabled;
@@ -248,8 +245,6 @@ private:
     GuiTextEntry* simple_scan_description;
     GuiTextEntry* full_scan_description;
     GuiSlider* heading_slider;
-    GuiSlider* scanning_complexity_slider;
-    GuiSlider* scanning_depth_slider;
 public:
     GuiObjectTweakBase(GuiContainer* owner);
 

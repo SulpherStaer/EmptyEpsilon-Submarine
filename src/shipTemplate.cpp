@@ -136,11 +136,6 @@ REGISTER_SCRIPT_CLASS(ShipTemplate)
     /// -- Sets the forward impulse speed to 80, rotational speed to 15, forward acceleration to 25, reverse speed to 20, and reverse acceleration to the same as the forward acceleration
     /// template:setSpeed(80,15,25,20)
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setSpeed);
-    /// Sets the combat maneuver capacity for SpaceShips created from this ShipTemplate.
-    /// The boost value sets the forward maneuver capacity, and the strafe value sets the lateral maneuver capacity.
-    /// Defaults to (0,0).
-    /// Example: template:setCombatManeuver(400,250)
-    REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setCombatManeuver);
     /// Defines whether ShipTemplateBasedObjects created from this ShipTemplate supply energy to docked PlayerSpaceships.
     /// Defaults to true.
     /// Example: template:setSharesEnergyWithDocked(false)
@@ -159,7 +154,7 @@ REGISTER_SCRIPT_CLASS(ShipTemplate)
     /// Example template:setRestocksMissilesDocked(true)
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setRestocksMissilesDocked);
     /// Sets the storage capacity of the given weapon type for ShipTemplateBasedObjects created from this ShipTemplate.
-    /// Example: template:setWeaponStorage("HVLI", 6):setWeaponStorage("Homing",4) -- sets HVLI capacity to 6 and Homing capacity to 4
+    /// Example: template:setWeaponStorage("Decoy", 6):setWeaponStorage("Homing",4) -- sets decoy capacity to 6 and Homing capacity to 4
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setWeaponStorage);
     /// Adds an empty room to a ShipTemplate.
     /// Rooms are displayed on the engineering and damcon screens.
@@ -216,10 +211,6 @@ REGISTER_SCRIPT_CLASS(ShipTemplate)
     /// Defaults to true.
     /// Example: template:setCanDock(false)
     REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setCanDock);
-    /// Defines whether combat maneuver controls appear on related crew screens in PlayerSpaceships created from this ShipTemplate.
-    /// Defaults to true.
-    /// Example: template:setCanCombatManeuver(false)
-    REGISTER_SCRIPT_CLASS_FUNCTION(ShipTemplate, setCanCombatManeuver);
     /// Defines whether self-destruct controls appear on related crew screens in PlayerSpaceships created from this ShipTemplate.
     /// Defaults to true.
     /// Example: template:setCanSelfDestruct(false)
@@ -268,8 +259,6 @@ ShipTemplate::ShipTemplate()
     impulse_acceleration = 20.0;
     impulse_reverse_acceleration = 20.0;
     turn_speed = 10.0;
-    combat_maneuver_boost_speed = 0.0f;
-    combat_maneuver_strafe_speed = 0.0f;
     for(int n=0; n<MW_Count; n++)
         weapon_storage[n] = 0;
     long_range_radar_range = 30000.0f;
@@ -500,12 +489,6 @@ void ShipTemplate::setSpeed(float impulse, float turn, float acceleration, std::
     impulse_reverse_acceleration = reverse_acceleration.value_or(acceleration);
 }
 
-void ShipTemplate::setCombatManeuver(float boost, float strafe)
-{
-    combat_maneuver_boost_speed = boost;
-    combat_maneuver_strafe_speed = strafe;
-}
-
 void ShipTemplate::setSharesEnergyWithDocked(bool enabled)
 {
     shares_energy_with_docked = enabled;
@@ -591,7 +574,6 @@ P<ShipTemplate> ShipTemplate::copy(string new_name)
 
     result->can_scan = can_scan;
     result->can_dock = can_dock;
-    result->can_combat_maneuver = can_combat_maneuver;
     result->can_self_destruct = can_self_destruct;
     result->can_launch_probe = can_launch_probe;
 
@@ -605,8 +587,6 @@ P<ShipTemplate> ShipTemplate::copy(string new_name)
     result->turn_speed = turn_speed;
     result->impulse_acceleration = impulse_acceleration;
     result->impulse_reverse_acceleration = impulse_reverse_acceleration;
-    result->combat_maneuver_boost_speed = combat_maneuver_boost_speed;
-    result->combat_maneuver_strafe_speed = combat_maneuver_strafe_speed;
     result->shares_energy_with_docked = shares_energy_with_docked;
     result->repair_docked = repair_docked;
     result->restocks_scan_probes = restocks_scan_probes;

@@ -2,8 +2,6 @@
 #include "spaceObjects/missiles/decoy.h"
 #include "spaceObjects/missiles/homingMissile.h"
 #include "spaceObjects/mine.h"
-#include "spaceObjects/missiles/nuke.h"
-#include "spaceObjects/missiles/hvli.h"
 #include "spaceObjects/spaceship.h"
 #include "multiplayer_server.h"
 #include <SDL_assert.h>
@@ -96,16 +94,9 @@ void WeaponTube::fire(float target_angle)
     if (parent->docking_state != DS_NotDocking) return;
     if (state != WTS_Loaded) return;
 
-    if (type_loaded == MW_HVLI)
-    {
-        fire_count = 5;
-        state = WTS_Firing;
-        delay = 0.0;
-    }else{
-        spawnProjectile(target_angle);
-        state = WTS_Empty;
-        type_loaded = MW_None;
-    }
+    spawnProjectile(target_angle);
+    state = WTS_Empty;
+    type_loaded = MW_None;
 }
 
 void WeaponTube::spawnProjectile(float target_angle)
@@ -125,18 +116,6 @@ void WeaponTube::spawnProjectile(float target_angle)
             missile->category_modifier = MissileWeaponData::convertSizeToCategoryModifier(size);
         }
         break;
-    case MW_Nuke:
-        {
-            P<Nuke> missile = new Nuke();
-            missile->owner = parent;
-            missile->setFactionId(parent->getFactionId());
-            missile->target_id = parent->target_id;
-            missile->setPosition(fireLocation);
-            missile->setRotation(parent->getRotation() + direction);
-            missile->target_angle = target_angle;
-            missile->category_modifier = MissileWeaponData::convertSizeToCategoryModifier(size);
-        }
-        break;
     case MW_Mine:
         {
             P<Mine> missile = new Mine();
@@ -145,17 +124,6 @@ void WeaponTube::spawnProjectile(float target_angle)
             missile->setPosition(fireLocation);
             missile->setRotation(parent->getRotation() + direction);
             missile->eject();
-        }
-        break;
-    case MW_HVLI:
-        {
-            P<HVLI> missile = new HVLI();
-            missile->owner = parent;
-            missile->setFactionId(parent->getFactionId());
-            missile->setPosition(fireLocation);
-            missile->setRotation(parent->getRotation() + direction);
-            missile->target_angle = parent->getRotation() + direction;
-            missile->category_modifier = MissileWeaponData::convertSizeToCategoryModifier(size);
         }
         break;
     case MW_Decoy:
@@ -227,23 +195,6 @@ void WeaponTube::update(float delta)
                 parent->weapon_storage[type_loaded] ++;
             type_loaded = MW_None;
             break;
-        case WTS_Firing:
-            if (game_server)
-            {
-                spawnProjectile(0);
-
-                fire_count -= 1;
-                if (fire_count > 0)
-                {
-                    delay = 1.5;
-                }
-                else
-                {
-                    state = WTS_Empty;
-                    type_loaded = MW_None;
-                }
-            }
-            break;
         default:
             break;
         }
@@ -268,11 +219,6 @@ bool WeaponTube::isLoading()
 bool WeaponTube::isUnloading()
 {
     return state == WTS_Unloading;
-}
-
-bool WeaponTube::isFiring()
-{
-    return state == WTS_Firing;
 }
 
 float WeaponTube::getLoadProgress()

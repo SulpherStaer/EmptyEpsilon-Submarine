@@ -353,12 +353,6 @@ void GameStateLogger::writeShipEntry(JSONGenerator& json, P<SpaceShip> ship)
                 tube.write("type", getMissileWeaponName(ship->weapon_tube[n].getLoadType()).c_str());
                 tube.write("progress", ship->weapon_tube[n].getUnloadProgress());
             }
-            else if (ship->weapon_tube[n].isFiring())
-            {
-                tube.write("state", "firing");
-                tube.write("type", getMissileWeaponName(ship->weapon_tube[n].getLoadType()).c_str());
-                //int fire_count;
-            }
         }
         json.endArray();
     }
@@ -386,20 +380,10 @@ void GameStateLogger::writeShipEntry(JSONGenerator& json, P<SpaceShip> ship)
         JSONGenerator input = json.createDict("input");
         input.write("rotation", ship->target_rotation);
         input.write("impulse", ship->impulse_request);
-        if (ship->combat_maneuver_boost_speed > 0)
-            input.write("combat_maneuver_boost", ship->combat_maneuver_boost_request);
-        if (ship->combat_maneuver_strafe_speed > 0)
-            input.write("combat_maneuver_strafe", ship->combat_maneuver_strafe_request);
     }
     {
         JSONGenerator output = json.createDict("output");
         output.write("impulse", ship->current_impulse);
-        if (ship->combat_maneuver_boost_speed > 0 || ship->combat_maneuver_strafe_speed > 0)
-            output.write("combat_maneuver_charge", ship->combat_maneuver_charge);
-        if (ship->combat_maneuver_boost_speed > 0)
-            output.write("combat_maneuver_boost", ship->combat_maneuver_boost_active);
-        if (ship->combat_maneuver_strafe_speed > 0)
-            output.write("combat_maneuver_strafe", ship->combat_maneuver_strafe_active);
     }
     {
         JSONGenerator config = json.createDict("config");
@@ -409,10 +393,6 @@ void GameStateLogger::writeShipEntry(JSONGenerator& json, P<SpaceShip> ship)
         config.write("impulse_reverse_speed", ship->impulse_max_reverse_speed);
         config.write("impulse_reverse_acceleration", ship->impulse_reverse_acceleration);
         config.write("hull", ship->hull_max);
-        if (ship->combat_maneuver_boost_speed > 0)
-            config.write("combat_maneuver_boost", ship->combat_maneuver_boost_speed);
-        if (ship->combat_maneuver_strafe_speed > 0)
-            config.write("combat_maneuver_strafe", ship->combat_maneuver_strafe_speed);
         if (ship->weapon_tube_count > 0)
         {
             JSONGenerator missiles = config.createDict("missiles");

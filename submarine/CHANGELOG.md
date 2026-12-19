@@ -15,6 +15,7 @@ What changed in each release of the submarine version, newest first. Every compu
 
 ### Weapons
 
+- Changed: keys 1, 2 and 3 select torpedo, mine and decoy.
 - Added: decoys, launched from a torpedo tube. A torpedo that comes near an enemy decoy goes for it. The submarine carries 6.
 - Changed: computer-steered subs no longer fire at a target behind rock.
 
@@ -29,17 +30,20 @@ What changed in each release of the submarine version, newest first. Every compu
 - Changed: asteroids have no 3D model. They still show on sonar and on the map.
 - Changed: the Lua console uses the Atkinson Hyperlegible font.
 - Removed: nebulas, warp jammers and `VisualAsteroid`. A script that places one stops with an error.
-- Removed: warp and jump drives, beams, shields, hacking and the EMP torpedo, on every screen and in Tweak.
+- Removed: warp and jump drives, beams, shields, hacking, combat maneuvers, and the EMP, nuke and HVLI torpedoes, on every screen and in Tweak.
+- Changed: a scan takes 6 seconds and has no minigame.
 
 ### Scripts
 
 - Removed: every function for those. These stop a script with an error:
   - names with `Beam`, `Shield`, `Warp`, `Jump`, `Hack` or `Frequency` in them, for example `setBeamWeapon`, `setShields`, `getShieldLevel`, `setWarpDrive`, `setJumpDrive` and `setCanHack`
-  - `setCloaking`
-  - the `BeamEffect` and `EMPMissile` objects
-- Removed: the system names `"beamweapons"`, `"warp"`, `"jumpdrive"`, `"frontshield"` and `"rearshield"`, the weapon name `"EMP"`, and the damage type `"emp"`. A script that uses one gets no error: the system and weapon calls do nothing, and the damage counts as `"energy"`.
+  - `setCloaking`, `setCombatManeuver`, `setCanCombatManeuver`, `getCanCombatManeuver` and `commandCombatManeuverBoost`
+  - `getScanningComplexity`, `scanningComplexity` and `scanningChannelDepth`
+  - the `BeamEffect`, `EMPMissile`, `Nuke` and `HVLI` objects
+- Removed: the system names `"beamweapons"`, `"warp"`, `"jumpdrive"`, `"frontshield"` and `"rearshield"`, the weapon names `"EMP"`, `"Nuke"` and `"HVLI"`, and the damage type `"emp"`. A script that uses one gets no error: the system and weapon calls do nothing, and the damage counts as `"energy"`.
+- Changed: `setScanningParameters()` only sets whether an object can be scanned: it can if either value is above 0.
 - Fixed: `commandSetSystemPowerRequest()` and `commandSetSystemCoolantRequest()` with an unknown system name changed memory outside the list of systems.
-- Removed: the `Warp`, `Jumping`, `Jumped`, `ShieldsUp`, `ShieldsCalibrating`, `FrontShield`, `RearShield`, `Shield0` to `Shield7` and `<system>Hacked` variables in `hardware.ini`.
+- Removed: the `Warp`, `Jumping`, `Jumped`, `ShieldsUp`, `ShieldsCalibrating`, `FrontShield`, `RearShield`, `Shield0` to `Shield7` `<system>Hacked` and `TubeFiring<number>` variables in `hardware.ini`.
 - Removed: the frequency and system that `takeDamage()` took after the position. It ignores them.
 
 ## 2026.12.19.1

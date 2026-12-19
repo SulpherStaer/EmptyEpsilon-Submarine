@@ -8,7 +8,7 @@
 #include "soundManager.h"
 #include "textureManager.h"
 
-/// An ExplosionEffect is a visual explosion used by nukes, homing missiles, ship destruction, and other similar events.
+/// An ExplosionEffect is a visual explosion used by homing missiles, mines and ship destruction.
 /// This is a cosmetic effect and does not deal damage on its own.
 /// See also the ElectricExplosionEffect class for electrical explosions.
 /// Example: explosion = ExplosionEffect():setPosition(500,5000):setSize(20):setOnRadar(true)
@@ -29,7 +29,6 @@ ExplosionEffect::ExplosionEffect()
 : SpaceObject(1000.0, "ExplosionEffect")
 {
     size = 1.f;
-    explosion_sound = "sfx/explosion.wav";
     on_radar = false;
     setCollisionRadius(1.0);
     lifetime = maxLifetime;
@@ -161,7 +160,7 @@ void ExplosionEffect::drawOnRadar(sp::RenderTarget& renderer, glm::vec2 position
 void ExplosionEffect::update(float delta)
 {
     if (delta > 0 && lifetime == maxLifetime)
-        soundManager->playSound(explosion_sound, getPosition(), size * 2, 0.6);
+        soundManager->playSound("sfx/explosion.wav", getPosition(), size * 2, 0.6);
     lifetime -= delta;
     if (lifetime < 0)
         destroy();

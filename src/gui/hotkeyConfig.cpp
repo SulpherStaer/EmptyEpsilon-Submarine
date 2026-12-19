@@ -117,16 +117,11 @@ Keys::Keys() :
     helms_dock_request("HELMS_DOCK_REQUEST"),
     helms_dock_abort("HELMS_DOCK_ABORT"),
     helms_undock("HELMS_UNDOCK"),
-    helms_combat_left("HELMS_COMBAT_LEFT"),
-    helms_combat_right("HELMS_COMBAT_RIGHT"),
-    helms_combat_boost("HELMS_COMBAT_BOOST"),
 
     //weapons
     weapons_select_homing("WEAPONS_SELECT_HOMING", "1"),
-    weapons_select_nuke("WEAPONS_SELECT_NUKE", "2"),
-    weapons_select_mine("WEAPONS_SELECT_MINE", "3"),
-    weapons_select_hvli("WEAPONS_SELECT_HVLI", "5"),
-    weapons_select_decoy("WEAPONS_SELECT_DECOY", "6"),
+    weapons_select_mine("WEAPONS_SELECT_MINE", "2"),
+    weapons_select_decoy("WEAPONS_SELECT_DECOY", "3"),
     weapons_load_tube{{
         {"WEAPONS_LOAD_TUBE1"},
         {"WEAPONS_LOAD_TUBE2"},
@@ -192,24 +187,6 @@ Keys::Keys() :
     //Science
     science_scan_object("SCIENCE_SCAN_OBJECT", "S"),
     science_select_next_scannable("SCIENCE_SELECT_NEXT_SCANNABLE", "C"),
-    science_scan_param_increase{{
-        {"SIENCE_SCAN_PARAM_INCREASE_1"},
-        {"SIENCE_SCAN_PARAM_INCREASE_2"},
-        {"SIENCE_SCAN_PARAM_INCREASE_3"},
-        {"SIENCE_SCAN_PARAM_INCREASE_4"},
-    }},
-    science_scan_param_decrease{{
-        {"SIENCE_SCAN_PARAM_DECREASE_1"},
-        {"SIENCE_SCAN_PARAM_DECREASE_2"},
-        {"SIENCE_SCAN_PARAM_DECREASE_3"},
-        {"SIENCE_SCAN_PARAM_DECREASE_4"},
-    }},
-    science_scan_param_set{{
-        {"SIENCE_SCAN_PARAM_SET_1"},
-        {"SIENCE_SCAN_PARAM_SET_2"},
-        {"SIENCE_SCAN_PARAM_SET_3"},
-        {"SIENCE_SCAN_PARAM_SET_4"},
-    }},
 
     //Engineering
     engineering_select_system{
@@ -317,15 +294,10 @@ void Keys::init()
     helms_dock_request.setLabel(tr("hotkey_menu", "Helms"), tr("hotkey_Helms", "Initiate docking"));
     helms_dock_abort.setLabel(tr("hotkey_menu", "Helms"), tr("hotkey_Helms", "Abort docking"));
     helms_undock.setLabel(tr("hotkey_menu", "Helms"), tr("hotkey_Helms", "Undock"));
-    helms_combat_left.setLabel(tr("hotkey_menu", "Helms"), tr("hotkey_Helms", "Combat boost left"));
-    helms_combat_right.setLabel(tr("hotkey_menu", "Helms"), tr("hotkey_Helms", "Combat boost right"));
-    helms_combat_boost.setLabel(tr("hotkey_menu", "Helms"), tr("hotkey_Helms", "Combat boost forwards"));
 
     //weapons
     weapons_select_homing.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Select homing"));
-    weapons_select_nuke.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Select nuke"));
     weapons_select_mine.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Select mine"));
-    weapons_select_hvli.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Select HVLI"));
     weapons_select_decoy.setLabel(tr("hotkey_menu", "Weapons"), tr("hotkey_Weapons", "Select decoy"));
     for(auto n = 0u; n < weapons_load_tube.size(); n++)
     {
@@ -344,12 +316,6 @@ void Keys::init()
     //Science
     science_scan_object.setLabel(tr("hotkey_menu", "Science"), tr("hotkey_Science", "Scan object"));
     science_select_next_scannable.setLabel(tr("hotkey_menu", "Science"), tr("hotkey_Science", "Select next scannable object"));
-    for(auto n = 0u; n < science_scan_param_increase.size(); n++)
-    {
-        science_scan_param_increase[n].setLabel(tr("hotkey_menu", "Science"), tr("hotkey_Science", "Scanning parameter {number} increase").format({{"number", string(n+1)}}));
-        science_scan_param_decrease[n].setLabel(tr("hotkey_menu", "Science"), tr("hotkey_Science", "Scanning parameter {number} decrease").format({{"number", string(n+1)}}));
-        science_scan_param_set[n].setLabel(tr("hotkey_menu", "Science"), tr("hotkey_Science", "Set scanning parameter {number} (joystick)").format({{"number", string(n+1)}}));
-    }
 
     //Engineering
     engineering_select_system[SYS_Reactor].setLabel(tr("hotkey_menu", "Engineering"), tr("hotkey_Engineering", "Select reactor system"));

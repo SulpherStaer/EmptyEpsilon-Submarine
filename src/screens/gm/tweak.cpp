@@ -732,19 +732,6 @@ GuiShipTweakPlayer::GuiShipTweakPlayer(GuiContainer* owner)
     });
     energy_level_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
 
-    // Display Boost/Strafe speed sliders
-    (new GuiLabel(left_col, "", tr("Boost Speed:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
-    combat_maneuver_boost_speed_slider = new GuiSlider(left_col, "", 0.0, 1000, 0.0, [this](float value) {
-        target->combat_maneuver_boost_speed = value;
-    });
-    combat_maneuver_boost_speed_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
-
-    (new GuiLabel(left_col, "", tr("Strafe Speed:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
-    combat_maneuver_strafe_speed_slider = new GuiSlider(left_col, "", 0.0, 1000, 0.0, [this](float value) {
-        target->combat_maneuver_strafe_speed = value;
-    });
-    combat_maneuver_strafe_speed_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
-
     // Right column
     // Count and list ship positions and whether they're occupied.
     position_count = new GuiLabel(right_col, "", tr("Positions occupied: "), 30);
@@ -807,14 +794,6 @@ void GuiShipTweakPlayer::open(P<SpaceObject> target)
     {
         // Read ship's control code.
         control_code->setText(player->control_code);
-
-        // Set and snap boost speed slider to current value
-        combat_maneuver_boost_speed_slider->setValue(player->combat_maneuver_boost_speed);
-        combat_maneuver_boost_speed_slider->clearSnapValues()->addSnapValue(player->combat_maneuver_boost_speed, 20.0f);
-
-        // Set and snap strafe speed slider to current value
-        combat_maneuver_strafe_speed_slider->setValue(player->combat_maneuver_strafe_speed);
-        combat_maneuver_strafe_speed_slider->clearSnapValues()->addSnapValue(player->combat_maneuver_strafe_speed, 20.0f);
     }
 }
 
@@ -866,12 +845,6 @@ GuiShipTweakPlayer2::GuiShipTweakPlayer2(GuiContainer* owner)
     });
     can_dock->setSize(GuiElement::GuiSizeMax, 40);
 
-    // Can combat maneuver bool
-    can_combat_maneuver = new GuiToggleButton(right_col, "", tr("button", "Can combat maneuver"), [this](bool value) {
-        target->setCanCombatManeuver(value);
-    });
-    can_combat_maneuver->setSize(GuiElement::GuiSizeMax, 40);
-
     // Can self destruct bool
     can_self_destruct = new GuiToggleButton(right_col, "", tr("button", "Can self destruct"), [this](bool value) {
         target->setCanSelfDestruct(value);
@@ -903,7 +876,6 @@ void GuiShipTweakPlayer2::onDraw(sp::RenderTarget& renderer)
     scan_probes_slider->setValue(target->getScanProbeCount());
     can_scan->setValue(target->getCanScan());
     can_dock->setValue(target->getCanDock());
-    can_combat_maneuver->setValue(target->getCanCombatManeuver());
     can_self_destruct->setValue(target->getCanSelfDestruct());
     can_launch_probe->setValue(target->getCanLaunchProbe());
     auto_coolant_enabled->setValue(target->auto_coolant_enabled);
@@ -973,18 +945,6 @@ GuiObjectTweakBase::GuiObjectTweakBase(GuiContainer* owner)
         target->setHeading(value);
     });
     heading_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
-
-    (new GuiLabel(right_col, "", tr("Scanning Complexity:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
-    scanning_complexity_slider = new GuiSlider(right_col, "", 0, 4, 0, [this](float value) {
-        target->setScanningParameters(value,target->scanningChannelDepth(target));
-    });
-    scanning_complexity_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
-
-    (new GuiLabel(right_col, "", tr("Scanning Depth:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
-    scanning_depth_slider = new GuiSlider(right_col, "", 1, 5, 0, [this](float value) {
-        target->setScanningParameters(target->scanningComplexity(target),value);
-    });
-    scanning_depth_slider->addOverlay()->setSize(GuiElement::GuiSizeMax, 40);
 }
 
 void GuiObjectTweakBase::onDraw(sp::RenderTarget& renderer)
@@ -998,11 +958,6 @@ void GuiObjectTweakBase::onDraw(sp::RenderTarget& renderer)
     friend_or_foe_description->setText(target->getDescription(SS_FriendOrFoeIdentified));
     simple_scan_description->setText(target->getDescription(SS_SimpleScan));
     full_scan_description->setText(target->getDescription(SS_FullScan));
-
-    // we probably dont need to set these each onDraw
-    // but doing it forces the slider to round to a integer
-    scanning_complexity_slider->setValue(target->scanningComplexity(target));
-    scanning_depth_slider->setValue(target->scanningChannelDepth(target));
 }
 
 void GuiObjectTweakBase::open(P<SpaceObject> target)

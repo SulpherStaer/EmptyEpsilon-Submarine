@@ -35,9 +35,7 @@ public:
 
     //Called when the missile hits something (could be the target, or something else). Missile is destroyed afterwards.
     virtual void hitObject(P<SpaceObject> object) = 0;
-    //Called when the missile's lifetime is up. Missile is destroyed afterwards.
-    virtual void lifeEnded() {}
-    
+
     // World positions from here to the end of its run on its current course, one per second of travel.
     std::vector<glm::vec2> plotCourse();
 

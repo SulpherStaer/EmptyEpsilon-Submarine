@@ -121,7 +121,7 @@ local GUARD_SPACING = 200       -- metres between arms standing guard side by si
 local STUCK_SPEED = 10          -- an idle arm slower than this is jammed against another: it picks a new spot
 local LASH_CHANCE = 0.03        -- chance per second that an idle arm lashes at a sub within reach
 local LASH_TIME = 8             -- seconds a lash lasts
-local TORPEDO_TYPES = {HomingMissile = true, Nuke = true}
+local TORPEDO_TYPES = {HomingMissile = true}
 local FLY_BLIND = "Fly towards (ignore all)"    -- CpuShip:getOrder() strings
 local IDLE = "Idle"
 local ROAMING = "Roaming"

@@ -60,15 +60,10 @@ public:
     sp::io::Keybinding helms_dock_request;
     sp::io::Keybinding helms_dock_abort;
     sp::io::Keybinding helms_undock;
-    sp::io::Keybinding helms_combat_left;
-    sp::io::Keybinding helms_combat_right;
-    sp::io::Keybinding helms_combat_boost;
 
     //weapons
     sp::io::Keybinding weapons_select_homing;
-    sp::io::Keybinding weapons_select_nuke;
     sp::io::Keybinding weapons_select_mine;
-    sp::io::Keybinding weapons_select_hvli;
     sp::io::Keybinding weapons_select_decoy;
     std::array<sp::io::Keybinding, 16> weapons_load_tube;
     std::array<sp::io::Keybinding, 16> weapons_unload_tube;
@@ -84,9 +79,6 @@ public:
     //Science
     sp::io::Keybinding science_scan_object;
     sp::io::Keybinding science_select_next_scannable;
-    std::array<sp::io::Keybinding, 4> science_scan_param_increase;
-    std::array<sp::io::Keybinding, 4> science_scan_param_decrease;
-    std::array<sp::io::Keybinding, 4> science_scan_param_set;
 
     //Engineering
     sp::io::Keybinding engineering_select_system[SYS_COUNT];

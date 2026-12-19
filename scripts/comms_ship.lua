@@ -6,7 +6,7 @@
 -- @script comms_ship
 
 -- NOTE this could be imported
-local MISSILE_TYPES = {"Homing", "Nuke", "Mine", "HVLI", "Decoy"}
+local MISSILE_TYPES = {"Homing", "Mine", "Decoy"}
 
 --- Main menu of communication.
 --

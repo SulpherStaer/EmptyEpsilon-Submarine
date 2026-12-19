@@ -78,11 +78,6 @@ public:
 class SpaceShip : public ShipTemplateBasedObject
 {
 public:
-    constexpr static float combat_maneuver_charge_time = 20.0f; /*< Amount of time it takes to fully charge the combat maneuver system */
-    constexpr static float combat_maneuver_boost_max_time = 3.0f; /*< Amount of time we can boost with a fully charged combat maneuver system */
-    constexpr static float combat_maneuver_strafe_max_time = 3.0f; /*< Amount of time we can strafe with a fully charged combat maneuver system */
-    constexpr static float heat_per_combat_maneuver_boost = 0.2f;
-    constexpr static float heat_per_combat_maneuver_strafe = 0.2f;
 
     float energy_level;
     float max_energy_level;
@@ -128,21 +123,6 @@ public:
      */
     float impulse_reverse_acceleration;
 
-    /*!
-     * [output] How much charge there is in the combat maneuvering system (0.0-1.0)
-     */
-    float combat_maneuver_charge;
-    /*!
-     * [input] How much boost we want at this moment (0.0-1.0)
-     */
-    float combat_maneuver_boost_request;
-    float combat_maneuver_boost_active;
-
-    float combat_maneuver_strafe_request;
-    float combat_maneuver_strafe_active;
-
-    float combat_maneuver_boost_speed; /*< [config] Speed to indicate how fast we will fly forwards with a full boost */
-    float combat_maneuver_strafe_speed; /*< [config] Speed to indicate how fast we will fly sideways with a full strafe */
 
 
     int weapon_storage[MW_Count];
@@ -233,11 +213,8 @@ public:
     virtual bool useEnergy(float amount) { return true; }
 
     /// Dummy virtual function to add heat on a system. The player ship class has an actual implementation of this as only player ships model heat right now.
-    virtual void addHeat(ESystem system, float amount) {}
 
     virtual bool canBeScannedBy(P<SpaceObject> other) override { return getScannedStateFor(other) != SS_FullScan; }
-    virtual int scanningComplexity(P<SpaceObject> other) override;
-    virtual int scanningChannelDepth(P<SpaceObject> other) override;
     virtual void scannedBy(P<SpaceObject> other) override;
     void setScanState(EScannedState scanned);
     void setScanStateByFaction(string faction_name, EScannedState scanned);
@@ -314,7 +291,6 @@ public:
         impulse_acceleration = acceleration; 
         impulse_reverse_acceleration = reverse_acceleration.value_or(acceleration);
     }
-    void setCombatManeuver(float boost, float strafe) { combat_maneuver_boost_speed = boost; combat_maneuver_strafe_speed = strafe; }
 
     // Only an attacking creature can bump into a vehicle. Any other one swims over or under it, unless a player sub rams it.
     bool isBeingRammed();

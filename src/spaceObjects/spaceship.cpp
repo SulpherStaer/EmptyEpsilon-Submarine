@@ -213,10 +213,6 @@ REGISTER_SCRIPT_SUBCLASS_NO_CREATE(SpaceShip, ShipTemplateBasedObject)
     /// ship:setAcceleration(5,3.5) -- sets the max forward acceleration to 5 and reverse to 3.5
     /// ship:setAcceleration(5) -- sets the max forward and reverse acceleration to 5
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setAcceleration);
-    /// Sets the SpaceShip's combat maneuvering capacities.
-    /// The boost value sets the forward maneuver capacity, and the strafe value sets the lateral maneuver capacity.
-    /// Example: ship:setCombatManeuver(400,250) -- sets boost capacity to 400 and lateral to 250
-    REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, setCombatManeuver);
     /// Sends out an active sonar ping. The ship's crew sees a ping ring expand on every sonar display.
     /// Example: ship:sonarPing()
     REGISTER_SCRIPT_CLASS_FUNCTION(SpaceShip, sonarPing);
@@ -327,13 +323,6 @@ SpaceShip::SpaceShip(string multiplayerClassName, float multiplayer_significant_
     turn_speed = 10.f;
     impulse_max_speed = 600.f;
     impulse_max_reverse_speed = 600.f;
-    combat_maneuver_charge = 1.f;
-    combat_maneuver_boost_request = 0.f;
-    combat_maneuver_boost_active = 0.f;
-    combat_maneuver_strafe_request = 0.f;
-    combat_maneuver_strafe_active = 0.f;
-    combat_maneuver_boost_speed = 0.0f;
-    combat_maneuver_strafe_speed = 0.0f;
     target_id = -1;
     docking_state = DS_NotDocking;
     impulse_acceleration = 20.f;
@@ -353,13 +342,6 @@ SpaceShip::SpaceShip(string multiplayerClassName, float multiplayer_significant_
     registerMemberReplication(&impulse_reverse_acceleration);
     registerMemberReplication(&docking_state);
     registerMemberReplication(&docked_style);
-    registerMemberReplication(&combat_maneuver_charge, 0.5f);
-    registerMemberReplication(&combat_maneuver_boost_request);
-    registerMemberReplication(&combat_maneuver_boost_active, 0.2f);
-    registerMemberReplication(&combat_maneuver_strafe_request);
-    registerMemberReplication(&combat_maneuver_strafe_active, 0.2f);
-    registerMemberReplication(&combat_maneuver_boost_speed);
-    registerMemberReplication(&combat_maneuver_strafe_speed);
     registerMemberReplication(&radar_trace);
 
     for(unsigned int n=0; n<SYS_COUNT; n++)
@@ -402,8 +384,6 @@ SpaceShip::SpaceShip(string multiplayerClassName, float multiplayer_significant_
     registerMemberReplication(&sonar_range);
     registerMemberReplication(&sonar_ping_range);
 
-    scanning_complexity_value = -1;
-    scanning_depth_value = -1;
 
     // Ships can have dynamic signatures. Initialize a default baseline value
     // from which clients derive the dynamic signature on update.
@@ -429,8 +409,6 @@ void SpaceShip::applyTemplateValues()
     impulse_reverse_acceleration = ship_template->impulse_reverse_acceleration;
     
     turn_speed = ship_template->turn_speed;
-    combat_maneuver_boost_speed = ship_template->combat_maneuver_boost_speed;
-    combat_maneuver_strafe_speed = ship_template->combat_maneuver_strafe_speed;
     for(int n=0; n<max_weapon_tubes; n++)
     {
         weapon_tube[n].setLoadTimeConfig(ship_template->weapon_tube[n].load_time);
@@ -651,76 +629,7 @@ void SpaceShip::update(float delta)
     }
 
     // Determine forward direction and velocity.
-    auto forward = vec2FromAngle(getRotation());
-    setVelocity(forward * (current_impulse * cap_speed * getSystemEffectiveness(SYS_Impulse)));
-
-    if (combat_maneuver_boost_active > combat_maneuver_boost_request)
-    {
-        combat_maneuver_boost_active -= delta;
-        if (combat_maneuver_boost_active < combat_maneuver_boost_request)
-            combat_maneuver_boost_active = combat_maneuver_boost_request;
-    }
-    if (combat_maneuver_boost_active < combat_maneuver_boost_request)
-    {
-        combat_maneuver_boost_active += delta;
-        if (combat_maneuver_boost_active > combat_maneuver_boost_request)
-            combat_maneuver_boost_active = combat_maneuver_boost_request;
-    }
-    if (combat_maneuver_strafe_active > combat_maneuver_strafe_request)
-    {
-        combat_maneuver_strafe_active -= delta;
-        if (combat_maneuver_strafe_active < combat_maneuver_strafe_request)
-            combat_maneuver_strafe_active = combat_maneuver_strafe_request;
-    }
-    if (combat_maneuver_strafe_active < combat_maneuver_strafe_request)
-    {
-        combat_maneuver_strafe_active += delta;
-        if (combat_maneuver_strafe_active > combat_maneuver_strafe_request)
-            combat_maneuver_strafe_active = combat_maneuver_strafe_request;
-    }
-
-    // If the ship doesn't have thrusters in a given direction, don't try to fire them.
-    if (combat_maneuver_boost_speed == 0)
-    {
-        combat_maneuver_boost_active = 0.0;
-        combat_maneuver_boost_request = 0.0;
-    }
-
-    if (combat_maneuver_strafe_speed == 0)
-    {
-        combat_maneuver_strafe_active = 0.0;
-        combat_maneuver_strafe_request = 0.0;
-    }
-
-    // If the ship is making a combat maneuver ...
-    if (combat_maneuver_boost_active != 0.0f || combat_maneuver_strafe_active != 0.0f)
-    {
-        // ... consume its combat maneuver boost.
-        combat_maneuver_charge -= fabs(combat_maneuver_boost_active) * delta / combat_maneuver_boost_max_time;
-        combat_maneuver_charge -= fabs(combat_maneuver_strafe_active) * delta / combat_maneuver_strafe_max_time;
-
-        // Use boost only if we have boost available.
-        if (combat_maneuver_charge <= 0.0f)
-        {
-            combat_maneuver_charge = 0.0f;
-            combat_maneuver_boost_request = 0.0f;
-            combat_maneuver_strafe_request = 0.0f;
-        }else
-        {
-            setVelocity(getVelocity() + forward * combat_maneuver_boost_speed * combat_maneuver_boost_active);
-            setVelocity(getVelocity() + vec2FromAngle(getRotation() + 90) * combat_maneuver_strafe_speed * combat_maneuver_strafe_active);
-
-            // Add heat to systems consuming combat maneuver boost.
-            addHeat(SYS_Impulse, fabs(combat_maneuver_boost_active) * delta * heat_per_combat_maneuver_boost);
-            addHeat(SYS_Maneuver, fabs(combat_maneuver_strafe_active) * delta * heat_per_combat_maneuver_strafe);
-        }
-    // If the ship isn't making a combat maneuver, recharge its boost.
-    }else if (combat_maneuver_charge < 1.0f)
-    {
-        combat_maneuver_charge += (delta / combat_maneuver_charge_time) * (getSystemEffectiveness(SYS_Maneuver) + getSystemEffectiveness(SYS_Impulse)) / 2.0f;
-        if (combat_maneuver_charge > 1.0f)
-            combat_maneuver_charge = 1.0f;
-    }
+    setVelocity(vec2FromAngle(getRotation()) * (current_impulse * cap_speed * getSystemEffectiveness(SYS_Impulse)));
 
     for(int n=0; n<max_weapon_tubes; n++)
     {
@@ -849,46 +758,6 @@ void SpaceShip::abortDock()
         setImpulseRequest(0.f);
         target_rotation = getRotation();
     }
-}
-
-int SpaceShip::scanningComplexity(P<SpaceObject> other)
-{
-    if (scanning_complexity_value > -1)
-        return scanning_complexity_value;
-    switch(gameGlobalInfo->scanning_complexity)
-    {
-    case SC_None:
-        return 0;
-    case SC_Simple:
-        return 1;
-    case SC_Normal:
-        if (getScannedStateFor(other) == SS_SimpleScan)
-            return 2;
-        return 1;
-    case SC_Advanced:
-        if (getScannedStateFor(other) == SS_SimpleScan)
-            return 3;
-        return 2;
-    }
-    return 0;
-}
-
-int SpaceShip::scanningChannelDepth(P<SpaceObject> other)
-{
-    if (scanning_depth_value > -1)
-        return scanning_depth_value;
-    switch(gameGlobalInfo->scanning_complexity)
-    {
-    case SC_None:
-        return 0;
-    case SC_Simple:
-        return 1;
-    case SC_Normal:
-        return 2;
-    case SC_Advanced:
-        return 2;
-    }
-    return 0;
 }
 
 void SpaceShip::scannedBy(P<SpaceObject> other)
@@ -1238,12 +1107,8 @@ string getMissileWeaponName(EMissileWeapons missile)
         return "-";
     case MW_Homing:
         return "Homing";
-    case MW_Nuke:
-        return "Nuke";
     case MW_Mine:
         return "Mine";
-    case MW_HVLI:
-        return "HVLI";
     case MW_Decoy:
         return "Decoy";
     default:
@@ -1259,12 +1124,8 @@ string getLocaleMissileWeaponName(EMissileWeapons missile)
         return "-";
     case MW_Homing:
         return tr("missile","Homing");
-    case MW_Nuke:
-        return tr("missile","Nuke");
     case MW_Mine:
         return tr("missile","Mine");
-    case MW_HVLI:
-        return tr("missile","HVLI");
     case MW_Decoy:
         return tr("missile","Decoy");
     default:

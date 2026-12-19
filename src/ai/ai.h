@@ -32,7 +32,6 @@ protected:
         Rear
     };
     EWeaponDirection weapon_direction;
-    EMissileWeapons best_missile_type = MW_None;
 
     float update_target_delay;
 
@@ -85,10 +84,6 @@ protected:
     {
         switch(type)
         {
-        case MW_Nuke:
-            return 250;
-        case MW_HVLI:
-            return 20;
         case MW_Decoy:
             return 0;
         default:

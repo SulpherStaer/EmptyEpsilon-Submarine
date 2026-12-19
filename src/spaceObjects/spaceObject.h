@@ -121,8 +121,7 @@ public:
     string comms_script_name;
     ScriptSimpleCallback comms_script_callback;
 
-    int scanning_complexity_value;
-    int scanning_depth_value;
+    bool can_be_scanned = false;
     string callsign;
 
     SpaceObject(float collisionRange, string multiplayerName, float multiplayer_significant_range=-1);
@@ -204,8 +203,6 @@ public:
     virtual bool canBeTargetedBy(P<SpaceObject> other);
     virtual bool canBeSelectedBy(P<SpaceObject> other);
     virtual bool canBeScannedBy(P<SpaceObject> other);
-    virtual int scanningComplexity(P<SpaceObject> target) { return scanning_complexity_value; }
-    virtual int scanningChannelDepth(P<SpaceObject> target) { return scanning_depth_value; }
     void setScanningParameters(int complexity, int depth);
     EScannedState getScannedStateFor(P<SpaceObject> other);
     void setScannedStateFor(P<SpaceObject> other, EScannedState state);

@@ -5,7 +5,6 @@
 #include "helmsScreen.h"
 #include "preferenceManager.h"
 
-#include "screenComponents/combatManeuver.h"
 #include "screenComponents/radarView.h"
 #include "screenComponents/sonarView.h"
 #include "screenComponents/impulseControls.h"
@@ -30,9 +29,6 @@ HelmsScreen::HelmsScreen(GuiContainer* owner)
     sonar = (new GuiSonarView(this, "HELMS_SONAR"))->setPalette(ESonarPalette::SeaGreen)->compact()->enableMineRings();
     sonar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 808);
     radar = new GuiRadarView(this, "HELMS_RADAR", 20000.0f, nullptr);
-
-    combat_maneuver = new GuiCombatManeuver(this, "COMBAT_MANEUVER");
-    combat_maneuver->setPosition(-20, -20, sp::Alignment::BottomRight)->setSize(280, 215)->setVisible(my_spaceship && my_spaceship->getCanCombatManeuver());
 
     radar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 800);
     radar->overlayOnly(sonar->headingColor())->setBackgroundAlpha(0)->shortRange()->enableWaypoints()->enableHeadingIndicators()->setStyle(GuiRadarView::Circular);

@@ -11,8 +11,7 @@ enum EWeaponTubeState
     WTS_Empty,
     WTS_Loading,
     WTS_Loaded,
-    WTS_Unloading,
-    WTS_Firing
+    WTS_Unloading
 };
 
 class WeaponTube : sp::NonCopyable
@@ -57,7 +56,6 @@ public:
     bool isLoaded();
     bool isLoading();
     bool isUnloading();
-    bool isFiring();
 
     float getLoadProgress();
     float getUnloadProgress();
@@ -87,7 +85,6 @@ private:
     EMissileSizes size;
     EWeaponTubeState state;
     float delay;
-    int fire_count;
 };
 
 #endif//WEAPON_TUBE_H

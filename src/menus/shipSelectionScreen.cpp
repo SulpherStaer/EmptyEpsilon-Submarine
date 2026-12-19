@@ -219,19 +219,11 @@ ShipSelectionScreen::ShipSelectionScreen()
     if (game_server)
     {
         auto extra_settings_panel = new GuiPanel(this, "");
-        extra_settings_panel->setSize(600, 325)->setPosition(0, 0, sp::Alignment::Center)->hide();
+        extra_settings_panel->setSize(600, 175)->setPosition(0, 0, sp::Alignment::Center)->hide();
         auto extra_settings = new GuiElement(extra_settings_panel, "");
         extra_settings->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)->setMargins(25)->setAttribute("layout", "vertical");
-        // Science scan complexity selector.
-        auto row = new GuiElement(extra_settings, "");
-        row->setSize(GuiElement::GuiSizeMax, 50)->setAttribute("layout", "horizontal");
-        (new GuiLabel(row, "GAME_SCANNING_COMPLEXITY_LABEL", tr("Scan complexity: "), 30))->setAlignment(sp::Alignment::CenterRight)->setSize(250, GuiElement::GuiSizeMax);
-        (new GuiSelector(row, "GAME_SCANNING_COMPLEXITY", [](int index, string value) {
-            gameGlobalInfo->scanning_complexity = EScanningComplexity(index);
-        }))->setOptions({tr("scanning", "None (delay)"), tr("scanning", "Simple"), tr("scanning", "Normal"), tr("scanning", "Advanced")})->setSelectionIndex((int)gameGlobalInfo->scanning_complexity)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
-
         // System damage row.
-        row = new GuiElement(extra_settings, "");
+        auto row = new GuiElement(extra_settings, "");
         row->setSize(GuiElement::GuiSizeMax, 50)->setAttribute("layout", "horizontal");
         (new GuiToggleButton(row, "GAME_SYS_DAMAGE_TOGGLE", tr("Per-system damage"), [](bool value) {
             gameGlobalInfo->use_system_damage = value == 1;

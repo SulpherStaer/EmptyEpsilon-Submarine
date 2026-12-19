@@ -11,14 +11,6 @@ class GameStateLogger;
 class GameGlobalInfo;
 extern P<GameGlobalInfo> gameGlobalInfo;
 
-enum EScanningComplexity
-{
-    SC_None = 0,
-    SC_Simple,
-    SC_Normal,
-    SC_Advanced,
-};
-
 class GameGlobalInfo : public MultiplayerObject, public Updatable
 {
     P<GameStateLogger> state_logger;
@@ -74,7 +66,6 @@ public:
     int checkpointSeabed();
     int restoreSeabed();
     string getSeabedExport();               // Lua lines that build this seabed again
-    EScanningComplexity scanning_complexity;
     bool use_system_damage;
     bool allow_main_screen_tactical_radar;
     bool allow_main_screen_long_range_radar;
@@ -130,8 +121,6 @@ public:
 string getSectorName(glm::vec2 position);
 glm::vec2 sectorToXY(string sectorName);
 
-REGISTER_MULTIPLAYER_ENUM(EScanningComplexity);
 
-template<> int convert<EScanningComplexity>::returnType(lua_State* L, EScanningComplexity complexity);
 
 #endif//GAME_GLOBAL_INFO_H

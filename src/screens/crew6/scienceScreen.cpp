@@ -9,7 +9,6 @@
 #include "screenComponents/radarView.h"
 #include "screenComponents/rawScannerDataRadarOverlay.h"
 #include "screenComponents/scanTargetButton.h"
-#include "screenComponents/scanningDialog.h"
 #include "screenComponents/databaseView.h"
 #include "screenComponents/alertOverlay.h"
 #include "screenComponents/customShipFunctions.h"
@@ -185,9 +184,6 @@ ScienceScreen::ScienceScreen(GuiContainer* owner, ECrewPosition crew_position)
         database_view->setVisible(index == 1);
     });
     view_mode_selection->setOptions({tr("scienceButton", "Radar"), tr("scienceButton", "Database")})->setSelectionIndex(0)->setPosition(20, -20, sp::Alignment::BottomLeft)->setSize(200, 100);
-
-    // Scanning dialog.
-    new GuiScanningDialog(this, "SCANNING_DIALOG");
 }
 
 void ScienceScreen::onDraw(sp::RenderTarget& renderer)

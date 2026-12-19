@@ -93,7 +93,6 @@ public:
     bool restocks_missiles_docked;
     bool can_scan = true;
     bool can_dock = true;
-    bool can_combat_maneuver = true;
     bool can_self_destruct = true;
     bool can_launch_probe = true;
 
@@ -105,8 +104,6 @@ public:
     float hull;
     float impulse_speed, impulse_reverse_speed, turn_speed;
     float impulse_acceleration, impulse_reverse_acceleration;
-    float combat_maneuver_boost_speed;
-    float combat_maneuver_strafe_speed;
     int weapon_storage[MW_Count];
 
     string radar_trace;
@@ -135,7 +132,6 @@ public:
     void setRestocksMissilesDocked(bool enabled);
     void setCanScan(bool enabled) { can_scan = enabled; }
     void setCanDock(bool enabled) { can_dock = enabled; }
-    void setCanCombatManeuver(bool enabled) { can_combat_maneuver = enabled; }
     void setCanSelfDestruct(bool enabled) { can_self_destruct = enabled; }
     void setCanLaunchProbe(bool enabled) { can_launch_probe = enabled; }
     void setMesh(string model, string color_texture, string specular_texture, string illumination_texture);
@@ -152,7 +148,6 @@ public:
     void setTubeDirection(int index, float direction);
     void setHull(float amount) { if (amount < 0) return; hull = amount; };
     void setSpeed(float impulse, float turn, float acceleration, std::optional<float> reverse_speed, std::optional<float> reverse_acceleration);
-    void setCombatManeuver(float boost, float strafe);
     void setWeaponStorage(EMissileWeapons weapon, int amount);
     void addRoom(glm::ivec2 position, glm::ivec2 size);
     void addRoomSystem(glm::ivec2 position, glm::ivec2 size, ESystem system);

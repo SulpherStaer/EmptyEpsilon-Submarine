@@ -80,8 +80,6 @@ GuiMissileTubeControls::GuiMissileTubeControls(GuiContainer* owner, string id)
     }
     load_type_rows[MW_Homing].button->setIcon("gui/icons/weapon-homing.png");
     load_type_rows[MW_Mine].button->setIcon("gui/icons/weapon-mine.png");
-    load_type_rows[MW_Nuke].button->setIcon("gui/icons/weapon-nuke.png");
-    load_type_rows[MW_HVLI].button->setIcon("gui/icons/weapon-hvli.png");
     load_type_rows[MW_Decoy].button->setIcon("gui/icons/weapon-decoy.png");
 }
 
@@ -135,13 +133,6 @@ void GuiMissileTubeControls::onUpdate()
             rows[n].loading_bar->show();
             rows[n].loading_bar->setValue(tube.getUnloadProgress());
             rows[n].loading_label->setText(tr("missile","Unloading"));
-        }else if(tube.isFiring())
-        {
-            rows[n].load_button->disable();
-            rows[n].load_button->setText(tr("missile","Load"));
-            rows[n].fire_button->disable()->show();
-            rows[n].fire_button->setText(tr("missile","Firing"));
-            rows[n].loading_bar->hide();
         }
     }
     for(int n=my_spaceship->weapon_tube_count; n<max_weapon_tubes; n++)
@@ -149,12 +140,8 @@ void GuiMissileTubeControls::onUpdate()
 
     if (keys.weapons_select_homing.getDown())
         selectMissileWeapon(MW_Homing);
-    if (keys.weapons_select_nuke.getDown())
-        selectMissileWeapon(MW_Nuke);
     if (keys.weapons_select_mine.getDown())
         selectMissileWeapon(MW_Mine);
-    if (keys.weapons_select_hvli.getDown())
-        selectMissileWeapon(MW_HVLI);
     if (keys.weapons_select_decoy.getDown())
         selectMissileWeapon(MW_Decoy);
 

@@ -176,7 +176,7 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandSetTarget);
     /// Commands this PlayerSpaceship to load the WeaponTube with the given index with the given weapon type.
     /// This command respects tube allow/disallow limits.
-    /// Example: player:commandLoadTube(0,"HVLI")
+    /// Example: player:commandLoadTube(0,"Homing")
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandLoadTube);
     /// Commands this PlayerSpaceship to unload the WeaponTube with the given index.
     /// Example: player:commandUnloadTube(0)
@@ -215,7 +215,6 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     /// Example: player:commandMainScreenOverlay("hidecomms") -- command setting the main screen view to hide the comms overlay
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandMainScreenOverlay);
     /// Commands this PlayerSpaceship to initiate a scan of the given SpaceObject.
-    /// If the scanning mini-game is enabled, this opens it on the relevant crew screens.
     /// This command does NOT respect the player's ability to select the object for scanning, whether due to it being out of radar range or otherwise untargetable.
     /// Example: player:commandScan(enemy)
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandScan);
@@ -282,12 +281,6 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     /// Codes are 0-indexed. Index 0 corresponds to code A, 1 to B, etc.
     /// Example: player:commandConfirmDestructCode(0,46223) -- commands submitting 46223 as self-destruct confirmation code A
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandConfirmDestructCode);
-    /// Commands this PlayerSpaceship to set its forward combat maneuver to the given value.
-    /// Valid values are any from -1.0 (full reverse) to 1.0 (full forward).
-    /// The maneuver continues until the ship's combat maneuver reserves are depleted.
-    /// Crew screens allow only forward combat maneuvers, and the combat maneuver controls do not reflect a boost set via this command.
-    /// Example: player:commandCombatManeuverBoost(0.5) -- commands boosting forward at half combat maneuver capacity
-    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandCombatManeuverBoost);
     /// Commands this PlayerSpaceship to launch a ScanProbe to the given coordinates.
     /// Example: player:commandLaunchProbe(1000,2000) -- commands launching a scan probe to 1000,2000
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, commandLaunchProbe);
@@ -376,12 +369,6 @@ REGISTER_SCRIPT_SUBCLASS(PlayerSpaceship, SpaceShip)
     /// Returns whether the "Request Docking" button appears on related crew screens in this PlayerSpaceship.
     /// Example: player:getCanDock()
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, getCanDock);
-    /// Defines whether combat maneuver controls appear on related crew screens in this PlayerSpaceship.
-    /// Example: player:setCanCombatManeuver(true)
-    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, setCanCombatManeuver);
-    /// Returns whether combat maneuver controls appear on related crew screens in this PlayerSpaceship.
-    /// Example: player:getCanCombatManeuver()
-    REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, getCanCombatManeuver);
     /// Defines whether ScanProbe-launching controls appear on related crew screens in this PlayerSpaceship.
     /// Example: player:setCanLaunchProbe(true)
     REGISTER_SCRIPT_CLASS_FUNCTION(PlayerSpaceship, setCanLaunchProbe);
@@ -420,8 +407,6 @@ static const int16_t CMD_UNLOAD_TUBE = 0x0007;
 static const int16_t CMD_FIRE_TUBE = 0x0008;
 static const int16_t CMD_SET_MAIN_SCREEN_SETTING = 0x000A; // Overlay is 0x0027
 static const int16_t CMD_SCAN_OBJECT = 0x000B;
-static const int16_t CMD_SCAN_DONE = 0x000C;
-static const int16_t CMD_SCAN_CANCEL = 0x000D;
 static const int16_t CMD_SET_SYSTEM_POWER_REQUEST = 0x000E;
 static const int16_t CMD_SET_SYSTEM_COOLANT_REQUEST = 0x000F;
 static const int16_t CMD_DOCK = 0x0010;
@@ -438,8 +423,6 @@ static const int16_t CMD_MOVE_WAYPOINT = 0x001D;
 static const int16_t CMD_ACTIVATE_SELF_DESTRUCT = 0x001E;
 static const int16_t CMD_CANCEL_SELF_DESTRUCT = 0x001F;
 static const int16_t CMD_CONFIRM_SELF_DESTRUCT = 0x0020;
-static const int16_t CMD_COMBAT_MANEUVER_BOOST = 0x0021;
-static const int16_t CMD_COMBAT_MANEUVER_STRAFE = 0x0022;
 static const int16_t CMD_LAUNCH_PROBE = 0x0023;
 static const int16_t CMD_SET_ALERT_LEVEL = 0x0024;
 static const int16_t CMD_SET_SCIENCE_LINK = 0x0025;
@@ -509,7 +492,6 @@ PlayerSpaceship::PlayerSpaceship()
     updateMemberReplicationUpdateDelay(&target_rotation, 0.1);
     registerMemberReplication(&can_scan);
     registerMemberReplication(&can_dock);
-    registerMemberReplication(&can_combat_maneuver);
     registerMemberReplication(&can_self_destruct);
     registerMemberReplication(&can_launch_probe);
     registerMemberReplication(&hull_damage_indicator, 0.5);
@@ -524,8 +506,6 @@ PlayerSpaceship::PlayerSpaceship()
     registerMemberReplication(&main_screen_setting);
     registerMemberReplication(&main_screen_overlay);
     registerMemberReplication(&scanning_delay, 0.5);
-    registerMemberReplication(&scanning_complexity);
-    registerMemberReplication(&scanning_depth);
     registerMemberReplication(&auto_repair_enabled);
     registerMemberReplication(&max_coolant);
     registerMemberReplication(&auto_coolant_enabled);
@@ -791,19 +771,13 @@ void PlayerSpaceship::update(float delta)
 
         if (scanning_target)
         {
-            // If the scan setting or a target's scan complexity is none/0,
-            // complete the scan after a delay.
-            if (scanning_complexity < 1)
+            scanning_delay -= delta;
+            if (scanning_delay < 0)
             {
-                scanning_delay -= delta;
-                if (scanning_delay < 0)
-                {
-                    scanning_target->scannedBy(this);
-                    scanning_target = NULL;
-                }
+                scanning_target->scannedBy(this);
+                scanning_target = nullptr;
             }
         }else{
-            // Otherwise, ignore the scanning_delay setting.
             scanning_delay = 0.0;
         }
 
@@ -851,13 +825,8 @@ void PlayerSpaceship::update(float delta)
     }else{
         // Actions performed on the client-side only.
 
-        // If scan settings or the scan target's complexity is 0/none, tick
-        // the scan delay timer.
-        if (scanning_complexity < 1)
-        {
-            if (scanning_delay > 0.0f)
-                scanning_delay -= delta;
-        }
+        if (scanning_delay > 0.0f)
+            scanning_delay -= delta;
 
         // If opening comms, tick the comms open delay timer.
         if (comms_open_delay > 0)
@@ -1050,8 +1019,6 @@ void PlayerSpaceship::stopAtWalls(float delta)
     setVelocity(glm::vec2(0.0f, 0.0f));
     current_impulse = 0.0f;
     impulse_request = 0.0f;
-    combat_maneuver_boost_request = combat_maneuver_boost_active = 0.0f;
-    combat_maneuver_strafe_request = combat_maneuver_strafe_active = 0.0f;
     if (game_server && wall_contact_timer <= 0.0f)
     {
         wall_contact_timer = 3.0f;
@@ -1072,7 +1039,6 @@ void PlayerSpaceship::applyTemplateValues()
     // Set the ship's capabilities.
     can_scan = ship_template->can_scan;
     can_dock = ship_template->can_dock;
-    can_combat_maneuver = ship_template->can_combat_maneuver;
     can_self_destruct = ship_template->can_self_destruct;
     can_launch_probe = ship_template->can_launch_probe;
     if (!on_new_player_ship_called)
@@ -1582,24 +1548,8 @@ void PlayerSpaceship::onReceiveClientCommand(int32_t client_id, sp::io::DataBuff
             if (obj)
             {
                 scanning_target = obj;
-                scanning_complexity = obj->scanningComplexity(this);
-                scanning_depth = obj->scanningChannelDepth(this);
                 scanning_delay = max_scanning_delay;
             }
-        }
-        break;
-    case CMD_SCAN_DONE:
-        if (scanning_target && scanning_complexity > 0)
-        {
-            if (scanning_complexity == scanning_target->scanningComplexity(this) && scanning_depth == scanning_target->scanningChannelDepth(this))
-                scanning_target->scannedBy(this);
-            scanning_target = nullptr;
-        }
-        break;
-    case CMD_SCAN_CANCEL:
-        if (scanning_target && scanning_complexity > 0)
-        {
-            scanning_target = nullptr;
         }
         break;
     case CMD_SET_SYSTEM_POWER_REQUEST:
@@ -1825,22 +1775,6 @@ void PlayerSpaceship::onReceiveClientCommand(int32_t client_id, sp::io::DataBuff
             packet >> index >> code;
             if (index >= 0 && index < max_self_destruct_codes && self_destruct_code[index] == code)
                 self_destruct_code_confirmed[index] = true;
-        }
-        break;
-    case CMD_COMBAT_MANEUVER_BOOST:
-        {
-            float request_amount;
-            packet >> request_amount;
-            if (request_amount >= 0.0f && request_amount <= 1.0f)
-                combat_maneuver_boost_request = request_amount;
-        }
-        break;
-    case CMD_COMBAT_MANEUVER_STRAFE:
-        {
-            float request_amount;
-            packet >> request_amount;
-            if (request_amount >= -1.0f && request_amount <= 1.0f)
-                combat_maneuver_strafe_request = request_amount;
         }
         break;
     case CMD_LAUNCH_PROBE:
@@ -2171,40 +2105,10 @@ void PlayerSpaceship::commandConfirmDestructCode(int8_t index, uint32_t code)
     sendClientCommand(packet);
 }
 
-void PlayerSpaceship::commandCombatManeuverBoost(float amount)
-{
-    combat_maneuver_boost_request = amount;
-    sp::io::DataBuffer packet;
-    packet << CMD_COMBAT_MANEUVER_BOOST << amount;
-    sendClientCommand(packet);
-}
-
-void PlayerSpaceship::commandCombatManeuverStrafe(float amount)
-{
-    combat_maneuver_strafe_request = amount;
-    sp::io::DataBuffer packet;
-    packet << CMD_COMBAT_MANEUVER_STRAFE << amount;
-    sendClientCommand(packet);
-}
-
 void PlayerSpaceship::commandLaunchProbe(glm::vec2 target_position)
 {
     sp::io::DataBuffer packet;
     packet << CMD_LAUNCH_PROBE << target_position;
-    sendClientCommand(packet);
-}
-
-void PlayerSpaceship::commandScanDone()
-{
-    sp::io::DataBuffer packet;
-    packet << CMD_SCAN_DONE;
-    sendClientCommand(packet);
-}
-
-void PlayerSpaceship::commandScanCancel()
-{
-    sp::io::DataBuffer packet;
-    packet << CMD_SCAN_CANCEL;
     sendClientCommand(packet);
 }
 
@@ -2305,8 +2209,6 @@ string PlayerSpaceship::getExportLine()
         result += ":setCanScan(" + string(can_scan, true) + ")";
     if (can_dock != ship_template->can_dock)
         result += ":setCanDock(" + string(can_dock, true) + ")";
-    if (can_combat_maneuver != ship_template->can_combat_maneuver)
-        result += ":setCanCombatManeuver(" + string(can_combat_maneuver, true) + ")";
     if (can_self_destruct != ship_template->can_self_destruct)
         result += ":setCanSelfDestruct(" + string(can_self_destruct, true) + ")";
     if (can_launch_probe != ship_template->can_launch_probe)

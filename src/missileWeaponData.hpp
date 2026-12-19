@@ -7,12 +7,8 @@ template<> void convert<EMissileWeapons>::param(lua_State* L, int& idx, EMissile
     string str = string(luaL_checkstring(L, idx++)).lower();
     if (str == "homing")
         es = MW_Homing;
-    else if (str == "nuke")
-        es = MW_Nuke;
     else if (str == "mine")
         es = MW_Mine;
-    else if (str == "hvli")
-        es = MW_HVLI;
     else if (str == "decoy")
         es = MW_Decoy;
     else
@@ -26,14 +22,8 @@ template<> int convert<EMissileWeapons>::returnType(lua_State* L, EMissileWeapon
     case MW_Homing:
         lua_pushstring(L, "homing");
         return 1;
-    case MW_Nuke:
-        lua_pushstring(L, "nuke");
-        return 1;
     case MW_Mine:
         lua_pushstring(L, "mine");
-        return 1;
-    case MW_HVLI:
-        lua_pushstring(L, "hvli");
         return 1;
     case MW_Decoy:
         lua_pushstring(L, "decoy");

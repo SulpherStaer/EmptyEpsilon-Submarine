@@ -14,7 +14,7 @@
 
 /// A MissileWeapon is a self-propelled weapon that can be fired from a WeaponTube at either a target SpaceObject or on a trajectory.
 /// MissileWeapons that can explode detonate with a blast radius at either the end of its lifetime or upon collision with another collisionable SpaceObject.
-/// MissileWeapon-class objects can't be created directly. Use these functions with subclasses derived from MissileWeapon, such as HomingMissile, HVLI, etc.
+/// MissileWeapon-class objects can't be created directly. Use these functions with subclasses derived from MissileWeapon, such as HomingMissile.
 /// (While also launchable from WeaponTubes, Mines are not MissileWeapons. See the Mine class.)
 REGISTER_SCRIPT_SUBCLASS_NO_CREATE(MissileWeapon, SpaceObject)
 {
@@ -90,7 +90,6 @@ void MissileWeapon::update(float delta)
     lifetime -= delta * size_speed_modifier;
     if (lifetime < 0 && isServer())
     {
-        lifeEnded();
         destroy();
     }
     else if (isServer() && gameGlobalInfo && gameGlobalInfo->isSeabedWall(getPosition()))
@@ -99,7 +98,6 @@ void MissileWeapon::update(float delta)
         explosion->setSize(category_modifier * 30.0f);
         explosion->setPosition(getPosition());
         explosion->setOnRadar(true);
-        lifeEnded();    // a nuke goes off against the rock
         destroy();
     }
     setVelocity(vec2FromAngle(getRotation()) * data.speed * size_speed_modifier);

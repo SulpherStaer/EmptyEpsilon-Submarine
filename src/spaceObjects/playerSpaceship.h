@@ -140,18 +140,11 @@ public:
     bool can_scan = true;
     // Target of a scan. Server-only value
     P<SpaceObject> scanning_target;
-    // Time in seconds to scan an object if scanning_complexity is 0 (none)
+    // Seconds until the scan is done
     float scanning_delay = 0.0;
-    // Number of sliders during a scan
-    int scanning_complexity = 0;
-    // Number of times an object must be scanned to achieve a fully scanned
-    // state
-    int scanning_depth = 0;
 
     // Capable of docking with a target
     bool can_dock = true;
-    // Capable of combat maneuvers
-    bool can_combat_maneuver = true;
 
     // Capable of self-destruction
     bool can_self_destruct = true;
@@ -221,8 +214,6 @@ public:
     bool getCanScan() { return can_scan; }
     void setCanDock(bool enabled) { can_dock = enabled; }
     bool getCanDock() { return can_dock; }
-    void setCanCombatManeuver(bool enabled) { can_combat_maneuver = enabled; }
-    bool getCanCombatManeuver() { return can_combat_maneuver; }
     void setCanSelfDestruct(bool enabled) { can_self_destruct = enabled; }
     bool getCanSelfDestruct() { return can_self_destruct && self_destruct_size > 0 && self_destruct_damage > 0; }
     void setCanLaunchProbe(bool enabled) { can_launch_probe = enabled; }
@@ -285,11 +276,7 @@ public:
     void commandActivateSelfDestruct();
     void commandCancelSelfDestruct();
     void commandConfirmDestructCode(int8_t index, uint32_t code);
-    void commandCombatManeuverBoost(float amount);
-    void commandCombatManeuverStrafe(float strafe);
     void commandLaunchProbe(glm::vec2 target_position);
-    void commandScanDone();
-    void commandScanCancel();
     void commandSetAlertLevel(EAlertLevel level);
     void commandCustomFunction(string name);
 
@@ -321,7 +308,7 @@ public:
     bool isRamming(P<SpaceObject> other);
     float getRamSpeed(P<SpaceObject> other);
     virtual bool useEnergy(float amount) override;
-    virtual void addHeat(ESystem system, float amount) override;
+    void addHeat(ESystem system, float amount);
 
     // Call on the server to play a sound on the main screen.
     void playSoundOnMainScreen(string sound_name, float volume = 100.0f);

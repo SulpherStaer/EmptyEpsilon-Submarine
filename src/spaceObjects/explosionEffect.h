@@ -11,7 +11,6 @@ class ExplosionEffect : public SpaceObject, public Updatable
 
     float lifetime;
     float size;
-    string explosion_sound;
     glm::vec3 particleDirections[particleCount];
     bool on_radar;
     // Fit elements in a uint8 - at 4 vertices per quad, that's (256 / 4 =) 64 quads.
@@ -26,7 +25,6 @@ public:
     virtual void update(float delta) override;
 
     void setSize(float size) { this->size = size; }
-    void setExplosionSound(string sound) { this->explosion_sound = sound; }
     void setOnRadar(bool on_radar) { this->on_radar = on_radar; }
 private:
     void initializeParticles();
