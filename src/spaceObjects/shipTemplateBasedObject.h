@@ -11,6 +11,8 @@
 class ShipTemplateBasedObject : public SpaceObject, public Updatable
 {
 private:
+    float bang_time = 0.0f;     // seconds that its latest bang still rings; only the server counts down
+    bool is_banging = false;
     float long_range_radar_range;
     float short_range_radar_range;
 public:
@@ -34,6 +36,10 @@ public:
     ShipTemplateBasedObject(float collision_range, string multiplayer_name, float multiplayer_significant_range=-1);
 
     virtual void update(float delta) override;
+
+    // Something passive sonar hears from a sub that lies still, too: a hit, a wall, a shot.
+    void makeBang();
+    virtual float getNoiseSpeed() override;
 
     virtual std::unordered_map<string, string> getGMInfo() override;
     virtual bool canRestockMissiles() override { return restocks_missiles_docked; }

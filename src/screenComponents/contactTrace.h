@@ -7,8 +7,8 @@
 
 class GuiSonarView;
 
-// Identifying a contact: fills the station with the scanned silhouette of the contact marked on the scope. Drawing a
-// line around it that roughly fits calls on_traced.
+// Identifying a contact: fills the station with a magnified piece of the scope that has the marked contact somewhere in
+// it. Finding its shape among the rocks and drawing a line that roughly fits around it calls on_traced.
 class GuiContactTrace : public GuiElement
 {
 private:
@@ -16,8 +16,9 @@ private:
     std::function<void()> on_traced;
     std::vector<glm::vec2> line;    // screen positions
     string hint;
-    glm::vec2 middle{0.0f, 0.0f};   // of the silhouette, in the world
+    glm::vec2 middle{0.0f, 0.0f};   // of the picture, in the world
     float scale = 1.0f;             // pixels per world unit
+    float contact_size = 0.0f;      // pixels, half the contact
 
     bool checkLine();       // sets the hint when the line doesn't fit
 public:

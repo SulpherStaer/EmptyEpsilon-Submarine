@@ -1,12 +1,16 @@
 #include <i18n.h>
 #include "contactTrace.h"
 #include "main.h"
+#include "random.h"
 #include "sonarView.h"
 #include "gui/gui2_button.h"
 #include <algorithm>
 #include <limits>
 
-static constexpr float silhouette_size = 240.0f;    // pixels, half the picture
+static constexpr float picture_radius = 370.0f;     // pixels
+static constexpr float contact_share = 0.35f;       // of the picture that the contact takes up, at most
+static constexpr float contact_shift = 0.35f;       // of the picture's radius: how far from its middle the contact can be
+static constexpr float most_zoom = 8.0f;            // times the scope; more shows a small contact as a few blocks
 static constexpr float shortest_line = 100.0f;      // pixels; anything shorter is a slip of the hand
 
 // Whether position lies inside the line, closed from its last point to its first.
@@ -35,7 +39,7 @@ GuiContactTrace::GuiContactTrace(GuiContainer* owner, GuiSonarView* sonar, std::
 
 void GuiContactTrace::open()
 {
-    if (!sonar->takeSilhouette())
+    if (!sonar->takeRegion())
         return;
     glm::vec2 low(std::numeric_limits<float>::max());
     glm::vec2 high(std::numeric_limits<float>::lowest());
@@ -44,8 +48,11 @@ void GuiContactTrace::open()
         low = glm::min(low, disc.position - disc.radius);
         high = glm::max(high, disc.position + disc.radius);
     }
-    middle = (low + high) * 0.5f;
-    scale = silhouette_size * 2.0f / std::max(high.x - low.x, high.y - low.y);
+    const float half_size = std::max(high.x - low.x, high.y - low.y) * 0.5f;
+    scale = std::min(picture_radius * contact_share / half_size, sonar->getShownScale() * most_zoom);
+    contact_size = half_size * scale;
+    const float angle = random(0.0f, 360.0f);
+    middle = (low + high) * 0.5f + vec2FromAngle(angle) * random(0.0f, contact_shift) * picture_radius / scale;
     line.clear();
     hint = "";
     show();
@@ -54,11 +61,12 @@ void GuiContactTrace::open()
 void GuiContactTrace::onDraw(sp::RenderTarget& renderer)
 {
     renderer.fillRect(rect, glm::u8vec4(0, 0, 0, 235));
-    sonar->drawSilhouette(renderer, getCenterPoint(), middle, scale);
+    sonar->drawRegion(renderer, getCenterPoint(), middle, scale, picture_radius);
+    renderer.drawCircleOutline(getCenterPoint(), picture_radius, 2.0f, sonar->headingColor());
     if (line.size() > 1)
         renderer.drawLine(line, glm::u8vec4(255, 255, 255, 255));
     renderer.drawText(sp::Rect(rect.position.x, rect.position.y + 30.0f, rect.size.x, 50.0f),
-        hint != "" ? hint : tr("sonar", "Draw a line around the echo, close to its shape"), sp::Alignment::Center, 30, bold_font);
+        hint != "" ? hint : tr("sonar", "Find the contact and draw a line around its shape"), sp::Alignment::Center, 30, bold_font);
 }
 
 // The line has to hold most of the silhouette, and not much water that is far from it.
@@ -66,8 +74,8 @@ bool GuiContactTrace::checkLine()
 {
     const float least_covered = 0.8f;       // of the silhouette
     const float most_water = 0.33f;         // of what is inside the line; a circle around a long shape holds more
-    const float near_margin = silhouette_size * 0.2f;
-    const float step = silhouette_size / 24.0f;
+    const float near_margin = std::max(contact_size * 0.25f, 20.0f);
+    const float step = 5.0f;
 
     std::vector<SeabedObject> discs = sonar->silhouetteDiscs();
     for(SeabedObject& disc : discs)
@@ -92,7 +100,7 @@ bool GuiContactTrace::checkLine()
         for(float x = low.x; x <= high.x; x += step)
         {
             glm::vec2 position(x, y);
-            float distance = silhouette_size * 10.0f;   // to the edge of the silhouette, negative inside
+            float distance = picture_radius * 10.0f;   // to the edge of the silhouette, negative inside
             for(const SeabedObject& disc : discs)
                 distance = std::min(distance, glm::distance(position, disc.position) - disc.radius);
             bool inside = isInside(line, position);
@@ -103,7 +111,7 @@ bool GuiContactTrace::checkLine()
         }
     }
     if (float(covered_cells) < least_covered * float(shape_cells))
-        hint = tr("sonar", "Part of the echo is outside your line. Try again");
+        hint = tr("sonar", "Part of the contact is outside your line. Try again");
     else if (float(water_cells) > most_water * float(inside_cells))
         hint = tr("sonar", "Too wide: follow the shape more closely. Try again");
     else

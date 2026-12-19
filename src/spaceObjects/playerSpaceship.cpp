@@ -891,6 +891,7 @@ void PlayerSpaceship::dischargeHull()
     hull_charge = 0.0f;
     hull_charging = false;
     hull_discharge_count++;
+    makeBang();
 
     P<ElectricExplosionEffect> effect = new ElectricExplosionEffect();
     effect->setSize(hull_discharge_range);
@@ -970,6 +971,7 @@ void PlayerSpaceship::stopAtWalls(float delta)
     if (game_server && wall_contact_timer <= 0.0f)
     {
         wall_contact_timer = 3.0f;
+        makeBang();
         hull_damage_indicator = 1.5f;   // the red flash on every station; the hull takes no damage
         playSoundOnMainScreen("sfx/customFrontier/hull-collision.wav");
     }

@@ -5,7 +5,7 @@
 #include <cstddef>
 #include <unordered_map>
 
-static float latticeValue(uint32_t seed, int32_t x, int32_t y)
+float seabedNoise(uint32_t seed, int32_t x, int32_t y)
 {
     uint32_t hash = seed * 747796405u + uint32_t(x) * 2891336453u + uint32_t(y) * 3266489917u;
     hash ^= hash >> 16;
@@ -32,8 +32,8 @@ static float valueNoise(uint32_t seed, glm::vec2 position, float feature_size)
     int32_t y = int32_t(floor_y);
     float blend_x = smoothstep(0.0f, 1.0f, scaled.x - floor_x);
     float blend_y = smoothstep(0.0f, 1.0f, scaled.y - floor_y);
-    float top = latticeValue(seed, x, y) + (latticeValue(seed, x + 1, y) - latticeValue(seed, x, y)) * blend_x;
-    float bottom = latticeValue(seed, x, y + 1) + (latticeValue(seed, x + 1, y + 1) - latticeValue(seed, x, y + 1)) * blend_x;
+    float top = seabedNoise(seed, x, y) + (seabedNoise(seed, x + 1, y) - seabedNoise(seed, x, y)) * blend_x;
+    float bottom = seabedNoise(seed, x, y + 1) + (seabedNoise(seed, x + 1, y + 1) - seabedNoise(seed, x, y + 1)) * blend_x;
     return top + (bottom - top) * blend_y;
 }
 
@@ -321,10 +321,10 @@ static float seabedDetail(uint32_t seed, glm::vec2 position)
         for(int32_t x = cell_x - 1; x <= cell_x + 1; x++)
         {
             // Sparse on bare sediment, denser in rubble patches.
-            if (latticeValue(seed + 5u, x, y) > 0.1f + 0.25f * patch)
+            if (seabedNoise(seed + 5u, x, y) > 0.1f + 0.25f * patch)
                 continue;
-            glm::vec2 centre = glm::vec2(float(x) + latticeValue(seed + 6u, x, y), float(y) + latticeValue(seed + 7u, x, y)) * boulder_spacing;
-            float size = latticeValue(seed + 8u, x, y);
+            glm::vec2 centre = glm::vec2(float(x) + seabedNoise(seed + 6u, x, y), float(y) + seabedNoise(seed + 7u, x, y)) * boulder_spacing;
+            float size = seabedNoise(seed + 8u, x, y);
             float radius = 15.0f + 60.0f * size * size;     // mostly small
             float distance = glm::length(position - centre);
             if (distance < radius)
@@ -491,7 +491,7 @@ bool seabedLineOfSight(int32_t seed, const std::vector<float>& features, glm::ve
     const float listener = seabed_listener_height * seabed_relief;
     glm::vec2 offset = target - origin;
     float distance = std::sqrt(offset.x * offset.x + offset.y * offset.y);
-    // 100 m steps, like a Short-range ping's samples; capped so a Long-range check stays cheap.
+    // 100 m steps, capped so a far check stays cheap.
     int steps = std::min(std::max(int(distance / 100.0f), 1), 200);
     float target_slope = (top_height - listener) / std::max(distance, 1.0f);
     for(int step = 1; step < steps; step++)
@@ -580,8 +580,7 @@ std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& fe
             float rise = (height - previous_height) * seabed_relief / bin_size;
             previous_height = height;
             uint32_t sample = uint32_t(bearing) * 4099u + uint32_t(bin);
-            float grain = latticeValue(speckle_seed, int32_t(sample), 1);
-            float falloff = seabedFalloff(distance, range);
+            float grain = seabedNoise(speckle_seed, int32_t(sample), 1);
 
             // A floating object echoes from the bins it fills, if the terrain does not hide it.
             bool object_echo = false;
@@ -593,7 +592,7 @@ std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& fe
             }
             if (object_echo)
             {
-                returns[size_t(bearing * bin_count + bin)] = (0.75f + 0.25f * grain) * falloff;
+                returns[size_t(bearing * bin_count + bin)] = 0.75f + 0.25f * grain;
                 continue;
             }
 
@@ -618,9 +617,9 @@ std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& fe
             float facing = std::clamp(rise * 0.5f, 0.0f, 1.0f);
             float rock = (level * level * 0.85f + facing * 0.5f) * (0.6f + 0.8f * grain);
             // Lit floor is a dark speckled field, so shadows read as holes in it.
-            float floor_grain = latticeValue(speckle_seed, int32_t(sample), 2);
+            float floor_grain = seabedNoise(speckle_seed, int32_t(sample), 2);
             float floor = 0.04f + 0.18f * floor_grain * floor_grain;
-            returns[size_t(bearing * bin_count + bin)] = std::min(std::max(rock, floor) * falloff, 1.0f);
+            returns[size_t(bearing * bin_count + bin)] = std::min(std::max(rock, floor), 1.0f);
         }
     }
     return returns;

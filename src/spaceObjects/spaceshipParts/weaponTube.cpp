@@ -95,6 +95,7 @@ void WeaponTube::fire(float target_angle)
     if (state != WTS_Loaded) return;
 
     spawnProjectile(target_angle);
+    parent->makeBang();
     state = WTS_Empty;
     type_loaded = MW_None;
 }

@@ -4,6 +4,7 @@
 #include "ai/ai.h"
 #include "main.h"
 #include "cpuShip.h"
+#include "passiveSonar.h"
 #include "playerInfo.h"
 #include "pathPlanner.h"
 #include "random.h"
@@ -146,6 +147,8 @@ void CpuShip::slideAlongWalls(float delta)
 {
     if (!isWallAhead(getVelocity(), delta))
         return;
+    if (glm::length(getVelocity()) > passive_silent_speed)
+        makeBang();
     for(float turn : {30.0f, -30.0f, 60.0f, -60.0f, 90.0f, -90.0f})
     {
         glm::vec2 along = rotateVec2(getVelocity(), turn) * 0.5f;

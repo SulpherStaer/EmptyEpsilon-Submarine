@@ -4,7 +4,7 @@ msgstr ""
 
 # Scenario description
 msgid ""
-"A random ocean with every sea creature within Long sonar range, and an enemy "
+"A random ocean with every sea creature within 18 km, and an enemy "
 "sub just outside it."
 msgstr ""
 

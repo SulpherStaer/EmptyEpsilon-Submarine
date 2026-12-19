@@ -2,6 +2,23 @@
 
 What changed in each release of the submarine version, newest first. Every computer in a game needs the same release. It leaves out changes to EmptyEpsilon itself.
 
+## Unreleased
+
+### Sonar
+
+- Changed: sonar has two ranges instead of three: Detailed is 1.5 km and Wide is 3 km. Enemies look larger, so you see how big they are next to your own submarine.
+- Added: while your submarine moves, its engine noise shows Sonar what is close by, without a ping, as a shimmering picture. Contacts come out of the dark bit by bit. The faster you go, the farther this reaches, up to 500 m. A silent submarine gets nothing. Only the Sonar station has this.
+- Changed: your own submarine keeps its shape on both ranges. The dot with the line ahead of it is gone.
+- Fixed: a kraken's arm came loose from its body on the sonar when it touched your submarine.
+- Changed: a kraken's arms have the colour and grain of its body on the sonar, thinner, and taper to a point.
+- Changed: within 1 km, the distance gauges on the Sonar station's rim go by 100 m, down to 0.0 when something touches your hull.
+- Added: press anywhere on the Sonar station's scope to see the heading to that spot, as on Helms.
+- Added: passive sonar hears actions, also from something that lies still: hitting a wall, taking a hit, firing a torpedo or decoy, and electrifying the hull. Your own are heard by others too.
+- Changed: Identify shows a magnified piece of the sonar picture, rocks and all. You have to find the contact in it and draw around its shape.
+- Changed: the thin circles on the scope are 500 m apart on Detailed and 1 km apart on Wide.
+- Fixed: after a script changed the seabed (`seabedSeed`), the sonar kept showing parts of the old one.
+- Changed: pings on different ranges blend into one seabed picture, without dark circles where they meet. The seabed no longer gets darker towards the edge of a ping.
+
 ## 2026.12.19.2
 
 Update every computer in the game, and unzip it into a new, empty folder. Copy your own scenarios and the folder `resources/seabeds` over from the old one. If you use the old folder anyway, delete `keybindings.json`, or the old key settings stay and clash with the new keys. It is in the game folder on Windows, and in `~/.emptyepsilon` on Linux. This resets keys you changed yourself.

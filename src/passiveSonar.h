@@ -48,6 +48,13 @@ inline float passiveReach(float speed)
     return speed <= passive_silent_speed ? 0.0f : passive_half_distance * std::sqrt(speed / passive_silent_speed - 1.0f);
 }
 
+// How far from the own sub its engine noise bounces back loud enough to show what is there; 0 when it runs silent.
+static constexpr float passive_echo_range = 500.0f;         // at the reference speed or faster
+inline float passiveEchoReach(float own_speed)
+{
+    return own_speed <= passive_silent_speed ? 0.0f : passive_echo_range * std::min(own_speed / passive_reference_speed, 1.0f);
+}
+
 // Adds a source to a row of bearing bins (bin i covers i * 360 / size degrees) as a bell curve 'width' degrees wide,
 // wrapping across 0/360.
 inline void passiveAddSource(std::vector<float>& row, float bearing, float level, float width)

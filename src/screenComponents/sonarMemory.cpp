@@ -48,7 +48,7 @@ static glm::u8vec4 plotColor(P<SpaceObject> obj)
 
 static bool isHeard(P<SpaceObject> obj)
 {
-    return passiveHeard(glm::length(obj->getVelocity()), glm::length(obj->getPosition() - my_spaceship->getPosition()),
+    return passiveHeard(obj->getNoiseSpeed(), glm::length(obj->getPosition() - my_spaceship->getPosition()),
         glm::length(my_spaceship->getVelocity()));
 }
 

@@ -1,4 +1,6 @@
 #include "shipTemplateBasedObject.h"
+#include "multiplayer_server.h"
+#include "passiveSonar.h"
 
 #include "scriptInterface.h"
 
@@ -137,10 +139,27 @@ ShipTemplateBasedObject::ShipTemplateBasedObject(float collision_range, string m
 
     can_be_destroyed = true;
     registerMemberReplication(&can_be_destroyed);
+    registerMemberReplication(&is_banging);
+}
+
+void ShipTemplateBasedObject::makeBang()
+{
+    if (game_server)
+        bang_time = 6.0f;   // longer than Sonar's listen_interval, so it can't miss one
+}
+
+float ShipTemplateBasedObject::getNoiseSpeed()
+{
+    return std::max(SpaceObject::getNoiseSpeed(), is_banging ? passive_reference_speed : 0.0f);
 }
 
 void ShipTemplateBasedObject::update(float delta)
 {
+    if (game_server)
+    {
+        is_banging = bang_time > 0.0f;
+        bang_time = std::max(bang_time - delta, 0.0f);
+    }
     if (!ship_template || ship_template->getName() != template_name)
     {
         ship_template = ShipTemplate::getTemplate(template_name);
@@ -170,6 +189,7 @@ void ShipTemplateBasedObject::takeDamage(float damage_amount, DamageInfo info)
 {
     if (damage_amount > 0.0f)
     {
+        makeBang();
         takeHullDamage(damage_amount, info);
     }
 

@@ -61,7 +61,7 @@ SinglePilotScreen::SinglePilotScreen(GuiContainer* owner)
     // 8 px larger than the radar because the compact sonar keeps a 4 px rim, so both use the same scale.
     sonar = (new GuiSonarView(this, "SINGLE_SONAR"))->setPalette(ESonarPalette::SeaGreen)->compact()->enableMemory();
     sonar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 718);
-    radar = new GuiRadarView(this, "SINGLE_RADAR", 6000.0f, nullptr);
+    radar = new GuiRadarView(this, "SINGLE_RADAR", SpaceShip::sonar_wide, nullptr);
     radar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 710);
     radar->overlayOnly(sonar->headingColor())->setBackgroundAlpha(0)->shortRange()->enableHeadingIndicators()->setStyle(GuiRadarView::Circular);
     radar->enableSeabedChart(true);
@@ -151,7 +151,7 @@ void SinglePilotScreen::onDraw(sp::RenderTarget& renderer)
         range_selector->setSelectionIndex(range_selector->indexByValue(string(int(my_spaceship->getSonarRange()))));
 
         float speed = glm::length(my_spaceship->getVelocity());
-        float reach = passiveReach(speed);
+        float reach = passiveReach(my_spaceship->getNoiseSpeed());
         noise_display->setValue(reach > 0.0f
             ? tr("singlepilot", "heard to {distance}").format({{"distance", string(reach / 1000.0f, 1) + DISTANCE_UNIT_1K}})
             : tr("singlepilot", "silent"));

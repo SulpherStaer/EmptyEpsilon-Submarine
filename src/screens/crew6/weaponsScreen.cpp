@@ -44,7 +44,7 @@ WeaponsScreen::WeaponsScreen(GuiContainer* owner)
     createSonarRangeSelector(this, "WEAPONS_RANGE", [this](int index, string value) {
         sonar->setRange(value.toFloat());
     })->setPosition(-20, 70, sp::Alignment::TopRight)->setSize(250, 50);
-    sonar->setRange(6000.0f);   // the selector starts on Medium
+    sonar->setRange(SpaceShip::sonar_wide);   // the selector starts on Wide
 
     new GuiContactLegend(this);
 

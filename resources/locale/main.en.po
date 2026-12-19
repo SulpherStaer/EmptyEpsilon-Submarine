@@ -1836,17 +1836,12 @@ msgstr ""
 
 #: src/screenComponents/sonarView.cpp:256
 msgctxt "sonar"
-msgid "Short"
-msgstr ""
-
-#: src/screenComponents/sonarView.cpp:257
-msgctxt "sonar"
-msgid "Medium"
+msgid "Detailed"
 msgstr ""
 
 #: src/screenComponents/sonarView.cpp:258
 msgctxt "sonar"
-msgid "Long"
+msgid "Wide"
 msgstr ""
 
 #: src/screenComponents/sonarView.cpp:400
@@ -1866,12 +1861,12 @@ msgstr ""
 
 #: src/screenComponents/contactTrace.cpp:61
 msgctxt "sonar"
-msgid "Draw a line around the echo, close to its shape"
+msgid "Find the contact and draw a line around its shape"
 msgstr ""
 
 #: src/screenComponents/contactTrace.cpp:106
 msgctxt "sonar"
-msgid "Part of the echo is outside your line. Try again"
+msgid "Part of the contact is outside your line. Try again"
 msgstr ""
 
 #: src/screenComponents/contactTrace.cpp:108

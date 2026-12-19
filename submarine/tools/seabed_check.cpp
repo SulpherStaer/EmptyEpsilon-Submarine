@@ -215,7 +215,7 @@ int main(int argument_count, char** arguments)
         for(int disc = 0; disc < 100; disc++)
             crowd.push_back(SeabedObject{{2000.0f + 3000.0f * float(creature) + float(disc % 10) * 40.0f, float(disc / 10) * 40.0f}, 50.0f, 0.2f, false, 20.0f});
     auto start = std::chrono::steady_clock::now();
-    std::vector<float> crowd_returns = seabedSonarReturns(0, none, glm::vec2(0.0f, 0.0f), 18000.0f, 900, 200, 7u, crowd);
+    std::vector<float> crowd_returns = seabedSonarReturns(0, none, glm::vec2(0.0f, 0.0f), 6000.0f, 900, 200, 7u, crowd);
     double milliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
     std::printf("long-range ping with 5 x 100 shape discs: %.1f ms\n", milliseconds);
     check(crowd_returns.size() == size_t(900 * 200), "a crowded ping returns every sample");

@@ -1,5 +1,5 @@
 -- Name: Submarine
--- Description: A random ocean with every sea creature within Long sonar range, and an enemy sub just outside it.
+-- Description: A random ocean with every sea creature within 18 km, and an enemy sub just outside it.
 -- The enemy sub is a second player ship, for the Single Pilot station. The GM can add more and make creatures fight.
 -- Type: Development
 
@@ -8,7 +8,7 @@
 require("sonar_system.lua")
 require("creatures.lua")
 
-local LONG_RANGE = 18000        -- the Long setting in src/screens/crew6/sonarScreen.cpp
+local OCEAN_RADIUS = 18000      -- far beyond the Wide sonar range, so the crew has to listen and go looking
 local WANDER_ROOM = 2000        -- creatures wander about 1500 from where they start (WANDER_DISTANCE in creatures.lua)
 local CREATURES = {
     {name = "Fish school", nearest = 2500},
@@ -29,7 +29,7 @@ local function placeCreatures()
     for index = 1, #CREATURES do
         local creature = CREATURES[index]
         local angle = turn + slice * (index + random(-0.2, 0.2))
-        local range = random(creature.nearest, LONG_RANGE - WANDER_ROOM)
+        local range = random(creature.nearest, OCEAN_RADIUS - WANDER_ROOM)
         local x = math.cos(angle) * range
         local y = math.sin(angle) * range
         if creature.name == "Kraken" then
@@ -52,7 +52,7 @@ end
 function init()
     local playerSub = PlayerSpaceship():setTemplate("Test Sub"):setPosition(0, 0)
     local angle = random(0, 2 * math.pi)
-    local range = LONG_RANGE + 1000
+    local range = OCEAN_RADIUS + 1000
     local enemySub = PlayerSpaceship():setTemplate("Test Sub"):setFaction("Kraylor")
     enemySub:setPosition(math.cos(angle) * range, math.sin(angle) * range)
     enableSonarSystem(playerSub)

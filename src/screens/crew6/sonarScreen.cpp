@@ -34,7 +34,7 @@ SonarScreen::SonarScreen(GuiContainer* owner, ECrewPosition crew_position)
     new GuiHullBackground(this);
     (new AlertLevelOverlay(this));
 
-    sonar = (new GuiSonarView(this, "SONAR_VIEW"))->enableMarking();
+    sonar = (new GuiSonarView(this, "SONAR_VIEW"))->enableMarking()->showEngineEchoes();
     sonar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, GuiElement::GuiSizeMax);
 
     (new GuiButton(this, "SONAR_PING", tr("sonar", "Ping"), []() {
@@ -42,7 +42,7 @@ SonarScreen::SonarScreen(GuiContainer* owner, ECrewPosition crew_position)
             my_spaceship->commandSonarPing();
     }))->setPosition(-20, 120, sp::Alignment::TopRight)->setSize(250, 50);
 
-    // Range mode, like real sonar frequencies: short is sharp, long reaches far but blurs (same sample count per ping).
+    // Range mode, like real sonar frequencies: Detailed is sharp, Wide reaches farther but blurs (same sample count per ping).
     range_selector = createSonarRangeSelector(this, "SONAR_RANGE_MODE", [](int index, string value) {
         if (my_spaceship)
             my_spaceship->commandSetSonarRange(value.toFloat());
@@ -153,7 +153,7 @@ void SonarScreen::listenForPulses()
     pulse_label->setVisible(now - pulse_time < pulse_show_time);
 }
 
-// The moving things that stand out from the own noise. Torpedoes have their own warning on the scope.
+// What stands out from the own noise: moving things and bangs. Torpedoes have their own warning on the scope.
 void SonarScreen::listenForNoise()
 {
     float now = engine->getElapsedTime();
@@ -168,7 +168,7 @@ void SonarScreen::listenForNoise()
     {
         if (obj == my_spaceship || trueContactClass(obj) == EContactClass::Torpedo || isKrakenArm(obj))
             continue;
-        if (passiveHeard(glm::length(obj->getVelocity()), glm::length(obj->getPosition() - origin), own_speed))
+        if (passiveHeard(obj->getNoiseSpeed(), glm::length(obj->getPosition() - origin), own_speed))
             heard.push_back(obj);
     }
     sonar->setHeard(heard);

@@ -37,6 +37,9 @@ int main()
     float reach = passiveReach(60.0f);
     check(passiveHeard(60.0f, reach * 0.99f, 0.0f) && !passiveHeard(60.0f, reach * 1.01f, 0.0f), "the noise ring is where a stopped listener loses the sub");
 
+    check(passiveEchoReach(0.0f) == 0.0f && passiveEchoReach(passive_silent_speed) == 0.0f, "a silent sub gets no echo of its engine");
+    check(passiveEchoReach(30.0f) < passiveEchoReach(60.0f) && passiveEchoReach(120.0f) == passive_echo_range, "a louder engine echoes from farther, up to a limit");
+
     std::vector<float> row(180, 0.0f);
     passiveAddSource(row, 359.5f, 1.0f, 2.0f);
     check(row[179] > 0.9f, "a source at 359.5 lights the last bin");

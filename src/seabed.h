@@ -11,6 +11,9 @@
 // seed and feature list, so no map data is sent. Height 0 is the deepest floor, 1 the shallowest rock.
 // Integer hashing and plain float arithmetic only, so GCC and MSVC builds agree.
 
+// The same pseudo-random value in 0..1 for the same numbers, on every machine.
+float seabedNoise(uint32_t seed, int32_t x, int32_t y);
+
 // Feature list layout, flat so it replicates as one vector: kind, width, point count, then x,y per point.
 static constexpr float seabed_channel = 0.0f;
 static constexpr float seabed_ridge = 1.0f;     // a full-height ridge; a lower ridge stores its own height (0..1) as kind
@@ -72,12 +75,11 @@ public:
 // is ignored, because a contact may sit against it or start in it. Maps leave out boulders.
 bool seabedLineOfSight(int32_t seed, const std::vector<float>& features, glm::vec2 origin, glm::vec2 target, float top_height,
     float clearance, bool boulders = true);
-// How much of an echo is left at this distance, for a ping of this range.
-inline float seabedFalloff(float distance, float range) { return 1.0f - 0.35f * distance / range; }
 // One ping's echoes on a polar grid around origin: returns[bearing * bin_count + bin], 0 (none) to 1 (a wall at
 // the sub's depth). Bearing i points at angle i * 360 / bearing_count degrees (0 = +x, turning towards +y); bin n
 // sits at distance (n + 1) * range / bin_count. Rock hidden behind a nearer rise is in acoustic shadow and returns 0.
 // Return strength rises with height, plus some for slopes facing the sub; flat deep floor is a dark speckled field.
+// Distance doesn't weaken it: pings of several ranges share one picture, and each would show a dark rim.
 std::vector<float> seabedSonarReturns(int32_t seed, const std::vector<float>& features, glm::vec2 origin, float range,
     int bearing_count, int bin_count, uint32_t speckle_seed, const std::vector<SeabedObject>& objects = {});
 // Scope colour scheme per station: amber for Sonar and the main screen, red for Weapons, sea-green for Helms.

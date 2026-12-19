@@ -8,7 +8,8 @@ static constexpr float full_turn = 6.2831853f;
 static constexpr float terrain_threshold = 0.02f;   // weaker returns are as dark as the scope, so they are left out
 static constexpr float finer = 0.9f;                // a layer with bins smaller than this part of a ping's is finer than it
 static constexpr float same_floor = 0.25f;          // strength that a fine and a coarse picture of the same floor may differ
-static constexpr float covered = 0.5f;              // the part of a coarse cell that finer samples have to fill to replace it
+static constexpr float half_diagonal = 0.71f;       // of a square sample, as a part of its size
+static constexpr float covered = 0.75f;             // the part of a coarse cell that finer samples have to fill to replace it
 
 void SonarTerrain::clear()
 {
@@ -17,9 +18,10 @@ void SonarTerrain::clear()
 }
 
 void SonarTerrain::ping(uint32_t number, int32_t seed, const std::vector<float>& features, glm::vec2 origin, float range, int bin_count,
-    const std::vector<SeabedObject>& objects)
+    const std::vector<SeabedObject>& objects, float share)
 {
     Ping ping;
+    ping.share = share;
     ping.number = number;
     ping.origin = origin;
     ping.range = range;
@@ -85,7 +87,7 @@ void SonarTerrain::sweepBins(const Ping& ping, int first, int end)
                 continue;
             Finer& cell = finerAt(bearing, bin);
             cell.area += sample.size * sample.size;
-            cell.level += sample.strength / sample.falloff;
+            cell.level += sample.strength;
             cell.count++;
         }
     }
@@ -98,10 +100,13 @@ void SonarTerrain::sweepBins(const Ping& ping, int first, int end)
     for(auto& layer : shown)
     {
         const bool is_finer = isFiner(layer.first);
+        const bool is_coarser = layer.first * finer > ping.bin_size;
         std::vector<Sample>& samples = layer.second;
         samples.erase(std::remove_if(samples.begin(), samples.end(), [&](const Sample& sample) {
+            // A coarse sample that sticks out past this ping's range stays below it, or a ring of gaps shows there.
             return sample.ping < ping.number && ping.cellAt(sample.position, first, end, bearing, bin) && ping.reaches(bearing, bin)
-                && !(is_finer && finerHolds(bearing, bin));
+                && !(is_finer && finerHolds(bearing, bin))
+                && !(is_coarser && glm::length(sample.position - ping.origin) + sample.size * half_diagonal > ping.range);
         }), samples.end());
     }
 
@@ -115,11 +120,11 @@ void SonarTerrain::sweepBins(const Ping& ping, int first, int end)
         for(bearing = 0; bearing < ping.bearing_count; bearing += stride)
         {
             const float strength = ping.at(bearing, bin);
-            if (strength < terrain_threshold || (finerAt(bearing, bin).area > size * size * covered && finerHolds(bearing, bin)))
+            if (strength < terrain_threshold || !ping.renews(bearing, bin) || (finerAt(bearing, bin).area > size * size * covered && finerHolds(bearing, bin)))
                 continue;
             float angle = float(bearing) * full_turn / float(ping.bearing_count);
-            samples.push_back(Sample{ping.origin + glm::vec2(std::cos(angle), std::sin(angle)) * distance, distance, strength,
-                seabedFalloff(distance, ping.range), size, ping.number});
+            samples.push_back(Sample{ping.origin + glm::vec2(std::cos(angle), std::sin(angle)) * distance, strength, size, ping.number,
+                bearing / stride, bin});
         }
     }
 }
@@ -153,6 +158,14 @@ int SonarTerrain::Ping::stride(int bin) const
     return std::max(1, int(float(bearing_count) / (float(bin + 1) * full_turn)));
 }
 
+bool SonarTerrain::Ping::renews(int bearing, int bin) const
+{
+    if (share >= 1.0f)
+        return true;
+    const float part = float(bin) / float(bin_count);
+    return seabedNoise(number, bearing, bin) < share * (1.0f - part * part);
+}
+
 bool SonarTerrain::Ping::cellAt(glm::vec2 position, int first, int end, int& bearing, int& bin) const
 {
     const glm::vec2 offset = position - origin;
@@ -178,7 +191,7 @@ float SonarTerrain::Ping::level(int bearing, int bin) const
             const float strength = at(((bearing + turn * step) % bearing_count + bearing_count) % bearing_count, near_bin);
             if (strength <= 0.0f)
                 continue;
-            total += strength / seabedFalloff(float(near_bin + 1) * bin_size, range);
+            total += strength;
             count++;
         }
     }

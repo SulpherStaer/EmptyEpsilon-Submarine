@@ -238,7 +238,9 @@ public:
 
     // Sonar: every client watches this counter and starts its own ping ring when it changes.
     int32_t sonar_ping_count;
-    float sonar_range;          // the range the next ping uses (the Sonar station's Short / Medium / Long)
+    static constexpr float sonar_detail = 1500.0f;  // what Detailed and Wide on the stations mean
+    static constexpr float sonar_wide = 3000.0f;
+    float sonar_range;          // the range the next ping uses (the Sonar station's Detailed / Wide)
     float sonar_ping_range;     // the range of the last ping
     void sonarPing() { sonar_ping_range = sonar_range; sonar_ping_count++; }
     float getSonarPingRange() { return sonar_ping_range; }
